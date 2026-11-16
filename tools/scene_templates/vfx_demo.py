@@ -232,7 +232,7 @@ def render(jobs, exe, out: Path, capture_at: float = 1.4) -> None:
             target = out / f"{name}.mp4"
             exported = payload(bridge.call("export_video", {
                 "path": str(target), "in": 0, "out": dur, "video": "h264", "audio": "aac", "rate": "crf",
-                "crf": 20, "fps": 30, "height": 720}, wait=900))
+                "crf": 20, "fps": 30, "height": int(os.environ.get("VFX_HEIGHT", "720"))}, wait=900))
             deadline = time.time() + 900
             while time.time() < deadline:
                 status = payload(bridge.call("export_status", {}, wait=30))

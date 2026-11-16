@@ -108,6 +108,8 @@ class Sim:
     glow: tuple | None = None     # (colour, radius in output px, opacity): a soft halo round the water
     body_paint: dict | None = None  # a fill layer (scene.gradient) for the body instead of the flat colour
     foam_palette: tuple | None = None  # (fill, rim) of the second layer instead of white foam
+    ss: int = 0                   # trace outlines supersampled this many times (smooth, sub-pixel edges); 0 = off
+    shine_polys: dict = field(default_factory=dict)  # frame -> [(points, holes)]: the shine drawn as vectors
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -1335,6 +1337,37 @@ def preview_image(frames, w, h, scale=2):
     return tiles
 
 
+def outlines_ss(mask, ss, min_area, eps_px=0.7, sigma=1.2):
+    """Outlines of a mask traced on a canvas ss times finer: the mask is softened a little and cut at half, so the
+    edge runs between the pixels (no stair steps, no crumbs), then mapped back to mask pixels."""
+    if not mask.any():
+        return []
+    h, w = mask.shape
+    soft = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), sigma)
+    big = cv2.resize(soft, (w * ss, h * ss), interpolation=cv2.INTER_CUBIC) > 0.5
+    m = big.astype(np.uint8)
+    cs, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    if hier is None:
+        return []
+    out = []
+    for j, c in enumerate(cs):
+        if hier[0][j][3] >= 0 or cv2.contourArea(c) < min_area * ss * ss:
+            continue
+        pts = [(float(x) / ss, float(y) / ss) for x, y in cv2.approxPolyDP(c, eps_px, True).reshape(-1, 2)]
+        if len(pts) < 3:
+            continue
+        holes = []
+        k = hier[0][j][2]
+        while k >= 0:
+            if cv2.contourArea(cs[k]) > 2 * ss * ss:
+                hp = [(float(x) / ss, float(y) / ss) for x, y in cv2.approxPolyDP(cs[k], eps_px, True).reshape(-1, 2)]
+                if len(hp) >= 3:
+                    holes.append(hp)
+            k = hier[0][k][0]
+        out.append((pts, holes))
+    return out
+
+
 # ----------------------------------------------------------------------------------------------- template
 def build(name: str, seed: int):
     sim, frames = simulate(name, seed)
@@ -1348,11 +1381,20 @@ def build(name: str, seed: int):
         liquid, dark, shine, foam = frames[i]
         # Our own pieces may run off the frame (a pour, a wave): keep them, cut by the edge.
         # A drawn (raster) piece has long outlines: the usual step would cut its round tips into points.
-        body = outlines(liquid, 3, 0.0015 if sim.raster else 0.005, keep_edges=True)
-        b = svg_of(body, box)
-        d = svg_of(outlines(dark, 6, 0.02, False, keep_edges=True), box)
-        s = svg_of(outlines(shine, 3, 0.03, keep_edges=True), box)
-        fo = svg_of(outlines(foam, 3, 0.002 if sim.raster else 0.006, keep_edges=True), box)
+        if sim.ss:
+            b = svg_of(outlines_ss(liquid, sim.ss, 1.5), box)
+            d = svg_of(outlines_ss(dark, sim.ss, 3.0), box)
+            if i in sim.shine_polys:
+                s = svg_of(sim.shine_polys[i], box)
+            else:
+                s = svg_of(outlines_ss(shine, sim.ss, 0.8, sigma=0.9), box)
+            fo = svg_of(outlines_ss(foam, sim.ss, 1.5), box)
+        else:
+            body = outlines(liquid, 3, 0.0015 if sim.raster else 0.005, keep_edges=True)
+            b = svg_of(body, box)
+            d = svg_of(outlines(dark, 6, 0.02, False, keep_edges=True), box)
+            s = svg_of(outlines(shine, 3, 0.03, keep_edges=True), box)
+            fo = svg_of(outlines(foam, 3, 0.002 if sim.raster else 0.006, keep_edges=True), box)
         if (b, d, s, fo) == last:
             continue
         last = (b, d, s, fo)

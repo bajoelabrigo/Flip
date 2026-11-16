@@ -75,8 +75,9 @@ def _boil(m, f, rng_seed=0, amp=2.2, scale=18.0):
     gh, gw = H_ // int(scale) + 2, W_ // int(scale) + 2
     fx = cv2.resize(rs.uniform(-amp, amp, (gh, gw)).astype(np.float32), (W_, H_), interpolation=cv2.INTER_CUBIC)
     fy = cv2.resize(rs.uniform(-amp, amp, (gh, gw)).astype(np.float32), (W_, H_), interpolation=cv2.INTER_CUBIC)
-    out = cv2.remap(m.astype(np.uint8), _XS + fx, _YS + fy, cv2.INTER_NEAREST)
-    return out.astype(bool)
+    # Linear, cut at half: the edge moves smoothly between pixels (nearest would leave single-pixel steps).
+    out = cv2.remap(m.astype(np.float32), _XS + fx, _YS + fy, cv2.INTER_LINEAR)
+    return out > 0.5
 
 
 def _speckle(balls, every=1, dk=0.45, sh=0.22):

@@ -1,8 +1,11 @@
 """Reference video 4498638 (a pack of flat liquid elements): our hand-made versions, as close as we can, studied
 frame by frame (docs/videos-base.md). Everything drawn by our own code — no pixels taken from the video.
 
-Look of this pack: flat saturated sky blue, no outline and no glow, a few darker blue patches inside and thin white
-streaks running just inside the edges; very fast (each element about half a second), drawn at 12 drawings a second.
+Look of this pack (measured on full-size frames): cel shading. A light sky-blue body (#64c2f8) with a thin darker
+edge; inside it a mid-blue core (#4a9acc) shifted down and right, so a wide light band shows on the top-left side and
+a narrow one on the bottom-right; sharp tapered white highlights just inside the edges that face the light (top left:
+the outer edge's upper side, the lower-right side of each hole), a few white dots. Very fast (about half a second per
+element), drawn at 12 drawings a second.
 """
 
 from __future__ import annotations
@@ -16,14 +19,16 @@ from vfx_liquid_gen import Sim, _ease
 from vfx_water import register
 from ref_36189143 import H_, W_, _boil, _meta, _soft, _streaks
 
-PACK = ("#23b1f7", "#1a8ad2", "#ffffff", "#23b1f7")     # body, dark, shine, rim (no visible rim)
-WHITE = ("#f4fbff", "#8ccff5", "#ffffff", "#bfe6fb")    # the white elements (arcs, curls)
+PACK = ("#64c2f8", "#4a9acc", "#ffffff", "#2f86c4")     # body, core, highlight, edge
+WHITE = ("#f6fbff", "#a9d9f6", "#ffffff", "#7fbfe8")    # the white elements (arcs, curls)
+LIGHT = (-0.62, -0.78)                                  # where the light comes from (top left)
 
 
 def _sim(frames, palette=PACK):
     s = Sim(W_, H_, frames, gravity=0.0)
     s.palette = palette
-    s.rim_w = 0.6
+    s.rim_w = 1.0
+    s.ss = 4
     return s
 
 
@@ -36,24 +41,129 @@ def _noise(f, scale=26.0, seed=0):
     return cv2.resize(g, (W_, H_), interpolation=cv2.INTER_CUBIC)
 
 
-def _flat_shade(seed):
-    """This pack's shading: white streaks running just inside the edge, in pieces; a few darker patches inside."""
+def _dist(m):
+    return cv2.distanceTransform(cv2.copyMakeBorder(m.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, 0),
+                                 cv2.DIST_L2, 5)[1:-1, 1:-1]
+
+
+def _shift(m, dx, dy):
+    M = np.float32([[1, 0, dx], [0, 1, dy]])
+    return cv2.warpAffine(m.astype(np.float32), M, (W_, H_), flags=cv2.INTER_LINEAR) > 0.5
+
+
+def _highlights(liquid, rng, band=3.0, wmax=1.9, dots=True):
+    """Sharp white strokes just inside the edges that face the light, as vector shapes: each a thin crescent that
+    tapers to points at both ends, in dashes along the edge; a white dot now and then beside one."""
+    m = liquid.astype(np.uint8)
+    cs, _ = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    dist = _dist(liquid)
+    polys = []
+    for c in cs:
+        pts = c.reshape(-1, 2).astype(np.float32)
+        n = len(pts)
+        if n < 16:
+            continue
+        # smooth the pixel contour, then its outward normals
+        k = 5
+        pad = np.concatenate([pts[-k:], pts, pts[:k]])
+        ker = np.ones(2 * k + 1, np.float32) / (2 * k + 1)
+        sm = np.stack([np.convolve(pad[:, 0], ker, "valid"), np.convolve(pad[:, 1], ker, "valid")], 1)
+        tan = np.roll(sm, -2, 0) - np.roll(sm, 2, 0)
+        tl = np.maximum(1e-6, np.hypot(tan[:, 0], tan[:, 1]))
+        nx, ny = tan[:, 1] / tl, -tan[:, 0] / tl
+        # which side is outside: step out along the normal and look
+        px = np.clip((sm[:, 0] + 2 * nx).astype(int), 0, W_ - 1)
+        py = np.clip((sm[:, 1] + 2 * ny).astype(int), 0, H_ - 1)
+        flip = m[py, px] > 0
+        nx[flip], ny[flip] = -nx[flip], -ny[flip]
+        facing = nx * LIGHT[0] + ny * LIGHT[1]
+        i = int(rng.integers(0, 6))
+        while i < n:
+            if facing[i] < 0.3:
+                i += 1
+                continue
+            L = int(rng.integers(10, 34))
+            j = i
+            while j < min(n, i + L) and facing[j] >= 0.15:
+                j += 1
+            if j - i >= 6:
+                seg = range(i, j)
+                left, right = [], []
+                for q, t in enumerate(seg):
+                    v = q / max(1, j - i - 1)
+                    ix, iy = sm[t, 0] - band * nx[t], sm[t, 1] - band * ny[t]
+                    if dist[int(np.clip(iy, 0, H_ - 1)), int(np.clip(ix, 0, W_ - 1))] < band * 0.8:
+                        continue
+                    w = wmax * min(1.0, facing[t] + 0.3) * math.sin(math.pi * v) ** 0.8
+                    left.append((ix + w * nx[t], iy + w * ny[t]))
+                    right.append((ix - w * nx[t], iy - w * ny[t]))
+                if len(left) >= 4:
+                    polys.append((left + right[::-1], []))
+                    if dots and rng.random() < 0.25:
+                        t = j + 3 if j + 3 < n else i
+                        dx, dy = sm[t % n, 0] - (band + 0.4) * nx[t % n], sm[t % n, 1] - (band + 0.4) * ny[t % n]
+                        r = rng.uniform(0.7, 1.1)
+                        polys.append(([(dx + r * math.cos(a), dy + r * math.sin(a)) for a in np.linspace(0, 6.28, 9)[:-1]], []))
+            i = j + int(rng.integers(4, 16))
+    return polys
+
+
+def _ribbon(pts, widths, m=None):
+    """A strip of exactly the given half-widths along a centre line (sub-pixel), rounded at both ends: an arm or a
+    streak whose width does not swell where it overlaps itself, as piled-up metaballs do."""
+    if m is None:
+        m = np.zeros((H_, W_), np.uint8)
+    P = np.array(pts, np.float32)
+    if len(P) < 2:
+        return m.astype(bool)
+    T = np.gradient(P, axis=0)
+    T /= np.maximum(1e-6, np.hypot(T[:, 0], T[:, 1]))[:, None]
+    N = np.stack([-T[:, 1], T[:, 0]], 1)
+    Wd = np.array(widths, np.float32)[:, None]
+    poly = np.concatenate([P + N * Wd, (P - N * Wd)[::-1]])
+    cv2.fillPoly(m, [np.round(poly * 8).astype(np.int32)], 1, lineType=cv2.LINE_8, shift=3)
+    for (x, y), w in ((P[0], Wd[0, 0]), (P[-1], Wd[-1, 0])):
+        if w > 0.6:
+            cv2.circle(m, (int(round(x * 8)), int(round(y * 8))), int(round(w * 8)), 1, -1, shift=3)
+    return m
+
+
+def _shadow_strokes(liquid, f, seed, inset=(1.6, 4.6)):
+    """Dark strokes just inside the edges that face away from the light (the cloud's style): long pieces, not crumbs."""
+    dist = _dist(liquid)
+    gx = cv2.Sobel(dist, cv2.CV_32F, 1, 0, ksize=5)
+    gy = cv2.Sobel(dist, cv2.CV_32F, 0, 1, ksize=5)
+    gl = np.maximum(1e-3, np.hypot(gx, gy))
+    toward = (gx * LIGHT[0] + gy * LIGHT[1]) / gl          # inward normal pointing at the light = a shadow edge
+    band = liquid & (dist > inset[0]) & (dist < inset[1]) & (toward > 0.35)
+    return band & (_noise(f, 70.0, seed + 9) > -0.35)
+
+
+def _cel_shade(sim, seed, band=4.2, off=2.6, style="core"):
+    """The core: the body pulled in by `band` and shifted down-right by `off` (a wide light rim on the lit side, a
+    narrow one on the other); pieces too thin for it stay light. Highlights go to the vector shine layer."""
     def shade(f, liquid, dark, shine):
-        m = liquid.astype(np.uint8)
-        if not m.any():
-            return np.zeros_like(liquid), np.zeros_like(liquid)
-        dist = cv2.distanceTransform(cv2.copyMakeBorder(m, 1, 1, 1, 1, cv2.BORDER_CONSTANT, 0), cv2.DIST_L2, 3)[1:-1, 1:-1]
-        n = _noise(f, 22.0, seed)
-        streak = liquid & (dist > 2.0) & (dist < 3.6) & (n > 0.15)
-        patch = liquid & (dist > 7) & (_noise(f, 40.0, seed + 5) > 0.45)
-        return patch, streak & ~patch
+        z = np.zeros_like(liquid)
+        if not liquid.any():
+            return z, z
+        if style == "strokes":
+            core = _shadow_strokes(liquid, f, seed)
+        else:
+            inner = _dist(liquid) > band
+            core = liquid & _shift(inner, off, off * 1.1) & (_dist(liquid) > 1.0)
+        rng = np.random.default_rng(seed * 7919 + f // 2)
+        sim.shine_polys[f] = _highlights(liquid, rng)
+        return core, z
     return shade
 
 
-def _finish(s, seed, frame):
+def _finish(s, seed, frame, style="core"):
     s.raster = frame
-    s.shade = _flat_shade(seed)
+    s.shade = _cel_shade(s, seed, style=style)
     return s
+
+
+SAT = ("#28b4f8", "#2384c4", "#ffffff", "#1d7ec2")      # the saturated blue of the cloud
 
 
 def _title(t, W, H, text, ops, colour="#ffffff", below=False, size=150):
@@ -69,100 +179,242 @@ def _title(t, W, H, text, ops, colour="#ffffff", below=False, size=150):
 
 # ------------------------------------------------------------------------------------------- M1: pinwheel
 def m01_remolino(rng):
-    """A thin streak lashes in diagonally, twists into a pinwheel of four S-curved arms that spins and swells, then
-    bursts into bits flying out, leaving a few streaks that fade."""
-    s = _sim(20)
-    cx, cy = 300, 185
-    bits = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.5, 1.0), rng.uniform(0.6, 1.4)) for _ in range(40)]
+    """A thin S-shaped streak lashes in on the diagonal, crumples into folds, blooms into two hooked arms that turn
+    half a turn about the middle as they grow, bursts into pieces, and the pieces are pulled back onto the diagonal as
+    a thin line that thins to dashes and is gone (studied at full size, hd-m1.png)."""
+    s = _sim(23)
+    C = np.array([330.0, 185.0])
+    d = np.array([0.686, -0.728])                 # the diagonal, lower left to upper right
+    pn = np.array([0.728, 0.686])                 # across it
+    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(45, 135), rng.uniform(0.6, 1.4)) for _ in range(26)]
+    dots = [(rng.uniform(-1, 1), rng.uniform(-30, 30), rng.uniform(0.6, 1.3)) for _ in range(22)]
+
+    def streak(v0, v1, L, bend, w, n=40, wob=0.0, ph=0.0):
+        out = []
+        for q in range(n):
+            u = q / (n - 1)
+            v = v0 + (v1 - v0) * u
+            p = C + d * (v - 0.5) * L + pn * (bend * math.sin(2 * math.pi * v) + wob * math.sin(v * 25 + ph))
+            out.append((p[0], p[1], w * math.sin(math.pi * u) ** 0.7 + 0.6))
+        return out
+
+    def hook(theta, dist, r, thick, span=4.3):
+        cx, cy = C[0] + dist * math.cos(theta), C[1] + dist * math.sin(theta)
+        out = []
+        for q in range(34):
+            u = q / 33
+            a = theta + math.pi - span / 2 + span * u + math.pi        # the back of the C faces away from the middle
+            out.append((cx + r * math.cos(a), cy + r * math.sin(a), thick * math.sin(math.pi * u) ** 0.6 + 1))
+        return out
 
     def frame(f):
         sec = f / 30.0
-        g = _ease(sec / 0.25)
-        brk = _ease((sec - 0.32) / 0.2)
         balls = []
-        if sec < 0.1:
-            for q in range(30):
-                v = q / 29
-                balls.append((cx - 140 + 260 * v, cy + 110 - 220 * v + 30 * math.sin(v * 6), 5 * math.sin(math.pi * v) + 1))
-        elif brk < 1:
-            for arm in range(4):
-                a0 = arm * math.pi / 2 + 2.5 * sec
-                for q in range(26):
-                    v = q / 25
-                    r = 34 + 100 * v * g
-                    a = a0 + 1.5 * v
-                    w = (10 * math.sin(math.pi * (0.2 + 0.8 * v)) + 3) * g * (1 - brk)
-                    balls.append((cx + r * math.cos(a), cy + r * math.sin(a) * 0.85, w))
-        if brk > 0:
-            for (a, sp, sz) in bits:
-                r = 60 + 170 * sp * brk
-                balls.append((cx + r * math.cos(a), cy + r * math.sin(a) * 0.85, 5 * sz * (1 - brk) + 0.8,
-                              1.8, 0.7, a))
-        m = _meta(balls)
-        return _boil(m, f, 101), np.zeros((H_, W_), bool)
+        if sec < 0.08:
+            g = 0.6 + 0.4 * _ease(sec / 0.04)
+            balls += streak(0.5 - 0.5 * g, 0.5 + 0.5 * g, 300, 22, 7, n=int(10 + 30 * g))
+        elif sec < 0.15:
+            # crumpled: two bunches of wavy folds on the diagonal
+            folds = np.zeros((H_, W_), np.uint8)
+            for c0 in (C + np.array([45, -78]), C + np.array([-22, 62])):
+                for k in range(5):
+                    pts = [(c0[0] - 60 + 120 * u + 10 * k, c0[1] - 36 + 17 * k + 9 * math.sin(u * 11 + k * 1.7))
+                           for u in np.linspace(0, 1, 30)]
+                    _ribbon(pts, [5.0 * math.sin(math.pi * u) ** 0.6 + 0.5 for u in np.linspace(0, 1, 30)], folds)
+            m = folds.astype(bool)
+            balls = None
+        elif sec < 0.36:
+            # the bloom: two big curved arms opposite each other (an S) and two short uneven lobes, turning together
+            k = (sec - 0.15) / 0.21
+            sc = 0.85 + 0.5 * _ease(k)
+            rot = 0.8 * _ease(k)
+            arms = np.zeros((H_, W_), np.uint8)
+            for (a0, length, bend, fat, slit) in ((-2.3, 118, 1.1, 27, True), (-2.3 + math.pi, 118, 1.1, 27, True),
+                                                  (-0.55, 66, 0.35, 21, True), (2.75, 74, 0.45, 19, True)):
+                pts, ws = [], []
+                for q in range(36):
+                    v = q / 35
+                    a = a0 + rot + bend * v ** 1.6
+                    r = (16 + length * v) * sc
+                    pts.append((C[0] + r * math.cos(a), C[1] + 0.92 * r * math.sin(a)))
+                    ws.append((5 + fat * v ** 0.7 * (1 - 0.6 * max(0.0, v - 0.88) / 0.12)) * sc)
+                _ribbon(pts, ws, arms)
+                if slit:
+                    cut = np.zeros((H_, W_), np.uint8)
+                    _ribbon(pts[12:30], [1.5 * sc] * 18, cut)
+                    arms &= 1 - cut
+            # the vortex in the middle: two broken rings
+            for rr, n0 in ((11, 0), (21, 3)):
+                for q in range(24):
+                    if (q + n0) % 8 < 2:
+                        continue
+                    a = 2 * math.pi * q / 24 - 4 * sec
+                    balls.append((C[0] + rr * sc * math.cos(a), C[1] + rr * sc * math.sin(a), 2.2 * sc))
+            for (a, r, sz) in frags:
+                rr = r * sc
+                if sz > 0.95:
+                    balls.append((C[0] + rr * math.cos(a + rot + 0.4), C[1] + 0.85 * rr * math.sin(a + rot + 0.4),
+                                  3.2 * sz, 1.6, 0.8, a + rot + 1.4))
+            m = _meta(balls) | arms.astype(bool)
+            balls = None
+        elif sec < 0.46:
+            # the burst: the arms come apart into chunks thrown out a little, specks in the middle
+            k = (sec - 0.36) / 0.1
+            for (a, r, sz) in frags:
+                rr = r * 1.05 + 25 * k
+                balls.append((C[0] + rr * math.cos(a + 0.8), C[1] + 0.85 * rr * math.sin(a + 0.8),
+                              (11 * sz if sz > 0.9 else 4.0 * sz) * (1 - 0.4 * k), 2.0, 0.7, a + 2.2))
+        if sec >= 0.42:
+            k = (sec - 0.42) / 0.3
+            if k < 1:
+                w = 6 * (1 - k) ** 1.3
+                line = streak(0.0, 1.0, 330, 10 * (1 - k), w, n=60, wob=4 * (1 - k), ph=sec * 9)
+                if k > 0.55:
+                    line = [b for j, b in enumerate(line) if (j // 4) % 2 == 0]
+                if balls is None:
+                    balls = []
+                balls += line
+                for (v, off, sz) in dots:
+                    p = C + d * v * 150 + pn * off
+                    balls.append((p[0], p[1], 2.4 * sz * (1 - k) + 0.3))
+        if balls is None:
+            pass
+        elif balls:
+            m = _meta(balls)
+        else:
+            m = np.zeros((H_, W_), bool)
+        return _boil(m, f, 101, amp=1.4), np.zeros((H_, W_), bool)
     return _finish(s, 1, frame)
 
 
 # ------------------------------------------------------------------------------------------- M2: holey cloud
 def m02_nube(rng):
-    """A drop pops into a puffy cloud of water with holes in it; the holes open up until it is only a lumpy outline,
-    which breaks into thin pieces and is gone."""
-    s = _sim(14)
-    cx, cy = 335, 185
-    lobes = [(2 * math.pi * k / 9 + rng.uniform(-0.2, 0.2), rng.uniform(0.75, 1.15)) for k in range(9)]
-    holes = [(rng.uniform(-50, 50), rng.uniform(-40, 40), rng.uniform(0.6, 1.2)) for _ in range(5)]
+    """A drop pops into a puffy cloud of water that swells; holes open in it and grow until only a thick lumpy rim is
+    left; the rim splits into pieces that drift outward, thin to dashes and specks, and are gone (hd-m2.png)."""
+    s = _sim(17, SAT)
+    cx, cy = 330, 186
+    harm = [(k, rng.uniform(0.035, 0.07) * (5 / k) ** 0.6, rng.uniform(0, 6.28)) for k in (2, 3, 4, 5, 6, 7)]
+    holes = [(-0.32, -0.05, 1.0), (0.22, -0.28, 1.1), (0.05, 0.3, 0.9)]
+    cuts = [(2 * math.pi * k / 14 + rng.uniform(-0.12, 0.12), rng.uniform(0.75, 1.5), rng.uniform(0.6, 1.35),
+             rng.uniform(-0.06, 0.06)) for k in range(14)]
+
+    def blob(R, f, scale=1.0, ph=0.0):
+        """A lumpy round outline: the radius wobbles with a few bumps of different sizes (no metaballs: they melt
+        into a plain disc)."""
+        pts = []
+        for th in np.linspace(0, 2 * math.pi, 120, endpoint=False):
+            rr = 1.0 + sum(amp * math.sin(k * th + p0 + ph + 0.15 * (f // 2)) for (k, amp, p0) in harm)
+            pts.append((cx + R * scale * rr * math.cos(th), cy + 0.86 * R * scale * rr * math.sin(th)))
+        m = np.zeros((H_, W_), np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(pts) * 8).astype(np.int32)], 1, shift=3)
+        return m.astype(bool)
 
     def frame(f):
         sec = f / 30.0
-        g = _ease(sec / 0.1)
-        op = _ease((sec - 0.08) / 0.25)
-        balls = [(cx + 75 * g * r * math.cos(a), cy + 65 * g * r * math.sin(a), 42 * g * (1 - 0.1 * op))
-                 for (a, r) in lobes]
-        balls.append((cx, cy, 55 * g))
-        m = _meta(balls)
-        hole = np.zeros((H_, W_), np.uint8)
-        for (dx, dy, sz) in holes:
-            cv2.ellipse(hole, (int(cx + dx * g), int(cy + dy * g)), (int(18 * sz * (0.3 + 2.6 * op)), int(13 * sz * (0.3 + 2.4 * op))),
-                        20, 0, 360, 1, -1)
-        m &= ~hole.astype(bool)
-        if op > 0.6:
-            m &= _noise(f, 18.0, 7) > -0.2 + 0.9 * (op - 0.6)
-        if sec > 0.43:
+        if sec < 0.06:
+            return np.zeros((H_, W_), bool), np.zeros((H_, W_), bool)
+        g = _ease((sec - 0.06) / 0.14)
+        R = 32 + 96 * g + 22 * _ease((sec - 0.2) / 0.28)
+        m = blob(R, f)
+        op = _ease((sec - 0.1) / 0.18)                       # the holes open
+        if op > 0:
+            hole = np.zeros((H_, W_), np.uint8)
+            for (dx, dy, sz) in holes:
+                rx = R * sz * (0.14 + 0.42 * op)
+                cv2.ellipse(hole, (int(cx + dx * R), int(cy + dy * R)), (int(rx), int(0.75 * rx)), 15, 0, 360, 1, -1)
+            hole = cv2.dilate(hole, np.ones((3, 3), np.uint8)) if op > 0.7 else hole
+            if op > 0.85:                                     # by now the holes have run together: a rim is left
+                hole |= blob(R, f, 0.78, ph=0.7).astype(np.uint8)
+            m &= ~hole.astype(bool)
+        brk = _ease((sec - 0.28) / 0.26)
+        if brk > 0:
+            # the rim comes apart into pieces: tapered strips along the middle of the rim, shrinking as they go
+            m = np.zeros((H_, W_), np.uint8)
+            for (c, ln, wd, dr) in cuts:
+                span = (2 * math.pi / 14) * ln * (0.95 - 0.65 * brk)
+                n = 14
+                pts, ws = [], []
+                for u in np.linspace(0, 1, n):
+                    th = c + span * u
+                    rr = 1.0 + sum(amp * math.sin(k * th + p0 + 0.15 * (f // 2)) for (k, amp, p0) in harm)
+                    rad = R * (0.9 + dr) * rr * (1 + 0.1 * brk)
+                    pts.append((cx + rad * math.cos(th), cy + 0.86 * rad * math.sin(th)))
+                    ws.append(R * 0.07 * wd * (1 - 0.7 * brk) * math.sin(math.pi * u) ** 0.45 + 0.3)
+                _ribbon(pts, ws, m)
+            m = m.astype(bool)
+        if sec > 0.55:
             m[:] = False
-        return _boil(m, f, 102), np.zeros((H_, W_), bool)
-    return _finish(s, 2, frame)
+        return _boil(m, f, 102, amp=1.6), np.zeros((H_, W_), bool)
+    return _finish(s, 2, frame, style="strokes")
 
 
 # ------------------------------------------------------------------------------------------- M3: bowl slosh
 def m03_taza(rng):
-    """A squiggle of water drops from the top left, lands as a column, spreads into a bowl shape along the bottom and
-    sloshes up the right side, where it breaks into drops that fly up and fade."""
-    s = _sim(23)
-    drops = [(rng.uniform(-30, 30), rng.uniform(0.6, 1.3)) for _ in range(18)]
+    """Water drops in at the top left as a zigzag of folds, falls down the left side in strands, hits the floor and
+    runs right along it in nested bands, climbs the right wall and throws curls off the top, which break into drops
+    that fall and are gone (hd-m3.png)."""
+    s = _sim(25)
+    # the U it runs along: down the left wall, along the floor, up the right wall (arc length in sim px)
+    path = [(200, 50 + 250 * v) for v in np.linspace(0, 1, 50)] +            [(200 + 240 * v, 300 + 6 * math.sin(math.pi * v)) for v in np.linspace(0, 1, 48)][1:] +            [(440, 300 - 220 * v) for v in np.linspace(0, 1, 44)][1:]
+    P = np.array(path, np.float32)
+    seg = np.hypot(*np.diff(P, axis=0).T)
+    S = np.concatenate([[0], np.cumsum(seg)])
+    drops = [(rng.uniform(380, 450), rng.uniform(40, 90), rng.uniform(0.6, 1.3), rng.uniform(-1, 1)) for _ in range(16)]
+    curls = [(rng.uniform(370, 450), rng.uniform(35, 75), rng.uniform(0, 6.28), rng.uniform(0.7, 1.2)) for _ in range(6)]
+
+    def along(s0, s1, off, wob, ph):
+        """The path from arc length s0 to s1, pushed `off` px into the U, with a wobble."""
+        idx = np.where((S >= s0) & (S <= s1))[0]
+        if len(idx) < 3:
+            return []
+        Q = P[idx]
+        T = np.gradient(Q, axis=0)
+        T /= np.maximum(1e-6, np.hypot(T[:, 0], T[:, 1]))[:, None]
+        N = np.stack([T[:, 1], -T[:, 0]], 1)        # pointing into the U (left wall: right, floor: up)
+        k = np.arange(len(Q))
+        return [tuple(q + n * (off + wob * math.sin(j * 0.45 + ph))) for j, (q, n) in zip(k, zip(Q, N))]
 
     def frame(f):
         sec = f / 30.0
-        balls = []
-        if sec < 0.17:
-            k = sec / 0.17
-            for q in range(14):
-                v = q / 13
-                balls.append((292 - 70 * k + 12 * math.sin(v * 8), 50 + (40 + 160 * k) * v, 6 + 4 * k))
-        elif sec < 0.52:
-            k = (sec - 0.17) / 0.35
-            # The bowl: a U along the bottom, its left wall sinking, its right wall sloshing up.
-            for q in range(60):
-                v = q / 59
-                x = 180 + 270 * v
-                side = (2 * v - 1)
-                h = (130 * (1 - k) if side < 0 else 70 + 170 * k) * abs(side) ** 3
-                balls.append((x, 305 - h, (11 + 4 * math.sin(v * 9 + k * 6)) * (1 - 0.3 * k)))
-        if sec > 0.38:
-            k = (sec - 0.38) / 0.38
-            for (dx, sz) in drops:
-                balls.append((440 + dx - 60 * k * sz, 280 - 210 * k * sz + 80 * k * k, 4 * sz * (1 - k)))
-        m = _meta(balls)
-        return _boil(m, f, 103), np.zeros((H_, W_), bool)
+        m = np.zeros((H_, W_), np.uint8)
+        if 0.1 <= sec < 0.25:
+            k = (sec - 0.1) / 0.15
+            nk = 1 + int(3 * min(1.0, k * 1.6))
+            for j in range(nk):
+                y0 = 45 + 22 * j + 10 * k
+                pts = [(200 + 8 * j + 85 * (1 - abs(((u * 2.4) % 2) - 1)) * (0.6 + 0.4 * k),
+                        y0 + 75 * u * (0.3 + 0.7 * k)) for u in np.linspace(0, 1, 36)]
+                _ribbon(pts, [6.0 * math.sin(math.pi * u) ** 0.4 + 1.0 for u in np.linspace(0, 1, 36)], m)
+        if 0.25 <= sec < 0.6:
+            k = sec - 0.25
+            head = min(S[-1], 250 + 1700 * k)
+            tail = max(0.0, -60 + 1500 * max(0.0, k - 0.05))
+            for j, (off, w) in enumerate(((7, 8.0), (23, 7.0), (39, 6.0), (55, 4.5))):
+                h_j = head - 40 * j
+                t_j = tail + 30 * j
+                if h_j - t_j < 20:
+                    continue
+                pts = along(t_j, h_j, off, 2.5, sec * 5 + j * 1.3)
+                if len(pts) > 2:
+                    n = len(pts)
+                    _ribbon(pts, [w * math.sin(math.pi * (q / (n - 1))) ** 0.35 + 0.6 for q in range(n)], m)
+            if sec > 0.47:
+                # the wall of water tears: cut it into pieces
+                tear = _noise(f, 22.0, 33) > -0.8 + 2.6 * (sec - 0.47)
+                m &= tear.astype(np.uint8)
+        if sec >= 0.45:
+            k = (sec - 0.45) / 0.35
+            if k < 1:
+                for (x, y, a, sz) in curls:
+                    pts = [(x + 14 * sz * math.cos(a + 3.5 * u), y - 30 * k + 10 * sz * math.sin(a + 3.5 * u))
+                           for u in np.linspace(0, 1, 16)]
+                    _ribbon(pts, [3.2 * sz * (1 - k) * math.sin(math.pi * u) ** 0.5 + 0.4 for u in np.linspace(0, 1, 16)], m)
+                balls = [(x + 20 * dx * k, y - 40 * k + 230 * k * k * sz, 3.0 * sz * (1 - k) + 0.5, 1.0, 1.8, math.pi / 2)
+                         for (x, y, sz, dx) in drops]
+                m |= _meta(balls).astype(np.uint8)
+        if sec > 0.8:
+            m[:] = 0
+        return _boil(m.astype(bool), f, 103, amp=1.2), np.zeros((H_, W_), bool)
     return _finish(s, 3, frame)
 
 
