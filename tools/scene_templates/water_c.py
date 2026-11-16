@@ -14,7 +14,7 @@ from water_a import _glass
 S = 2   # rain is drawn at twice the resolution: thin streaks stay clean
 
 
-def _rain(rng, W, H, layers, N=30, ground=True, band=None, gust=0.0, crowns=False):
+def _rain(rng, W, H, layers, N=30, ground=True, band=None, gust=0.0, crowns=False, gy_fn=None):
     """Rain as streaks (study, part 1 § 1–2): layers = [(count, cycle frames, length, width, lean°, (ground band))],
     far = many short thin slow ones, near = few long thick fast ones; each lands on its ground line and splashes for
     3 drawings (spot + low droplets, ring, wider ring). gust: how much the lean swings over the loop (a storm).
@@ -27,7 +27,11 @@ def _rain(rng, W, H, layers, N=30, ground=True, band=None, gust=0.0, crowns=Fals
     streaks = []
     for (n, T, L, wdt, lean, gb) in layers:
         for _ in range(n):
-            streaks.append(dict(x0=rng.uniform(-60, W_ + 60), gy=rng.uniform(*gb) * H_, T=T, ph=rng.uniform(0, 1),
+            x0 = rng.uniform(-60, W_ + 60)
+            gy = rng.uniform(*gb) * H_
+            if gy_fn is not None and gy_fn(x0 / S) is not None:
+                gy = gy_fn(x0 / S) * S                 # it lands on something (the top of a title)
+            streaks.append(dict(x0=x0, gy=gy, T=T, ph=rng.uniform(0, 1),
                                 L=2.2 * S * L * rng.uniform(0.75, 1.3), w=S * 0.75 * max(1.1, wdt), lean=lean,
                                 sc=S * (0.6 + 0.4 * wdt / 2.2)))
 

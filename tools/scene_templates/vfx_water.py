@@ -228,7 +228,35 @@ def load_sections():
                 raise
 
 
+SAMPLES = "E:/FlipStudio/tienda/plantillas/muestras"
+
+
+def _write_doc_with_samples(template, work, name):
+    """Like vfx_demo.write_doc, but a photo slot (the logo) shows its sample picture in the render."""
+    import json
+    from pathlib import Path
+
+    from PIL import Image
+
+    def path_of(sample):
+        for ext in (".png", ".jpg"):
+            p = Path(SAMPLES) / f"{sample}{ext}"
+            if p.exists():
+                return p
+        raise FileNotFoundError(sample)
+
+    def size_of(sample):
+        with Image.open(path_of(sample)) as im:
+            return im.size
+    doc = template.document(render=True, photo_size=size_of, sample_path=path_of, media_root=None)
+    path = Path(work) / f"{name}.json"
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return path
+
+
 def main() -> int:
+    import vfx_demo
+    vfx_demo.write_doc = _write_doc_with_samples
     load_sections()
     return g.main()
 
