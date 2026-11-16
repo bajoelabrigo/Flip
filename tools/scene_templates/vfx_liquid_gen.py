@@ -101,6 +101,8 @@ class Sim:
     palette: tuple | None = None  # (body, dark, shine, rim) for another water than the turquoise
     skip: int = 0                 # frames simulated before the recording starts (a loop that opens already full)
     raster: object = None         # f -> (liquid, foam) masks drawn directly (a shape that stays: cascade, wave)
+    shade: object = None          # (f, liquid, dark, shine) -> (dark, shine): shading of its own (a flat surface)
+    k: float = 0.0                # output pixels per sim pixel (0 = K); a finer sim canvas for thin things (rain)
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -827,6 +829,405 @@ def ola(rng: np.random.Generator):
     return s
 
 
+# ------------------------------------------------------------------- water batch 1 (docs/estudio-agua/README.md)
+def _disc_chain(mask, pts, value=1):
+    """Discs along [(x, y, r), ...], joined: a round-ended tapering stroke."""
+    for (x, y, r) in pts:
+        if r >= 0.8:
+            cv2.circle(mask, (int(round(x)), int(round(y))), int(round(r)), value, -1)
+    for (x0, y0, r0), (x1, y1, r1) in zip(pts, pts[1:]):
+        n = int(max(1, math.hypot(x1 - x0, y1 - y0) / 1.5))
+        for k in range(1, n):
+            u = k / n
+            r = r0 + (r1 - r0) * u
+            if r >= 0.8:
+                cv2.circle(mask, (int(round(x0 + (x1 - x0) * u)), int(round(y0 + (y1 - y0) * u))), int(round(r)),
+                           value, -1)
+
+
+def gota_agua(rng: np.random.Generator):
+    """A drop falls into still water, in stylized slow motion with the real order and proportions (study, part 1 § 4):
+    it falls → the surface opens a crater → a crown rises around it, its rim pulled into fingers of uneven length →
+    droplets let go of the finger tips and fly out in arcs → the crown sinks back, tearing → the crater closes from
+    below and shoots a thin jet up the middle → the jet's top pinches off a drop → the jet sinks → the drop falls back
+    with a small splash → rings run out as ellipses (the fine ones ahead) and fade. Seen from a little above the
+    surface: a slab of water tapering at both ends."""
+    W_, H_ = 420, 330
+    surf = 220.0                                        # the water's surface
+    s = Sim(W_, H_, 84, gravity=0.42, rng=rng)
+    xs = np.arange(W_, dtype=np.float32)
+    cx = 210.0
+    R0 = 11.0                                           # the drop's radius
+    HIT = 16                                            # frame it touches the surface
+    drop = s.add(cx, surf - 16 - 8.4 * HIT - 0.21 * HIT * HIT, 0, 8.4, R0, drag=0.0)
+    nf = int(rng.integers(9, 12))
+    fingers = sorted(((rng.uniform(-1, 1), rng.uniform(0.55, 1.0), rng.uniform(0, 1)) for _ in range(nf)))
+    state = {"jet_drop": None, "back": None}
+
+    PRX, PRY, PTH = 196, 30, 12                         # the pool: an ellipse seen from a little above, and its side
+    geo = {}                                            # per frame: the crown's opening and the crater, for shading
+
+    def frame(f):
+        t = f - HIT
+        pool = np.zeros((H_, W_), np.uint8)
+        cv2.ellipse(pool, (int(cx), int(surf)), (PRX, PRY), 0, 0, 360, 1, -1)
+        cv2.ellipse(pool, (int(cx), int(surf + PTH)), (PRX, PRY), 0, 0, 180, 1, -1)
+        cv2.rectangle(pool, (int(cx - PRX), int(surf)), (int(cx + PRX), int(surf + PTH)), 1, -1)
+        crown = np.zeros((H_, W_), np.uint8)
+        foam = np.zeros((H_, W_), np.uint8)
+        Rc = 2.6 * R0                                   # the crater: 2–3 drop diameters wide
+        if t >= 0:
+            # The crown: a sheet rising out of the crater's rim and leaning out, seen across (a cup), its rim pulled
+            # into fingers of uneven length; up fast, a short hang, then it sinks back, tearing.
+            rise = _ease(t / 7.0)
+            sink = _ease((t - 9) / 9.0)
+            hgt = 4.2 * R0 * rise * (1 - sink)
+            if hgt > 1.5:
+                top_w = Rc * (1.0 + 0.55 * rise)
+                base_w = Rc * 0.95
+                ytop = surf - hgt
+                ry = 0.2 * top_w
+                poly = [(cx - base_w, surf + 0.2 * Rc * 0.3), (cx - top_w, ytop)]
+                # The rim's front edge, then back along its far edge (higher): a cup seen from above.
+                for a in np.linspace(math.pi, 0, 24):
+                    poly.append((cx + top_w * math.cos(a), ytop - ry * math.sin(a)))
+                poly.append((cx + base_w, surf + 0.2 * Rc * 0.3))
+                cv2.fillPoly(crown, [np.array(poly, np.int32)], 1)
+                geo[f] = {"open": (cx, ytop, 0.86 * top_w, 0.8 * ry)}
+                for (u, ln, ph) in fingers:
+                    a = math.acos(max(-1.0, min(1.0, u)))
+                    fx = cx + top_w * math.cos(a)
+                    fy = ytop - ry * math.sin(a)
+                    L = ln * 1.2 * R0 * _ease((t - 2) / 5.0) * (1 - sink)
+                    if L > 1.5:
+                        out = math.cos(a)
+                        tip = [(fx + out * L * 0.45 * v, fy - L * v,
+                                2.4 * (1 - v) + 1.0 + 1.7 * math.exp(-((1 - v) / 0.15) ** 2))
+                               for v in np.linspace(0, 1, 7)]
+                        _disc_chain(crown, tip)
+                # Sinking, the thin sheet tears: holes open under the rim and widen.
+                if sink > 0.05:
+                    for k, (u, ln, ph) in enumerate(fingers[::2]):
+                        hx = cx + 0.8 * top_w * u
+                        hy = surf - 0.55 * hgt
+                        hr = 6.0 * sink * (0.6 + 0.6 * ph)
+                        if hr > 1:
+                            cv2.ellipse(crown, (int(hx), int(hy)), (int(hr), int(hr * 1.4)), 0, 0, 360, 0, -1)
+                # Foam where the crown leaves the water.
+                cv2.ellipse(foam, (int(cx), int(surf)), (int(base_w * 1.05), int(0.25 * base_w)), 0, 0, 180, 1,
+                            max(1, int(3 * (1 - sink))))
+            # The jet: thinner than the drop, up from the middle once the crater closes, round top, then down.
+            jet_up = _ease((t - 15) / 9.0)
+            jet_down = _ease((t - 30) / 12.0)
+            jh = 5.2 * R0 * jet_up * (1 - jet_down)
+            if jh > 2:
+                pts = [(cx, surf + 2 - jh * v, (0.62 * R0) * (1 - 0.45 * v) * (0.6 + 0.4 * (1 - jet_down)))
+                       for v in np.linspace(0, 1, 12)]
+                _disc_chain(crown, pts)
+            # Rings on the surface (ellipses), born one after another from the hit: each a main ring with a fine one
+            # running just ahead of it; the fine ones fade first.
+            for k, (born, speed) in enumerate(((2, 3.6), (10, 3.0), (20, 2.5))):
+                age = t - born
+                if age < 0:
+                    continue
+                rr = Rc * 0.9 + speed * age * (1 - 0.006 * age)
+                life = 1 - age / 46.0
+                if life <= 0:
+                    continue
+                cv2.ellipse(foam, (int(cx), int(surf)), (int(rr), int(0.153 * rr)), 0, 0, 360, 1,
+                            max(1, int(round(1.4 * life))))
+        if t >= 0 and f not in geo:
+            # No crown up: the crater shows as a hollow while it is open.
+            c = _ease(t / 9.0) * (1 - _ease((t - 14) / 10.0))
+            if c > 0.08:
+                geo[f] = {"crater": (cx, surf, Rc * c, 0.3 * Rc * c)}
+        geo.setdefault(f, {})["crown"] = crown.astype(bool)
+        inside = cv2.erode(pool, np.ones((5, 5), np.uint8))
+        foam = foam & (inside | crown)
+        liquid = cv2.GaussianBlur((pool | crown).astype(np.float32), (0, 0), 1.4) > 0.5
+        return liquid, foam.astype(bool)
+
+    def physics(sim, f):
+        t = f - HIT
+        d = sim.drops[drop]
+        if t == 0:
+            d.r = 0.0                                   # it becomes the crater and the crown
+            sim.ones_from, sim.ones_until = f, f + 6    # the burst drawn on ones
+        if t == 7:
+            # Droplets let go of the finger tips and fly out in arcs.
+            Rc = 2.6 * R0
+            for (u, ln, ph) in fingers:
+                if ln < 0.7:
+                    continue
+                a = math.acos(max(-1.0, min(1.0, u)))
+                fx = cx + Rc * 1.3 * math.cos(a)
+                out = math.cos(a)
+                sim.add(fx, surf - 3.2 * R0 - ln * 1.1 * R0, out * rng.uniform(2.0, 3.4), rng.uniform(-3.5, -2.0),
+                        rng.uniform(2.6, 4.2), born=f, hold=10, fade=0.88, drag=0.01)
+        if t == 27 and state["jet_drop"] is None:
+            # The jet's top pinches off a drop; it goes on up a little, hangs, and falls back.
+            state["jet_drop"] = sim.add(cx, surf + 4 - 5.2 * R0 * _ease(12 / 9.0), 0, -2.6, 0.55 * R0, born=f,
+                                        drag=0.0)
+        j = state["jet_drop"]
+        if j is not None and state["back"] is None and sim.drops[j].vy > 0 and sim.drops[j].y >= surf - 4:
+            state["back"] = f
+            sim.drops[j].r = 0.0
+            for side in (-1, 1):
+                sim.add(cx + side * 4, surf - 3, side * 1.6, -2.4, 2.4, born=f, hold=4, fade=0.85, drag=0.02)
+        # Droplets that fall back sink into the water.
+        for e in sim.drops:
+            if sim.live(e, f) and e is not d and e.vy > 0 and e.y > surf - 2:
+                e.r *= 0.5
+    def shade(f, liquid, dark, shine):
+        # A flat pool is not a drop: its side is dark, its top plain with a long shine along the far rim; the crown's
+        # opening (we look into the cup) and the crater are dark. Drops and the jet keep the usual shading.
+        top = np.zeros((H_, W_), np.uint8)
+        cv2.ellipse(top, (int(cx), int(surf)), (PRX - 3, PRY - 3), 0, 0, 360, 1, -1)
+        g = geo.get(f, {})
+        crown = g.get("crown", np.zeros_like(liquid))
+        pool_area = (top.astype(bool) | (np.arange(H_)[:, None] > surf)) & liquid & ~crown
+        dark = dark & ~pool_area
+        shine = shine & ~pool_area & ~crown
+        d = np.zeros((H_, W_), np.uint8)
+        side = np.zeros((H_, W_), np.uint8)
+        cv2.ellipse(side, (int(cx), int(surf + PTH)), (PRX, PRY), 0, 0, 180, 1, -1)
+        cv2.ellipse(side, (int(cx), int(surf + 2)), (PRX, PRY), 0, 0, 180, 0, -1)
+        d |= side
+        if "open" in g:
+            ox, oy, orx, ory = g["open"]
+            cv2.ellipse(d, (int(ox), int(oy)), (max(1, int(orx)), max(1, int(ory))), 0, 0, 360, 1, -1)
+        if "crater" in g:
+            ox, oy, orx, ory = g["crater"]
+            cv2.ellipse(d, (int(ox), int(oy)), (max(1, int(orx)), max(1, int(ory))), 0, 0, 360, 1, -1)
+        sh = np.zeros((H_, W_), np.uint8)
+        cv2.ellipse(sh, (int(cx), int(surf)), (PRX - 14, PRY - 7), 0, 200, 250, 1, 3)
+        return dark | (d.astype(bool) & liquid), shine | (sh.astype(bool) & liquid & ~d.astype(bool))
+    s.hooks.append(physics)
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+def lanzada(rng: np.random.Generator):
+    """Water thrown from a glass (study, part 1 § 5), side view: the water leaves the glass (off the left edge) over a
+    few frames, the first of it fastest, so it stretches into a tongue that fans out as a sheet; the sheet tears
+    between its strands (holes), the strands neck into beads like a necklace, the beads let go as drops of many sizes
+    that fly on in arcs, fall and fade. Every drop comes from a strand: nothing appears from nowhere."""
+    W_, H_ = 640, 400
+    s = Sim(W_, H_, 66, gravity=0.55, rng=rng)
+    strands = 7
+    angles = np.linspace(math.radians(52), math.radians(14), strands) + rng.uniform(-0.05, 0.05, strands)
+    prev = [None] * strands
+    state = {"row": None}
+
+    def throw(sim, f):
+        if f > 9:
+            return
+        row = []
+        u = f / 9.0                                     # 0: the first water out (the head), 1: the tail
+        for j in range(strands):
+            a = angles[j] + rng.uniform(-0.03, 0.03)
+            sp = (22.0 - 9.0 * u) * rng.uniform(0.95, 1.05)
+            edge = j in (0, strands - 1)
+            r = (7.5 - 3.2 * u) * (1.15 if (edge or f == 0) else 1.0) + rng.uniform(-0.4, 0.4)
+            k = sim.add(-6 + rng.uniform(-2, 2), 330 + 5 * (j - strands / 2) + rng.uniform(-2, 2), sp * math.cos(a),
+                        -sp * math.sin(a), r, born=f, hold=30 + int(rng.integers(0, 12)), fade=0.9, drag=0.012)
+            if prev[j] is not None:
+                # Along a strand: holds longest (the beads on a thread).
+                sim.link(prev[j], k, snap=rng.uniform(1.7, 2.6), pull=0.03, recoil=0.9)
+            if row:
+                # Across, between strands: the thin sheet, it tears first (the holes).
+                sim.link(row[-1], k, snap=rng.uniform(1.25, 1.6), pull=0.02, recoil=0.5, satellite=False)
+            prev[j] = k
+            row.append(k)
+    s.hooks.append(throw)
+    return s
+
+
+RAIN = ("#cfe9f1", "#8fc0cf", "#ffffff", "#eef8fb")   # rain: pale, nearly white streaks
+
+
+def lluvia(rng: np.random.Generator):
+    """Rain over the picture, a 1 s loop (study, part 1 § 1–2). Streaks, not tear drops (that is what the eye sees of
+    a falling drop). Three depths: far = many short thin slow streaks, near = few long thick fast ones; small drops
+    lean more in the wind. Each streak lands on the ground (lower on the screen the nearer it is) and splashes for 2–3
+    drawings: a flat spot with droplets thrown low, then a ring. Drawn on ones (rain on twos stutters); every streak's
+    cycle divides the loop, so it closes without a jump."""
+    S = 2                                               # drawn at twice the resolution: thin streaks stay clean
+    W_, H_ = 640 * S, 360 * S
+    N = 30
+    s = Sim(W_, H_, N, gravity=0.0, rng=rng)
+    s.k = K / S
+    s.palette = RAIN
+    s.ones_from, s.ones_until = 0, N
+    layers = (  # count, cycle frames, streak length, width, lean (deg), ground band (fraction of height)
+        (64, 30, 9.0, 0.9, 17, (0.70, 0.80)),
+        (34, 15, 17.0, 1.3, 13, (0.80, 0.90)),
+        (14, 10, 32.0, 2.2, 9, (0.90, 0.99)))
+    streaks = []
+    for (n, T, L, wdt, lean, band) in layers:
+        for _ in range(n):
+            gy = rng.uniform(*band) * H_
+            streaks.append(dict(x0=rng.uniform(-40, W_ + 40), gy=gy, T=T, ph=rng.uniform(0, 1),
+                                L=2.2 * S * L * rng.uniform(0.75, 1.3), w=S * 0.75 * max(1.1, wdt), tan=math.tan(math.radians(lean)),
+                                splash=S * (0.6 + 0.4 * wdt / 2.2)))
+
+    def frame(f):
+        liquid = np.zeros((H_, W_), np.uint8)
+        foam = np.zeros((H_, W_), np.uint8)
+        for st in streaks:
+            T = st["T"]
+            span = st["gy"] + 20 + st["L"]
+            # Position in its cycle: the last 3 frames are the splash on the ground, the rest the fall.
+            k = (f + st["ph"] * T) % T
+            fall = T - 3
+            if k < fall:
+                y = -st["L"] - 10 + span * (k / fall)
+                if y > st["gy"]:
+                    continue
+                x = st["x0"] + (y - st["gy"]) * st["tan"]
+                x1, y1 = x - st["L"] * st["tan"], y - st["L"]
+                # A clean tapered streak: a point at the tail, round at the head (discs in a row went wobbly).
+                dx, dy = x - x1, y - y1
+                n = math.hypot(dx, dy) or 1.0
+                nx, ny = -dy / n * st["w"], dx / n * st["w"]
+                poly = np.array([(x1, y1), (x + nx, y + ny), (x - nx, y - ny)], np.float32)
+                cv2.fillConvexPoly(liquid, np.round(poly * 4).astype(np.int32), 1, shift=2)
+                cv2.circle(liquid, (int(round(x * 4)), int(round(y * 4))), int(round(st["w"] * 4)), 1, -1, shift=2)
+            else:
+                j = int(k - fall)                       # 0, 1, 2
+                x, y = st["x0"], st["gy"]
+                sc = st["splash"]
+                if j == 0:
+                    cv2.ellipse(liquid, (int(x), int(y)), (int(4 * sc), max(1, int(1.3 * sc))), 0, 0, 360, 1, -1)
+                    for side in (-1, 1):
+                        cv2.circle(liquid, (int(x + side * 5 * sc), int(y - 3 * sc)), max(1, int(1.2 * sc)), 1, -1)
+                elif j == 1:
+                    cv2.ellipse(foam, (int(x), int(y)), (int(6 * sc), max(1, int(1.8 * sc))), 0, 0, 360, 1, 1)
+                    for side in (-1, 1):
+                        cv2.circle(liquid, (int(x + side * 8 * sc), int(y - 2 * sc)), max(1, int(0.9 * sc)), 1, -1)
+                elif sc > 0.8:
+                    cv2.ellipse(foam, (int(x), int(y)), (int(8.5 * sc), max(1, int(2.4 * sc))), 0, 0, 360, 1, 1)
+        return liquid.astype(bool), foam.astype(bool)
+
+    def shade(f, liquid, dark, shine):
+        # Thin streaks: no pockets, no shine; the pale body and its rim are the rain.
+        return np.zeros_like(liquid), np.zeros_like(liquid)
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+def trans_salpicon(rng: np.random.Generator):
+    """Transition (study, part 3 § 5c): a blob of water flies in from below and bursts in the middle; the splash
+    spreads out as a sheet with a lobed rim, droplets running ahead of it, until it covers the whole picture — the
+    cut goes there, with the screen fully covered for a few frames; then the sheet opens from the middle, its edge
+    breaking into drops that fly out and fade, and the next picture shows through. 16:9, 1.3 s."""
+    W_, H_ = 640, 360
+    N = 40
+    s = Sim(W_, H_, N, gravity=0.18, rng=rng)
+    cx, cy = W_ / 2, H_ / 2
+    HIT, FULL0, FULL1, END = 6, 17, 21, 37
+    diag = math.hypot(W_ / 2, H_ / 2) + 30
+    lobes = [(rng.uniform(0, 2 * math.pi), rng.integers(5, 9), rng.uniform(0.04, 0.09)) for _ in range(3)]
+    blob = s.add(cx + 20, H_ + 40, -3.0, -26.0, 30.0, drag=0.0)
+    s.drops[blob].weight = 0.0
+
+    def wobble(a, f, amp=1.0):
+        return 1 + amp * sum(m * math.sin(k * a + ph + 0.15 * f) for ph, k, m in lobes)
+
+    def ring_poly(r, f, amp=1.0, n=96):
+        return np.array([(cx + r * wobble(a, f, amp) * math.cos(a), cy + r * 0.92 * wobble(a, f, amp) * math.sin(a))
+                         for a in np.linspace(0, 2 * math.pi, n, endpoint=False)], np.int32)
+
+    def radii(f):
+        t = f - HIT
+        outer = diag * 1.25 * _ease(t / (FULL0 - HIT)) ** 0.8 if t >= 0 else 0.0
+        hole = diag * 1.3 * ((f - FULL1) / (END - FULL1)) ** 1.6 if f > FULL1 else 0.0
+        return outer, hole
+
+    def frame(f):
+        liquid = np.zeros((H_, W_), np.uint8)
+        foam = np.zeros((H_, W_), np.uint8)
+        outer, hole = radii(f)
+        if outer > 2:
+            cv2.fillPoly(liquid, [ring_poly(outer, f, 1.4)], 1)
+            if f >= FULL0 and f <= FULL1:
+                liquid[:] = 1                           # the cut: nothing of the picture shows
+            if hole > 2:
+                cv2.fillPoly(liquid, [ring_poly(hole, f, 1.8)], 0)
+                # White water along the opening edge (the sheet tearing).
+                cv2.polylines(foam, [ring_poly(hole + 4, f, 1.8)], True, 1, 3)
+            elif f < FULL0:
+                # Where it hit: a cluster of white water that spreads a little and melts as the sheet runs on.
+                left = 1 - _ease((f - HIT - 3) / 7.0)
+                for k in range(7):
+                    a = 2 * math.pi * k / 7 + 0.3 * k
+                    rr = (6 + 0.05 * outer) * (0.4 + 0.6 * ((k * 37) % 10) / 10)
+                    px, py = cx + 0.6 * rr * math.cos(a), cy + 0.6 * rr * math.sin(a)
+                    if rr * left > 1:
+                        cv2.circle(foam, (int(px), int(py)), int(rr * left), 1, -1)
+        return liquid.astype(bool), foam.astype(bool) & liquid.astype(bool)
+
+    def shade(f, liquid, dark, shine):
+        # The rim of a sheet is thick (dark), its middle thin (plain body); a few long shines run out radially.
+        outer, hole = radii(f)
+        d = np.zeros((H_, W_), np.uint8)
+        sh = np.zeros((H_, W_), np.uint8)
+        if hole > 2:
+            cv2.polylines(d, [ring_poly(hole + 12, f, 1.8)], True, 1, 16)
+        elif outer > 2 and f < FULL0:
+            cv2.polylines(d, [ring_poly(outer - 10, f, 1.4)], True, 1, 14)
+        # One long shine following the curve of the rim, up and left (the light's side).
+        if hole > 2:
+            arc = ring_poly(hole + 32, f, 1.8)[52:70]
+        elif outer > 2 and f < FULL0:
+            arc = ring_poly(max(4.0, outer - 30), f, 1.4)[52:70]
+        else:
+            arc = None
+        if arc is not None:
+            cv2.polylines(sh, [arc], False, 1, 4)
+        dark_drops = dark & ~liquid_fill(f)
+        shine_drops = shine & ~liquid_fill(f)
+        return dark_drops | (d.astype(bool) & liquid), shine_drops | (sh.astype(bool) & liquid & ~d.astype(bool))
+
+    def liquid_fill(f):
+        m = np.zeros((H_, W_), np.uint8)
+        outer, hole = radii(f)
+        if outer > 2:
+            cv2.fillPoly(m, [ring_poly(outer + 10, f, 1.4)], 1)
+            if hole > 2:
+                cv2.fillPoly(m, [ring_poly(max(1.0, hole - 10), f, 1.8)], 0)
+        return m.astype(bool)
+
+    def physics(sim, f):
+        b = sim.drops[blob]
+        if f == HIT:
+            b.r = 0.0                                   # it becomes the burst
+            sim.ones_from, sim.ones_until = HIT, HIT + 6
+        outer, hole = radii(f)
+        if HIT <= f < FULL0 and f % 2 == 0:
+            # Droplets running ahead of the spreading rim.
+            for _ in range(10):
+                a = rng.uniform(0, 2 * math.pi)
+                r = outer * wobble(a, f, 1.4) + 6
+                sp = rng.uniform(8, 14)
+                sim.add(cx + r * math.cos(a), cy + 0.92 * r * math.sin(a), sp * math.cos(a), 0.92 * sp * math.sin(a),
+                        rng.uniform(3, 7), born=f, hold=4, fade=0.85, drag=0.03)
+        if f > FULL1 and f % 2 == 0 and hole < diag:
+            # The opening edge breaks into drops that fly out and fade.
+            for _ in range(7):
+                a = rng.uniform(0, 2 * math.pi)
+                r = hole * wobble(a, f, 1.8) + rng.uniform(4, 14)
+                sp = rng.uniform(5, 9)
+                sim.add(cx + r * math.cos(a), cy + 0.92 * r * math.sin(a), sp * math.cos(a), 0.92 * sp * math.sin(a),
+                        rng.uniform(4, 8), born=f, hold=2, fade=0.82, drag=0.02)
+    s.hooks.append(physics)
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
 RECIPES = {"chorro": (chorro, "Chorro que se parte en gotas", "columna"),
            "goteo": (goteo, "Goteo", "goteo"),
            "salpicadura": (salpicadura, "Gota que cae y salpica", "salpicadura"),
@@ -837,7 +1238,12 @@ RECIPES = {"chorro": (chorro, "Chorro que se parte en gotas", "columna"),
            "cascada": (cascada, "Cascada", (267, 402, 378, 158, 140, 240)),
            "ondas": (ondas, "Gota que cae y abre ondas", None),
            "corona": (corona, "Corona", (386, 207, 1452, 618, 145, 240)),
-           "ola": (ola, "Ola baja", (317, 185, 378, 785, 145, 240))}
+           "ola": (ola, "Ola baja", (317, 185, 378, 785, 145, 240)),
+           # Water batch 1, from the study (docs/estudio-agua): no reference, our own.
+           "gota_agua": (gota_agua, "Gota que cae al agua", None),
+           "lanzada": (lanzada, "Agua lanzada", None),
+           "lluvia": (lluvia, "Lluvia", None),
+           "trans_salpicon": (trans_salpicon, "Transición: salpicón que cubre", None)}
 
 
 # ----------------------------------------------------------------------------------------- masks per frame
@@ -860,7 +1266,12 @@ def masks_at(sim: Sim, f: int):
         fld = np.maximum(fld, 1.0 + cv2.distanceTransform(liquid.astype(np.uint8), cv2.DIST_L2, 3) / 8.0)
     if not liquid.any():
         return liquid, liquid, liquid, foam
-    dist = cv2.distanceTransform(liquid.astype(np.uint8), cv2.DIST_L2, 3)
+    if liquid.all():
+        # A full screen of water (a transition at its cut): measure from a border outside the picture.
+        dist = cv2.distanceTransform(cv2.copyMakeBorder(liquid.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, 0),
+                                     cv2.DIST_L2, 3)[1:-1, 1:-1]
+    else:
+        dist = cv2.distanceTransform(liquid.astype(np.uint8), cv2.DIST_L2, 3)
     thick = float(np.percentile(dist[liquid], 90)) if liquid.sum() > 20 else 1.0
     # Each bulge (a local thickest point of the body) gets one big dark pocket low and right and one wide shine up
     # and left, both as big as the bulge; pockets of bulges next to each other run together. Inside only, with a
@@ -886,6 +1297,8 @@ def masks_at(sim: Sim, f: int):
     for k in range(1, n):
         if stats[k, cv2.CC_STAT_AREA] < 6:
             shine[lab == k] = False
+    if sim.shade is not None:
+        dark, shine = sim.shade(f, liquid, dark, shine)
     return liquid, dark, shine, foam
 
 
@@ -921,7 +1334,8 @@ def preview_image(frames, w, h, scale=2):
 def build(name: str, seed: int):
     sim, frames = simulate(name, seed)
     w, h = sim.w, sim.h
-    W, H = (w * K) // 2 * 2, (h * K) // 2 * 2
+    kk = sim.k or K
+    W, H = int(w * kk) // 2 * 2, int(h * kk) // 2 * 2
     box = (0.0, 0.0, float(w), float(h))
     bodies, darks, shines, foams, times = [], [], [], [], []
     last = None
@@ -933,7 +1347,7 @@ def build(name: str, seed: int):
         b = svg_of(body, box)
         d = svg_of(outlines(dark, 6, 0.02, False, keep_edges=True), box)
         s = svg_of(outlines(shine, 3, 0.03, keep_edges=True), box)
-        fo = svg_of(outlines(foam, 3, 0.006, keep_edges=True), box)
+        fo = svg_of(outlines(foam, 3, 0.002 if sim.raster else 0.006, keep_edges=True), box)
         if (b, d, s, fo) == last:
             continue
         last = (b, d, s, fo)
@@ -954,11 +1368,11 @@ def build(name: str, seed: int):
     st["parts"] = [{"id": "g1", "name": "Gota", "group": True, "clip": True, "children": [
         part("p1", "Brillo", W, H, shine_c, shines, times),
         part("p2", "Lado oscuro", W, H, dark_c, darks, times),
-        part("p3", "Cuerpo", W, H, body_c, bodies, times, rim=(1.0 * K, rim_c)),
+        part("p3", "Cuerpo", W, H, body_c, bodies, times, rim=(1.0 * kk, rim_c)),
     ]}]
     if any(fo != EMPTY for fo in foams):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
-        st["parts"].insert(0, part("p0", "Espuma", W, H, FOAM, foams, times, rim=(1.0 * K, FOAM_RIM)))
+        st["parts"].insert(0, part("p0", "Espuma", W, H, FOAM, foams, times, rim=(1.0 * kk, FOAM_RIM)))
     return t, dur, len(times)
 
 

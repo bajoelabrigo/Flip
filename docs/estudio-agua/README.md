@@ -66,7 +66,7 @@ Estado: ✅ aprobado por Jorge · 🔁 hecho, falta revisar · ⏳ por hacer. To
 | Chorro que se parte | chorro que sube, cuellos, gotas que caen y se apagan | una vez | ✅ |
 | Goteo | gota que cuelga elástica, cuello, satélite, retroceso | una vez | ✅ |
 | Gota que salta del charco | chorro de Worthington desde un charco | una vez | ✅ |
-| Gota al agua (cámara lenta) | cae → cráter → corona con dedos desiguales → gotitas → chorro central suelta una gota → anillos elípticos | una vez | ⏳ (reemplaza a «corona» y «ondas») |
+| Gota al agua (cámara lenta) | cae → cráter → corona con dedos desiguales → gotitas → chorro central suelta una gota → anillos elípticos | una vez | 🔁 `gota_agua` (reemplaza a «corona» y «ondas») |
 | Gota al suelo duro | se aplasta, abanico rasante de 4–12 gotitas, mancha que se seca | una vez | ⏳ |
 | Gotas en el vidrio | cuentas quietas; una arranca, baja a tirones en zigzag, se come otras, deja estela | ciclo | ⏳ |
 | Gotas que se juntan | puente → maní → tiembla → redonda; gota que se posa en cascada (hija de la mitad) | una vez | ⏳ |
@@ -76,7 +76,7 @@ Estado: ✅ aprobado por Jorge · 🔁 hecho, falta revisar · ⏳ por hacer. To
 | Pieza | Historia | Tipo | Estado |
 |---|---|---|---|
 | Llovizna | rayitas cortas y tenues, muy inclinadas | ciclo | ⏳ |
-| Lluvia | 3 capas de rayas + salpicones de 2–3 dibujos en el suelo | ciclo | ⏳ |
+| Lluvia | 3 capas de rayas + salpicones de 2–3 dibujos en el suelo | ciclo | 🔁 `lluvia` |
 | Aguacero / tormenta | rayas largas en dos ángulos, suelo hirviendo, rachas | ciclo | ⏳ |
 | Lluvia en un charco | anillos que se cruzan sin chocar, coronitas, burbujas | ciclo | ⏳ |
 
@@ -86,7 +86,7 @@ Estado: ✅ aprobado por Jorge · 🔁 hecho, falta revisar · ⏳ por hacer. To
 | Salpicadura | gota que cae y salpica en láminas | una vez | ✅ |
 | Racimo lanzado | racimo que se separa en gotas | una vez | ✅ |
 | Anillo | gota que cae y abre un anillo (vista de arriba) | una vez | ✅ |
-| Agua lanzada (vaso) | masa → lámina en abanico → borde con dedos y agujeros → hilos en cuentas → gotas en parábola | una vez | ⏳ |
+| Agua lanzada (vaso) | masa → lámina en abanico → borde con dedos y agujeros → hilos en cuentas → gotas en parábola | una vez | ⏳ `lanzada`: con partículas sale una garra de varas rígidas; hay que dibujar la lámina (raster) y soltar las gotas del borde |
 | Agua sacudida | hilos cortos por dedo → 2–6 gotas en abanico + nube fina | una vez | ⏳ |
 | Salpicón lateral | golpe de costado, abanico con smear en el arranque | una vez | ⏳ |
 | Salpicones al ritmo | 4–6 variantes cortas (0,3–0,6 s) para poner en cada golpe | una vez | ⏳ |
@@ -118,7 +118,7 @@ Estado: ✅ aprobado por Jorge · 🔁 hecho, falta revisar · ⏳ por hacer. To
 | Pieza | Historia | Estado |
 |---|---|---|
 | Ola que barre | una ola cruza, tapa todo, rompe y se va en espuma | ⏳ |
-| Salpicón que cubre | salpicón que crece hasta tapar y se abre en gotas | ⏳ |
+| Salpicón que cubre | salpicón que crece hasta tapar y se abre en gotas | 🔁 `trans_salpicon` |
 | Goteo que baja | chorreones de largos distintos bajan desde arriba, el último más lento | ⏳ |
 | Llenado | la pantalla se llena desde abajo con superficie que ondula y burbujas, y se vacía | ⏳ |
 | Chorro que cruza | un chorro grueso sale de un borde, barre y se rompe | ⏳ |
@@ -145,3 +145,11 @@ Tandas de 4 para Jorge, cada una con su lado a lado o su hoja:
 6. Lo de texto, logo y video (necesita plantillas con hueco).
 7. El resto (fuente, vertido, agua sacudida, salpicón lateral, salpicones al ritmo, llovizna, aguacero, lluvia en charco,
    gotas que se juntan, goteo que baja, chorro que cruza, burbujas).
+
+## Lo que se añadió al generador para esta tanda
+- `Sim.shade`: sombreado propio de una pieza (una superficie plana no es una gota: costado oscuro, interior de la corona
+  oscuro, brillo largo en el borde de atrás).
+- `Sim.k`: píxeles de salida por píxel de la simulación; la lluvia se dibuja al doble de resolución (las rayas finas
+  quedaban como puntitos o temblorosas).
+- Un líquido que tapa toda la pantalla (el corte de una transición) mide el grosor desde un borde de afuera.
+- `_disc_chain`: trazo redondo que se afina (dedos de la corona, chorro central).
