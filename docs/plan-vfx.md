@@ -420,5 +420,5 @@ donde hay más agua, más claro en lo fino (un labio, una lámina), blanco en la
 **Ola rehecha con estas reglas (2026-11-16):** cada cresta es una ola de un grupo (crece con el frente empinado y
 avanza un poco; su punta se hace labio que se enrosca y **cae adelante** en el valle; ahí salpica hacia arriba y
 adelante y deja una mancha de espuma que se corre, se estira en vetas y se deshace; la cresta se aplana). La chica va
-a destiempo. Un ciclo de 48 cuadros. **Arreglo del generador:**  se restaba de la duración y el bucle salía
-cortado (la ola grababa 24 de 48 cuadros, la cascada 58 de 72): ahora  graba el bucle entero.
+a destiempo. Un ciclo de 48 cuadros. **Arreglo del generador:** `skip` se restaba de la duración y el bucle salía
+cortado (la ola grababa 24 de 48 cuadros, la cascada 58 de 72): ahora `Sim(..., ciclo + skip)` graba el bucle entero.
