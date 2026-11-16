@@ -103,6 +103,7 @@ class Sim:
     raster: object = None         # f -> (liquid, foam) masks drawn directly (a shape that stays: cascade, wave)
     shade: object = None          # (f, liquid, dark, shine) -> (dark, shine): shading of its own (a flat surface)
     k: float = 0.0                # output pixels per sim pixel (0 = K); a finer sim canvas for thin things (rain)
+    decorate: object = None       # (template, water track, W, H, dur) -> None: text, a logo, more tracks
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -1373,6 +1374,8 @@ def build(name: str, seed: int):
     if any(fo != EMPTY for fo in foams):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
         st["parts"].insert(0, part("p0", "Espuma", W, H, FOAM, foams, times, rim=(1.0 * kk, FOAM_RIM)))
+    if sim.decorate is not None:
+        sim.decorate(t, tr, W, H, dur)
     return t, dur, len(times)
 
 
