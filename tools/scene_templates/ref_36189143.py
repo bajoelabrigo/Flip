@@ -786,5 +786,123 @@ def e14_latigazo(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 15: crown in a puddle
+def c15_corona_charco(rng):
+    """A drop into a shallow puddle: a small crown of five fingers with drops on their tips rises, opens wider, sinks
+    into a ring of beads and spreads out as a wide ring on the surface that breaks into bits and fades."""
+    s = _sim(38)
+    cx, base = 320, 225
+    fing = [(-1.0, 0.8), (-0.5, 1.0), (0.0, 1.15), (0.5, 1.0), (1.0, 0.8)]
+
+    def frame(f):
+        sec = f / 30.0
+        up = _ease(sec / 0.15)
+        sink = _ease((sec - 0.25) / 0.2)
+        spread = _ease((sec - 0.3) / 0.6)
+        balls = []
+        half = 45 + 60 * up + 30 * sink
+        if sink < 1:
+            for q in range(18):
+                u = q / 17
+                a = math.pi * u
+                balls.append((cx - half * math.cos(a), base - 14 * math.sin(a) * (1 - sink), 6 * (1 - 0.6 * sink)))
+            for (xo, h) in fing:
+                fx = cx + xo * half * 0.85
+                hh = 55 * h * up * (1 - sink)
+                lean = math.radians(28 * xo)
+                for q in range(8):
+                    u = q / 7
+                    balls.append((fx + math.sin(lean) * hh * u, base - 8 - math.cos(lean) * hh * u, 5 - 2 * u))
+                tx, ty = fx + math.sin(lean) * (hh + 14), base - 8 - math.cos(lean) * (hh + 14) - 14 * sink
+                balls.append((tx, ty, 6.5 * up * (1 - spread)))
+        m = _meta(balls)
+        # The ring running out on the surface, breaking into bits.
+        if spread > 0:
+            rim = np.zeros((H_, W_), np.uint8)
+            rx = half + 120 * spread
+            for k in range(28):
+                a0 = 2 * math.pi * k / 28
+                if (k * 7) % 5 < 5 * (1 - 0.7 * spread):
+                    cv2.ellipse(rim, (cx, base + 25), (int(rx), int(rx * 0.22)), 0, math.degrees(a0),
+                                math.degrees(a0) + 9, 1, max(1, int(4 * (1 - spread))))
+            m |= rim.astype(bool)
+        if sec > 1.2:
+            m[:] = False
+        return _boil(m, f, 15), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 16: flick
+def c16_tiro_diagonal(rng):
+    """A thin streak shoots up diagonally from the bottom left, its head bursts at the top right into a splash
+    spread like an open hand, and the splash breaks into drops that fall in a shower and fade."""
+    s = _sim(36)
+    p0, p1 = (150, 292), (470, 162)
+    fing = [math.radians(a) for a in (-160, -120, -80, -40, 0, 30)]
+    drops = [(rng.uniform(-60, 40), rng.uniform(-40, 30), rng.uniform(0.6, 1.3)) for _ in range(26)]
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease(sec / 0.25)
+        burst = _ease((sec - 0.22) / 0.15)
+        fall = max(0.0, sec - 0.35)
+        balls = []
+        hx, hy = p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u - 30 * math.sin(math.pi * u)
+        if burst < 1:
+            for q in range(70):
+                v = q / 69
+                x = hx - (hx - p0[0]) * v * 0.7
+                y = hy - (hy - p0[1]) * v * 0.7 + 18 * math.sin(math.pi * v) * u
+                balls.append((x, y, (5.0 * (1 - v) + 1.6) * (1 - burst)))
+        if burst > 0 and fall < 0.2:
+            for a in fing:
+                L = 75 * burst
+                for q in range(16):
+                    v = q / 15
+                    balls.append((hx + L * v * math.cos(a), hy + L * v * math.sin(a) * 0.8, (7 - 3 * v) * (1 - 2 * fall)))
+                balls.append((hx + L * math.cos(a), hy + L * math.sin(a) * 0.8, 6.5 * burst * (1 - 2 * fall)))
+            balls.append((hx, hy, 16 * burst * (1 - 3 * fall)))
+        if fall > 0:
+            for (dx, dy, sz) in drops:
+                x = hx + dx * (1 + fall)
+                y = hy + dy + 320 * fall * fall + 40 * fall
+                balls.append((x, y, 3.4 * sz * (1 - fall / 0.9), 1.0, 1.8, math.radians(90)))
+        m = _meta(balls)
+        if sec > 1.15:
+            m[:] = False
+        return _boil(m, f, 16), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 17: idle mound
+def c17_monticulo(rng):
+    """A small mound of water on the ground that keeps moving (a loop): a low hill whose peak rises and falls and
+    leans, a second hump growing beside it, a thin sheet running out to the sides; now and then a bead pops off the
+    top and drops back."""
+    N = 40
+    s = _sim(N)
+    cx, base = 340, 262
+    xs = np.arange(W_, dtype=np.float32)
+
+    def frame(f):
+        ph = 2 * math.pi * f / N
+        u = (xs - cx) / 110.0
+        h = 66 * np.exp(-((u + 0.05 * math.sin(ph)) / 0.26) ** 2) * (1 + 0.18 * math.sin(2 * ph))
+        h += 38 * np.exp(-((u - 0.42) / 0.15) ** 2) * (0.5 + 0.5 * math.sin(ph + 1.5))
+        h += 5 * np.exp(-(u / 1.3) ** 4)
+        h = np.where(np.abs(u) < 1.6, h, 0)
+        m = (np.arange(H_)[:, None] >= (base - h)[None, :]) & (np.arange(H_)[:, None] <= base + 3) & (h[None, :] > 1)
+        bt = (f % 20) / 20
+        if bt < 0.6:
+            b_ = np.zeros((H_, W_), np.uint8)
+            cv2.circle(b_, (cx + 30, int(base - 48 - 24 * math.sin(math.pi * bt / 0.6))), 5, 1, -1)
+            m |= b_.astype(bool)
+        return _boil(_soft(m, 1.5), f, 17), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_15", c15_corona_charco, "Agua: corona en charco"), ("a36_16", c16_tiro_diagonal, "Agua: tiro en diagonal"), ("a36_17", c17_monticulo, "Agua: montículo"), ("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)

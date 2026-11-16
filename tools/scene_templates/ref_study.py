@@ -23,6 +23,7 @@ def main() -> int:
     ap.add_argument("--cols", type=int, default=10)
     ap.add_argument("--h", type=int, default=150)
     ap.add_argument("--bg", type=int, default=29)
+    ap.add_argument("--cell", default="", help="x,y,w,h: study only this part of the frame (a catalog cell)")
     a = ap.parse_args()
     cap = cv2.VideoCapture(a.video)
     frames, ts = [], []
@@ -31,6 +32,9 @@ def main() -> int:
         cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
         ok, fr = cap.read()
         if ok:
+            if a.cell:
+                cx, cy, cw, ch = (int(v) for v in a.cell.split(","))
+                fr = fr[cy:cy + ch, cx:cx + cw]
             frames.append(fr)
             ts.append(t)
         t += 1.0 / a.fps
