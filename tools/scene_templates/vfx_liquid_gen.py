@@ -104,6 +104,8 @@ class Sim:
     shade: object = None          # (f, liquid, dark, shine) -> (dark, shine): shading of its own (a flat surface)
     k: float = 0.0                # output pixels per sim pixel (0 = K); a finer sim canvas for thin things (rain)
     decorate: object = None       # (template, water track, W, H, dur) -> None: text, a logo, more tracks
+    rim_w: float = 1.0            # the body's rim width (in sim px)
+    glow: tuple | None = None     # (colour, radius in output px, opacity): a soft halo round the water
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -1369,8 +1371,12 @@ def build(name: str, seed: int):
     st["parts"] = [{"id": "g1", "name": "Gota", "group": True, "clip": True, "children": [
         part("p1", "Brillo", W, H, shine_c, shines, times),
         part("p2", "Lado oscuro", W, H, dark_c, darks, times),
-        part("p3", "Cuerpo", W, H, body_c, bodies, times, rim=(1.0 * kk, rim_c)),
+        part("p3", "Cuerpo", W, H, body_c, bodies, times, rim=(sim.rim_w * kk, rim_c)),
     ]}]
+    if sim.glow is not None:
+        from scene import glow as glow_layer
+        gc, gr, go = sim.glow
+        st["parts"][0]["children"][2]["shape"]["layers"].insert(0, glow_layer(gc, gr, go))
     if any(fo != EMPTY for fo in foams):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
         st["parts"].insert(0, part("p0", "Espuma", W, H, FOAM, foams, times, rim=(1.0 * kk, FOAM_RIM)))

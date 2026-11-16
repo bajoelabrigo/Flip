@@ -215,7 +215,8 @@ def register(name: str, make, es: str):
     g.RECIPES[name] = (make, es, None)
 
 
-SECTIONS = ("water_a", "water_b", "water_c", "water_d", "water_e", "water_f", "water_g", "water_h")
+SECTIONS = ("water_a", "water_b", "water_c", "water_d", "water_e", "water_f", "water_g", "water_h",
+            "ref_36189143")
 
 
 def load_sections():
