@@ -14,7 +14,7 @@ import numpy as np
 
 from vfx_liquid_gen import Sim, _ease
 from vfx_water import register
-from ref_36189143 import H_, W_, _boil, _meta, _soft
+from ref_36189143 import H_, W_, _boil, _meta, _soft, _streaks
 
 PACK = ("#23b1f7", "#1a8ad2", "#ffffff", "#23b1f7")     # body, dark, shine, rim (no visible rim)
 WHITE = ("#f4fbff", "#8ccff5", "#ffffff", "#bfe6fb")    # the white elements (arcs, curls)
@@ -633,7 +633,351 @@ def m14_estallido(rng):
         _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.2, 1.0, "hold")], "#ffe600", below=True)
     s.decorate = deco
     return _finish(s, 14, frame)
-for _n, _fn, _es in (("b44_08", m08_uve, "Líquido: uve lanzada"), ("b44_09", m09_gota, "Líquido: gota que cae"), ("b44_10", m10_rizo, "Líquido: rizo blanco"), ("b44_11", m11_arco_fino, "Líquido: arco fino"), ("b44_12", m12_barrido, "Transición: barrido líquido"), ("b44_13", m13_titulo_choque, "Título: choque de líquido"), ("b44_14", m14_estallido, "Título: estallido de color"), ("b44_06", m06_anillo, "Líquido: anillo plano"), ("b44_07", m07_cupula, "Líquido: cúpula que gotea"), ("b44_01", m01_remolino, "Líquido: remolino"), ("b44_02", m02_nube, "Líquido: nube"),
+# =========================================================================== over the footage (7-24 s of the video)
+PINK = ("#ff5ad0", "#d02fa6", "#ffffff", "#ffd2f2")
+PINK_GLOW = ("#ff3fbf", 34, 0.75)
+YELLOW = ("#ffe81f", "#e0b400", "#ffffff", "#fff3a0")
+
+
+def _glow_sim(frames, palette, glow):
+    s = _sim(frames, palette)
+    s.glow = glow
+    return s
+
+
+# ------------------------------------------------------------------------------------------- V1: ground fans
+def v01_abanicos(rng):
+    """Two fans of glowing liquid burst out of the floor on both sides, their streaks curling at the tips, and crumble
+    into specks."""
+    s = _glow_sim(14, PINK, PINK_GLOW)
+    rays = [(math.radians(a + rng.uniform(-6, 6)), rng.uniform(0.75, 1.2)) for a in range(165, 240, 11)]
+    specks = [(rng.uniform(0, 1), rng.uniform(-1, 1)) for _ in range(24)]
+
+    def frame(f):
+        sec = f / 30.0
+        g = _ease(sec / 0.12)
+        brk = _ease((sec - 0.18) / 0.22)
+        balls, lines = [], []
+        for side in (-1, 1):
+            ox, oy = 320 + side * 95, 318
+            if brk < 1:
+                for (a, ln) in rays:
+                    L = 140 * ln * g
+                    pts = []
+                    for q in range(14):
+                        v = q / 13
+                        bend = 0.9 * v * v * g
+                        aa = a + bend
+                        x = ox - side * math.cos(aa) * L * v
+                        y = oy + math.sin(aa) * L * v * 0.8
+                        balls.append((x, y, (8 * (1 - v) + 2) * (1 - brk)))
+                        pts.append((x, y))
+                    lines.append(pts[2:10])
+            if brk > 0:
+                for (u, d) in specks:
+                    x = ox - side * (40 + 150 * u * (0.6 + brk))
+                    y = oy - 60 * u * (0.5 + brk) + 20 * d
+                    balls.append((x, y, 3.0 * (1 - brk) + 0.6))
+        m = _meta(balls)
+        m = _boil(m, f, 201, amp=1.4)
+        return m, _streaks(lines, 1.2) & m
+    return _finish(s, 21, frame)
+
+
+# ------------------------------------------------------------------------------------------- V2: ring transition
+def v02_anillos(rng):
+    """A transition: wobbly rings of liquid sweep in from the edges and close over the picture, then open again from
+    the middle like ripples running out, showing the next shot."""
+    s = _sim(20, ("#e6f53b", "#b9c81e", "#ffffff", "#ff7ad9"))
+    s.rim_w = 1.6
+    s.foam_palette = ("#ffffff", "#ff7ad9")
+    cx, cy = 320, 180
+    d0 = np.hypot(_XS - cx, (_YS - cy) / 0.75)
+
+    def frame(f):
+        sec = f / 30.0
+        d = d0 + 14 * _noise(f, 40.0, 31) + 10 * np.sin(np.arctan2(_YS - cy, _XS - cx) * 5 + sec * 6)
+        close = 800 * (1 - _ease(sec / 0.2))
+        hole = 820 * _ease((sec - 0.24) / 0.4)
+        liquid = (d > close) & (d > hole) if sec > 0.24 else (d > close)
+        band = np.sin(d / 9.0 + sec * 30) > 0.35
+        return liquid, liquid & band
+    s.raster = frame
+    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
+    return s
+
+
+# ------------------------------------------------------------------------------------------- V3: dripping title
+def v03_titulo_gotea(rng):
+    """A title made of paint: blobs splash onto the letters, the letters are left wet and drips run down from their
+    bottoms, swelling at the tips, and hang there."""
+    s = _sim(60, YELLOW)
+    lines_ = ((135, 70, 570, 52), (228, 95, 545, 40))   # (centre y, x0, x1, half height) of each line in sim px
+    drips = [(rng.uniform(x0, x1), cy + hh, rng.uniform(0.4, 1.2), rng.uniform(0, 0.5)) for (cy, x0, x1, hh) in lines_
+             for _ in range(18)]
+    splats = [(rng.uniform(110, 530), rng.uniform(95, 250), rng.uniform(0.6, 1.4)) for _ in range(22)]
+
+    def frame(f):
+        sec = f / 30.0
+        balls = []
+        if sec < 0.35:
+            k = sec / 0.35
+            for (x, y, sz) in splats:
+                balls.append((x + 10 * math.sin(x), y, 16 * sz * math.sin(math.pi * min(1.0, k * 1.3))))
+        for (x, y0, ln, t0) in drips:
+            k = _ease((sec - 0.15 - t0) / 1.0)
+            if k <= 0:
+                continue
+            L = 60 * ln * k
+            for q in range(9):
+                v = q / 8
+                balls.append((x + 1.5 * math.sin(v * 4 + sec * 3), y0 - 6 + L * v, 5.0 - 1.8 * v))
+            balls.append((x, y0 - 6 + L, 5.5 * k))
+        m = _meta(balls)
+        return _boil(m, f, 203, amp=1.0), np.zeros((H_, W_), bool)
+
+    def deco(t, tr, W, H, dur):
+        from scene import centered, fill, keys, stroke, text_style
+        from water_g import _track
+        trk = _track(t, True, "Título")
+        for txt, cy, size in (("LIQUID", 135, 390), ("ELEMENTS", 228, 290)):
+            st = text_style("Montserrat", size, [fill("#ffe81f"), stroke(4.0, "#1a1400")], weight=900, line=1.0)
+            c = t.text(trk, txt, 0.0, t.duration, centered(W * 0.5, cy * 3.0, W * 0.9, size * 1.3), st, label=txt)
+            c["opacity"] = keys([(0, 0.0, "hold"), (0.12, 1.0, "hold")])
+    s.decorate = deco
+    return _finish(s, 23, frame)
+
+
+# ------------------------------------------------------------------------------------------- V4: strand wipe
+def v04_hebras(rng):
+    """A transition: thick wavy strands of yellow paint rush in slanting from the top-right and pile up until the
+    screen is covered; a pink blob swells in the middle, bursts open into a ring, and the ring flies out, wiping the
+    paint off the next shot."""
+    s = _sim(20, YELLOW)
+    s.foam_palette = ("#ff6fd8", "#ffd0f2")
+    strands = [(o, rng.uniform(0.85, 1.25), rng.uniform(0, 6)) for o in np.linspace(-420, 760, 22)]
+    lobes = [(2 * math.pi * k / 9 + rng.uniform(-0.2, 0.2), rng.uniform(0.85, 1.15)) for k in range(9)]
+    dx, dy = -0.5, 0.866          # along each strand (down-left)
+    nx, ny = 0.866, 0.5
+
+    def frame(f):
+        sec = f / 30.0
+        foam = np.zeros((H_, W_), bool)
+        if sec < 0.27:
+            front = 40 + 900 * (sec / 0.27) ** 0.8       # how far down-left the strands have run, from the corner
+            balls = []
+            for (o, w, ph) in strands:
+                for q in range(80):
+                    v = q / 79
+                    along = -300 + 900 * v
+                    x = 640 + o * nx + along * dx - 420 + 10 * math.sin(v * 9 + ph)
+                    y = -40 + o * ny + along * dy
+                    # the paint has run as far as `front` from the top-right corner (a ragged front)
+                    if (640 - x) * 0.6 + y * 0.8 > front + 60 * math.sin(o * 0.05 + ph):
+                        continue
+                    balls.append((x, y, 11 * w))
+            m = _meta(balls)
+        else:
+            m = np.ones((H_, W_), bool)
+            k = (sec - 0.27) / 0.33
+            g = _ease(k / 0.25)
+            R = 20 + 75 * g + 700 * _ease((k - 0.3) / 0.7)
+            ring = _meta([(300 + R * 0.55 * r * math.cos(a), 180 + R * 0.5 * r * math.sin(a), 0.32 * R) for (a, r) in lobes])
+            if k < 0.3:
+                ring &= _noise(f, 16.0, 43) > -0.55
+            hr = max(0.0, R * 0.62 - 60 * (1 - _ease((k - 0.3) / 0.2)) - 20)
+            hole = _meta([(300, 180, hr)]) if k > 0.3 else np.zeros((H_, W_), bool)
+            foam = ring & ~hole
+            if k > 0.3:
+                foam &= _meta([(300, 180, hr * 1.12 + 22)])     # only a pink rim is left round the opening
+            m &= ~hole
+            if k > 0.35:
+                m &= _noise(f, 30.0, 41) > -1.2 + 4.0 * (k - 0.35)
+                foam &= m
+        return _boil(m, f, 204, amp=1.8), foam
+    s = _finish(s, 24, frame)
+    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
+    return s
+
+
+# ------------------------------------------------------------------------------------------- V5: petal transition
+def v05_petalos(rng):
+    """A transition: petals of liquid — pink fading to yellow, a white one on top — sweep in from the left and cover
+    the picture; a dark lens with a white rim opens from the left and pushes them off to the right."""
+    from scene import gradient
+    s = _sim(22)
+    s.body_paint = gradient([(0, "#ff1f8e"), (0.55, "#ff7a3d"), (1, "#ffd400")], angle=0)
+    s.rim_w = 0.0
+    s.foam_palette = ("#ffffff", "#ffe0ef")
+
+    def lens(m, cx, cy, rx, ry, ang):
+        cv2.ellipse(m, (int(cx), int(cy)), (max(1, int(rx)), max(1, int(ry))), ang, 0, 360, 1, -1)
+
+    def frame(f):
+        sec = f / 30.0
+        m = np.zeros((H_, W_), np.uint8)
+        foam = np.zeros((H_, W_), np.uint8)
+        if sec < 0.32:
+            u = _ease(sec / 0.3)
+            for (cy, ang, lag) in ((90, -22, 0.0), (270, 22, 0.08), (180, 0, 0.15)):
+                v = _ease((sec - lag) / 0.25)
+                lens(m, -380 + 700 * v, cy, 560 * (0.4 + 0.6 * v), 170 + 120 * v, ang)
+            lens(foam, -420 + 560 * u, 180, 360, 70, -8)
+        else:
+            k = _ease((sec - 0.36) / 0.34)
+            m[:] = 1
+            rx = 40 + 900 * k
+            dark = np.zeros((H_, W_), np.uint8)
+            lens(dark, -60 + 200 * k, 180, rx, 0.48 * rx, 0)
+            lens(foam, -60 + 200 * k, 180, rx + 14, 0.48 * rx + 12, 0)
+            m &= 1 - dark
+            foam &= 1 - dark
+        return m.astype(bool), foam.astype(bool)
+    s.raster = frame
+    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
+    return s
+
+
+# ------------------------------------------------------------------------------------------- V7: poured over
+def v07_chorreado(rng):
+    """Paint is poured over a round thing (a head, a ball): it lands on top, wraps over the crown, runs down the sides
+    in drips that stretch and thin, and dries away."""
+    s = _glow_sim(26, YELLOW, ("#ffd21f", 26, 0.6))
+    cx, cy, R = 315, 175, 100
+    drips = [(rng.uniform(-0.95, 0.95), rng.uniform(0.6, 1.3), rng.uniform(0, 0.12)) for _ in range(16)]
+
+    def frame(f):
+        sec = f / 30.0
+        g = _ease(sec / 0.15)
+        dry = _ease((sec - 0.55) / 0.3)
+        balls = []
+        for q in range(30):
+            v = q / 29
+            a = math.pi + math.pi * v
+            if abs(v - 0.5) > 0.5 * g:
+                continue
+            balls.append((cx + R * math.cos(a), cy + R * math.sin(a) * 0.95 + 6, (11 + 4 * math.sin(v * 13)) * (1 - dry)))
+        for (u, ln, t0) in drips:
+            k = _ease((sec - 0.1 - t0) / 0.4)
+            if k <= 0:
+                continue
+            x = cx + u * R
+            y = cy - math.sqrt(max(0.0, 1 - u * u)) * R * 0.4
+            L = 130 * ln * k
+            for q in range(10):
+                v = q / 9
+                balls.append((x + u * 18 * v, y + L * v, (6 - 3 * v) * (1 - dry) + 0.8 * (1 - dry)))
+            balls.append((x + u * 18, y + L, 4.5 * (1 - dry)))
+        m = _meta(balls)
+        if sec > 0.85:
+            m[:] = False
+        return _boil(m, f, 207, amp=1.3), np.zeros((H_, W_), bool)
+    return _finish(s, 27, frame)
+
+
+# ------------------------------------------------------------------------------------------- V9: drips to title
+def v09_titulo_gotas(rng):
+    """Glowing drops rain down and splash on a line that flashes across; the big word stands up out of the splash,
+    a swirl of liquid sweeps over the top and wraps round the small word, writing it, and breaks into sparks."""
+    s = _glow_sim(56, PINK, PINK_GLOW)
+    drops = [(x, rng.uniform(0.85, 1.2), rng.uniform(0, 0.08)) for x in np.linspace(70, 570, 10)]
+    sparks = [(rng.uniform(150, 500), rng.uniform(60, 300), rng.uniform(0.6, 1.3), rng.uniform(1.4, 1.8))
+              for _ in range(14)]
+
+    def frame(f):
+        sec = f / 30.0
+        balls, lines = [], []
+        if sec < 0.32:
+            for (x, sp, t0) in drops:
+                k = (sec - t0) / 0.24
+                if k <= 0:
+                    continue
+                y = -40 + 185 * min(1.0, k) * sp
+                L = 60 * (1 - max(0.0, k - 1) * 3)
+                if L > 0:
+                    for q in range(8):
+                        v = q / 7
+                        balls.append((x, y - L * v, 7 * (1 - 0.6 * v) * min(1.0, 1.3 - 0.3 * k)))
+        if 0.22 < sec < 0.36:
+            k = (sec - 0.22) / 0.14
+            lines.append([(30 + 540 * k * v, 144) for v in np.linspace(0, 1, 20)])
+            balls += [(30 + 540 * k * v, 144, 2.2) for v in np.linspace(0, 1, 40)]
+        if 0.7 < sec < 1.4:
+            k = (sec - 0.7) / 0.5
+            # the swirl writing the small word: in from the right over the top, round it, off as a tail
+            pts = []
+            for q in range(40):
+                v = q / 39
+                a = math.radians(-20 + 400 * min(1.0, k) * v)
+                rr = 95 - 20 * v
+                pts.append((300 + rr * math.cos(a) * 1.3 * (1 - 0.2 * max(0.0, k - 1)), 112 + rr * 0.45 * math.sin(a)))
+            for j, (x, y) in enumerate(pts):
+                v = j / 39
+                balls.append((x, y, (20 * math.sin(math.pi * v) + 3) * (1 - _ease((k - 0.8) / 0.4))))
+            lines.append(pts[6:34])
+        if sec > 1.25:
+            k = (sec - 1.25) / 0.6
+            for (x, y, sz, t) in sparks:
+                if k < 1:
+                    balls.append((x, y, 2.6 * sz * math.sin(math.pi * k) + 0.4))
+        m = _meta(balls)
+        if sec > 1.85:
+            m[:] = False
+        m = _boil(m, f, 209, amp=1.2)
+        return m, _streaks(lines, 1.6) & m
+
+    def deco(t, tr, W, H, dur):
+        from scene import centered, fill, keys, stroke, glow, text_style
+        from water_g import _track
+        trk = _track(t, True, "Título")
+        st = text_style("Montserrat", 330, [glow("#ff2f86", 26, 0.6), fill("#ff2f79"), stroke(5.0, "#ffffff")],
+                        weight=900, italic=True, line=1.0)
+        c = t.text(trk, "ELEMENTS", 0.0, t.duration, centered(W * 0.5, 640, W * 1.25, 440), st, label="ELEMENTS")
+        c["opacity"] = keys([(0, 0.0, "hold"), (0.36, 1.0, "hold")])
+        st2 = text_style("Montserrat", 130, [fill("#ffffff")], weight=800, italic=True, line=1.0)
+        c2 = t.text(trk, "LIQUID", 0.0, t.duration, centered(W * 0.47, 340, W * 0.6, 170), st2, label="LIQUID")
+        c2["opacity"] = keys([(0, 0.0, "hold"), (0.85, 1.0, "hold")])
+    s.decorate = deco
+    return _finish(s, 29, frame)
+
+
+# ------------------------------------------------------------------------------------------- V11: colour flood
+def v11_multicolor(rng):
+    """A transition: fat swirling blobs of colour (yellow, pink, violet) pour in from the corners and swirl together
+    over the whole picture, holes open in them, and they burst apart into flying pieces, showing the next shot."""
+    from scene import gradient
+    s = _sim(18)
+    s.body_paint = gradient([(0, "#ffe51f"), (0.45, "#ff3fc8"), (1, "#5b3df0")], angle=-40)
+    s.rim_w = 0.0
+    blobs = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.2, 1.1), rng.uniform(0.7, 1.3), rng.choice([-1, 1]))
+             for _ in range(34)]
+    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.3, 1.0), rng.uniform(0.6, 1.4)) for _ in range(40)]
+
+    def frame(f):
+        sec = f / 30.0
+        g = _ease(sec / 0.2)
+        brk = _ease((sec - 0.26) / 0.25)
+        balls = []
+        if brk < 1:
+            for (a, r, sz, sp) in blobs:
+                ang = a + sp * 2.5 * sec
+                rr = (r * 380) * (2.2 - 1.2 * g)
+                balls.append((320 + rr * math.cos(ang), 180 + 0.7 * rr * math.sin(ang), 70 * sz * (0.5 + 0.5 * g) * (1 - brk)))
+        if brk > 0:
+            for (a, r, sz) in frags:
+                rr = 60 + 420 * r * brk
+                balls.append((320 + rr * math.cos(a), 180 + 0.65 * rr * math.sin(a), 14 * sz * (1 - brk) + 1,
+                              1.8, 0.7, a + 1.2))
+        m = _meta(balls)
+        if sec > 0.1:
+            m &= _noise(f, 60.0, 51) > -0.55 + 0.9 * brk
+        if sec > 0.6:
+            m[:] = False
+        return _boil(m, f, 211, amp=2.0), np.zeros((H_, W_), bool)
+    s.raster = frame
+    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
+    return s
+for _n, _fn, _es in (("b44_15", v01_abanicos, "Líquido: abanicos del suelo"), ("b44_16", v02_anillos, "Transición: anillos"), ("b44_17", v03_titulo_gotea, "Título: pintura que gotea"), ("b44_18", v04_hebras, "Transición: hebras de pintura"), ("b44_19", v05_petalos, "Transición: pétalos"), ("b44_20", v07_chorreado, "Líquido: chorreado"), ("b44_21", v09_titulo_gotas, "Título: gotas y remolino"), ("b44_22", v11_multicolor, "Transición: multicolor"), ("b44_08", m08_uve, "Líquido: uve lanzada"), ("b44_09", m09_gota, "Líquido: gota que cae"), ("b44_10", m10_rizo, "Líquido: rizo blanco"), ("b44_11", m11_arco_fino, "Líquido: arco fino"), ("b44_12", m12_barrido, "Transición: barrido líquido"), ("b44_13", m13_titulo_choque, "Título: choque de líquido"), ("b44_14", m14_estallido, "Título: estallido de color"), ("b44_06", m06_anillo, "Líquido: anillo plano"), ("b44_07", m07_cupula, "Líquido: cúpula que gotea"), ("b44_01", m01_remolino, "Líquido: remolino"), ("b44_02", m02_nube, "Líquido: nube"),
                      ("b44_03", m03_taza, "Líquido: taza"), ("b44_04", m04_cometa, "Líquido: cometa"),
                      ("b44_05", m05_arco, "Líquido: arco blanco")):
     register(_n, _fn, _es)

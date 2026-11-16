@@ -35,3 +35,6 @@ hueco del logo (logo de Flip).
 | Video | Efectos | Rehechos | Comparación | Notas |
 |---|---|---|---|---|
 | 36189143 (agua, Pixflow) | 25 | 25 (`a36_01`…`a36_25`, `ref_36189143.py`) | `estudio-36189143/comparacion-original-vs-flip.mp4` | 14 salen solos (10–19 s); 11 solo en el catálogo 3x3 (21,6–33,3 s, cada celda pasa 3 efectos) |
+| 4498638 (líquidos planos, MFX Monster) | 22 | 22 (`b44_01`…`b44_22`, `ref_4498638.py`) | `estudio-4498638/comparacion-original-vs-flip.mp4` | M1–M14 sueltos (38–52 s): remolino, nube, taza, cometa, arcos, anillo, cúpula que gotea, uve, gota, rizo, barrido con degradado, títulos; V1–V11 sobre video (7–24 s): abanicos, anillos, título que gotea, hebras, pétalos, chorreado, título rosa, multicolor. La zona de colores (24,5–38 s) repite M1/M4 con otros colores. **No hecho:** el remolino con glitch de 21 s (es una distorsión de la imagen, no un líquido) y la entrada 3D del título de 7,3 s (un movimiento de cámara) |
+
+**Generador:** `Sim.body_paint` (un degradado en el cuerpo, `scene.gradient`) y `Sim.foam_palette` (la segunda capa de otro color que el blanco) se sumaron para este video.

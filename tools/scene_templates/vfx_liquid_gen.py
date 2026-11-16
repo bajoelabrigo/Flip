@@ -107,6 +107,7 @@ class Sim:
     rim_w: float = 1.0            # the body's rim width (in sim px)
     glow: tuple | None = None     # (colour, radius in output px, opacity): a soft halo round the water
     body_paint: dict | None = None  # a fill layer (scene.gradient) for the body instead of the flat colour
+    foam_palette: tuple | None = None  # (fill, rim) of the second layer instead of white foam
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -1382,7 +1383,8 @@ def build(name: str, seed: int):
         st["parts"][0]["children"][2]["shape"]["layers"][-2] = sim.body_paint  # [.., fill, rim]
     if any(fo != EMPTY for fo in foams):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
-        st["parts"].insert(0, part("p0", "Espuma", W, H, FOAM, foams, times, rim=(1.0 * kk, FOAM_RIM)))
+        fc, frc = sim.foam_palette or (FOAM, FOAM_RIM)
+        st["parts"].insert(0, part("p0", "Espuma", W, H, fc, foams, times, rim=(1.0 * kk, frc)))
     if sim.decorate is not None:
         sim.decorate(t, tr, W, H, dur)
     return t, dur, len(times)
