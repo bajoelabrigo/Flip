@@ -179,7 +179,7 @@ A y C; después F, B, D, E, G, H.
 
 ## Estado (2026-11-16, noche)
 - **Las 150 están hechas** y renderizadas con la app (portable 0.32 `pruebas\FlipStudio-0.32-pasar`): videos en
-  `E:\FlipStudio	iendafx-estudio\liquido\propios\<id>-1.mp4`. Para revisarlas: un mosaico por sección
+  `E:/FlipStudio/tienda/vfx-estudio/liquido/propios/<id>-1.mp4`. Para revisarlas: un mosaico por sección
   (`mosaico-*.mp4`, `tools/scene_templates/water_mosaic.py`).
 - Las transiciones se llaman `tr_<diseño>` y `tr_<diseño>_v` (la vieja `trans_salpicon` es la `tr_salpicon`).
 - Código: `vfx_water.py` (estanque reutilizable, registro, render con el logo de muestra) y una sección por archivo,
