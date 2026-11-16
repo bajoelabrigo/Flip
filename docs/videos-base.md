@@ -11,6 +11,10 @@ lado a lado con el original (`comparacion-original-vs-flip.mp4`); se corrige y s
 final, todas las comparaciones juntas a Jorge. Nada se publica. Donde el original muestra el logo de su marca, va el
 hueco del logo (logo de Flip).
 
+**Colores (Jorge, 2026-11-16):** todo efecto tiene que dejar cambiar sus colores. Cada color va como relleno, trazo,
+brillo o parada de degradado de las formas (nunca dentro de una imagen), así la sección «Colores» del panel Plantilla
+(0.32) los muestra y los cambia. Falta comprobarlo en ventana con estos efectos.
+
 ## Inventario por familia
 
 | Familia | Videos | Qué traen |
