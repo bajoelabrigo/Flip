@@ -542,5 +542,106 @@ def e08_geiser(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 9: big upward splash
+def e09_salpicon_alto(rng):
+    """Something plunges in: a little seed of water at the bottom bursts up into a tall mass with fingers like flames;
+    it widens, its finger tips let go of drops that fly up, and then it slumps into a low sheet with spikes, drops
+    still rising and falling along thin streaks, and fades."""
+    s = _sim(25)
+    cx, base = 330, 296
+    fingers = [(x, rng.uniform(0.55, 1.0), rng.uniform(0, 1)) for x in np.linspace(-1, 1, 7) + rng.uniform(-0.08, 0.08, 7)]
+    flyers = [(rng.uniform(-0.9, 0.9), rng.uniform(0.6, 1.2)) for _ in range(8)]
+    geo = {}
+
+    def frame(f):
+        sec = f / 30.0
+        up = _ease((sec - 0.03) / 0.14)
+        wide = _ease((sec - 0.2) / 0.3)
+        slump = _ease((sec - 0.45) / 0.3)
+        hgt = 220 * up * (1 - 0.75 * slump)
+        half = (40 + 85 * wide) * (1 + 0.3 * slump)
+        balls, lines = [], []
+        # The body: round at the bottom, rising into fingers.
+        for k in range(10):
+            u = k / 9
+            balls.append((cx, base - 10 - hgt * 0.3 * u, (14 + 22 * wide) * (1 - 0.45 * u) * (0.4 + 0.6 * up)))
+        for (x, h, ph) in fingers:
+            fh = hgt * h
+            for q in range(34):
+                u = q / 33
+                fx = cx + x * half * (0.3 + 0.6 * u)
+                balls.append((fx + 6 * math.sin(u * 4 + ph * 6) * (1 + slump), base - 10 - fh * u,
+                              (11 - 7 * u) * (0.6 + 0.4 * up)))
+            lines.append([(cx + x * half * (0.3 + 0.6 * u) - 3, base - 20 - fh * u) for u in np.linspace(0.15, 0.8, 6)])
+        # The sheet it slumps into.
+        for k in range(44):
+            u = k / 43
+            balls.append((cx - half * 1.3 + 2.6 * half * u, base, 6 * slump + 3))
+        # Drops let go from the finger tips, flying up then falling.
+        for (x, sp) in flyers:
+            t = sec - 0.3
+            if t > 0:
+                y = base - hgt - 60 * sp * t + 160 * t * t
+                balls.append((cx + x * half, y, 4.0 * sp * (1 - _ease((sec - 0.75) / 0.12))))
+        m = _meta(balls)
+        if sec > 0.82:
+            m[:] = False
+        m = _boil(m, f, 9)
+        geo[f] = _streaks(lines, 2.2) & m
+        return m, np.zeros((H_, W_), bool)
+
+    def shade(f, liquid, dark, shine):
+        return dark, (shine | geo.get(f, np.zeros_like(liquid))) & liquid
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 10: palm jet
+def e10_palmera(rng):
+    """A thin jet shoots straight up and at the top it opens like a palm tree: arms spread out to both sides and
+    curve down, each with a bulb at its tip; then the arms break into dotted drops that fall, the stem thins and
+    snaps, and it is gone."""
+    s = _sim(22)
+    cx, base, top = 278, 337, 85
+    arms = [(math.radians(a + rng.uniform(-8, 8)), rng.uniform(0.75, 1.2)) for a in (-170, -140, -110, -70, -40, -10)]
+
+    def frame(f):
+        sec = f / 30.0
+        up = _ease((sec - 0.05) / 0.22)
+        open_ = _ease((sec - 0.22) / 0.2)
+        brk = _ease((sec - 0.45) / 0.2)
+        balls = []
+        h = (base - top) * up
+        for k in range(60):
+            u = k / 59
+            w = (3.5 + 2.5 * u) * (1 - 0.6 * brk)
+            if brk > 0.3 and (k % 6 < 2):
+                continue
+            balls.append((cx + 3 * math.sin(u * 5 + sec * 4), base - h * u, w))
+        ty = base - h
+        if open_ > 0:
+            for (a, ln) in arms:
+                L = 150 * ln * open_
+                for q in range(16):
+                    u = q / 15
+                    x = cx + L * u * math.cos(a) * 1.0
+                    y = ty + L * u * math.sin(a) * 0.35 + 70 * (u * L / 150) ** 2 + 30 * brk * u
+                    w = (7 - 3 * u) * (1 - 0.5 * brk)
+                    if brk > 0.2 and (q % 2 == 1):
+                        continue                                       # breaking into dotted drops
+                    balls.append((x, y, w))
+                tip_x = cx + L * math.cos(a)
+                tip_y = ty + L * math.sin(a) * 0.35 + 70 * (L / 150) ** 2 + 30 * brk + 60 * brk * brk
+                balls.append((tip_x, tip_y, 10 * open_ * (1 - 0.4 * brk)))
+            balls.append((cx, ty, 14 * open_ * (1 - brk)))
+        m = _meta(balls)
+        if sec > 0.66:
+            m[:] = False
+        return _boil(m, f, 10), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
