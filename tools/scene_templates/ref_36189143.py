@@ -318,5 +318,120 @@ def e04_chorro_gota(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 5: jet into a wall
+def e05_chorro_pared(rng):
+    """A jet shoots in from the right edge and races left, a long thick body with a blunt head, its tail breaking into
+    dashes; at the left it slams into a wall and bursts into a tall jagged splash up and down the wall, which frays
+    into streaks and fades, the dashes still arriving behind it."""
+    s = _sim(26)
+    y0 = 177
+    wall = 72
+    HIT = 0.4
+    dashes = [(rng.uniform(0, 1), rng.uniform(-6, 8), rng.uniform(0.6, 1.4)) for _ in range(22)]
+    jag = [(rng.uniform(-1, 1), rng.uniform(0.6, 1.0), rng.uniform(0, 1)) for _ in range(9)]
+
+    def frame(f):
+        sec = f / 30.0
+        balls = []
+        head = 650 - (650 - wall) * min(1.0, sec / HIT) ** 0.85
+        if sec < HIT:
+            L = 60 + 330 * _ease(sec / 0.35)
+            for k in range(30):
+                u = k / 29                                             # 0 head … 1 tail
+                x = head + L * u
+                w = (8.0 * (1 - u) ** 0.6 + 2.0) * (0.35 + 0.65 * _ease(sec / 0.15))
+                if u > 0.55 and (k % 3 == 0):
+                    continue                                           # the tail already in dashes
+                balls.append((x, y0 + 2 * math.sin(u * 7 + sec * 9), w))
+        else:
+            k = (sec - HIT) / (26 / 30.0 - HIT)
+            # The splash up and down the wall: jagged strands, tall at once, then fraying and thinning.
+            for (off, hgt, ph) in jag:
+                top = y0 - 140 * hgt * _ease(k / 0.2)
+                bot = y0 + 120 * hgt * _ease(k / 0.2)
+                pts = 14
+                for q in range(pts):
+                    u = q / (pts - 1)
+                    y = top + (bot - top) * u
+                    x = wall + 10 + off * 12 + 9 * math.sin(u * 11 + ph * 6) * (0.5 + k)
+                    balls.append((x, y, (5.5 * (1 - k) + 1.4) * (0.8 + 0.4 * math.sin(u * 5 + ph))))
+            balls.append((wall + 14, y0, 12 * (1 - _ease(k / 0.3))))
+        # The dashes the tail broke into, still flying left.
+        for (ph, dy, sz) in dashes:
+            x = head + 120 + 300 * ph + (sec - 0.25) * -260 * (0.6 + 0.4 * sz)
+            if sec > 0.25 and wall + 20 < x < 640:
+                balls.append((x, y0 + dy, 2.8 * sz, 2.4, 0.8, 0.0))
+        m = _meta(balls) if sec < 0.86 else np.zeros((H_, W_), bool)
+        return _boil(m, f, 5), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 6: dome wave
+def e06_ola_cupula(rng):
+    """A flat sheet of water on the ground lifts at its left end into a wave that rises and curls over to the right
+    into a dome with a hollow under it; the dome slumps, rolls forward and collapses into a low churning sheet with
+    drops kicked off its right end, which thins away."""
+    s = _sim(35)
+    x0, x1, base = 152, 470, 280
+    geo = {}
+
+    def frame(f):
+        sec = f / 30.0
+        build = _ease(sec / 0.5)
+        slump = _ease((sec - 0.6) / 0.35)
+        balls, lines = [], []
+        # The sheet on the ground.
+        for k in range(30):
+            u = k / 29
+            balls.append((x0 + (x1 - x0) * u, base, 5.5 * (1 - 0.4 * slump * (1 - u))))
+        # The arch: from its left foot up and over to the right, curling down.
+        h = 135 * build * (1 - 0.8 * slump)
+        reach = (40 + 260 * build) * (1 - 0.15 * slump)
+        foot = x0 + 20 + 30 * slump
+        n = 40
+        for k in range(n):
+            v = k / (n - 1)
+            ang = math.pi * (1 - v * (0.55 + 0.45 * build))
+            x = foot + reach * 0.5 * (1 - math.cos(math.pi * v)) + 0.0
+            y = base - h * math.sin(math.pi * min(1.0, v * (0.75 + 0.25 * build))) ** 0.8
+            w = (16 - 6 * v) * (0.5 + 0.5 * build) * (1 - 0.5 * slump)
+            balls.append((x, y, w))
+            # Its inside wall, thick near the foot (the tube under it stays hollow).
+            if v < 0.5:
+                balls.append((x + 8, y + 18 * (1 - v), w * 0.8))
+        for j in range(4):
+            off = 6 + 7 * j
+            lines.append([(foot + reach * 0.5 * (1 - math.cos(math.pi * v)) + 2, base - (h - off) *
+                           math.sin(math.pi * min(1.0, v * (0.75 + 0.25 * build))) ** 0.8) for v in np.linspace(0.05, 0.9, 12)])
+        # Drops kicked off the right end as it slumps.
+        if slump > 0:
+            for q in range(8):
+                ph = q / 8
+                balls.append((x1 - 30 + 50 * ph + 30 * slump, base - 30 - 50 * math.sin(math.pi * ph) * slump +
+                              40 * slump * slump, 3.5 * (1 - slump) + 1.2))
+        m = _meta(balls)
+        # Under the arch the wave is full of water (a dome), only a small hollow at its foot on the right.
+        body = [(foot + reach * 0.5 * (1 - math.cos(math.pi * v)), base - 0.9 * h *
+                 math.sin(math.pi * min(1.0, v * (0.75 + 0.25 * build))) ** 0.8) for v in np.linspace(0, 1, 30)]
+        fill_ = np.zeros((H_, W_), np.uint8)
+        cv2.fillPoly(fill_, [np.array(body + [(body[-1][0], base), (body[0][0], base)], np.int32)], 1)
+        m |= fill_.astype(bool)
+        hole = np.zeros((H_, W_), np.uint8)
+        if 0.3 < build and slump < 0.7:
+            cv2.ellipse(hole, (int(foot + reach * 0.66), int(base - 4)), (int(reach * 0.13 * build * (1 - slump)),
+                        int(h * 0.16)), 0, 180, 360, 1, -1)
+        m &= ~hole.astype(bool)
+        m = _boil(m, f, 6)
+        geo[f] = _streaks(lines, 1.4) & m
+        return m, np.zeros((H_, W_), bool)
+
+    def shade(f, liquid, dark, shine):
+        return dark, (shine | geo.get(f, np.zeros_like(liquid))) & liquid
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+for _n, _fn, _es in (("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
