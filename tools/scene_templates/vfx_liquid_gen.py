@@ -508,7 +508,7 @@ def cascada(rng: np.random.Generator):
     the foam runs — as a pour does."""
     W_, H_ = 270, 430
     period = 36                                          # frames for the foam to move one band down: the loop
-    s = Sim(W_, H_, 2 * period, gravity=0.5, floor=420.0, rng=rng)
+    s = Sim(W_, H_, 2 * period + 14, gravity=0.5, floor=420.0, rng=rng)   # + the warm-up: a whole loop recorded
     s.palette = BLUE
     s.skip = 14                                          # the spray and the falling drops already going
     p0, p1, p2 = (236.0, 42.0), (92.0, 52.0), (98.0, 372.0)
@@ -678,101 +678,151 @@ def corona(rng: np.random.Generator):
     return s
 
 
-TONGUE = 24   # frames in a tongue's life on the wave
+def _ease(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
 
 
 def ola(rng: np.random.Generator):
-    """Water rocking in place (a loop): a long low sheet tapering at both ends, a big pointed crest leaning forward
-    with a curl at its tip and a smaller one beside it, rising and falling out of step; spray at each peak. Drawn
-    as a profile over the ground."""
+    """A low wave breaking again and again (a loop), drawn by the rules of docs/plan-vfx.md (study of waves, sea and
+    rivers). Each crest is one wave of a set: it builds out of the sheet (steep front, long back) and runs a little
+    ahead; its top becomes a lip that curls over and falls forward into the trough in front of it, never back. Where
+    it lands: a splash up and forward, and a patch of white foam that lies on the surface, drifts on, stretches into
+    streaks and melts away, while the crest behind flattens. A small crest beside the big one, out of step."""
     W_, H_ = 460, 230
     floor = 205
-    period = 24
-    s = Sim(W_, H_, 2 * period, gravity=0.55, rng=rng)
-    s.skip = 12                                         # tongues already in the air
+    cycle = 48                                          # one wave per crest per loop
+    HIT = 0.6                                           # when in its life the lip lands
+    s = Sim(W_, H_, cycle + 24, gravity=0.55, rng=rng)   # + the warm-up: a whole loop recorded
+    s.skip = 24                                         # splashes of the last wave already in the air
     xs = np.arange(W_, dtype=np.float32)
-    crests = ((185.0, 1.0, 0.0), (305.0, 0.6, math.pi * 0.85))
+    crests = ((165.0, 1.0, 0.0), (305.0, 0.62, 0.5))   # x, size, phase (part of the loop)
+    ker = np.exp(-0.5 * (np.arange(-18, 19) / 6.0) ** 2)
+    ker /= ker.sum()
+
+    def life(k, f):
+        return ((f / cycle) + crests[k][2]) % 1.0
+
+    def crest_at(k, u):
+        cx, size, _ = crests[k]
+        build = _ease(u / 0.45)
+        after = min(1.0, max(0.0, (u - HIT) / (1 - HIT)))
+        h = size * (14 + 54 * build) * (1 - 0.85 * after ** 0.7)       # grows, then flattens once broken
+        pk = cx + size * (-10 + 24 * build + 16 * after)                # its top runs ahead
+        front = size * (44 - 18 * build + 26 * after)                   # the front steepens, then lies down
+        return h, pk, front, build, after
+
+    def sheet(f):
+        u0 = np.clip((xs - 20) / 420.0, 0, 1)
+        prof = 15.0 * np.maximum(0.0, np.sin(np.pi * u0)) ** 0.9
+        for k, (cx, size, _) in enumerate(crests):
+            h, pk, front, _, _ = crest_at(k, life(k, f))
+            back = np.clip(1 - np.maximum(0, pk - xs) / (110 * size), 0, 1) ** 1.3
+            fr = np.clip(1 - np.maximum(0, xs - pk) / max(6.0, front), 0, 1) ** 0.8
+            mound = 0.3 * np.exp(-((xs - cx) / (75 * size)) ** 2)
+            prof = np.maximum(prof, h * np.maximum(np.minimum(back, fr), mound))
+        prof = np.convolve(prof, ker, mode="same")                      # no corners: water has none
+        tw = 2 * math.pi * f / cycle
+        wav = 2.2 * np.sin(xs * 0.09 + 3 * tw) + 1.3 * np.sin(xs * 0.23 - 5 * tw)
+        return np.where(prof > 3, np.maximum(1.0, prof + wav * np.clip(prof / 20, 0, 1)), prof)
+
+    def lip(k, u, prof):
+        """The lip as [x, y, width] discs from its root at the top of the crest to its tip, or [] before it forms."""
+        cx, size, _ = crests[k]
+        h, pk, _, _, _ = crest_at(k, min(u, HIT))
+        fall = _ease((u - 0.28) / (HIT - 0.28))
+        if fall <= 0:
+            return []
+        n = 30
+        L = 62 * size * (0.35 + 0.65 * fall)
+        pts = []
+        x, y = pk - 8 * size, floor - h + 13 * size
+        for i in range(n + 1):
+            v = i / n
+            wdt = (14 * size) * (1 - v) ** 0.6 + 2.0 * (1 - v) + 1.8 + 2.6 * size * math.exp(-((1 - v) / 0.09) ** 2)
+            pts.append([x, y, wdt])
+            ang = math.radians(72 - 175 * fall * v ** 1.3)              # curls over more as it falls
+            x += math.cos(ang) * L / n
+            y -= math.sin(ang) * L / n
+        # It falls: the far end drops to the trough in front, reaching it just as the lip lands.
+        tx = int(min(W_ - 1, max(0, pts[-1][0])))
+        drop = max(0.0, (floor - prof[tx] - 1.5) - pts[-1][1]) * fall ** 1.6
+        for i, pt in enumerate(pts):
+            pt[1] += drop * (i / n) ** 1.5
+        return pts
+
+    hits = {}
+    for k in range(len(crests)):
+        # Where each lip lands (the same every loop): measured on the drawing at the moment it lands.
+        f_hit = ((HIT - crests[k][2]) % 1.0) * cycle
+        hits[k] = lip(k, HIT, sheet(f_hit))[-1][:2]
 
     def frame(f):
         liquid = np.zeros((H_, W_), np.uint8)
-        # The sheet: thickest in the middle, tapering to points at both ends.
-        u = np.clip((xs - 20) / 420.0, 0, 1)
-        prof = 16.0 * np.maximum(0.0, np.sin(np.pi * u)) ** 0.9
-        tips = []
-        for cx, size, phase in crests:
-            t = 2 * math.pi * f / period + phase
-            h = (56 + 20 * math.sin(t)) * size
-            lean = (14 + 8 * math.sin(t + 0.7)) * size
-            cx = cx + 10 * size * math.sin(t * 0.5)          # the crest wanders a little
-            # A crest: a broad mound under a pointed peak, long at the back, steep at the front, its peak pushed
-            # forward by the lean.
-            pk = cx + lean
-            back = np.clip(1 - np.maximum(0, pk - xs) / (95 * size), 0, 1) ** 1.6
-            front = np.clip(1 - np.maximum(0, xs - pk) / (26 * size), 0, 1) ** 0.8
-            mound = 0.35 * np.exp(-((xs - cx) / (70 * size)) ** 2)
-            prof = np.maximum(prof, h * np.maximum(np.minimum(back, front), mound))
-            tips.append((cx + lean, floor - h, size, t))
-        # Rounded peaks: water has no corners (a sharp point read as cut — Jorge, 2026-11-16).
-        ker = np.exp(-0.5 * (np.arange(-18, 19) / 6.0) ** 2)
-        prof = np.convolve(prof, ker / ker.sum(), mode="same")
-        # The edge boils a little from drawing to drawing.
-        wav = 2.6 * np.sin(xs * 0.09 + f * 0.55) + 1.6 * np.sin(xs * 0.23 - f * 0.31)
-        prof = np.where(prof > 3, np.maximum(1.0, prof + wav * np.clip(prof / 20, 0, 1)), prof)
+        foam = np.zeros((H_, W_), np.uint8)
+        prof = sheet(f)
         top = floor - prof
         for x in range(W_):
             if prof[x] > 0.6:
                 liquid[int(top[x]):floor, x] = 1
-        for k, (tx, ty, size, t) in enumerate(tips):
-            # A tongue: a flat sheet growing out of the tip along a curve (up, then forward and over), thick at its
-            # root and tapering; at the end of its life its tip has let go (the drops fly on with physics) and it
-            # draws back into the crest.
-            life = ((f + 9 * k) % TONGUE) / TONGUE
-            grow = min(1.0, life / 0.55)
-            shrink = 1.0 if life < 0.7 else max(0.0, 1 - (life - 0.7) / 0.3)
-            L = 70 * size * grow * shrink
-            if L < 4:
-                continue
-            # Drawn as a chain of discs shrinking along the curve: a round tip and a root that melts into the crest
-            # (a polygon ended square and looked cut off — Jorge, 2026-11-16).
-            n = 28
-            x, y = tx - 2.0, ty + 6 * size
-            for i in range(n + 1):
-                u = i / n
-                ang = math.radians(78 - 115 * u ** 1.4)           # starts steep, curls forward and over
-                wdt = (10 * size) * (1 - u) ** 0.85 + 2.2 * (1 - u) + 1.6
-                wdt += 3.2 * size * math.exp(-((1 - u) / 0.09) ** 2)   # the tip gathers into a drop about to go
-                cv2.circle(liquid, (int(round(x)), int(round(y))), max(1, int(round(wdt))), 1, -1)
-                x += math.cos(ang) * L / n
-                y -= math.sin(ang) * L / n
-        # A soft edge: no corner or cut left anywhere in the water's outline.
-        soft = cv2.GaussianBlur(liquid.astype(np.float32), (0, 0), 3.0)
-        return soft > 0.5, np.zeros_like(liquid, bool)
+        for k, (cx, size, _) in enumerate(crests):
+            u = life(k, f)
+            after = crest_at(k, u)[4]
+            pts = lip(k, u, prof)
+            if pts:
+                # After landing the lip thins and lets go of the crest from the root on, sinking into the water.
+                cut = int(len(pts) * min(1.0, after * 3.0))
+                for i, (x, y, wdt) in enumerate(pts):
+                    if i < cut:
+                        continue
+                    w2 = wdt * max(0.0, 1 - 2.2 * after) ** 1.2
+                    if w2 > 0.8:
+                        sink = 40 * after * size * (i / len(pts)) ** 0.5
+                        cv2.circle(liquid, (int(round(x)), int(round(y + sink))), int(round(w2)), 1, -1)
+                # White water at the curl while it pours over.
+                cap = _ease((u - 0.42) / 0.2) * (1 - after) ** 1.5
+                if cap > 0.05:
+                    x, y, _ = pts[len(pts) // 3]
+                    cv2.circle(foam, (int(x), int(y + 3 * size)), max(1, int(6 * size * cap)), 1, -1)
+            if after > 0:
+                # The foam where it landed: lies on the surface, drifts on, stretches into streaks and melts.
+                ix, _ = hits[k]
+                for j in range(4):
+                    fx = ix + (j - 1.2) * size * (6 + 22 * after ** 0.7) + 26 * size * after
+                    fx_i = int(min(W_ - 1, max(0, fx)))
+                    rad = size * (9 - 1.6 * j) * (1 - after) ** 0.9 + 0.5
+                    if rad < 1.0:
+                        continue
+                    cv2.ellipse(foam, (fx_i, int(top[fx_i] + 1)),
+                                (int(rad * (1.4 + 1.6 * after)), max(1, int(rad * 0.75))), 0, 0, 360, 1, -1)
+        liquid = cv2.GaussianBlur(liquid.astype(np.float32), (0, 0), 3.0) > 0.5
+        foam = cv2.GaussianBlur(foam.astype(np.float32), (0, 0), 1.5) > 0.5
+        return liquid, foam & cv2.dilate(liquid.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
 
-    def spray(sim, f):
-        # When a tongue's tip lets go (life 0.55), its end flies on as real drops; spray at the crest now and then.
-        for k, (cx, size, phase) in enumerate(crests):
-            t = 2 * math.pi * f / period + phase
-            cxx = cx + 10 * size * math.sin(t * 0.5)
-            h = (56 + 20 * math.sin(t)) * size
-            lean = (14 + 8 * math.sin(t + 0.7)) * size
-            if (f + 9 * k) % TONGUE == int(0.55 * TONGUE):
-                L = 70 * size
-                n = 14
-                x = cxx + lean + sum(math.cos(math.radians(78 - 115 * (j / n) ** 1.4)) for j in range(n)) * L / n
-                y = floor - h - sum(math.sin(math.radians(78 - 115 * (j / n) ** 1.4)) for j in range(n)) * L / n
-                for j in range(3):
-                    sim.add(x - 4 * j, y + 3 * j, rng.uniform(2.5, 4.0), rng.uniform(-3.5, -1.5) + j,
-                            (5.5 - 1.3 * j) * size + 1.2, born=f, hold=5, fade=0.9, drag=0.01)
-            if (f + 5 * k) % 6 == 0:
-                a = math.radians(rng.uniform(60, 110))
-                sp = rng.uniform(4, 6.5) * size + 1
-                sim.add(cxx + lean + 3, floor - h, sp * math.cos(a), -sp * math.sin(a), rng.uniform(2.0, 3.4), born=f,
-                        hold=4, fade=0.88, drag=0.02)
+    def splash(sim, f):
+        for k, (cx, size, _) in enumerate(crests):
+            u, u_prev = life(k, f), life(k, f - 1)
+            if u_prev < HIT <= u:
+                # The lip lands: a splash thrown up and forward (and a little back), some of it white.
+                ix, iy = hits[k]
+                for _ in range(int(7 * size) + 2):
+                    a = math.radians(rng.uniform(55, 115))
+                    sp = rng.uniform(4.5, 8.0) * size + 1.5
+                    e = sim.add(ix + rng.uniform(-4, 4), iy - 3, sp * math.cos(a) + 1.8, -sp * math.sin(a),
+                                rng.uniform(2.2, 5.0) * size + 0.8, born=f, hold=4, fade=0.88, drag=0.02)
+                    sim.drops[e].foam = rng.random() < 0.45
+            elif 0.4 < u < HIT and f % 4 == k:
+                # Droplets torn off the lip as it curls.
+                pts = lip(k, u, sheet(f))
+                if pts:
+                    x, y, _ = pts[-1]
+                    sim.add(x, y, rng.uniform(1.5, 3.0), rng.uniform(-2.5, -0.5), rng.uniform(1.6, 2.6) * size + 0.6,
+                            born=f, hold=3, fade=0.86, drag=0.02)
         # What falls back melts into the sheet.
         for d in sim.drops:
             if sim.live(d, f) and d.vy > 0 and d.y > floor - 14:
                 d.r *= 0.55
-    s.hooks.append(spray)
+    s.hooks.append(splash)
     s.raster = frame
     return s
 

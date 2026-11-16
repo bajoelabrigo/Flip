@@ -354,3 +354,71 @@ Tandas de 4 para Jorge: (1) cascada, gota y ondas, corona, ola baja; (2) espiral
   en la cresta), el perfil se suaviza (sin picos en punta) y el borde se ablanda (σ 3). Lo que más afilaba: el
   contorno de una pieza dibujada se simplificaba con el paso de siempre (0,5 % del perímetro, ~6 px en la ola) y las
   puntas redondas quedaban en pico: para `sim.raster` el paso es 0,15 %.
+
+### Estudio: olas, mar y ríos (Jorge, 2026-11-16: «analiza cómo trabaja una ola, el mar, los ríos»)
+
+Fuentes: Wikipedia «Breaking wave»; Webb, *Introduction to Oceanography* cap. 10 (olas y orilla); NOAA y LibreTexts
+(órbitas de las partículas); Chanson, UQ (ondas estacionarias y resaltos); USGS OF 87-96 (rápidos del Colorado);
+VFX Apprentice «Properties of water FX»; 80.lv «Layered water VFX» (estilo Avatar).
+
+**1. La ola no es agua que viaja: es una forma que pasa.**
+- Cada partícula da una vuelta (órbita) y vuelve casi a su sitio: **sube y avanza en la cresta, baja y retrocede en el
+  valle**. Lo que avanza es la forma. Un objeto que flota sube, va adelante, baja y vuelve atrás.
+- Las órbitas se achican con la profundidad (casi nada a media longitud de onda); cerca de la orilla se aplastan.
+- Por eso el perfil es **trocoide**: crestas angostas y altas, valles anchos y planos. Una ola no es un seno.
+- Límite: la ola rompe cuando la cresta va más rápido que la forma. Pasa con una pendiente (alto/largo) de ~1/7, con
+  la cresta en ~120°. En la orilla, cuando el alto llega a ~0,8 de la profundidad.
+- **Las olas llegan en grupos:** dentro de un grupo cada ola nace atrás, crece, llega al máximo en el medio y se apaga
+  adelante. Nunca hay dos crestas iguales seguidas, y ninguna cresta es igual a sí misma de un ciclo al siguiente.
+
+**2. Cómo rompe (en orden, lo que hay que dibujar).**
+- *Derrame* (playa suave): la cresta se vuelve inestable y la espuma **cae por el frente** como una avalancha; dura
+  mucho, es suave.
+- *Voluta* (fondo empinado, arrecife): el **frente se pone vertical**, la cresta se adelanta y se hace un **labio** que
+  se enrosca hacia adelante y **cae en el valle de delante** (no vuelve atrás). Encierra aire (el tubo), choca de golpe:
+  salpicadura hacia arriba y adelante, y un remolino de espuma que avanza. Atrás queda el lomo, ya sin cresta.
+- *Colapso / oleaje* (orilla muy empinada): la cresta no se enrosca; la base sube por la playa y la cresta desaparece.
+- Al romper, en la cresta sale un **bulto con dos «dedos»** y por delante corren **ondas chiquitas** (capilares).
+- Después: la espuma queda **en la superficie, quieta, sobre el agua que ya pasó**, se estira en vetas y se deshace
+  despacio. El viento de tierra **arranca rocío de la cresta hacia atrás**.
+
+**3. El mar entero.** Muchas olas de largos distintos sumadas: una grande que lleva otras chicas encima. La espuma
+blanca sale donde el agua se mezcla con aire (crestas que rompen, choques). El color cambia con el grosor: más oscuro
+donde hay más agua, más claro en lo fino (un labio, una lámina), blanco en la espuma.
+
+**4. Los ríos.** El agua baja (por la pendiente, por el camino más fácil).
+- **La forma se queda y el agua corre:** en un rápido las ondas son **estacionarias** (no se mueven), pero la textura,
+  la espuma y las burbujas pasan por encima río abajo. Es el caso inverso de la ola del mar.
+- **Resalto:** donde el agua rápida y baja se frena y se hace honda, la superficie da un salto. Con poca diferencia,
+  una fila de ondas suaves que se quedan; con mucha, un rulo de espuma que gira hacia atrás (el «agujero»).
+- Detrás de una piedra: una **V** que apunta río abajo, y a los costados **remolinos** que giran planos y van río
+  arriba junto a la orilla. Arriba de la piedra, un **cojín** de agua que se levanta.
+- En un río tranquilo: hervores (manchas que suben y se abren) y líneas donde se juntan dos corrientes.
+
+**5. Animación de efectos (lo que vale para nosotros).**
+- Todo movimiento **tiene causa** a la vista (viento, golpe, piedra, pendiente). Sin causa, se ve falso.
+- Primero la **silueta** (línea y relleno), después la sombra, después el brillo y al final **un poco de espuma**.
+- Varios tonos: oscuro donde es grueso, claro donde es fino, blanco donde hay aire. Nunca un solo azul.
+- Cuidar **cómo empieza y cómo se apaga**; al apagarse, el borde se deshace (se adelgaza y se rompe), no se borra.
+- Para olas: el **principio de la ola** (wave principle): el movimiento pasa de un extremo al otro como un látigo, cada
+  parte un poco después de la anterior (acción superpuesta), nunca todo el cuerpo a la vez.
+
+**Reglas para el generador (de ahora en adelante):**
+1. Una cresta **avanza o se apaga**: nunca sube y baja en su sitio como un pistón. Si el efecto es un bucle, que sea el
+   paso de un grupo de olas (nace, crece, rompe, se aplana) y no una cresta que late.
+2. Un labio que se enrosca **cae hacia adelante en el valle** y ahí hace salpicadura y espuma; no se recoge hacia atrás.
+3. Perfil trocoide: crestas angostas con la punta redonda (el pico más fino posible sin esquina), valles anchos.
+4. Frente empinado, lomo largo; al romper, el frente se pone vertical.
+5. Espuma donde hay aire (labio, choque, pie); se queda sobre el agua, se estira y se deshace en vetas, despacio.
+6. Rocío: sale de la cresta hacia donde empuja el viento o el golpe, gotas chicas que se apagan.
+7. Ríos: forma fija, contenido que corre; V detrás de cada obstáculo, remolinos a los costados.
+8. Tres tonos como mínimo (grueso, fino, espuma) más el brillo.
+
+**Lo que la ola de la tanda 1 hace mal según esto** (para la próxima vuelta): las crestas suben y bajan en su sitio
+(regla 1); la lengua suelta gotas y **se recoge hacia atrás** en vez de caer adelante (regla 2); no tiene espuma (regla 5).
+
+**Ola rehecha con estas reglas (2026-11-16):** cada cresta es una ola de un grupo (crece con el frente empinado y
+avanza un poco; su punta se hace labio que se enrosca y **cae adelante** en el valle; ahí salpica hacia arriba y
+adelante y deja una mancha de espuma que se corre, se estira en vetas y se deshace; la cresta se aplana). La chica va
+a destiempo. Un ciclo de 48 cuadros. **Arreglo del generador:**  se restaba de la duración y el bucle salía
+cortado (la ola grababa 24 de 48 cuadros, la cascada 58 de 72): ahora  graba el bucle entero.
