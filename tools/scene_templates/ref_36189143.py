@@ -79,6 +79,20 @@ def _boil(m, f, rng_seed=0, amp=2.2, scale=18.0):
     return out.astype(bool)
 
 
+def _speckle(balls, every=1, dk=0.45, sh=0.22):
+    """Bubbly texture: each ball gets a dark spot low-right and a bright fleck up-left (a mass of blobs, not one
+    smooth shape)."""
+    d = np.zeros((H_, W_), np.uint8)
+    l_ = np.zeros((H_, W_), np.uint8)
+    for b in balls[::every]:
+        x, y, r = b[0], b[1], b[2]
+        if r < 2:
+            continue
+        cv2.circle(d, (int(x + 0.3 * r), int(y + 0.3 * r)), max(1, int(dk * r)), 1, -1)
+        cv2.circle(l_, (int(x - 0.35 * r), int(y - 0.35 * r)), max(1, int(sh * r)), 1, -1)
+    return d.astype(bool), l_.astype(bool)
+
+
 def _streaks(lines, width=1.6):
     """The near-white streaks inside the water: thin lines along its flow."""
     m = np.zeros((H_, W_), np.uint8)
@@ -433,5 +447,100 @@ def e06_ola_cupula(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 7: curl that breaks
+def e07_arco_rompe(rng):
+    """A wave already curled into an arch (a thin leg on the left, a thick body on the right, hollow under it) breaks:
+    its top tears into a dotted arch of drops that drift up and out, while the body slumps to the right into a flat
+    puddle that throws little spikes, and it all fades."""
+    s = _sim(15)
+    x0, x1, top, base = 195, 470, 92, 289
+    beads = [(v, rng.uniform(0.7, 1.3)) for v in np.linspace(0.05, 0.95, 26)]
+    spikes = [(rng.uniform(0.3, 1.0), rng.uniform(0.5, 1.2)) for _ in range(9)]
+
+    def arch(v):
+        return x0 + (x1 - 30 - x0) * 0.5 * (1 - math.cos(math.pi * v)), base - (base - top) * math.sin(math.pi * v)
+
+    def frame(f):
+        sec = f / 30.0
+        brk = _ease((sec - 0.1) / 0.25)
+        balls = []
+        for k in range(40):
+            v = k / 39
+            x, y = arch(v)
+            if v < 0.75 or brk < 0.5:
+                w = (5 + 16 * v ** 1.5) * (1 - brk) if v < 0.75 else (5 + 16 * v ** 1.5)
+                if w > 0.8:
+                    balls.append((x, y + 30 * brk * v, w))
+        # The body on the right: thick, slumping into a puddle.
+        bx = x1 - 50 + 40 * brk
+        balls.append((bx, base - 70 * (1 - brk) - 6, 34 * (1 - 0.3 * brk)))
+        for k in range(18):
+            u = k / 17
+            balls.append((x0 + 40 + (x1 + 70 - x0) * u * (0.4 + 0.6 * brk), base, 6 + 13 * brk * math.sin(math.pi * u) ** 0.7))
+        # The torn top: a dotted arch of drops drifting out.
+        if brk > 0.3:
+            for (v, sz) in beads:
+                x, y = arch(v * 0.8)
+                dx, dy = x - (x0 + x1) / 2, y - base
+                n = math.hypot(dx, dy) or 1
+                d = 18 * (brk - 0.3)
+                balls.append((x + dx / n * d, y + dy / n * d, 3.4 * sz * (1 - 0.6 * (brk - 0.3))))
+        # Spikes thrown off the puddle.
+        for (u, h) in spikes:
+            if brk > 0.2:
+                x = x0 + 60 + (x1 + 40 - x0) * u
+                for q in range(5):
+                    balls.append((x + q * 2, base - 6 - q * 7 * h * brk, 3.0 * (1 - q / 5)))
+        m = _meta(balls)
+        if sec > 0.45:
+            m[:] = False
+        return _boil(m, f, 7), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 8: geyser
+def e08_geiser(rng):
+    """A geyser: a bubbling column shoots up from the ground, widening as it rises, and its top opens out into a big
+    bushy crown of blobs; it keeps boiling at full height, then drops away."""
+    s = _sim(21)
+    cx, base = 319, 297
+    col = [(rng.uniform(-1, 1), rng.uniform(0, 1), rng.uniform(0.6, 1.2)) for _ in range(110)]
+    crown = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.15, 1.0), rng.uniform(0.5, 1.2)) for _ in range(190)]
+    geo = {}
+
+    def frame(f):
+        sec = f / 30.0
+        hgt = 240 * _ease(sec / 0.35)
+        bloom = _ease((sec - 0.25) / 0.3)
+        balls = []
+        for (u, v, sz) in col:
+            y = base - hgt * v
+            w = 10 + 16 * v
+            balls.append((cx + u * w * 0.8 + 3 * math.sin(f + v * 9), y, (3.2 + 3.2 * v) * sz))
+        top = base - hgt
+        for (a, r, sz) in crown:
+            if bloom > 0:
+                rr = 85 * r * bloom
+                x = cx + rr * math.cos(a) * 1.1 + 4 * math.sin(f * 0.9 + a * 3)
+                y = top + 18 + rr * math.sin(a) * 0.55 - 10 * bloom
+                balls.append((x, y, (3 + 2.6 * r) * sz * (0.6 + 0.4 * bloom)))
+        if sec < 0.12:
+            balls.append((cx, base, 4 * _ease(sec / 0.06)))
+        m = _meta(balls)
+        if sec > 0.68:
+            m[:] = False
+        m = _boil(m, f, 8, amp=2.8, scale=12.0)
+        geo[f] = _speckle(balls, 2)
+        return m, np.zeros((H_, W_), bool)
+
+    def shade(f, liquid, dark, shine):
+        d, l_ = geo.get(f, (np.zeros_like(liquid), np.zeros_like(liquid)))
+        return d & liquid, (l_ & liquid) & ~d
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+for _n, _fn, _es in (("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
