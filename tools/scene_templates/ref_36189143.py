@@ -643,5 +643,148 @@ def e10_palmera(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 11: small crown
+def e11_corona_chica(rng):
+    """A small crown: a U of water opens out of the surface with four fingers, the fingers stretch up with drops at
+    their tips, and it fades."""
+    s = _sim(9)
+    cx, base = 330, 256
+
+    def frame(f):
+        sec = f / 30.0
+        g = _ease(sec / 0.12)
+        k = _ease((sec - 0.1) / 0.18)
+        balls = []
+        for q in range(16):
+            u = q / 15
+            a = math.pi * (0.1 + 0.8 * u)
+            balls.append((cx + 75 * g * math.cos(a) * -1, base - 20 * g * math.sin(a) + 25 * g * (1 - math.sin(a)) * 0,
+                          (5.5 - 2 * k) * (0.6 + 0.4 * g)))
+        for i, xo in enumerate((-0.9, -0.35, 0.35, 0.9)):
+            fx = cx + 70 * g * xo
+            h = (40 + 55 * k) * g * (0.8 + 0.2 * (i % 2))
+            for q in range(10):
+                u = q / 9
+                balls.append((fx + xo * 10 * u * k, base - 15 - h * u, (6 - 3 * u) * (1 - 0.4 * k)))
+            balls.append((fx + xo * 10 * k, base - 15 - h - 6 * k, 6.5 * k * (1 - _ease((sec - 0.24) / 0.06))))
+        m = _meta(balls)
+        if sec > 0.29:
+            m[:] = False
+        return _boil(m, f, 11), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 12: smear
+def e12_trazo(rng):
+    """A quick smear of water across the frame: a thin jagged streak flies diagonally down to the left, little
+    splashes along it, and is gone."""
+    s = _sim(7)
+    jag = [(rng.uniform(0, 1), rng.uniform(-1, 1)) for _ in range(14)]
+
+    def frame(f):
+        sec = f / 30.0
+        u0 = sec / 0.2
+        hx, hy = 531 - 200 * u0, 146 + 45 * u0
+        L = 120 + 40 * u0
+        balls = []
+        for q in range(30):
+            v = q / 29
+            x = hx - L * 0.15 + L * v
+            y = hy - 0.25 * L * v
+            balls.append((x, y, (4.5 * math.sin(math.pi * v) + 1.2)))
+        for (v, side) in jag:
+            x = hx + L * v
+            y = hy - 0.25 * L * v
+            balls.append((x + 4, y + side * 9, 2.2))
+        m = _meta(balls)
+        return _boil(m, f, 12), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 13: bright crown
+def e13_corona_blanca(rng):
+    """A wide crown splash, its fingers catching the light almost white: a cup of water opens out of the surface, its
+    fingers leaning outward, each with a round drop on its tip; it opens wider and flatter, drops flying off, and
+    fades."""
+    s = _sim(6)
+    cx, base = 355, 283
+    fing = [(x, rng.uniform(0.55, 1.0)) for x in (-1, -0.62, -0.25, 0.12, 0.48, 0.82)]
+    geo = {}
+
+    def frame(f):
+        sec = f / 30.0
+        g = 0.75 + 0.25 * _ease(sec / 0.05)          # the crown is already up when we see it
+        k = _ease((sec - 0.03) / 0.15)
+        balls, lines = [], []
+        half = 95 + 60 * k
+        for q in range(26):
+            u = q / 25
+            a = math.pi * u
+            balls.append((cx - half * math.cos(a), base - 12 - 30 * g * math.sin(a) * (1 - 0.6 * k), 8 * (1 - 0.3 * k)))
+        for (xo, h) in fing:
+            lean = math.radians(55 * xo * (0.6 + 0.4 * k))
+            fx = cx + half * xo * 0.92
+            hh = 120 * h * g * (1 - 0.4 * k)
+            for q in range(14):
+                u = q / 13
+                balls.append((fx + math.sin(lean) * hh * u, base - 20 - math.cos(lean) * hh * u, 8 - 4 * u))
+            tx, ty = fx + math.sin(lean) * (hh + 10), base - 20 - math.cos(lean) * (hh + 10)
+            balls.append((tx, ty, 13 * g * (1 - 0.3 * k)))
+            if k > 0.3:
+                d = 30 * (k - 0.3)
+                balls.append((tx + math.sin(lean) * d * 1.5, ty - math.cos(lean) * d - 10 * k, 8 * (1 - 0.5 * k)))
+            lines.append([(fx + math.sin(lean) * hh * u - 2, base - 24 - math.cos(lean) * hh * u)
+                          for u in np.linspace(0.1, 0.9, 6)])
+        m = _meta(balls)
+        m = _boil(m, f, 13)
+        geo[f] = cv2.dilate(_streaks(lines, 3.0).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & m
+        return m, np.zeros((H_, W_), bool)
+
+    def shade(f, liquid, dark, shine):
+        return dark, (shine | geo.get(f, np.zeros_like(liquid))) & liquid
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 14: swoosh
+def e14_latigazo(rng):
+    """Water thrown in from the top right: a blob flies in and stretches into a long diagonal swoosh down to the left,
+    which then settles into a long puddle-like shape low on the left while a trail of drops is left behind it, up to
+    the right."""
+    s = _sim(19)
+    trail = [(q / 7, rng.uniform(0.7, 1.3)) for q in range(8)]
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease(sec / 0.35)
+        sett = _ease((sec - 0.32) / 0.25)
+        balls = []
+        head = (576 - 400 * u, 36 + 200 * u)
+        tail = (576 - 90 * u, 36 + 30 * u)
+        for q in range(36):
+            v = q / 35                                                   # 0 tail … 1 head
+            x = tail[0] + (head[0] - tail[0]) * v
+            y = tail[1] + (head[1] - tail[1]) * v
+            # Settling: the body sinks into a long low shape on the left.
+            y = y + sett * (250 - y) * (0.35 + 0.65 * v) * 0.9
+            x = x - sett * 30 * v
+            w = (5 + 14 * v ** 0.8) * (0.4 + 0.6 * _ease(sec / 0.12))
+            if sett > 0:
+                w *= 1 + 0.5 * sett * v
+            balls.append((x, y, w))
+        if sett > 0:
+            for (v, sz) in trail:
+                x = tail[0] - 10 + 70 * v * sett
+                y = tail[1] + 50 - 60 * v * sett + 40 * sett
+                balls.append((x - 60 * sett, y + 40 * sett, 4.5 * sz * (1 - 0.4 * v)))
+        m = _meta(balls)
+        return _boil(m, f, 14), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
