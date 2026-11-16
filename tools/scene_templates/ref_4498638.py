@@ -17,7 +17,13 @@ import numpy as np
 
 from vfx_liquid_gen import Sim, _ease
 from vfx_water import register
-from ref_36189143 import H_, W_, _boil, _meta, _soft, _streaks
+from ref_36189143 import H_, W_, _meta, _soft, _streaks
+
+
+def _boil(m, f, seed=0, amp=0.0, scale=0.0):
+    """This pack has no hand-drawn wobble: each drawing is a clean, smooth curve. Kept as a no-op so the
+    elements read the same."""
+    return m
 
 PACK = ("#64c2f8", "#4a9acc", "#ffffff", "#2f86c4")     # body, core, highlight, edge
 WHITE = ("#f6fbff", "#a9d9f6", "#ffffff", "#7fbfe8")    # the white elements (arcs, curls)
@@ -27,7 +33,7 @@ LIGHT = (-0.62, -0.78)                                  # where the light comes 
 def _sim(frames, palette=PACK):
     s = Sim(W_, H_, frames, gravity=0.0)
     s.palette = palette
-    s.rim_w = 1.0
+    s.rim_w = 0.0          # no outline: the edge is the body colour against the background
     s.ss = 4
     return s
 
@@ -109,22 +115,25 @@ def _highlights(liquid, rng, band=3.0, wmax=1.9, dots=True):
 
 
 def _ribbon(pts, widths, m=None):
-    """A strip of exactly the given half-widths along a centre line (sub-pixel), rounded at both ends: an arm or a
-    streak whose width does not swell where it overlaps itself, as piled-up metaballs do."""
+    """A strip of the given half-widths along a centre line: the union of discs swept along it (sub-pixel). Unlike an
+    offset polygon it never folds over itself where it bends tighter than it is wide, so the edge stays round."""
     if m is None:
         m = np.zeros((H_, W_), np.uint8)
     P = np.array(pts, np.float32)
-    if len(P) < 2:
-        return m.astype(bool)
-    T = np.gradient(P, axis=0)
-    T /= np.maximum(1e-6, np.hypot(T[:, 0], T[:, 1]))[:, None]
-    N = np.stack([-T[:, 1], T[:, 0]], 1)
-    Wd = np.array(widths, np.float32)[:, None]
-    poly = np.concatenate([P + N * Wd, (P - N * Wd)[::-1]])
-    cv2.fillPoly(m, [np.round(poly * 8).astype(np.int32)], 1, lineType=cv2.LINE_8, shift=3)
-    for (x, y), w in ((P[0], Wd[0, 0]), (P[-1], Wd[-1, 0])):
-        if w > 0.6:
-            cv2.circle(m, (int(round(x * 8)), int(round(y * 8))), int(round(w * 8)), 1, -1, shift=3)
+    Wd = np.array(widths, np.float32)
+    if len(P) == 0:
+        return m
+    for i in range(len(P)):
+        a, wa = P[i], Wd[i]
+        b, wb = (P[i + 1], Wd[i + 1]) if i + 1 < len(P) else (P[i], Wd[i])
+        L = float(np.hypot(*(b - a)))
+        steps = max(1, int(L / max(0.35, 0.25 * min(wa, wb))))
+        for t in np.linspace(0, 1, steps, endpoint=False) if i + 1 < len(P) else [0.0]:
+            x, y = a + (b - a) * t
+            w = wa + (wb - wa) * t
+            if w > 0.15:
+                cv2.circle(m, (int(round(x * 8)), int(round(y * 8))), max(1, int(round(w * 8))), 1, -1,
+                           lineType=cv2.LINE_8, shift=3)
     return m
 
 
@@ -139,7 +148,7 @@ def _shadow_strokes(liquid, f, seed, inset=(1.6, 4.6)):
     return band & (_noise(f, 70.0, seed + 9) > -0.35)
 
 
-def _cel_shade(sim, seed, band=4.2, off=2.6, style="core"):
+def _cel_shade(sim, seed, band=1.8, off=8.0, style="core"):
     """The core: the body pulled in by `band` and shifted down-right by `off` (a wide light rim on the lit side, a
     narrow one on the other); pieces too thin for it stay light. Highlights go to the vector shine layer."""
     def shade(f, liquid, dark, shine):
@@ -149,8 +158,11 @@ def _cel_shade(sim, seed, band=4.2, off=2.6, style="core"):
         if style == "strokes":
             core = _shadow_strokes(liquid, f, seed)
         else:
-            inner = _dist(liquid) > band
-            core = liquid & _shift(inner, off, off * 1.1) & (_dist(liquid) > 1.0)
+            # the shadow: a crescent along the lower-right side — the part the body does not cover when it is moved
+            # up and to the left — kept a little off the edge so a thin light line stays round it
+            moved = _shift(liquid, -off, -off * 1.1)
+            dsm = cv2.GaussianBlur(_dist(liquid), (0, 0), 1.2)
+            core = liquid & ~moved & (dsm > band)
         rng = np.random.default_rng(seed * 7919 + f // 2)
         sim.shine_polys[f] = _highlights(liquid, rng)
         return core, z
@@ -179,111 +191,123 @@ def _title(t, W, H, text, ops, colour="#ffffff", below=False, size=150):
 
 # ------------------------------------------------------------------------------------------- M1: pinwheel
 def m01_remolino(rng):
-    """A thin S-shaped streak lashes in on the diagonal, crumples into folds, blooms into two hooked arms that turn
-    half a turn about the middle as they grow, bursts into pieces, and the pieces are pulled back onto the diagonal as
-    a thin line that thins to dashes and is gone (studied at full size, hd-m1.png)."""
+    """A thin S-shaped streak lashes in on the diagonal, bunches up into nested wavy bands, which open into two thick
+    hooks (an S, each hook with a band nested inside it) that spin fast about a little vortex, drops thrown round
+    them; it bursts into curly fragments that are drawn back onto the diagonal as a thin line, which thins to dashes
+    and is gone. Drawn on ones, like the original (hd-m1.png, hd-m1b.png)."""
     s = _sim(23)
+    s.ones_until = 23
     C = np.array([330.0, 185.0])
     d = np.array([0.686, -0.728])                 # the diagonal, lower left to upper right
     pn = np.array([0.728, 0.686])                 # across it
-    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(45, 135), rng.uniform(0.6, 1.4)) for _ in range(26)]
+    drops = [(rng.uniform(0, 2 * math.pi), rng.uniform(95, 150), rng.uniform(0.7, 1.3)) for _ in range(9)]
+    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(25, 140), rng.uniform(0.6, 1.4), rng.uniform(-1, 1))
+             for _ in range(30)]
     dots = [(rng.uniform(-1, 1), rng.uniform(-30, 30), rng.uniform(0.6, 1.3)) for _ in range(22)]
 
     def streak(v0, v1, L, bend, w, n=40, wob=0.0, ph=0.0):
-        out = []
+        pts, ws = [], []
         for q in range(n):
             u = q / (n - 1)
             v = v0 + (v1 - v0) * u
             p = C + d * (v - 0.5) * L + pn * (bend * math.sin(2 * math.pi * v) + wob * math.sin(v * 25 + ph))
-            out.append((p[0], p[1], w * math.sin(math.pi * u) ** 0.7 + 0.6))
-        return out
+            pts.append((p[0], p[1]))
+            ws.append(w * math.sin(math.pi * u) ** 0.7 + 0.5)
+        return pts, ws
 
-    def hook(theta, dist, r, thick, span=4.3):
-        cx, cy = C[0] + dist * math.cos(theta), C[1] + dist * math.sin(theta)
-        out = []
-        for q in range(34):
-            u = q / 33
-            a = theta + math.pi - span / 2 + span * u + math.pi        # the back of the C faces away from the middle
-            out.append((cx + r * math.cos(a), cy + r * math.sin(a), thick * math.sin(math.pi * u) ** 0.6 + 1))
-        return out
+    def arc(cx, cy, r, a0, a1, w0, w1, n=30, squash=1.0, ph=0.0, lump=0.0):
+        pts, ws = [], []
+        for u in np.linspace(0, 1, n):
+            a = a0 + (a1 - a0) * u
+            rr = r * (1 + lump * 0.5 * math.sin(3.1 * u * math.pi + ph))
+            pts.append((cx + rr * math.cos(a), cy + squash * rr * math.sin(a)))
+            ww = (w0 + (w1 - w0) * u) * (1 + lump * math.sin(5.3 * u * math.pi + 2 * ph))
+            ws.append(ww * math.sin(math.pi * min(1.0, 0.08 + u)) ** 0.35 + 0.4)
+        return pts, ws
 
     def frame(f):
         sec = f / 30.0
+        m = np.zeros((H_, W_), np.uint8)
         balls = []
         if sec < 0.08:
             g = 0.6 + 0.4 * _ease(sec / 0.04)
-            balls += streak(0.5 - 0.5 * g, 0.5 + 0.5 * g, 300, 22, 7, n=int(10 + 30 * g))
+            _ribbon(*streak(0.5 - 0.5 * g, 0.5 + 0.5 * g, 300, 22, 6), m)
         elif sec < 0.15:
-            # crumpled: two bunches of wavy folds on the diagonal
-            folds = np.zeros((H_, W_), np.uint8)
-            for c0 in (C + np.array([45, -78]), C + np.array([-22, 62])):
-                for k in range(5):
-                    pts = [(c0[0] - 60 + 120 * u + 10 * k, c0[1] - 36 + 17 * k + 9 * math.sin(u * 11 + k * 1.7))
-                           for u in np.linspace(0, 1, 30)]
-                    _ribbon(pts, [5.0 * math.sin(math.pi * u) ** 0.6 + 0.5 for u in np.linspace(0, 1, 30)], folds)
-            m = folds.astype(bool)
-            balls = None
-        elif sec < 0.36:
-            # the bloom: two big curved arms opposite each other (an S) and two short uneven lobes, turning together
-            k = (sec - 0.15) / 0.21
-            sc = 0.85 + 0.5 * _ease(k)
-            rot = 0.8 * _ease(k)
-            arms = np.zeros((H_, W_), np.uint8)
-            for (a0, length, bend, fat, slit) in ((-2.3, 118, 1.1, 27, True), (-2.3 + math.pi, 118, 1.1, 27, True),
-                                                  (-0.55, 66, 0.35, 21, True), (2.75, 74, 0.45, 19, True)):
-                pts, ws = [], []
-                for q in range(36):
-                    v = q / 35
-                    a = a0 + rot + bend * v ** 1.6
-                    r = (16 + length * v) * sc
-                    pts.append((C[0] + r * math.cos(a), C[1] + 0.92 * r * math.sin(a)))
-                    ws.append((5 + fat * v ** 0.7 * (1 - 0.6 * max(0.0, v - 0.88) / 0.12)) * sc)
-                _ribbon(pts, ws, arms)
-                if slit:
-                    cut = np.zeros((H_, W_), np.uint8)
-                    _ribbon(pts[12:30], [1.5 * sc] * 18, cut)
-                    arms &= 1 - cut
-            # the vortex in the middle: two broken rings
-            for rr, n0 in ((11, 0), (21, 3)):
-                for q in range(24):
-                    if (q + n0) % 8 < 2:
-                        continue
-                    a = 2 * math.pi * q / 24 - 4 * sec
-                    balls.append((C[0] + rr * sc * math.cos(a), C[1] + rr * sc * math.sin(a), 2.2 * sc))
-            for (a, r, sz) in frags:
-                rr = r * sc
-                if sz > 0.95:
-                    balls.append((C[0] + rr * math.cos(a + rot + 0.4), C[1] + 0.85 * rr * math.sin(a + rot + 0.4),
-                                  3.2 * sz, 1.6, 0.8, a + rot + 1.4))
-            m = _meta(balls) | arms.astype(bool)
-            balls = None
-        elif sec < 0.46:
-            # the burst: the arms come apart into chunks thrown out a little, specks in the middle
-            k = (sec - 0.36) / 0.1
-            for (a, r, sz) in frags:
-                rr = r * 1.05 + 25 * k
-                balls.append((C[0] + rr * math.cos(a + 0.8), C[1] + 0.85 * rr * math.sin(a + 0.8),
-                              (11 * sz if sz > 0.9 else 4.0 * sz) * (1 - 0.4 * k), 2.0, 0.7, a + 2.2))
-        if sec >= 0.42:
-            k = (sec - 0.42) / 0.3
+            # bunched up: nested wavy bands in two heaps on the diagonal, the upper one a swoosh opening up-right
+            k = (sec - 0.08) / 0.07
+            for (c0, sgn) in ((C + np.array([28, -48]), 1), (C + np.array([-24, 46]), -1)):
+                for j in range(4):
+                    r = 30 + 16 * j + 34 * k
+                    a0 = (-2.7 if sgn > 0 else 0.4) + 0.22 * j
+                    _ribbon(*arc(c0[0], c0[1], r, a0, a0 + 2.1 + 0.6 * k, 9 - 1.5 * j, 4, squash=0.55, ph=j + f,
+                                 lump=0.2), m)
+        elif sec < 0.34:
+            # the S: two thick hooks, each with a band nested inside, spinning fast about the middle
+            k = (sec - 0.15) / 0.19
+            sc = 0.9 + 0.4 * _ease(k)
+            spin = -2.35 + 19.0 * (sec - 0.15)
+            breathe = 0.15 * math.sin(sec * 40)
+            for i in range(2):
+                th = spin + math.pi * i
+                hx, hy = C[0] + 82 * sc * math.cos(th), C[1] + 0.85 * 82 * sc * math.sin(th)
+                R = (50 + 8 * breathe) * sc
+                ph = f * 0.9 + i * 2
+                _ribbon(*arc(hx, hy, R, th - 2.0, th + 1.8, 15 * sc, 23 * sc, squash=0.92, ph=ph, lump=0.22), m)
+                cut = np.zeros((H_, W_), np.uint8)
+                _ribbon(*arc(hx, hy, R * 1.02, th - 1.1, th + 1.3, 2.2, 3.4, squash=0.92, ph=ph, lump=0.15), cut)
+                m &= 1 - cut
+                # a fat lobe off the hook's tip, reaching for the corner
+                tip = th + 1.8
+                _ribbon(*arc(hx, hy, R * 1.15, tip - 0.3, tip + 0.6 + 0.3 * breathe, 18 * sc, 11 * sc, n=14,
+                             ph=ph, lump=0.25), m)
+            # the middle: fat curled blobs swirling round a small hole
+            for q in range(7):
+                a0 = spin * 1.4 + q * 0.9
+                rr = (16 + 6 * q) * sc
+                _ribbon(*arc(C[0], C[1], rr, a0, a0 + 0.9 + 0.15 * (q % 3), (3.5 + 0.7 * q) * sc, (2 + 0.4 * q) * sc,
+                             n=12, ph=q + f, lump=0.3), m)
+            hole = np.zeros((H_, W_), np.uint8)
+            cv2.circle(hole, (int(C[0]), int(C[1])), int(8 * sc), 1, -1)
+            m &= 1 - hole
+            for (a, r, sz) in drops:
+                balls.append((C[0] + r * sc * math.cos(a + 0.3 * spin), C[1] + 0.85 * r * sc * math.sin(a + 0.3 * spin),
+                              10 * sz * sc, 1.4, 0.85, a + 0.3 * spin + 1.5))
+        elif sec < 0.5:
+            # the burst: curly fragments thrown out, then drawn in toward the diagonal
+            k = (sec - 0.34) / 0.16
+            for (a, r, sz, cw) in frags:
+                rr = r * (1.1 + 0.35 * k)
+                aa = a + 0.9 * k * np.sign(cw)                     # still turning as they fly
+                x, y = C[0] + rr * math.cos(aa), C[1] + 0.85 * rr * math.sin(aa)
+                along = (x - C[0]) * d[0] + (y - C[1]) * d[1]
+                x += -(x - C[0] - along * d[0]) * 0.65 * k ** 2   # drawn in toward the diagonal
+                y += -(y - C[1] - along * d[1]) * 0.65 * k ** 2
+                L = (13 + 16 * sz) * (1 - 0.3 * k)
+                a0 = aa + cw + 3.0 * k * np.sign(cw)
+                _ribbon(*arc(x, y, L, a0, a0 + (1.2 + 0.8 * k) * np.sign(cw), 10.0 * sz * (1 - 0.5 * k), 3.5 * (1 - 0.5 * k),
+                             n=10, ph=a + f, lump=0.3), m)
+        if sec >= 0.46:
+            k = (sec - 0.46) / 0.28
             if k < 1:
-                w = 6 * (1 - k) ** 1.3
-                line = streak(0.0, 1.0, 330, 10 * (1 - k), w, n=60, wob=4 * (1 - k), ph=sec * 9)
-                if k > 0.55:
-                    line = [b for j, b in enumerate(line) if (j // 4) % 2 == 0]
-                if balls is None:
-                    balls = []
-                balls += line
+                for (v0, v1) in ((0.0, 0.3), (0.36, 0.62), (0.68, 1.0)):
+                    pts, ws = streak(v0, v1, 340, 10 * (1 - k), 6.5 * (1 - k) ** 1.2 + 0.2, n=24, wob=4 * (1 - k),
+                                     ph=sec * 9)
+                    if k > 0.55:
+                        for j0 in range(0, 24, 7):
+                            _ribbon(pts[j0:j0 + 4], ws[j0:j0 + 4], m)
+                    else:
+                        _ribbon(pts, ws, m)
+                if k < 0.5:
+                    for end, sg in ((C - d * 165, -1), (C + d * 165, 1)):
+                        _ribbon(*arc(end[0], end[1], 16, -0.8 + (0 if sg > 0 else math.pi), 1.2 + (0 if sg > 0 else math.pi),
+                                     7 * (1 - 2 * k), 3, n=10, ph=f), m)
                 for (v, off, sz) in dots:
                     p = C + d * v * 150 + pn * off
                     balls.append((p[0], p[1], 2.4 * sz * (1 - k) + 0.3))
-        if balls is None:
-            pass
-        elif balls:
-            m = _meta(balls)
-        else:
-            m = np.zeros((H_, W_), bool)
-        return _boil(m, f, 101, amp=1.4), np.zeros((H_, W_), bool)
+        out = m.astype(bool)
+        if balls:
+            out |= _meta(balls)
+        return out, np.zeros((H_, W_), bool)
     return _finish(s, 1, frame)
 
 
@@ -377,24 +401,24 @@ def m03_taza(rng):
     def frame(f):
         sec = f / 30.0
         m = np.zeros((H_, W_), np.uint8)
-        if 0.1 <= sec < 0.25:
-            k = (sec - 0.1) / 0.15
+        if 0.08 <= sec < 0.22:
+            k = (sec - 0.08) / 0.14
             nk = 1 + int(3 * min(1.0, k * 1.6))
             for j in range(nk):
                 y0 = 45 + 22 * j + 10 * k
                 pts = [(200 + 8 * j + 85 * (1 - abs(((u * 2.4) % 2) - 1)) * (0.6 + 0.4 * k),
                         y0 + 75 * u * (0.3 + 0.7 * k)) for u in np.linspace(0, 1, 36)]
                 _ribbon(pts, [6.0 * math.sin(math.pi * u) ** 0.4 + 1.0 for u in np.linspace(0, 1, 36)], m)
-        if 0.25 <= sec < 0.6:
-            k = sec - 0.25
-            head = min(S[-1], 250 + 1700 * k)
-            tail = max(0.0, -60 + 1500 * max(0.0, k - 0.05))
-            for j, (off, w) in enumerate(((7, 8.0), (23, 7.0), (39, 6.0), (55, 4.5))):
+        if 0.22 <= sec < 0.6:
+            k = sec - 0.22
+            head = min(S[-1], 250 + 2300 * k)
+            tail = max(0.0, -60 + 1700 * max(0.0, k - 0.06))
+            for j, (off, w) in enumerate(((6, 4.8), (19, 4.2), (32, 3.6), (45, 2.8))):
                 h_j = head - 40 * j
                 t_j = tail + 30 * j
                 if h_j - t_j < 20:
                     continue
-                pts = along(t_j, h_j, off, 2.5, sec * 5 + j * 1.3)
+                pts = along(t_j, h_j, off, 1.6, j * 1.3)
                 if len(pts) > 2:
                     n = len(pts)
                     _ribbon(pts, [w * math.sin(math.pi * (q / (n - 1))) ** 0.35 + 0.6 for q in range(n)], m)
@@ -402,8 +426,17 @@ def m03_taza(rng):
                 # the wall of water tears: cut it into pieces
                 tear = _noise(f, 22.0, 33) > -0.8 + 2.6 * (sec - 0.47)
                 m &= tear.astype(np.uint8)
-        if sec >= 0.45:
-            k = (sec - 0.45) / 0.35
+        if 0.4 <= sec < 0.62:
+            k = (sec - 0.4) / 0.22
+            for j, (off, w) in enumerate(((6, 5.5), (19, 4.5), (32, 3.5))):
+                cx_, cy_ = 440 - off - 22, 85 - 12 * k
+                a0 = -0.2
+                pts = [(cx_ + (24 - 4 * j) * math.cos(a0 - 3.4 * u * (0.4 + 0.6 * k)),
+                        cy_ - 10 * j * 0 + (20 - 3 * j) * math.sin(a0 - 3.4 * u * (0.4 + 0.6 * k))) for u in np.linspace(0, 1, 18)]
+                ws = [w * (1 - 0.5 * u) * (1 - 0.6 * max(0.0, k - 0.6) / 0.4) + 0.4 for u in np.linspace(0, 1, 18)]
+                _ribbon(pts, ws, m)
+        if sec >= 0.55:
+            k = (sec - 0.55) / 0.27
             if k < 1:
                 for (x, y, a, sz) in curls:
                     pts = [(x + 14 * sz * math.cos(a + 3.5 * u), y - 30 * k + 10 * sz * math.sin(a + 3.5 * u))
