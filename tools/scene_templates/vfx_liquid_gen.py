@@ -712,6 +712,9 @@ def ola(rng: np.random.Generator):
             mound = 0.35 * np.exp(-((xs - cx) / (70 * size)) ** 2)
             prof = np.maximum(prof, h * np.maximum(np.minimum(back, front), mound))
             tips.append((cx + lean, floor - h, size, t))
+        # Rounded peaks: water has no corners (a sharp point read as cut — Jorge, 2026-11-16).
+        ker = np.exp(-0.5 * (np.arange(-18, 19) / 6.0) ** 2)
+        prof = np.convolve(prof, ker / ker.sum(), mode="same")
         # The edge boils a little from drawing to drawing.
         wav = 2.6 * np.sin(xs * 0.09 + f * 0.55) + 1.6 * np.sin(xs * 0.23 - f * 0.31)
         prof = np.where(prof > 3, np.maximum(1.0, prof + wav * np.clip(prof / 20, 0, 1)), prof)
@@ -729,19 +732,21 @@ def ola(rng: np.random.Generator):
             L = 70 * size * grow * shrink
             if L < 4:
                 continue
-            pts_l, pts_r = [], []
-            n = 14
+            # Drawn as a chain of discs shrinking along the curve: a round tip and a root that melts into the crest
+            # (a polygon ended square and looked cut off — Jorge, 2026-11-16).
+            n = 28
+            x, y = tx - 2.0, ty + 6 * size
             for i in range(n + 1):
                 u = i / n
                 ang = math.radians(78 - 115 * u ** 1.4)           # starts steep, curls forward and over
-                x = tx + sum(math.cos(math.radians(78 - 115 * (j / n) ** 1.4)) for j in range(i)) * L / n
-                y = ty - sum(math.sin(math.radians(78 - 115 * (j / n) ** 1.4)) for j in range(i)) * L / n
-                wdt = (9 * size) * (1 - u) ** 0.8 + 1.0
-                nx, ny = -math.sin(ang), -math.cos(ang)
-                pts_l.append((x + nx * wdt, y + ny * wdt))
-                pts_r.append((x - nx * wdt, y - ny * wdt))
-            cv2.fillPoly(liquid, [np.array(pts_l + pts_r[::-1], np.int32)], 1)
-        return liquid.astype(bool), np.zeros_like(liquid, bool)
+                wdt = (10 * size) * (1 - u) ** 0.85 + 2.2 * (1 - u) + 1.6
+                wdt += 3.2 * size * math.exp(-((1 - u) / 0.09) ** 2)   # the tip gathers into a drop about to go
+                cv2.circle(liquid, (int(round(x)), int(round(y))), max(1, int(round(wdt))), 1, -1)
+                x += math.cos(ang) * L / n
+                y -= math.sin(ang) * L / n
+        # A soft edge: no corner or cut left anywhere in the water's outline.
+        soft = cv2.GaussianBlur(liquid.astype(np.float32), (0, 0), 3.0)
+        return soft > 0.5, np.zeros_like(liquid, bool)
 
     def spray(sim, f):
         # When a tongue's tip lets go (life 0.55), its end flies on as real drops; spray at the crest now and then.
@@ -873,7 +878,8 @@ def build(name: str, seed: int):
     for i in drawn_frames(sim, len(frames)):
         liquid, dark, shine, foam = frames[i]
         # Our own pieces may run off the frame (a pour, a wave): keep them, cut by the edge.
-        body = outlines(liquid, 3, 0.005, keep_edges=True)
+        # A drawn (raster) piece has long outlines: the usual step would cut its round tips into points.
+        body = outlines(liquid, 3, 0.0015 if sim.raster else 0.005, keep_edges=True)
         b = svg_of(body, box)
         d = svg_of(outlines(dark, 6, 0.02, False, keep_edges=True), box)
         s = svg_of(outlines(shine, 3, 0.03, keep_edges=True), box)

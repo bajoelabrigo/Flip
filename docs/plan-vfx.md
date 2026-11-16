@@ -349,3 +349,8 @@ Tandas de 4 para Jorge: (1) cascada, gota y ondas, corona, ola baja; (2) espiral
   que llega se apaga enseguida (si no, se arma un montículo blanco); ola con **lenguas dibujadas** (láminas que crecen
   de la cresta en curva, se enroscan, sueltan su punta como gotas con física y se recogen; `TONGUE` 24 cuadros) y
   crestas que se desplazan. (Gotas unidas por hilos como lenguas salían como caños rayados: descartado.)
+- 2026-11-16, Jorge: **cascada APROBADA**. En la ola, «la cresta se ve como si la hubieran cortado, no orgánica».
+  Hecho: la lengua es una cadena de discos (punta redonda que junta una gota a punto de soltarse, raíz que se funde
+  en la cresta), el perfil se suaviza (sin picos en punta) y el borde se ablanda (σ 3). Lo que más afilaba: el
+  contorno de una pieza dibujada se simplificaba con el paso de siempre (0,5 % del perímetro, ~6 px en la ola) y las
+  puntas redondas quedaban en pico: para `sim.raster` el paso es 0,15 %.
