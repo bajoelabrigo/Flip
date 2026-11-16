@@ -904,5 +904,120 @@ def c17_monticulo(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_15", c15_corona_charco, "Agua: corona en charco"), ("a36_16", c16_tiro_diagonal, "Agua: tiro en diagonal"), ("a36_17", c17_monticulo, "Agua: montículo"), ("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 18: ripples
+def c18_ondas(rng):
+    """Ripples: a drop hits the middle, a few concentric rings run out as flat ellipses, thin and blue, the inner ones
+    born later; they widen, thin out and fade (a loop)."""
+    N = 37
+    s = _sim(N)
+    cx, cy = 320, 245
+
+    def frame(f):
+        m = np.zeros((H_, W_), np.uint8)
+        t = f / N
+        for k, born in enumerate((0.0, 0.12, 0.24, 0.36)):
+            for rep in (-1, 0):
+                age = t - born - rep
+                if 0 < age < 1.0:
+                    rx = 10 + 210 * age ** 0.8
+                    w = max(1, int(round(3.2 * (1 - age))))
+                    cv2.ellipse(m, (cx, cy), (int(rx), int(rx * 0.14)), 0, 0, 360, 1, w)
+        if t < 0.15:
+            cv2.ellipse(m, (cx, cy - 4), (int(10 + 20 * t), 5), 0, 0, 360, 1, -1)
+        return _boil(m.astype(bool), f, 18, amp=1.2), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 19: rolling loops
+def c19_lazos(rng):
+    """A blob of water rolls in from the bottom right and curls up into loops like a scribble as it climbs, then
+    tears into a scatter of short drops that rain down and fade at the bottom."""
+    s = _sim(38)
+    loops = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.7, 1.2), rng.uniform(-1, 1)) for _ in range(4)]
+    bits = [(rng.uniform(-90, 60), rng.uniform(-110, 30), rng.uniform(0.6, 1.3)) for _ in range(60)]
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease(sec / 0.3)
+        brk = _ease((sec - 0.5) / 0.2)
+        cx, cy = 590 - 190 * u, 282 - 80 * u
+        balls = []
+        if brk < 1:
+            for (ph, r, dx) in loops:
+                R = 42 * r * u + 12
+                for q in range(24):
+                    a = ph + 2 * math.pi * q / 24 + 3 * sec
+                    x = cx + dx * 70 * u + R * math.cos(a)
+                    y = cy + R * math.sin(a) * 0.9 - 45 * r * u
+                    balls.append((x, y, (5 + 2 * math.sin(q)) * (1 - brk) * (0.6 + 0.4 * u)))
+            for q in range(16):
+                v = q / 15
+                balls.append((cx + 60 * v, cy + 40 * u + 10 * v, (9 - 4 * v) * (1 - brk)))
+        if brk > 0:
+            t = sec - 0.5
+            for (dx, dy, sz) in bits:
+                balls.append((cx + dx * (1 + 0.5 * t), cy + dy + 250 * t * t, 3.2 * sz * (1 - _ease((sec - 0.9) / 0.35)),
+                              1.6, 0.7, 0.3))
+        m = _meta(balls)
+        return _boil(m, f, 19), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 20: little hand splash
+def c20_salpicon_chico(rng):
+    """A little splash: a blob lands low on the left and throws three fingers up to the right, which burst into a
+    spray of drops that fade (a loop)."""
+    N = 28
+    s = _sim(N)
+    cx, cy = 210, 262
+    drops = [(rng.uniform(0, 1), rng.uniform(-1, 1), rng.uniform(0.6, 1.3)) for _ in range(24)]
+
+    def frame(f):
+        t = f / N
+        g = _ease(t / 0.2)
+        brk = _ease((t - 0.25) / 0.3)
+        balls = []
+        if brk < 1:
+            balls.append((cx, cy, 11 * g * (1 - brk)))
+            for i, a in enumerate((-70, -45, -20)):
+                L = (60 + 15 * i) * g
+                ar = math.radians(a)
+                for q in range(12):
+                    v = q / 11
+                    balls.append((cx + L * v * math.cos(ar), cy + L * v * math.sin(ar), (6 - 3 * v) * (1 - brk)))
+                balls.append((cx + L * math.cos(ar), cy + L * math.sin(ar), 6 * g * (1 - brk)))
+        if brk > 0:
+            for (v, side, sz) in drops:
+                a = math.radians(-80 + 70 * v)
+                r = 40 + 90 * brk * sz
+                balls.append((cx + r * math.cos(a) + side * 8, cy + r * math.sin(a) + 60 * brk * brk,
+                              3.0 * sz * (1 - brk)))
+        m = _meta(balls)
+        return _boil(m, f, 20), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 21: hanging drop
+def c21_gota_cuelga(rng):
+    """A drop hangs from above and slowly fills: its round bottom grows heavier and the neck stretches as it creeps
+    down (a loop, to put under a tap or a leaf)."""
+    N = 40
+    s = _sim(N)
+    cx, top = 320, 50
+
+    def frame(f):
+        t = f / N
+        L = 40 + 30 * t
+        r = 6.5 + 2 * t
+        balls = [(cx, top + L * v, 3.0 + (r - 3.0) * v ** 4) for v in np.linspace(0, 1, 30)]
+        m = _meta(balls)
+        return m, np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_18", c18_ondas, "Agua: ondas"), ("a36_19", c19_lazos, "Agua: lazos"), ("a36_20", c20_salpicon_chico, "Agua: salpicón chico"), ("a36_21", c21_gota_cuelga, "Agua: gota que cuelga"), ("a36_15", c15_corona_charco, "Agua: corona en charco"), ("a36_16", c16_tiro_diagonal, "Agua: tiro en diagonal"), ("a36_17", c17_monticulo, "Agua: montículo"), ("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
