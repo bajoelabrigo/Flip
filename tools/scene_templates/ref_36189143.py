@@ -212,5 +212,111 @@ def e02_estrella(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 3: water tornado
+def e03_tornado(rng):
+    """A water spout: a spark of water at the bottom starts spinning into loops, the loops stack up and grow into a
+    tall spinning column (horizontal rings seen from the side, bright where they come toward us); then the rings fling
+    out sideways into long streaks, the column thins to a narrow splash and drops back."""
+    s = _sim(30)
+    cx, base = 300, 290
+    rings = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.7, 1.3), rng.uniform(0.85, 1.15)) for _ in range(17)]
+    geo = {}
+
+    def frame(f):
+        sec = f / 30.0
+        grow = _ease(sec / 0.5)
+        out = _ease((sec - 0.72) / 0.25)                  # the rings flung out
+        hgt = 230 * grow * (1 - 0.3 * out)
+        balls, lines = [], []
+        n = len(rings)
+        for i, (ph, wd, th) in enumerate(rings):
+            u = (i + 0.5) / n
+            y = base - hgt * u
+            rx = (14 + 70 * grow * (0.55 + 0.45 * math.sin(math.pi * u ** 0.8))) * wd
+            rx *= 1 - 0.55 * out * (0.4 + 0.6 * ((i * 37) % 10) / 10)
+            ry = rx * 0.22
+            spin = ph + 9.0 * sec
+            # The front of each ring: a thick arc (the part coming toward us), thinning at its ends.
+            for k in range(26):
+                v = k / 25
+                a = spin + math.pi * 0.15 + math.pi * 0.95 * v
+                w = (5.0 * th * math.sin(math.pi * v) ** 0.5 + 1.0) * (0.5 + 0.5 * grow) * (1 - 0.4 * out)
+                balls.append((cx + 0.25 * hgt * u * (1 - out) * 0.15 + rx * math.cos(a), y + ry * math.sin(a), w))
+            lines.append([(cx + rx * 0.8 * math.cos(spin + math.pi * (0.4 + 0.5 * v)),
+                           y + ry * 0.8 * math.sin(spin + math.pi * (0.4 + 0.5 * v)) - 1) for v in np.linspace(0, 1, 8)])
+        if sec < 0.2:
+            balls.append((cx, base, 6 * _ease(sec / 0.1)))
+        # The spinning core: filled, a little wider at the top.
+        for k in range(12):
+            u = k / 11
+            balls.append((cx, base - hgt * u, (4 + 6 * u) * grow * (1 - 0.5 * out)))
+        # A few streaks flung out sideways at the end.
+        for i in range(5):
+            if out > 0:
+                y = base - hgt * (0.25 + 0.15 * i)
+                sd = -1 if i % 2 else 1
+                for k in range(10):
+                    balls.append((cx + sd * (30 + 9 * k) * (0.6 + out), y - 2 * k * sd * 0.3, 3.5 * (1 - k / 10) * (1 - out) + 0.5))
+        m = _meta(balls) if sec < 0.98 else np.zeros((H_, W_), bool)
+        m = _boil(m, f, 3)
+        geo[f] = _streaks(lines, 1.6) & m
+        return m, np.zeros((H_, W_), bool)
+
+    def shade(f, liquid, dark, shine):
+        return dark, (shine | geo.get(f, np.zeros_like(liquid))) & liquid
+    s.raster = frame
+    s.shade = shade
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 4: drop jet
+def e04_chorro_gota(rng):
+    """A drop falls into water (we see where it lands): a little mound rises into a column with a round bulb on top,
+    arms fly out to both sides with drops at their tips, rings spread on the surface; the bulb lets go and floats up a
+    moment while the column falls back, and the drops come down."""
+    s = _sim(22)
+    cx, base = 293, 287
+    side = [(-1, 0.9, 1.0), (-1, 0.55, 0.8), (1, 0.85, 1.0), (1, 0.5, 0.75)]
+
+    def frame(f):
+        sec = f / 30.0
+        up = _ease(sec / 0.22)
+        fall = _ease((sec - 0.45) / 0.25)
+        col = 150 * up * (1 - fall)
+        balls = []
+        for k in range(14):
+            u = k / 13
+            balls.append((cx + 4 * math.sin(u * 3), base - col * u, (8 - 3.5 * u) * (0.5 + 0.5 * up) * (1 - fall)))
+        # The bulb on top: grows, then lets go and floats up, tilting.
+        bt = max(0.0, sec - 0.35)
+        bx, by = cx + 10 * bt, base - 150 * up - 30 * math.sin(min(1.0, bt / 0.5) * math.pi / 2) + 60 * max(0, bt - 0.4) ** 2
+        balls.append((bx, by, 32 * _ease(sec / 0.25) * (1 - _ease((sec - 0.62) / 0.12))))
+        # Arms to both sides, drops at their tips that fly on.
+        for (sd, reach, sz) in side:
+            g = _ease((sec - 0.08) / 0.2)
+            L = 125 * reach * g
+            for k in range(18):
+                u = k / 17
+                x = cx + sd * L * u
+                y = base - 10 - 95 * reach * math.sin(math.pi * u * 0.75) * g * (1 - 0.6 * fall) + 70 * fall * u
+                w = (5 * (1 - u) + 3.0) * sz * (1 - 0.7 * fall)
+                balls.append((x, y, w))
+            tipx = cx + sd * (L + 40 * max(0.0, sec - 0.3))
+            tipy = base - 10 - 95 * reach * math.sin(math.pi * 0.75) * g + 120 * max(0.0, sec - 0.35) ** 2
+            balls.append((tipx, tipy, 9 * sz * g * (1 - _ease((sec - 0.62) / 0.1))))
+        m = _meta(balls)
+        # Rings on the surface.
+        rim = np.zeros((H_, W_), np.uint8)
+        for k, born in enumerate((0.05, 0.2)):
+            age = sec - born
+            if age > 0:
+                rx = 60 + 220 * age
+                cv2.ellipse(rim, (cx, base + 4), (int(rx), int(rx * 0.1)), 0, 0, 360, 1, max(1, int(3 * (1 - age))))
+        m = m | rim.astype(bool)
+        return _boil(m, f, 4), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
