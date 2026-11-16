@@ -1019,5 +1019,130 @@ def c21_gota_cuelga(rng):
     return s
 
 
-for _n, _fn, _es in (("a36_18", c18_ondas, "Agua: ondas"), ("a36_19", c19_lazos, "Agua: lazos"), ("a36_20", c20_salpicon_chico, "Agua: salpicón chico"), ("a36_21", c21_gota_cuelga, "Agua: gota que cuelga"), ("a36_15", c15_corona_charco, "Agua: corona en charco"), ("a36_16", c16_tiro_diagonal, "Agua: tiro en diagonal"), ("a36_17", c17_monticulo, "Agua: montículo"), ("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
+# ------------------------------------------------------------------------------------------- 22: stretching bar
+def c22_barra(rng):
+    """A blob of water appears on the left and stretches out to the right into a long floating bar, a loop of water
+    and a few drops underneath, which settles into a wavy rounded bar."""
+    s = _sim(38)
+    y0 = 166
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease(sec / 0.55)
+        x0, x1 = 66, 66 + 460 * u + 10
+        balls = []
+        for q in range(50):
+            v = q / 49
+            x = x0 + (x1 - x0) * v
+            w = 8 + 3 * math.sin(v * 9 + sec * 2) + 4 * math.exp(-((v - 0.85) / 0.1) ** 2)
+            balls.append((x, y0 + 3 * math.sin(v * 7 - sec * 3), w * (0.5 + 0.5 * _ease(sec / 0.15))))
+        m = _meta(balls)
+        if 0.15 < u < 0.95:
+            hole = np.zeros((H_, W_), np.uint8)
+            cv2.ellipse(hole, (int(x0 + 0.3 * (x1 - x0)), y0), (int(14 * (1 - u) + 6), 4), 0, 0, 360, 1, -1)
+            m &= ~hole.astype(bool)
+            d = np.zeros((H_, W_), np.uint8)
+            for k in range(4):
+                cv2.circle(d, (int(x0 + (0.2 + 0.18 * k) * (x1 - x0)), int(y0 + 18 + 4 * k)), 4, 1, -1)
+            m |= d.astype(bool) & (u < 0.8)
+        return _boil(m, f, 22), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 23: orbit
+def c23_orbita(rng):
+    """A little streak on the ground curls into a C and then whirls round into a flat spinning ring, drops thrown off
+    it; the ring collapses into a small blob and specks that fade."""
+    s = _sim(38)
+    cx, cy = 320, 210
+    specks = [(rng.uniform(0, 2 * math.pi), rng.uniform(1.0, 1.4)) for _ in range(20)]
+
+    def frame(f):
+        sec = f / 30.0
+        g = _ease(sec / 0.3)
+        col = _ease((sec - 0.5) / 0.35)
+        rx = (40 + 110 * g) * (1 - 0.8 * col)
+        ry = rx * 0.25
+        span = math.pi * (0.4 + 1.6 * g)
+        spin = 7 * sec
+        balls = []
+        for q in range(140):
+            v = q / 139
+            a = spin + span * v
+            balls.append((cx + rx * math.cos(a) + 30 * col, cy + ry * math.sin(a), (2.0 + 5.0 * v) * (1 - 0.6 * col)))
+        for (a, r) in specks:
+            if g > 0.4:
+                balls.append((cx + rx * r * math.cos(a + spin * 0.5) + 30 * col, cy + ry * r * math.sin(a + spin * 0.5),
+                              2.4 * (1 - col)))
+        m = _meta(balls)
+        if sec > 1.15:
+            m[:] = False
+        return _boil(m, f, 23), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 24: thrown drop
+def c24_gota_lanzada(rng):
+    """A drop thrown from the top left: it grows as it comes, stretches into a streak flying down to the right with a
+    dotted trail of droplets behind, and ends as a round drop low on the right, the droplets catching up."""
+    s = _sim(36)
+    trail = [(q / 9, rng.uniform(0.6, 1.2)) for q in range(10)]
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease((sec - 0.45) / 0.7) if sec > 0.45 else 0.0
+        hx, hy = 113 + 376 * u, 38 + 225 * u ** 1.2
+        L = 70 * math.sin(math.pi * min(1.0, u * 1.2)) + 6
+        ang = math.atan2(225, 376)
+        balls = []
+        for q in range(20):
+            v = q / 19
+            balls.append((hx - L * v * math.cos(ang), hy - L * v * math.sin(ang), (9 * (1 - v) + 3) * min(1.0, sec / 0.2)))
+        balls.append((hx, hy, (6 + 10 * min(1.0, sec / 0.45)) * min(1.0, sec / 0.1)))
+        for (v, sz) in trail:
+            d = L + 20 + 70 * v
+            if u > 0.3:
+                balls.append((hx - d * math.cos(ang) + 6 * math.sin(v * 9), hy - d * math.sin(ang), 2.6 * sz))
+        m = _meta(balls)
+        return _boil(m, f, 24), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+# ------------------------------------------------------------------------------------------- 25: streak from the right
+def c25_trazo_derecha(rng):
+    """A thin streak shoots in from the right, slowing as it goes left; it splits into a strand and a row of drops
+    and dissolves into specks on the left."""
+    s = _sim(38)
+    y0 = 180
+    dots = [(q / 13, rng.uniform(-6, 6), rng.uniform(0.6, 1.3)) for q in range(14)]
+
+    def frame(f):
+        sec = f / 30.0
+        u = _ease(sec / 0.8)
+        hx = 602 - 490 * u
+        brk = _ease((sec - 0.6) / 0.4)
+        balls = []
+        L = 60 + 60 * u
+        for q in range(26):
+            v = q / 25
+            balls.append((hx + L * v, y0 + 3 * math.sin(v * 8 + sec * 5), (5 * (1 - v) + 1.5) * (1 - brk)))
+        for (v, dy, sz) in dots:
+            x = hx + L + 15 + 160 * v * u
+            if x < 620:
+                balls.append((x, y0 + dy, 3.0 * sz * (1 - 0.5 * brk)))
+        if brk > 0:
+            for q in range(12):
+                balls.append((hx + rng.uniform(-20, 30) * 0 + 4 * q - 20, y0 + 14 * math.sin(q * 1.7), 2.4 * (1 - brk)))
+        m = _meta(balls)
+        if sec > 1.18:
+            m[:] = False
+        return _boil(m, f, 25), np.zeros((H_, W_), bool)
+    s.raster = frame
+    return s
+
+
+for _n, _fn, _es in (("a36_22", c22_barra, "Agua: barra"), ("a36_23", c23_orbita, "Agua: órbita"), ("a36_24", c24_gota_lanzada, "Agua: gota lanzada"), ("a36_25", c25_trazo_derecha, "Agua: trazo desde la derecha"), ("a36_18", c18_ondas, "Agua: ondas"), ("a36_19", c19_lazos, "Agua: lazos"), ("a36_20", c20_salpicon_chico, "Agua: salpicón chico"), ("a36_21", c21_gota_cuelga, "Agua: gota que cuelga"), ("a36_15", c15_corona_charco, "Agua: corona en charco"), ("a36_16", c16_tiro_diagonal, "Agua: tiro en diagonal"), ("a36_17", c17_monticulo, "Agua: montículo"), ("a36_11", e11_corona_chica, "Agua: corona chica"), ("a36_12", e12_trazo, "Agua: trazo"), ("a36_13", e13_corona_blanca, "Agua: corona brillante"), ("a36_14", e14_latigazo, "Agua: latigazo"), ("a36_09", e09_salpicon_alto, "Agua: salpicón alto"), ("a36_10", e10_palmera, "Agua: palmera"), ("a36_07", e07_arco_rompe, "Agua: arco que se rompe"), ("a36_08", e08_geiser, "Agua: géiser"), ("a36_05", e05_chorro_pared, "Agua: chorro contra la pared"), ("a36_06", e06_ola_cupula, "Agua: ola en cúpula"), ("a36_03", e03_tornado, "Agua: tornado"), ("a36_04", e04_chorro_gota, "Agua: chorro de la gota"), ("a36_01", e01_media_luna, "Agua: media luna"), ("a36_02", e02_estrella, "Agua: estrella")):
     register(_n, _fn, _es)
