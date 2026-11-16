@@ -34,4 +34,4 @@ hueco del logo (logo de Flip).
 ## Estado
 | Video | Efectos | Rehechos | Comparación | Notas |
 |---|---|---|---|---|
-| (se completa al avanzar) | | | | |
+| 36189143 (agua, Pixflow) | 25 | 25 (`a36_01`…`a36_25`, `ref_36189143.py`) | `estudio-36189143/comparacion-original-vs-flip.mp4` | 14 salen solos (10–19 s); 11 solo en el catálogo 3x3 (21,6–33,3 s, cada celda pasa 3 efectos) |
