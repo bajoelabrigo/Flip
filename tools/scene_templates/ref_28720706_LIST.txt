@@ -1,0 +1,29 @@
+28720706.mp4 (2D FX Pack «Explosion Elements» + Titles Pack, 1920x1080 30 fps, 65.1 s, drawings on ones) -- explosion
+elements in order of first appearance, read off a 4 fps contact sheet (and 6 fps close-ups of 32.7-43). Skipped: the
+logo intro with its lightning and colour wipes (0.0-4.7), UI labels («GLOW», «NO GLOW», «TITLES», «EXPLOSION
+ELEMENTS» header), the footage, the closing card «FIND MORE ELEMENTS IN OUR PORTFOLIO» (54.0 on) and the closing
+fire / grey smoke / white smoke + electricity / cyan swirl wipes (59.2-65.1, other families).
+The catalog grid (4.75-10.2) and the footage demos (10.25-32.7) show the same elements small or over footage: repeats
+(e.g. 10.75 = T4, 13.0 = T5, 14.0 and 43.25 = E13 in cyan, 19.75/21.5 = E09, 22.25/29.0 = E07, 28.25 = E12, 28.75 =
+E10, 30.75 = E05, 31.5 = E04, 23-26 = T2/T3). The showcase 33.9-42.0 shows each element twice side by side, left
+with a coloured glow, right flat white («NO GLOW»): one element; drawn once from the white copy, glow colour noted.
+
+key  name                                                   window (s)      notes
+E01  Explosión: cortinilla de esquirlas                     32.80 - 33.30   white star burst grows from the centre over footage, fills the frame, splits into flying triangular shards that thin out
+E02  Explosión: abanico de llamas                           33.97 - 34.40   two specks grow into a fan of upright flame tongues/shards that break apart (glow cyan)
+E03  Explosión: nube que se abre                            34.50 - 35.10   small puff grows into a lumpy cloud, opens holes and breaks into curls (glow blue)
+E04  Explosión: estallido en estrella                       35.30 - 35.90   four-point star -> splat blob with holes -> ring of fragments (glow blue/violet)
+E05  Explosión: impacto con arcos                           36.00 - 36.90   diagonal streak from upper left hits a dome, horns and arcs fly out to the sides (glow violet)
+E06  Explosión: hongo que se abre en alas                   37.10 - 37.85   small mushroom dome on the ground spreads into two wings and breaks into arcs (glow magenta)
+E07  Explosión: anillo de humo                              38.10 - 38.45   flat lumpy smoke ring outline (glow magenta)
+E08  Explosión: chispazo de esquirlas                       38.50 - 39.00   small burst -> triangular shards and zigzags flying out (glow pink)
+E09  Explosión: cúpula con columna                          39.10 - 39.60   dome on the ground with a vertical beam and side rays, falls to bits (glow red)
+E10  Explosión: rayos en zigzag                             39.70 - 40.40   big zigzag shards / bolts cover the frame and break into bits (glow orange)
+E11  Explosión: abanico de chispas                          40.40 - 40.85   fan of thin sparks bursting upward (glow orange)
+E12  Explosión: chispa en estrella                          40.90 - 41.35   star of spikes, breaks into dots (glow yellow)
+E13  Explosión: estallido de cómic                          41.60 - 41.95   jagged horizontal comic burst outline (glow green; again in cyan with text 43.25, 14.0)
+T1   Título: estallido de cómic con texto                   43.10 - 43.60   E13 in cyan/white behind «EASY TO USE» (text yellow, centre, two lines)
+T2   Título: chispas que escriben el texto                  46.40 - 47.40   yellow spark runs left to right writing «USE WITH TITLES» (text cyan/green, centre)
+T3   Título: llamas de colores bajo el texto                49.40 - 49.90   row of multicolour flames along the text that wipes it out
+T4   Título: explosión verde que escribe el texto           50.40 - 51.10   green explosion runs along and leaves «EXPLOSION ELEMENTS» (text yellow, centre)
+T5   Título: salida en línea verde                          52.70 - 53.05   green line burst wipes the text out
