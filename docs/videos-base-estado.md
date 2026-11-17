@@ -26,7 +26,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 21114231 humo | h11 | **hecho**, 33, con borde de bultitos (`ref_pack.scallop`), comparación completa | e11 desplazado 20–40 px (rehacer); e12 muestreado cada 6 cuadros |
 | 21241950 humo | h21 | **hecho**, 10, borde de bultitos, comparación completa | — |
 | 28430177 humo | h28 | **hecho**, 12, comparación completa | bultitos del borde algo lisos (e06), sombras aproximadas (e02, e03, e08) |
-| Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | rehacer todos dibujo por dibujo: e01–e12 en curso, después e13–e24 |
+| Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | e01–e08 rehechos (cada dibujo); e09–e16 en curso; faltan e17–e24 |
 | Fuego 26467463 | (crear sección) | e01 completo; e02 muestreado | rehacer e02 y dibujar e03–e10 (en curso) |
 | Electricidad 1908013, 24055788, 22809113, 58324467 | — | sin empezar | todo |
 | Explosiones 22815458, 28720706; mixtos 38264631, 32067681 | — | sin empezar | todo |
