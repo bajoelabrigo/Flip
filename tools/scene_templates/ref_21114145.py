@@ -29,6 +29,7 @@ ELEMENTS = (
     ("w20", "Líquido: salpicón azul"),
     ("w21", "Líquido: salpicón azul 2"),
     ("w22", "Transición: ola que descubre"),
+    ("w22b", "Transición: la ola se abre"),
     ("w23", "Título: VIDEO que gotea"),
     ("w24", "Transición: remolino"),
     ("w25", "Transición: remolino 2"),
