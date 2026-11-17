@@ -24,7 +24,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 38665455 agua | c38 | **hecho**, 18, comparación completa | — |
 | 7808697 humo | h78 | **hecho**, 20 (14 solos + 6 del catálogo), sombra a mano, comparación completa | mejorar si Jorge lo pide: siluetas de e06/e09/e13 y más sombra en e03/e04/e06 |
 | 21114231 humo | (crear sección) | 13 módulos en disco | terminar video, sección, render |
-| 21241950 humo | (crear sección) | 9 módulos en disco | terminar video, sección, render |
+| 21241950 humo | h21 | **hecho**, 10, comparación completa | bordes algo más lisos que el original (e03, e04) |
 | 28430177 humo | (crear sección) | 7 módulos en disco | terminar video, sección, render |
 | Fuego 21798952 (=22806113), 26467463 | — | sin empezar | todo |
 | Electricidad 1908013, 24055788, 22809113, 58324467 | — | sin empezar | todo |
