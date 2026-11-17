@@ -4,12 +4,7 @@ shading, so the colour is just the body fill (editable in the Colores panel)."""
 
 from __future__ import annotations
 
-import importlib.util
-
-from ref_4498638 import _drawn
-from vfx_water import register
-
-FLAT = ("#ffffff", "#ffffff", "#ffffff", "#ffffff")
+from ref_pack import register_pack
 
 ELEMENTS = (
     ("w01", "Líquido: lluvia de gotas"),
@@ -41,30 +36,4 @@ ELEMENTS = (
     ("w27", "Transición: manchas blancas"),
 )
 
-
-def _make(key, seed):
-    """COLOURS (in back-to-front order) gives each list its colour; lists before DRAWINGS go behind it, after it in
-    front, each its own part so each colour stays editable."""
-    def make(rng):
-        mod = importlib.import_module(f"ref_21114145_{key}")
-        cols = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
-        order = [n for n in cols if n == "DRAWINGS" or hasattr(mod, n)]
-        order += [n for n in sorted(dir(mod)) if n.startswith("DRAWINGS_") and n not in order]
-        main = order.index("DRAWINGS") if "DRAWINGS" in order else 0
-        extras = []
-        for j, n in enumerate(order):
-            if n == "DRAWINGS":
-                continue
-            front = j > main
-            e = {"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": cols.get(n, "#000000"), "front": front}
-            # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
-            extras.append((j if front else -j, e))
-        extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
-        c = cols.get("DRAWINGS", "#ffffff")
-        return _drawn(f"ref_21114145_{key}", (c, c, c, c), seed=seed, style="flat", extras=tuple(extras))
-    return make
-
-
-for _k, (_key, _es) in enumerate(ELEMENTS):
-    if importlib.util.find_spec(f"ref_21114145_{_key}") is not None:
-        register(f"c21_{_key}", _make(_key, 300 + _k), _es)
+register_pack("21114145", "c21", ELEMENTS, style="flat", seed0=300)

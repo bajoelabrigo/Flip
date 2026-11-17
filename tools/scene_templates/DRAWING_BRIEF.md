@@ -30,6 +30,8 @@ DRAWINGS = [           # one entry per drawing, from the first where anything sh
 ]
 DRAWINGS_<name> = [...]   # only if part of the liquid is another colour: same length, back-to-front order
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_<name>": "#000000"}   # the colour of each list, as seen
+# optional: STYLE = "flat" (plain colour) | "core" (cel shadow + white highlights, the engine adds them);
+#           PALETTE = (body, shadow, highlight, edge); GLOW = (colour, radius px, opacity)
 ```
 - Draw the SILHOUETTE of the liquid (its shadow and highlights count as body; not a soft glow). The engine adds
   shading, highlights and glow — draw the shape only. Holes: HS/HD after the body. A wipe that covers the screen is
