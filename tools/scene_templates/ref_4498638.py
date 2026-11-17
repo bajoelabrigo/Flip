@@ -350,74 +350,9 @@ def m06_anillo(rng):
 def m07_cupula(rng):
     """A dome of water drops in from the top like a jellyfish, swells, its rim starts to drip, the drips stretch down
     and the whole dome melts into streaks that fall apart as rain and fade."""
-    s = _sim(42)
-    cx = 318
-    drips = [(rng.uniform(-1, 1), rng.uniform(0.7, 1.3), rng.uniform(0.0, 0.15)) for _ in range(13)]
-    rain = [(rng.uniform(-1.05, 1.05), rng.uniform(-0.6, 1.0), rng.uniform(0.6, 1.4), rng.uniform(0.6, 1.3))
-            for _ in range(70)]
-    holes = [(rng.uniform(-0.6, 0.6), rng.uniform(-0.5, 0.4), rng.uniform(0.5, 1.1)) for _ in range(6)]
+    return _drawn("ref_4498638_m07", seed=7)
 
-    colx = [(rng.uniform(-1, 1), rng.uniform(0.5, 1.0)) for _ in range(16)]
 
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.4)
-        R = 88
-        cy = -60 + 175 * g             # the ball slides down out of a line at the top
-        top_cut = 38
-        melt = _ease((sec - 0.5) / 0.4)
-        fall = max(0.0, sec - 0.68)
-        balls = []
-        m = np.zeros((H_, W_), np.uint8)
-        white = np.zeros((H_, W_), np.uint8)
-        if melt < 1:
-            cv2.ellipse(m, (cx, int(cy)), (int(R), int(R * 0.9)), 0, 0, 360, 1, -1)
-            # white: a band across the top and veins that sag across the ball
-            cv2.ellipse(white, (cx, int(cy)), (int(R - 3), int(R * 0.9 - 3)), 0, 200, 340, 1, 9)
-            for k in range(3):
-                yy = cy - 30 + 32 * k
-                pts = [(cx - R + 2 * R * v, yy + 14 * math.sin(v * 7 + k * 2 + sec * 4) + 10 * v * (1 - v))
-                       for v in np.linspace(0.05, 0.95, 18)]
-                cv2.polylines(white, [np.array(pts, np.int32)], False, 1, 4)
-            for (dx, dy, sz) in holes:
-                if sec > 0.2:
-                    cv2.ellipse(m, (int(cx + dx * R), int(cy + dy * R)), (int(10 * sz * (0.5 + 1.6 * melt)),
-                                int(7 * sz * (0.7 + 3 * melt))), 0, 0, 360, 0, -1)
-            for (u, ln, t0) in drips:
-                k = _ease((sec - 0.22 - t0) / 0.4)
-                if k <= 0:
-                    continue
-                x = cx + u * R * 0.9
-                y = cy + math.sqrt(max(0.0, 1 - u * u)) * R * 0.8
-                L = 80 * ln * k
-                for q in range(10):
-                    v = q / 9
-                    balls.append((x + 2 * math.sin(v * 5 + u * 9), y + L * v, (7 - 3 * v) * (1 - 0.5 * melt) + 1))
-            if melt > 0:
-                # the ball melts into ragged hanging strands that thin out from the top down
-                keep = np.zeros((H_, W_), np.uint8)
-                for (u, w) in colx:
-                    x = int(cx + u * R)
-                    y0 = int(cy - R * 0.9 + 1.8 * R * melt * (0.6 + 0.4 * w))
-                    cv2.line(keep, (x, y0), (x + int(6 * u), int(cy + R + 60 * melt)), 1, max(1, int(9 * w * (1 - melt)) + 2))
-                m &= keep
-                white &= keep
-        m[:top_cut] = 0
-        white[:top_cut] = 0
-        mm = m.astype(bool) | _meta(balls)
-        if fall > 0:
-            d = []
-            for (u, v0, sp, sz) in rain:
-                y = cy + v0 * 90 + 220 * sp * fall + 220 * fall * fall
-                op = 1 - fall / 0.7
-                if op > 0:
-                    d.append((cx + u * 95 * (1 + 0.4 * fall), y, 3.2 * sz * op + 0.6, 1.0, 2.4, math.pi / 2))
-            mm |= _meta(d)
-        if sec > 1.38:
-            mm[:] = False
-        mm = _boil(mm, f, 107, amp=1.6)
-        return mm, white.astype(bool) & mm
-    return _finish(s, 7, frame)
 # ------------------------------------------------------------------------------------------- M8: thrown V
 def m08_uve(rng):
     """Two little drops are tossed up from below, meet in the middle and burst into a V of two long streaks that fly
@@ -608,62 +543,17 @@ def _glow_sim(frames, palette, glow):
 def v01_abanicos(rng):
     """Two fans of glowing liquid burst out of the floor on both sides, their streaks curling at the tips, and crumble
     into specks."""
-    s = _glow_sim(14, PINK, PINK_GLOW)
-    rays = [(math.radians(a + rng.uniform(-6, 6)), rng.uniform(0.75, 1.2)) for a in range(165, 240, 11)]
-    specks = [(rng.uniform(0, 1), rng.uniform(-1, 1)) for _ in range(24)]
-
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.12)
-        brk = _ease((sec - 0.18) / 0.22)
-        balls, lines = [], []
-        for side in (-1, 1):
-            ox, oy = 320 + side * 95, 318
-            if brk < 1:
-                for (a, ln) in rays:
-                    L = 140 * ln * g
-                    pts = []
-                    for q in range(14):
-                        v = q / 13
-                        bend = 0.9 * v * v * g
-                        aa = a + bend
-                        x = ox - side * math.cos(aa) * L * v
-                        y = oy + math.sin(aa) * L * v * 0.8
-                        balls.append((x, y, (8 * (1 - v) + 2) * (1 - brk)))
-                        pts.append((x, y))
-                    lines.append(pts[2:10])
-            if brk > 0:
-                for (u, d) in specks:
-                    x = ox - side * (40 + 150 * u * (0.6 + brk))
-                    y = oy - 60 * u * (0.5 + brk) + 20 * d
-                    balls.append((x, y, 3.0 * (1 - brk) + 0.6))
-        m = _meta(balls)
-        m = _boil(m, f, 201, amp=1.4)
-        return m, _streaks(lines, 1.2) & m
-    return _finish(s, 21, frame)
+    return _drawn("ref_4498638_v01", ("#f7a8f0", "#d47ad0", "#ffffff", "#ffffff"), seed=21,
+                  glow=("#b04cff", 34, 0.75))
 
 
 # ------------------------------------------------------------------------------------------- V2: ring transition
 def v02_anillos(rng):
     """A transition: wobbly rings of liquid sweep in from the edges and close over the picture, then open again from
     the middle like ripples running out, showing the next shot."""
-    s = _sim(20, ("#e6f53b", "#b9c81e", "#ffffff", "#ff7ad9"))
-    s.rim_w = 1.6
-    s.foam_palette = ("#ffffff", "#ff7ad9")
-    cx, cy = 320, 180
-    d0 = np.hypot(_XS - cx, (_YS - cy) / 0.75)
-
-    def frame(f):
-        sec = f / 30.0
-        d = d0 + 14 * _noise(f, 40.0, 31) + 10 * np.sin(np.arctan2(_YS - cy, _XS - cx) * 5 + sec * 6)
-        close = 800 * (1 - _ease(sec / 0.2))
-        hole = 820 * _ease((sec - 0.24) / 0.4)
-        liquid = (d > close) & (d > hole) if sec > 0.24 else (d > close)
-        band = np.sin(d / 9.0 + sec * 30) > 0.35
-        return liquid, liquid & band
-    s.raster = frame
-    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
-    return s
+    return _drawn("ref_4498638_v02", ("#ffffff", "#ffffff", "#ffffff", "#ffffff"), seed=22, style="flat",
+                  glow=("#e01cc8", 30, 0.6), extras=(
+                      {"list": "DRAWINGS_yellow", "name": "Amarillo", "colour": "#f6f22a", "front": True},))
 
 
 # ------------------------------------------------------------------------------------------- V3: dripping title
@@ -688,51 +578,8 @@ def v04_hebras(rng):
     """A transition: thick wavy strands of yellow paint rush in slanting from the top-right and pile up until the
     screen is covered; a pink blob swells in the middle, bursts open into a ring, and the ring flies out, wiping the
     paint off the next shot."""
-    s = _sim(20, YELLOW)
-    s.foam_palette = ("#ff6fd8", "#ffd0f2")
-    strands = [(o, rng.uniform(0.85, 1.25), rng.uniform(0, 6)) for o in np.linspace(-420, 760, 22)]
-    lobes = [(2 * math.pi * k / 9 + rng.uniform(-0.2, 0.2), rng.uniform(0.85, 1.15)) for k in range(9)]
-    dx, dy = -0.5, 0.866          # along each strand (down-left)
-    nx, ny = 0.866, 0.5
-
-    def frame(f):
-        sec = f / 30.0
-        foam = np.zeros((H_, W_), bool)
-        if sec < 0.27:
-            front = 40 + 900 * (sec / 0.27) ** 0.8       # how far down-left the strands have run, from the corner
-            balls = []
-            for (o, w, ph) in strands:
-                for q in range(80):
-                    v = q / 79
-                    along = -300 + 900 * v
-                    x = 640 + o * nx + along * dx - 420 + 10 * math.sin(v * 9 + ph)
-                    y = -40 + o * ny + along * dy
-                    # the paint has run as far as `front` from the top-right corner (a ragged front)
-                    if (640 - x) * 0.6 + y * 0.8 > front + 60 * math.sin(o * 0.05 + ph):
-                        continue
-                    balls.append((x, y, 11 * w))
-            m = _meta(balls)
-        else:
-            m = np.ones((H_, W_), bool)
-            k = (sec - 0.27) / 0.33
-            g = _ease(k / 0.25)
-            R = 20 + 75 * g + 700 * _ease((k - 0.3) / 0.7)
-            ring = _meta([(300 + R * 0.55 * r * math.cos(a), 180 + R * 0.5 * r * math.sin(a), 0.32 * R) for (a, r) in lobes])
-            if k < 0.3:
-                ring &= _noise(f, 16.0, 43) > -0.55
-            hr = max(0.0, R * 0.62 - 60 * (1 - _ease((k - 0.3) / 0.2)) - 20)
-            hole = _meta([(300, 180, hr)]) if k > 0.3 else np.zeros((H_, W_), bool)
-            foam = ring & ~hole
-            if k > 0.3:
-                foam &= _meta([(300, 180, hr * 1.12 + 22)])     # only a pink rim is left round the opening
-            m &= ~hole
-            if k > 0.35:
-                m &= _noise(f, 30.0, 41) > -1.2 + 4.0 * (k - 0.35)
-                foam &= m
-        return _boil(m, f, 204, amp=1.8), foam
-    s = _finish(s, 24, frame)
-    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
-    return s
+    return _drawn("ref_4498638_v04", YELLOW, seed=24, extras=(
+        {"list": "DRAWINGS_pink", "name": "Rosa", "colour": "#e66ee6", "front": True},))
 
 
 # ------------------------------------------------------------------------------------------- V5: petal transition
@@ -740,37 +587,11 @@ def v05_petalos(rng):
     """A transition: petals of liquid — pink fading to yellow, a white one on top — sweep in from the left and cover
     the picture; a dark lens with a white rim opens from the left and pushes them off to the right."""
     from scene import gradient
-    s = _sim(22)
-    s.body_paint = gradient([(0, "#ff1f8e"), (0.55, "#ff7a3d"), (1, "#ffd400")], angle=0)
-    s.rim_w = 0.0
-    s.foam_palette = ("#ffffff", "#ffe0ef")
-
-    def lens(m, cx, cy, rx, ry, ang):
-        cv2.ellipse(m, (int(cx), int(cy)), (max(1, int(rx)), max(1, int(ry))), ang, 0, 360, 1, -1)
-
-    def frame(f):
-        sec = f / 30.0
-        m = np.zeros((H_, W_), np.uint8)
-        foam = np.zeros((H_, W_), np.uint8)
-        if sec < 0.32:
-            u = _ease(sec / 0.3)
-            for (cy, ang, lag) in ((90, -22, 0.0), (270, 22, 0.08), (180, 0, 0.15)):
-                v = _ease((sec - lag) / 0.25)
-                lens(m, -380 + 700 * v, cy, 560 * (0.4 + 0.6 * v), 170 + 120 * v, ang)
-            lens(foam, -420 + 560 * u, 180, 360, 70, -8)
-        else:
-            k = _ease((sec - 0.36) / 0.34)
-            m[:] = 1
-            rx = 40 + 900 * k
-            dark = np.zeros((H_, W_), np.uint8)
-            lens(dark, -60 + 200 * k, 180, rx, 0.48 * rx, 0)
-            lens(foam, -60 + 200 * k, 180, rx + 14, 0.48 * rx + 12, 0)
-            m &= 1 - dark
-            foam &= 1 - dark
-        return m.astype(bool), foam.astype(bool)
-    s.raster = frame
-    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
-    return s
+    return _drawn("ref_4498638_v05", ("#e8000e", "#e8000e", "#ffffff", "#e8000e"), seed=25, style="flat",
+                  paint=gradient([(0, "#e8000e"), (0.6, "#ff7aa0"), (1, "#ffe6ec")], angle=0), extras=(
+                      {"list": "DRAWINGS_magenta", "name": "Pétalo 2", "colour": "#e600a0", "front": True,
+                       "paint": gradient([(0, "#e600a0"), (0.5, "#f28a3c"), (1, "#f8ea00")], angle=0)},
+                      {"list": "DRAWINGS_white", "name": "Rayas blancas", "colour": "#ffffff", "front": True}))
 
 
 # ------------------------------------------------------------------------------------------- V7: poured over
