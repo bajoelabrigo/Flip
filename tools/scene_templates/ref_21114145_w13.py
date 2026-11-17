@@ -36,8 +36,8 @@ def _black_of(items):
     """The black of a w08 drawing whose blue comes back as black here: w08's blue holes as shapes, minus its white
     pockets (the hand-typed outlines are the same ones)."""
     body = items[_NFULL:] if items[:_NFULL] == P(FULL) else []
-    out = [("s",) + tuple(it[1:]) for it in body if it[0] == "hs"]
-    out += [("h" + it[0],) + tuple(it[1:]) for it in body if it[0] in ("s", "d")]
+    out = [(it[0][1:],) + tuple(it[1:]) for it in body if it[0] in ("hs", "hd", "hp")]
+    out += [("h" + it[0],) + tuple(it[1:]) for it in body if it[0] in ("s", "d", "p")]
     return out
 
 

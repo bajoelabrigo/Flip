@@ -20,33 +20,14 @@ def HD(cx, cy, rx, ry, ang=0.0):
     return ("hd", cx, cy, rx, ry, ang)
 
 
-def _spans(pts, step=1.2):
-    """The inside of a hand-read outline (even-odd), as horizontal runs."""
-    ys = [p[1] for p in pts]
-    y = min(ys) + step / 2
-    out = []
-    n = len(pts)
-    while y < max(ys):
-        xs = []
-        for i in range(n):
-            (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
-            if (y1 <= y < y2) or (y2 <= y < y1):
-                xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
-        xs.sort()
-        for a, b in zip(xs[0::2], xs[1::2]):
-            out.append(((a, y), (b, y)))
-        y += step
-    return out
-
-
 def P(pts):
-    """A filled outline (points typed by hand, in order round the edge)."""
-    return [S([a, b], [1.1, 1.1]) for a, b in _spans(pts)]
+    """A filled outline (points typed by hand, in order round the edge), smoothed by ref_draw."""
+    return [("p", pts)]
 
 
 def HP(pts):
     """A hole the shape of an outline."""
-    return [HS([a, b], [1.1, 1.1]) for a, b in _spans(pts)]
+    return [("hp", pts)]
 
 
 FULL = [(-10, -10), (650, -10), (650, 370), (-10, 370)]
