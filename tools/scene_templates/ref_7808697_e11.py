@@ -2,8 +2,8 @@
 read by eye off a grid (1.6 image px per sim px, corner at sim (140, 40)) and written by hand as outlines. Sim px. Two
 flat purple tones, no outline: a wide, streaky cloud at the top narrows into a twisting funnel down to a point at the
 bottom (y ~335), wisps whip out at the sides and the darker core twists inside it (the shot cuts at 17.92 s).
-Drawings 0, 3 and 6 were read off the grid; 1, 2, 4 and 5 lie between them, as in the reference where it only
-churns in place.
+The body was read off the grid in every drawing; the darker core only in drawings 0, 3 and 6 (1, 2, 4 and 5 of
+the core lie between them).
 
 DRAWINGS        the lighter purple body (back)
 DRAWINGS_core   the darker purple core (front)
@@ -74,3 +74,31 @@ def _at(keys, k):
 
 DRAWINGS = [[P(_k(_at(_B, k)))] for k in range(7)]
 DRAWINGS_core = [[P(_k(_at(_C, k)))] for k in range(7)]
+
+
+# Second pass: drawings 1, 2, 4 and 5 of the body read off the grid too (sim px), replacing the in-betweens.
+_R = {
+    1: [(158, 62), (200, 55), (260, 48), (330, 45), (400, 48), (460, 50), (470, 58), (445, 70), (458, 85), (450, 100),
+        (430, 115), (415, 135), (395, 155), (385, 175), (380, 200), (365, 215), (350, 235), (340, 255), (335, 280),
+        (330, 310), (322, 338), (312, 338), (300, 300), (288, 270), (290, 250), (285, 235), (270, 220), (255, 205),
+        (250, 185), (240, 170), (230, 150), (215, 140), (190, 130), (175, 110), (165, 95), (150, 80)],
+    2: [(162, 72), (200, 60), (260, 52), (330, 48), (400, 50), (445, 45), (480, 48), (485, 60), (460, 75), (445, 90),
+        (430, 110), (415, 130), (400, 150), (392, 170), (380, 195), (362, 215), (348, 240), (340, 265), (332, 295),
+        (325, 320), (318, 340), (308, 338), (300, 305), (292, 275), (285, 250), (272, 232), (258, 210), (250, 190),
+        (238, 175), (225, 160), (205, 148), (185, 130), (170, 110), (160, 92)],
+    4: [(160, 75), (200, 58), (260, 50), (330, 48), (400, 50), (450, 55), (480, 62), (500, 72), (475, 80), (450, 90),
+        (435, 105), (420, 125), (405, 145), (390, 170), (378, 195), (362, 218), (348, 242), (338, 270), (330, 300),
+        (322, 325), (316, 340), (306, 338), (300, 305), (290, 275), (282, 250), (268, 228), (252, 208), (240, 190),
+        (225, 170), (205, 155), (180, 140), (160, 120), (150, 100)],
+    5: [(165, 65), (205, 55), (265, 48), (335, 45), (405, 48), (455, 52), (495, 58), (505, 70), (480, 80), (455, 92),
+        (440, 108), (425, 125), (410, 148), (395, 172), (382, 198), (365, 222), (350, 248), (340, 275), (332, 305),
+        (324, 330), (318, 342), (306, 340), (298, 305), (288, 275), (278, 250), (262, 228), (245, 208), (232, 188),
+        (215, 170), (195, 155), (175, 140), (160, 118), (150, 95)],
+}
+for _k, _o in _R.items():
+    DRAWINGS[_k] = [P(_o)]
+
+# Third pass: the left flank of those four read ~25 px too far left (the grid labels were misread there).
+for _k in _R:
+    DRAWINGS[_k] = [P([(x + (25 if x < 290 and y > 60 else 0), y) for x, y in _R[_k]])]
+

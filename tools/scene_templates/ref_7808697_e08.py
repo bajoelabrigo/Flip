@@ -131,3 +131,8 @@ DRAWINGS = [
     [K([(x + 4, y + 2) for x, y in _P15]), KD(180, 35, 16, 10), KD(120, 95, 16, 8, -15), KD(100, 205, 10, 8),
      KD(92, 265, 4, 4)],
 ]
+
+# Scalloped edges (ref_7808697_kit): every puff edge is a row of round bumps, radius read by eye.
+from ref_7808697_kit import SCALLOP  # noqa: E402
+
+DRAWINGS = [SCALLOP(d, 9, None) for d in DRAWINGS]

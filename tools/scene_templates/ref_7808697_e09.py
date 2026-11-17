@@ -227,3 +227,7 @@ def _fit(items, sy, sx):
 
 DRAWINGS = DRAWINGS[:8] + [_fit(d, 1.08, 1.0) for d in DRAWINGS[8:12]] + [_fit(d, 1.15, 1.06) for d in DRAWINGS[12:]]
 
+# Scalloped edges (ref_7808697_kit): the bump size read by eye; the flat foot only while the bank sits on the ground.
+from ref_7808697_kit import SCALLOP  # noqa: E402
+
+DRAWINGS = [SCALLOP(d, 8, 230 if i < 12 else None) for i, d in enumerate(DRAWINGS)]

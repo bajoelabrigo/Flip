@@ -72,3 +72,7 @@ def _t(items, dx, dy, sx=1.0):
 DRAWINGS = [_t(DRAWINGS[0], -10, 0), _t(DRAWINGS[1], -8, -2), _t(DRAWINGS[2], 0, -10),
             _t(DRAWINGS[3], 0, -12, 1.04), _t(DRAWINGS[4], 0, -14, 1.07), _t(DRAWINGS[5], 0, -14, 1.08)]
 
+# Scalloped edges (ref_7808697_kit): every puff edge is a row of round bumps, radius read by eye.
+from ref_7808697_kit import SCALLOP  # noqa: E402
+
+DRAWINGS = [SCALLOP(d, 6, 262) for d in DRAWINGS]

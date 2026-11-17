@@ -245,3 +245,8 @@ DRAWINGS = [
      GP([(105, 295), (115, 288), (122, 300), (122, 315), (130, 320), (138, 330), (130, 340), (118, 335), (108, 320)]),
      GD(70, 100, 6, 6), GD(160, 93, 3, 3), GD(90, 127, 2, 2), GD(372, 302, 7, 7), GD(392, 207, 6, 6)],
 ]
+
+# Scalloped edges (ref_7808697_kit): every puff edge is a row of round bumps, radius read by eye.
+from ref_7808697_kit import SCALLOP  # noqa: E402
+
+DRAWINGS = [SCALLOP(d, 9, None) for d in DRAWINGS]

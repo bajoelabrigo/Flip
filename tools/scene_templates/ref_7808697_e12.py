@@ -75,3 +75,7 @@ def _fix(items, low, top):
 DRAWINGS[2] = _fix(DRAWINGS[2], 14, 0)
 DRAWINGS[3] = _fix(DRAWINGS[3], 16, 10)
 
+# Scalloped edges (ref_7808697_kit): every puff edge is a row of round bumps, radius read by eye.
+from ref_7808697_kit import SCALLOP  # noqa: E402
+
+DRAWINGS = [SCALLOP(d, 7, None) for d in DRAWINGS]
