@@ -11,6 +11,12 @@ from ref_4498638 import _drawn
 from vfx_water import register
 
 
+def _shade(c, k):
+    """The colour darkened (k < 1): the shadow of a cel-shaded body."""
+    c = c.lstrip("#")
+    return "#" + "".join(f"{int(int(c[i:i + 2], 16) * k):02x}" for i in (0, 2, 4))
+
+
 def _make(video, key, seed, style):
     def make(rng):
         mod = importlib.import_module(f"ref_{video}_{key}")
@@ -28,8 +34,9 @@ def _make(video, key, seed, style):
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
         c = cols.get("DRAWINGS", "#ffffff")
-        pal = getattr(mod, "PALETTE", (c, c, c, c))
-        return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=getattr(mod, "STYLE", style), extras=tuple(extras),
+        st = getattr(mod, "STYLE", style)
+        pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))
+        return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras),
                       glow=getattr(mod, "GLOW", None))
     return make
 
