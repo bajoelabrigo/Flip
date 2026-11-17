@@ -28,7 +28,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 28430177 humo | h28 | **hecho**, 12, comparación completa | bultitos del borde algo lisos (e06), sombras aproximadas (e02, e03, e08) |
 | Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | e01–e16 rehechos (cada dibujo); faltan e17–e24 (en curso) |
 | Fuego 26467463 | f26 | **hecho**, 10, comparación completa | e10: dibujado un ciclo de las alas; los otros 7 ciclos solo cambian colores y brillo |
-| Electricidad 1908013 | z19 | 10 de 12 dibujo por dibujo, renderizados | e09, e11 y dos piezas fuera del catálogo (en curso) |
+| Electricidad 1908013 | z19 | **hecho**, 13, comparación completa | — |
 | Electricidad 24055788, 22809113, 58324467 | — | sin empezar | todo |
 | Explosiones 22815458, 28720706; mixtos 38264631, 32067681 | — | sin empezar | todo |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
