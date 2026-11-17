@@ -183,3 +183,4 @@ DRAWINGS = [
 ]
 
 COLOURS = {"DRAWINGS": "#7b3a1e"}
+STYLE = "core"

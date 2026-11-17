@@ -120,3 +120,4 @@ DRAWINGS_light = [
 ]
 
 COLOURS = {"DRAWINGS": "#2a0d9c", "DRAWINGS_light": "#3a6fd6"}
+STYLE = "core"

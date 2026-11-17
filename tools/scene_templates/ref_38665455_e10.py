@@ -453,3 +453,4 @@ DRAWINGS = [SEA(t) if t else [] for t in TOPS]
 DRAWINGS_white = [(CREST(t) if t else []) + LINES[i] for i, t in enumerate(TOPS)]
 
 COLOURS = {"DRAWINGS": "#379a98", "DRAWINGS_white": "#ffffff"}
+STYLE = "flat"

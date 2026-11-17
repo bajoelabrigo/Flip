@@ -336,3 +336,4 @@ DRAWINGS_light = [
 assert len(DRAWINGS) == len(DRAWINGS_light) == len(TIMES)
 
 COLOURS = {"DRAWINGS": "#23901d", "DRAWINGS_light": "#6e9a63"}
+STYLE = "core"

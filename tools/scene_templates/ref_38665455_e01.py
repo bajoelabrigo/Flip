@@ -830,3 +830,4 @@ DRAWINGS_light = [
 ]
 
 COLOURS = {"DRAWINGS": "#0a6b0a", "DRAWINGS_mid": "#3f7a3d", "DRAWINGS_light": "#4fa64f"}
+STYLE = "flat"

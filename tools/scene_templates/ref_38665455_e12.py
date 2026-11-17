@@ -1,4 +1,7 @@
-"""38665455 E12 skeleton"""
+"""38665455 E12 (the cyan wave ball round the leaf logo), drawing by drawing: 22 drawings on fours (14.037 s on, frame
+842 + 4n at 60 fps), read by eye off the grid and written by hand as strokes, drops and outlines. A cyan comma rises
+in the middle of the mountain shot, curls over into a wave, closes into a round ball that swells, bursts open round the
+green leaf logo (not drawn), breaks into a ring of chunks, then round drops that shrink to a last speck. Sim px."""
 def P(outline):
     return ("p", outline)
 
@@ -94,3 +97,6 @@ DRAWINGS = [
     # 21  one speck, then nothing
     [D(455, 256, 3, 3)],
 ]
+
+COLOURS = {"DRAWINGS": "#19c3f2"}
+STYLE = "core"

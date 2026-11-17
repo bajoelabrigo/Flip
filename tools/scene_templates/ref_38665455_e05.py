@@ -55,7 +55,7 @@ def H(*pts):
     return F(*pts, hole=True)
 
 
-TIMES = [round((n - 1) / 60 + 0.004, 4) for n in [469, 470] + list(range(473, 550, 4))]   # frame n shows at (n - 1) / 60
+TIMES = [round(n / 60 + 0.004, 4) for n in [469, 470] + list(range(473, 550, 4))]   # drawing n shows from frame n
 
 DRAWINGS = [
     # 0  469  a V of two spikes opens round the swimmer
@@ -203,3 +203,4 @@ DRAWINGS = [
 ]
 
 COLOURS = {"DRAWINGS": "#a8dde0"}
+STYLE = "core"

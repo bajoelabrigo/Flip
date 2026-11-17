@@ -277,3 +277,4 @@ DRAWINGS_dots = [
 ]
 
 COLOURS = {"DRAWINGS": "#ff5af5", "DRAWINGS_rings": "#b07cff", "DRAWINGS_dots": "#7a1cf5"}
+STYLE = "core"

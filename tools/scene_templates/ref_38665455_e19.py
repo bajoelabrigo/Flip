@@ -232,3 +232,4 @@ def _drawing(n):
 DRAWINGS = [_drawing(n) for n in range(len(FRAMES))]
 
 COLOURS = {"DRAWINGS": "#ffffff"}
+STYLE = "flat"

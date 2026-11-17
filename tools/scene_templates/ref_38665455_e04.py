@@ -476,3 +476,4 @@ DRAWINGS_dark = [
 ]
 
 COLOURS = {"DRAWINGS": "#ea88f2", "DRAWINGS_dark": "#de6edc"}
+STYLE = "flat"
