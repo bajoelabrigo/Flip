@@ -18,6 +18,7 @@ ELEMENTS = (
     ("e10", "Electricidad: flecha de chispas"),
     ("e11", "Energía: racimo de burbujas"),
     ("e12", "Energía: media luna"),
+    ("e13", "Energía: anillo del título"),
 )
 
 register_pack("1908013", "z19", ELEMENTS, style="flat", seed0=1400)
