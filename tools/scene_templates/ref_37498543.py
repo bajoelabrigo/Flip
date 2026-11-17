@@ -3,7 +3,7 @@ read by eye off a grid (ref_37498543_eNN.py, DRAWING_BRIEF.md); each colour its 
 
 from __future__ import annotations
 
-from ref_pack import register_pack
+from ref_pack import register_pack, title
 
 ELEMENTS = (
     ("e01", "Transición: mancha blanca y azul"),
@@ -29,4 +29,13 @@ ELEMENTS = (
     ("e23", "Transición: mancha blanca con huecos"),
 )
 
-register_pack("37498543", "c37", ELEMENTS, style="core", seed0=400)
+DECOS = {
+    # «USE FOR TITLES» settles round 0.63 s into e06 (x 100–520, y 160–215)
+    "e06": title("USE FOR TITLES", 310, 188, 58, t_in=0.5),
+    "e07": title("USE FOR TITLES", 310, 188, 58),
+    # «MAKE YOUR / LOGO REVEAL», blue filling to white, gone when the red drops burst (19.40 s)
+    "e10": title("MAKE YOUR\nLOGO REVEAL", 315, 181, 48, colour="#6ea3e3", t_in=0.03, colour2="#ffffff",
+                 t_colour=1.0),
+}
+
+register_pack("37498543", "c37", ELEMENTS, style="core", seed0=400, decorations=DECOS)
