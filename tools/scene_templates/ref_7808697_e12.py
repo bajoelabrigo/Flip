@@ -12,9 +12,6 @@ def D(cx, cy, rx, ry, ang=0.0):
     return ("d", cx, cy, rx, ry, ang)
 
 
-STYLE = "core"
-PALETTE = ("#f3fbfd", "#b5d9e4", "#ffffff", "#9cc5d3")
-COLOURS = {"DRAWINGS": "#f3fbfd"}
 
 TIMES = [17.9167, 17.9500, 18.0000, 18.0333, 18.0833, 18.1167]
 
@@ -79,3 +76,56 @@ DRAWINGS[3] = _fix(DRAWINGS[3], 16, 10)
 from ref_7808697_kit import SCALLOP  # noqa: E402
 
 DRAWINGS = [SCALLOP(d, 7, None) for d in DRAWINGS]
+
+# The pale-blue shading, read by eye drawing by drawing. It is a band under the row of white bumps along the bottom of
+# the cloud and down the stalk: its outer edge is the cloud's own edge (the white drawing above), its inner edge the
+# scalloped line of the white bumps' bottoms, read point by point (right to left) and written here. Everything of the
+# drawing above that line is cut away.
+
+
+def HP(outline):
+    return ("hp", outline)
+
+
+def UNDER(white, inner):
+    """The part of the white drawing below the hand-read line `inner` (right to left)."""
+    (xr, yr), (xl, yl) = inner[0], inner[-1]
+    return list(white) + [HP(list(inner) + [(xl - 80, yl), (xl - 80, -20), (xr + 80, -20), (xr + 80, yr)])]
+
+
+_INNER = [
+    # 0
+    [(399, 180), (392, 196), (384, 205), (375, 210), (363, 207), (352, 210), (344, 213), (341, 228), (338, 248),
+     (330, 260), (322, 268), (317, 282), (312, 268), (304, 262), (297, 252), (296, 240), (300, 228), (292, 222),
+     (281, 221), (274, 213), (266, 208), (258, 204), (254, 193), (250, 180)],
+    # 1
+    [(425, 171), (412, 183), (401, 196), (391, 204), (374, 206), (362, 204), (351, 211), (347, 229), (337, 242),
+     (324, 254), (320, 275), (317, 292), (310, 271), (303, 254), (301, 236), (307, 217), (295, 229), (278, 229),
+     (270, 221), (268, 208), (253, 213), (241, 213), (230, 200), (222, 184)],
+    # 2
+    [(436, 175), (424, 190), (412, 198), (399, 200), (389, 196), (378, 200), (370, 208), (360, 206), (351, 217),
+     (341, 233), (328, 246), (320, 258), (318, 271), (312, 263), (304, 250), (301, 233), (304, 219), (291, 221),
+     (276, 221), (266, 215), (255, 211), (245, 206), (226, 204), (214, 190), (209, 178)],
+    # 3
+    [(440, 178), (426, 197), (412, 203), (395, 203), (382, 197), (372, 212), (360, 209), (347, 216), (339, 228),
+     (326, 239), (322, 252), (322, 264), (318, 280), (307, 272), (299, 259), (297, 234), (307, 218), (293, 216),
+     (278, 216), (268, 209), (257, 199), (245, 205), (232, 205), (220, 197), (213, 180)],
+    # 4
+    [(438, 171), (430, 190), (420, 200), (403, 202), (389, 194), (378, 206), (362, 213), (353, 221), (341, 229),
+     (328, 233), (320, 242), (316, 263), (312, 254), (303, 242), (299, 229), (305, 217), (293, 215), (278, 217),
+     (268, 206), (257, 206), (245, 206), (232, 202), (216, 192), (206, 178)],
+    # 5
+    [(445, 168), (437, 184), (426, 199), (412, 199), (399, 205), (389, 195), (378, 214), (366, 224), (353, 228),
+     (341, 230), (328, 237), (320, 241), (310, 241), (303, 234), (295, 222), (289, 207), (278, 214), (264, 218),
+     (249, 214), (241, 203), (232, 214), (220, 209), (212, 199), (205, 176), (203, 159)],
+]
+
+# Second pass (overlay): in drawings 4 and 5 our white bottom sits a little higher than the reference, so the line
+# goes up with it there to keep the band as thick as drawn.
+_INNER[4] = _INNER[4][:1] + [(x, y - 7) for x, y in _INNER[4][1:-1]] + _INNER[4][-1:]
+_INNER[5] = _INNER[5][:1] + [(x, y - 8) if 225 < x < 430 else (x, y) for x, y in _INNER[5][1:-1]] + _INNER[5][-1:]
+
+DRAWINGS_shadow = [UNDER(w, inner) for w, inner in zip(DRAWINGS, _INNER)]
+
+STYLE = "flat"
+COLOURS = {"DRAWINGS": "#f3fbfd", "DRAWINGS_shadow": "#b5d9e4"}
