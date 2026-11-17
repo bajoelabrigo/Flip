@@ -48,7 +48,7 @@ def _noise(f, scale=26.0, seed=0):
 
 
 def _dist(m):
-    return cv2.distanceTransform(cv2.copyMakeBorder(m.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT, 0),
+    return cv2.distanceTransform(cv2.copyMakeBorder(m.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_REPLICATE),
                                  cv2.DIST_L2, 5)[1:-1, 1:-1]
 
 
@@ -153,7 +153,7 @@ def _cel_shade(sim, seed, band=1.8, off=8.0, style="core"):
     narrow one on the other); pieces too thin for it stay light. Highlights go to the vector shine layer."""
     def shade(f, liquid, dark, shine):
         z = np.zeros_like(liquid)
-        if not liquid.any():
+        if not liquid.any() or style == "flat":     # flat: one plain colour, no shadow and no highlights
             return z, z
         if style == "strokes":
             core = _shadow_strokes(liquid, f, seed)
@@ -865,7 +865,7 @@ def v11_multicolor(rng):
     burst into blobs and strands that thin to diagonal threads, showing the next shot. 20 drawings placed by hand
     from the grid (ref_4498638_v11.py)."""
     from scene import gradient
-    return _drawn("ref_4498638_v11", ("#ff6a6a", "#d04a7a", "#ffffff", "#ff6a6a"), seed=31,
+    return _drawn("ref_4498638_v11", ("#ff6a6a", "#d04a7a", "#ffffff", "#ff6a6a"), seed=31, fat=1.3,
                   paint=gradient([(0, "#ffff30"), (0.4, "#ff6a6a"), (0.7, "#f020f0"), (1, "#3a20ff")], angle=-40),
                   extras=({"list": "DRAWINGS_back", "name": "Fondo", "colour": "#b8708a", "front": False,
                            "paint": gradient([(0, "#c8806a"), (0.5, "#b8708a"), (1, "#9a5ab0")], angle=-40),

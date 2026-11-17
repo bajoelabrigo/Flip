@@ -66,8 +66,9 @@ def main() -> int:
         fr = _frame_at(cap, times[i] + 0.25 / fps)
         if fr is None:
             break
-        crop = fr[y0 * 3:y1 * 3, x0 * 3:x1 * 3]
-        s = a.scale / 3.0
+        k = fr.shape[1] / 640.0   # video px per sim px (3 for 1080p, 1.5 for 540p)
+        crop = fr[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)]
+        s = a.scale / k
         img = cv2.resize(crop, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
         m = render(items, fat=a.fat).astype(np.uint8)[y0:y1, x0:x1]
         big = cv2.resize(m * 255, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_LINEAR)
