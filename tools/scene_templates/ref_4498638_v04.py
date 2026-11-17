@@ -10,11 +10,6 @@ pink splashes fly out and break into specks.
 Not drawn: the "LIQUID ELEMENTS" title (its own element), the blue/cyan splash round the ball in the next shot and the
 pink white-rimmed rays on the batter at the end (they belong to the next shot's own effect)."""
 
-import numpy as np
-
-from ref_draw import _catmull
-
-
 def S(pts, hws):
     return ("s", pts, hws)
 
@@ -32,23 +27,8 @@ def HD(cx, cy, rx, ry, ang=0.0):
 
 
 def blob(pts, hole=False):
-    """A closed hand-read outline (points in order round the shape), smoothed and filled row by row."""
-    ext = [pts[-1]] + list(pts) + [pts[0], pts[1]]
-    P, _ = _catmull(ext, [1.0] * len(ext))
-    P = np.asarray(P, np.float64)
-    at0 = np.flatnonzero(np.hypot(P[:, 0] - pts[0][0], P[:, 1] - pts[0][1]) < 1e-3)
-    poly = P[at0[0]:at0[-1]]                    # once round, from the first point back to it
-    x0s, y0s = poly[:, 0], poly[:, 1]
-    x1s, y1s = np.roll(x0s, -1), np.roll(y0s, -1)
-    k = "hs" if hole else "s"
-    out = []
-    for y in np.arange(np.floor(y0s.min()), np.ceil(y0s.max()) + 0.5, 0.8):
-        yy = y + 0.013
-        c = (y0s <= yy) != (y1s <= yy)
-        xs = np.sort(x0s[c] + (yy - y0s[c]) * (x1s[c] - x0s[c]) / (y1s[c] - y0s[c]))
-        for a, b in zip(xs[0::2], xs[1::2]):
-            out.append((k, [(round(float(a), 2), round(float(y), 2)), (round(float(b), 2), round(float(y), 2))], [0.9, 0.9]))
-    return out
+    """A closed hand-read outline (points in order round the edge), filled smoothed (ref_draw "p" / "hp")."""
+    return [("hp" if hole else "p", [(float(x), float(y)) for x, y in pts])]
 
 
 def hblob(pts):

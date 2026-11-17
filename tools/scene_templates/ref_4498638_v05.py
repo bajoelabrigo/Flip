@@ -2,16 +2,13 @@
 frame, read every second one), read by eye off the grid and written by hand. Sim px.
 
 Big flat petals sweep in from the left with sharp tips and cover the picture, then slide off to the right uncovering
-the next shot. Each area is read as its outline: two edges from the tip (upper, lower), filled row by row with thin strokes
-(`reg`); holes the same way (`hreg`).
+the next shot. Each area is read as its outline: two edges from the tip (upper, lower), filled as one smoothed outline
+(`reg`, ref_draw "p"); holes the same way (`hreg`).
   DRAWINGS          petal A: red #e8000e at the left fading through pink to near-white #ffe6ec at the right
   DRAWINGS_magenta  petal B: flat magenta #e600a0 at the left, through orange #f28a3c to yellow #f8ea00 at the right
   DRAWINGS_white    the white stripes #ffffff between them
 The dark navy that shows between the petals near the end is the next shot (the disco room), not liquid."""
 
-import numpy as np
-
-from ref_draw import _catmull
 
 
 def S(pts, hws):
@@ -31,22 +28,10 @@ def HD(cx, cy, rx, ry, ang=0.0):
 
 
 def reg(up, lo, hole=False):
-    """The area inside a hand-read outline given as two edges that start at the same tip (upper and lower): the
-    smoothed outline is filled with one thin horizontal stroke per sim-px row."""
-    U, _ = _catmull(up, [1.0] * len(up))
-    L, _ = _catmull(lo, [1.0] * len(lo))
-    poly = np.concatenate([np.asarray(U, np.float64), np.asarray(L, np.float64)[::-1]])
-    x0s, y0s = poly[:, 0], poly[:, 1]
-    x1s, y1s = np.roll(x0s, -1), np.roll(y0s, -1)
-    k = "hs" if hole else "s"
-    out = []
-    for y in np.arange(np.floor(y0s.min()), np.ceil(y0s.max()) + 0.5, 0.8):
-        yy = y + 0.013
-        c = (y0s <= yy) != (y1s <= yy)
-        xs = np.sort(x0s[c] + (yy - y0s[c]) * (x1s[c] - x0s[c]) / (y1s[c] - y0s[c]))
-        for a, b in zip(xs[0::2], xs[1::2]):
-            out.append((k, [(round(float(a), 2), round(float(y), 2)), (round(float(b), 2), round(float(y), 2))], [0.9, 0.9]))
-    return out
+    """The area inside a hand-read outline given as two edges that start at the same tip (upper and lower): one closed
+    outline (up the upper edge, back along the lower one), filled smoothed (ref_draw "p" / "hp")."""
+    pts = [(float(x), float(y)) for x, y in list(up) + list(reversed(lo))[:-1]]
+    return [("hp" if hole else "p", pts)]
 
 
 def hreg(up, lo):
