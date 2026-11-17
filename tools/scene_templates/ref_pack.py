@@ -17,7 +17,49 @@ def _shade(c, k):
     return "#" + "".join(f"{int(int(c[i:i + 2], 16) * k):02x}" for i in (0, 2, 4))
 
 
-def _make(video, key, seed, style, deco=None):
+def scallop(r):
+    """A cartoon puff edge for a smooth hand-read silhouette: the mask pulled in a little and a row of round bumps of
+    radius ~r set along its outer edge (evenly spaced, so it reads as cumulus; the outline itself stays the one read
+    off the grid)."""
+    import cv2
+    import numpy as np
+
+    def post(m):
+        u = m.astype(np.uint8)
+        el = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1))
+        out = np.zeros_like(u)
+        cs, _ = cv2.findContours(u, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        for c in cs:
+            piece = np.zeros_like(u)
+            cv2.drawContours(piece, [c], -1, 1, -1)
+            piece &= u
+            # bumps grow with the puff: about r for a mid-size puff, bigger on a cloud that fills the screen
+            rr = float(np.clip(r * (cv2.contourArea(c) ** 0.5) / 75.0, r * 0.4, r * 2.6))
+            k = lambda f: max(1, int(round(rr * f)))
+            core = cv2.erode(piece, el(k(0.9)))                   # the line the bump centres run along
+            cc, _ = cv2.findContours(core, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            if not cc or sum(len(x) for x in cc) < 12:            # too small for bumps: stays as it is
+                out |= piece
+                continue
+            filled = np.zeros_like(u)
+            cv2.drawContours(filled, [c], -1, 1, -1)
+            body = cv2.erode(filled, el(k(1.5))) & piece            # pulled in from the outside only: holes stay
+            for c2 in cc:
+                pts = c2.reshape(-1, 2)
+                j, q = 0, 0
+                while j < len(pts):                               # round bumps of uneven size, as drawn by hand
+                    f = (0.8, 1.15, 0.95, 1.3, 0.85, 1.05)[q % 6]
+                    x, y = pts[j]
+                    cv2.circle(body, (int(x), int(y)), k(f), 1, -1)
+                    j += max(3, int(round(rr * 1.7 * f)))
+                    q += 1
+            out |= body & piece | (body & ~filled)                 # bumps may reach just past the old edge
+            out |= piece & ~cv2.dilate(core, el(k(1.9)))          # thin parts (a stem, a tail) keep their shape
+        return out.astype(bool)
+    return post
+
+
+def _make(video, key, seed, style, deco=None, post=None):
     def make(rng):
         mod = importlib.import_module(f"ref_{video}_{key}")
         cols = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
@@ -38,16 +80,17 @@ def _make(video, key, seed, style, deco=None):
         st = getattr(mod, "STYLE", style)
         pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))
         return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras),
-                      glow=getattr(mod, "GLOW", None), decorate=deco)
+                      glow=getattr(mod, "GLOW", None), decorate=deco,
+                      post=scallop(mod.SCALLOP) if hasattr(mod, "SCALLOP") else post)
     return make
 
 
-def register_pack(video, prefix, elements, style="flat", seed0=0, decorations=None):
+def register_pack(video, prefix, elements, style="flat", seed0=0, decorations=None, post=None):
     """elements: [(key, Spanish name)]; registers <prefix>_<key> for each module that exists. `decorations`:
     {key: (template, track, W, H, dur) -> None} for the text of a title."""
     for k, (key, es) in enumerate(elements):
         if importlib.util.find_spec(f"ref_{video}_{key}") is not None:
-            register(f"{prefix}_{key}", _make(video, key, seed0 + k, style, (decorations or {}).get(key)), es)
+            register(f"{prefix}_{key}", _make(video, key, seed0 + k, style, (decorations or {}).get(key), post), es)
 
 
 def title(text, cx, cy, size, colour="#ffffff", t_in=0.0, t_out=None, font="Montserrat", weight=900, stroke=None,

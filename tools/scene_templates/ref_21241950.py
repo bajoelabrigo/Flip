@@ -3,7 +3,7 @@ grid (ref_21241950_eNN.py, DRAWING_BRIEF.md)."""
 
 from __future__ import annotations
 
-from ref_pack import register_pack
+from ref_pack import register_pack, scallop
 
 ELEMENTS = (
     ("e01", "Humo: estela que llena la pantalla"),
@@ -18,4 +18,5 @@ ELEMENTS = (
     ("e10", "Humo: salpicón"),
 )
 
-register_pack("21241950", "h21", ELEMENTS, style="flat", seed0=900)
+# the puffs were read as smooth outlines: give them the round-bump edge of cartoon smoke
+register_pack("21241950", "h21", ELEMENTS, style="flat", seed0=900, post=scallop(10))

@@ -178,7 +178,7 @@ def _finish(s, seed, frame, style="core"):
 
 
 def _drawn(module, palette=PACK, seed=0, style="core", glow=None, second=None, fat=1.0, extras=(), paint=None,
-           decorate=None):
+           decorate=None, post=None):
     """An element drawn by hand, drawing by drawing (ref_draw format): `module` has DRAWINGS (and TIMES, the time of
     each drawing in the reference, so held drawings stay held); `second` names another list of the module drawn as
     the second-colour layer (Sim.foam_palette); `extras` are more lists, each its own flat colour
@@ -203,6 +203,8 @@ def _drawn(module, palette=PACK, seed=0, style="core", glow=None, second=None, f
         i = pick(f)
         z = np.zeros((H_, W_), bool)
         liq = render(D[i], fat=fat) if f < n - 1 else z
+        if post is not None and liq.any():
+            liq = post(liq)
         two = render(L2[i], fat=fat) if L2 is not None and f < n - 1 else z
         return liq | two, two
 

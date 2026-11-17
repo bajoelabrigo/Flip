@@ -3,7 +3,7 @@ off a grid (ref_21114231_eNN.py, DRAWING_BRIEF.md)."""
 
 from __future__ import annotations
 
-from ref_pack import register_pack
+from ref_pack import register_pack, scallop
 
 ELEMENTS = (
     ("e01", "Humo: bocanadas de logo"),
@@ -41,4 +41,5 @@ ELEMENTS = (
     ("e34", "Transición: nube blanca final"),
 )
 
-register_pack("21114231", "h11", ELEMENTS, style="flat", seed0=1200)
+# the puffs were read as smooth outlines: give them the pack's round-bump edge
+register_pack("21114231", "h11", ELEMENTS, style="flat", seed0=1200, post=scallop(10))
