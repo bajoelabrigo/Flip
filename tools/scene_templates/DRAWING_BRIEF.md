@@ -23,6 +23,8 @@ def S(pts, hws): return ("s", pts, hws)          # stroke: centre-line points + 
 def D(cx, cy, rx, ry, ang=0.0): return ("d", cx, cy, rx, ry, ang)   # drop / blob: ellipse
 def HS(pts, hws): return ("hs", pts, hws)        # cut a stroke-shaped hole (applied in order)
 def HD(cx, cy, rx, ry, ang=0.0): return ("hd", cx, cy, rx, ry, ang) # cut an elliptical hole
+def P(outline): return ("p", outline)            # fill a closed outline (points read round the edge, smoothed)
+def HP(outline): return ("hp", outline)          # cut a hole of that outline
 TIMES = [...]          # reference time of each drawing
 DRAWINGS = [           # one entry per drawing, from the first where anything shows ([] allowed)
     # 0  what happens
@@ -36,6 +38,8 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_<name>": "#000000"}   # the colour o
 - Draw the SILHOUETTE of the liquid (its shadow and highlights count as body; not a soft glow). The engine adds
   shading, highlights and glow — draw the shape only. Holes: HS/HD after the body. A wipe that covers the screen is
   big strokes/drops plus holes, following its real edge.
+- Big sheets, splashes and blobs: P with the outline read point by point round the edge (each finger and bay its
+  own points; 20–80 points). NEVER fill with rows of strokes: it leaves stepped edges.
 - Half-widths in sim px, true to the reference. Taper thin ends (0.5–1.5). Enough points for curves (curls need
   many). Keep the detail (curls, strands, drops); simplify only specks under ~1 px.
 - Write with the Write tool or `open(p, "w", encoding="utf-8", newline="")` (LF). It must import.

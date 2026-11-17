@@ -57,15 +57,38 @@ def arc(cx, cy, r, a0, a1, hw, n=8):
     return ("s", pts, hws)
 
 
+def _closed(pts, sub=6):
+    """A closed outline smoothed through a closed Catmull-Rom curve."""
+    P = np.array(pts, np.float32)
+    n = len(P)
+    out = []
+    for i in range(n):
+        p0, p1, p2, p3 = P[(i - 1) % n], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        seg = float(np.hypot(*(p2 - p1)))
+        for t in np.linspace(0, 1, max(sub, int(seg / 1.2)), endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    return np.array(out)
+
+
+def poly(m, pts, scale=1.0, dx=0.0, dy=0.0):
+    """Fill a closed outline (points read round the edge), smoothed: for big sheets and splashes."""
+    P = _closed([(x * scale + dx, y * scale + dy) for x, y in pts])
+    cv2.fillPoly(m, [np.round(P * 8).astype(np.int32)], 1, lineType=8, shift=3)
+
+
 def render(items, scale=1.0, dx=0.0, dy=0.0, fat=1.0):
-    """One drawing: [("s", pts, half-widths) | ("d", cx, cy, rx, ry[, angle])] -> mask. "hs"/"hd" are the same shapes
-    cut out again (a hole in a sheet of water), applied in order. `fat` thickens strokes and drops (half-widths read
+    """One drawing: [("s", pts, half-widths) | ("d", cx, cy, rx, ry[, angle]) | ("p", outline)] -> mask. "hs"/"hd"/"hp"
+    are the same shapes cut out again (a hole in a sheet of water), applied in order. `fat` thickens strokes and drops (half-widths read
     off a grid tend to come out thin)."""
     m = np.zeros((H_, W_), np.uint8)
     for it in items:
         hole = it[0].startswith("h")
         lay = np.zeros_like(m) if hole else m
-        if it[0] in ("s", "hs"):
+        if it[0] in ("p", "hp"):
+            poly(lay, it[1], scale, dx, dy)
+        elif it[0] in ("s", "hs"):
             stroke(lay, it[1], [w * (1.0 if hole else fat) for w in it[2]], scale, dx, dy)
         else:
             cx, cy, rx, ry = it[1:5]
