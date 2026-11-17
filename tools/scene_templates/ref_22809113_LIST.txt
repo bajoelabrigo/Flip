@@ -1,0 +1,40 @@
+22809113.mp4 (Mister Flash «Electric Elements», 1280x720 30 fps, 69.8 s) -- electric elements in order of first
+appearance, read off a 4 fps contact sheet (8-15 fps where busy). Logos, UI text, footage and the closing liquid /
+fire / smoke wipes (60.6 s on, other families) are skipped. A repeat is listed once (noted).
+
+key  name                                              window (s)      notes
+E01  Electricidad: rayo que cae y estalla             1.10 - 2.45     white bolt drops from the top onto the centre, white star flash, cyan round ball with dark marks, crackle that spreads into a wide web of arcs and dies round the (skipped) logo
+E02  Electricidad: anillo de arcos que se cierra    5.33 - 5.90     two sparks at opposite corners grow into arcs, close into a ring of arcs round the logo, it roughens, turns into dots and fades (the 4-armed cross after it, 6.05-6.6, is E25)
+E03  Electricidad: rayos sobre el DJ                  12.30 - 13.90   a full-frame burst of thick bolts over the title card (12.33-12.37), then branching bolts over the DJ (12.43-12.67) and square zigzag bolts rising at the left and right (13.23-13.87) (footage demo)
+E04  Electricidad: chispas en la mesa                 16.00 - 18.00   small arcs crawling over the turntable, a bigger burst at 17.75 (footage demo)
+E05  Electricidad: arcos en la guitarra               18.45 - 20.40   big looping arcs over the guitar and a scribble of bolts on the frets (footage demo)
+E06  Energía: cuerdas brillantes                      20.90 - 23.10   cyan beams along the strings, flashing on and off (footage demo)
+E07  Energía: bola eléctrica que choca                24.00 - 26.00   small electric ball flies in and bursts (footage demo; the orange explosion after is fire, skipped)
+E08  Electricidad: rayos en el velocímetro            27.40 - 28.80   arcs over the gauge, star burst at 28.25, crackle ball at 28.5 (footage demo; the star and ball repeat E14/E15)
+E09  Energía: ruedas cargadas                         29.20 - 30.30   cyan glow arcs round the motorbike wheels (footage demo)
+E10  Electricidad: telaraña de arcos                  30.45 - 30.70   arcs that fill the frame behind the bike (footage demo)
+E11  Energía: estallido de rayos                      31.10 - 31.30   white spark then a white star of long straight rays across the frame
+E12  Energía: bola y cortinilla de arcos              31.35 - 32.00   cyan ball with dark marks, then a full-frame cyan wipe of looping arcs that breaks into dashes
+E13  Electricidad: rayo sobre el logo                 32.00 - 32.70   bolt from the top right down onto the centre, zigzag bolts up and down, crackle that fades
+E14  Electricidad: rayos que suben                    34.90 - 35.70   bolts rising from the centre, a crackle swirl, two bolts left that fade
+E15  Energía: línea de chispas                        35.85 - 36.55   white arrow tip shoots across, yellow line with a spark burst under the text (and a magenta repeat at 36.5)
+E16  Electricidad: maraña de arcos                    38.55 - 39.10   cyan tangled scribble ball, opens into a chain of loops along a line
+E17  Electricidad: chispitas sueltas                  39.20 - 39.95   tiny white/cyan arcs scattered across the frame
+E18  Energía: estrella y bola                         40.05 - 40.95   cyan star burst, small dot, cyan ball with dark marks, crackle cloud that fades
+E19  Energía: estrella blanca y ovillo                41.05 - 41.85   white star burst, white dot, white tangled scribble ball that fades to dots
+E20  Electricidad: chispa corta                       42.05 - 42.70   short cyan dash, small crackle
+E21  Electricidad: arco en curva                      43.55 - 44.40   cyan arc that grows into a crescent and shrinks
+E22  Electricidad: arco que gira                      44.75 - 45.15   thin white arc sweeping round
+E23  Electricidad: rayo en zigzag                     45.55 - 46.30   cyan zigzag bolt, a V, an S-shaped bolt, then pieces
+E24  Electricidad: rayo blanco ramificado             46.55 - 47.20   white bolt with branches that splits and fades
+E25  Energía: cruz de chispas                         47.55 - 48.45   cyan four-armed crackle cross that grows and fades
+E26  Energía: cruz blanca                             48.55 - 49.40   white four-armed crackle cross
+E27  Electricidad: arcos sueltos                      49.70 - 50.70   short cyan arcs, then thin white arcs
+E28  Electricidad: rayo cian ramificado               51.05 - 51.40   cyan branching bolt
+E29  Electricidad: rayo blanco que cae                51.70 - 51.95   white branching bolt
+E30  Electricidad: chispas en racimo                  52.20 - 53.45   cyan crackle cluster, then a white one
+E31  Electricidad: rayo cian en zigzag                53.95 - 54.35   thick cyan zigzag bolt, then crackle
+E32  Electricidad: chispas blancas                    54.55 - 55.05   white crackle bursts
+E33  Electricidad: descarga vertical                  55.20 - 55.95   white tip falls, cyan vertical bolt, it frays and fades (white repeat at 55.9)
+E34  Electricidad: impacto en el suelo                56.35 - 57.00   white burst of arcs on the ground line
+E35  Electricidad: impacto bajo el texto              57.45 - 57.95   cyan burst of arcs under «UNIQUE SOUND FX INCLUDED»
