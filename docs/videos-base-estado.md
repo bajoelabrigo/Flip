@@ -22,7 +22,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 50287364 líquidos verdes | c50 | **hecho**, 12, comparación completa | — |
 | 26206919 salpicones | c26 | **hecho**, 39 (con e25b, e27b), comparación completa | — |
 | 38665455 agua | c38 | **hecho**, 18, comparación completa | — |
-| 7808697 humo | h78 | e01–e14 con borde de bultitos | `DRAWINGS_shadow` a mano (formas celestes) en e02–e09, e12–e14 y `STYLE="flat"`; e08 dibujos copiados → leerlos; piezas solo del catálogo (e15+: anillo de bocanadas, remolino morado, puf lila, anillo punteado) |
+| 7808697 humo | h78 | **hecho**, 20 (14 solos + 6 del catálogo), sombra a mano, comparación completa | mejorar si Jorge lo pide: siluetas de e06/e09/e13 y más sombra en e03/e04/e06 |
 | 21114231 humo | (crear sección) | 13 módulos en disco | terminar video, sección, render |
 | 21241950 humo | (crear sección) | 9 módulos en disco | terminar video, sección, render |
 | 28430177 humo | (crear sección) | 7 módulos en disco | terminar video, sección, render |
