@@ -17,10 +17,10 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 |---|---|---|---|
 | 36189143 agua | a36 | hecho (antes del método a mano) | — |
 | 4498638 líquidos planos | b44 | **hecho**, 22, comparación completa | — |
-| 21114145 líquido blanco | c21 | 28 dibujados | w24 y w25: pasar los agujeros elípticos a contorno P/HP; renderizar todo y `ref_compare_pack.py 21114145 c21` |
+| 21114145 líquido blanco | c21 | **hecho**, 28, comparación completa | — |
 | 37498543 líquidos de colores | c37 | **hecho**, 21 (e12/e19 = repeticiones de e01), comparación completa | — |
 | 50287364 líquidos verdes | c50 | **hecho**, 12, comparación completa | — |
-| 26206919 salpicones | c26 | e01–e33, e35–e37 dibujados | e30–e33 revisión final; e34 sin dibujar (barrido rojo y gris a negro, ~33.1–34.0 s); e36 le faltan 43.87–44.6 s; renderizar y comparar |
+| 26206919 salpicones | c26 | **hecho**, 39 (con e25b, e27b), comparación completa | — |
 | 38665455 agua | (crear `ref_38665455.py`) | 15 módulos en disco | ver qué falta del video (hoja de contactos), sección, render, comparación |
 | 7808697 humo | h78 | e01–e14 con borde de bultitos | `DRAWINGS_shadow` a mano (formas celestes) en e02–e09, e12–e14 y `STYLE="flat"`; e08 dibujos copiados → leerlos; piezas solo del catálogo (e15+: anillo de bocanadas, remolino morado, puf lila, anillo punteado) |
 | 21114231 humo | (crear sección) | 13 módulos en disco | terminar video, sección, render |
