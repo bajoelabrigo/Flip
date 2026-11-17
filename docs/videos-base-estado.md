@@ -23,10 +23,11 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 26206919 salpicones | c26 | **hecho**, 39 (con e25b, e27b), comparación completa | — |
 | 38665455 agua | c38 | **hecho**, 18, comparación completa | — |
 | 7808697 humo | h78 | **hecho**, 20 (14 solos + 6 del catálogo), sombra a mano, comparación completa | mejorar si Jorge lo pide: siluetas de e06/e09/e13 y más sombra en e03/e04/e06 |
-| 21114231 humo | (crear sección) | 13 módulos en disco | terminar video, sección, render |
-| 21241950 humo | h21 | **hecho**, 10, comparación completa | bordes algo más lisos que el original (e03, e04) |
+| 21114231 humo | h11 | **hecho**, 33, con borde de bultitos (`ref_pack.scallop`), comparación completa | e11 desplazado 20–40 px (rehacer); e12 muestreado cada 6 cuadros |
+| 21241950 humo | h21 | **hecho**, 10, borde de bultitos, comparación completa | — |
 | 28430177 humo | h28 | **hecho**, 12, comparación completa | bultitos del borde algo lisos (e06), sombras aproximadas (e02, e03, e08) |
-| Fuego 21798952 (=22806113), 26467463 | — | en dibujo (2026-11-17) | sección, render, comparación |
+| Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | rehacer todos dibujo por dibujo: e01–e12 en curso, después e13–e24 |
+| Fuego 26467463 | (crear sección) | e01 completo; e02 muestreado | rehacer e02 y dibujar e03–e10 (en curso) |
 | Electricidad 1908013, 24055788, 22809113, 58324467 | — | sin empezar | todo |
 | Explosiones 22815458, 28720706; mixtos 38264631, 32067681 | — | sin empezar | todo |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
