@@ -191,123 +191,18 @@ def _title(t, W, H, text, ops, colour="#ffffff", below=False, size=150):
 
 # ------------------------------------------------------------------------------------------- M1: pinwheel
 def m01_remolino(rng):
-    """A thin S-shaped streak lashes in on the diagonal, bunches up into nested wavy bands, which open into two thick
-    hooks (an S, each hook with a band nested inside it) that spin fast about a little vortex, drops thrown round
-    them; it bursts into curly fragments that are drawn back onto the diagonal as a thin line, which thins to dashes
-    and is gone. Drawn on ones, like the original (hd-m1.png, hd-m1b.png)."""
-    s = _sim(23)
-    s.ones_until = 23
-    C = np.array([330.0, 185.0])
-    d = np.array([0.686, -0.728])                 # the diagonal, lower left to upper right
-    pn = np.array([0.728, 0.686])                 # across it
-    drops = [(rng.uniform(0, 2 * math.pi), rng.uniform(95, 150), rng.uniform(0.7, 1.3)) for _ in range(9)]
-    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(25, 140), rng.uniform(0.6, 1.4), rng.uniform(-1, 1))
-             for _ in range(30)]
-    dots = [(rng.uniform(-1, 1), rng.uniform(-30, 30), rng.uniform(0.6, 1.3)) for _ in range(22)]
-
-    def streak(v0, v1, L, bend, w, n=40, wob=0.0, ph=0.0):
-        pts, ws = [], []
-        for q in range(n):
-            u = q / (n - 1)
-            v = v0 + (v1 - v0) * u
-            p = C + d * (v - 0.5) * L + pn * (bend * math.sin(2 * math.pi * v) + wob * math.sin(v * 25 + ph))
-            pts.append((p[0], p[1]))
-            ws.append(w * math.sin(math.pi * u) ** 0.7 + 0.5)
-        return pts, ws
-
-    def arc(cx, cy, r, a0, a1, w0, w1, n=30, squash=1.0, ph=0.0, lump=0.0):
-        pts, ws = [], []
-        for u in np.linspace(0, 1, n):
-            a = a0 + (a1 - a0) * u
-            rr = r * (1 + lump * 0.5 * math.sin(3.1 * u * math.pi + ph))
-            pts.append((cx + rr * math.cos(a), cy + squash * rr * math.sin(a)))
-            ww = (w0 + (w1 - w0) * u) * (1 + lump * math.sin(5.3 * u * math.pi + 2 * ph))
-            ws.append(ww * math.sin(math.pi * min(1.0, 0.08 + u)) ** 0.35 + 0.4)
-        return pts, ws
+    """A thin S-shaped streak lashes in on the diagonal, splits into strands that bunch up, opens into two thick hooks
+    with bands nested in them, which turn about a little vortex (an X, an S, the hooks again), comes apart into
+    pieces that gather back onto the diagonal as a broken line, thins to dashes and is gone. 23 drawings on ones,
+    each placed by hand from the grid (ref_4498638_m1.py)."""
+    from ref_4498638_m1 import DRAWINGS
+    from ref_draw import render
+    s = _sim(len(DRAWINGS))
+    s.ones_until = len(DRAWINGS)
 
     def frame(f):
-        sec = f / 30.0
-        m = np.zeros((H_, W_), np.uint8)
-        balls = []
-        if sec < 0.08:
-            g = 0.6 + 0.4 * _ease(sec / 0.04)
-            _ribbon(*streak(0.5 - 0.5 * g, 0.5 + 0.5 * g, 300, 22, 6), m)
-        elif sec < 0.15:
-            # bunched up: nested wavy bands in two heaps on the diagonal, the upper one a swoosh opening up-right
-            k = (sec - 0.08) / 0.07
-            for (c0, sgn) in ((C + np.array([28, -48]), 1), (C + np.array([-24, 46]), -1)):
-                for j in range(4):
-                    r = 30 + 16 * j + 34 * k
-                    a0 = (-2.7 if sgn > 0 else 0.4) + 0.22 * j
-                    _ribbon(*arc(c0[0], c0[1], r, a0, a0 + 2.1 + 0.6 * k, 9 - 1.5 * j, 4, squash=0.55, ph=j + f,
-                                 lump=0.2), m)
-        elif sec < 0.34:
-            # the S: two thick hooks, each with a band nested inside, spinning fast about the middle
-            k = (sec - 0.15) / 0.19
-            sc = 0.9 + 0.4 * _ease(k)
-            spin = -2.35 + 19.0 * (sec - 0.15)
-            breathe = 0.15 * math.sin(sec * 40)
-            for i in range(2):
-                th = spin + math.pi * i
-                hx, hy = C[0] + 82 * sc * math.cos(th), C[1] + 0.85 * 82 * sc * math.sin(th)
-                R = (50 + 8 * breathe) * sc
-                ph = f * 0.9 + i * 2
-                _ribbon(*arc(hx, hy, R, th - 2.0, th + 1.8, 15 * sc, 23 * sc, squash=0.92, ph=ph, lump=0.22), m)
-                cut = np.zeros((H_, W_), np.uint8)
-                _ribbon(*arc(hx, hy, R * 1.02, th - 1.1, th + 1.3, 2.2, 3.4, squash=0.92, ph=ph, lump=0.15), cut)
-                m &= 1 - cut
-                # a fat lobe off the hook's tip, reaching for the corner
-                tip = th + 1.8
-                _ribbon(*arc(hx, hy, R * 1.15, tip - 0.3, tip + 0.6 + 0.3 * breathe, 18 * sc, 11 * sc, n=14,
-                             ph=ph, lump=0.25), m)
-            # the middle: fat curled blobs swirling round a small hole
-            for q in range(7):
-                a0 = spin * 1.4 + q * 0.9
-                rr = (16 + 6 * q) * sc
-                _ribbon(*arc(C[0], C[1], rr, a0, a0 + 0.9 + 0.15 * (q % 3), (3.5 + 0.7 * q) * sc, (2 + 0.4 * q) * sc,
-                             n=12, ph=q + f, lump=0.3), m)
-            hole = np.zeros((H_, W_), np.uint8)
-            cv2.circle(hole, (int(C[0]), int(C[1])), int(8 * sc), 1, -1)
-            m &= 1 - hole
-            for (a, r, sz) in drops:
-                balls.append((C[0] + r * sc * math.cos(a + 0.3 * spin), C[1] + 0.85 * r * sc * math.sin(a + 0.3 * spin),
-                              10 * sz * sc, 1.4, 0.85, a + 0.3 * spin + 1.5))
-        elif sec < 0.5:
-            # the burst: curly fragments thrown out, then drawn in toward the diagonal
-            k = (sec - 0.34) / 0.16
-            for (a, r, sz, cw) in frags:
-                rr = r * (1.1 + 0.35 * k)
-                aa = a + 0.9 * k * np.sign(cw)                     # still turning as they fly
-                x, y = C[0] + rr * math.cos(aa), C[1] + 0.85 * rr * math.sin(aa)
-                along = (x - C[0]) * d[0] + (y - C[1]) * d[1]
-                x += -(x - C[0] - along * d[0]) * 0.65 * k ** 2   # drawn in toward the diagonal
-                y += -(y - C[1] - along * d[1]) * 0.65 * k ** 2
-                L = (13 + 16 * sz) * (1 - 0.3 * k)
-                a0 = aa + cw + 3.0 * k * np.sign(cw)
-                _ribbon(*arc(x, y, L, a0, a0 + (1.2 + 0.8 * k) * np.sign(cw), 10.0 * sz * (1 - 0.5 * k), 3.5 * (1 - 0.5 * k),
-                             n=10, ph=a + f, lump=0.3), m)
-        if sec >= 0.46:
-            k = (sec - 0.46) / 0.28
-            if k < 1:
-                for (v0, v1) in ((0.0, 0.3), (0.36, 0.62), (0.68, 1.0)):
-                    pts, ws = streak(v0, v1, 340, 10 * (1 - k), 6.5 * (1 - k) ** 1.2 + 0.2, n=24, wob=4 * (1 - k),
-                                     ph=sec * 9)
-                    if k > 0.55:
-                        for j0 in range(0, 24, 7):
-                            _ribbon(pts[j0:j0 + 4], ws[j0:j0 + 4], m)
-                    else:
-                        _ribbon(pts, ws, m)
-                if k < 0.5:
-                    for end, sg in ((C - d * 165, -1), (C + d * 165, 1)):
-                        _ribbon(*arc(end[0], end[1], 16, -0.8 + (0 if sg > 0 else math.pi), 1.2 + (0 if sg > 0 else math.pi),
-                                     7 * (1 - 2 * k), 3, n=10, ph=f), m)
-                for (v, off, sz) in dots:
-                    p = C + d * v * 150 + pn * off
-                    balls.append((p[0], p[1], 2.4 * sz * (1 - k) + 0.3))
-        out = m.astype(bool)
-        if balls:
-            out |= _meta(balls)
-        return out, np.zeros((H_, W_), bool)
+        fat = 1.0 + 0.5 * min(1.0, max(0.0, (f - 2) / 2)) * min(1.0, max(0.0, (14 - f) / 2))
+        return render(DRAWINGS[f], fat=fat), np.zeros((H_, W_), bool)
     return _finish(s, 1, frame)
 
 
@@ -374,80 +269,18 @@ def m02_nube(rng):
 
 # ------------------------------------------------------------------------------------------- M3: bowl slosh
 def m03_taza(rng):
-    """Water drops in at the top left as a zigzag of folds, falls down the left side in strands, hits the floor and
-    runs right along it in nested bands, climbs the right wall and throws curls off the top, which break into drops
-    that fall and are gone (hd-m3.png)."""
-    s = _sim(25)
-    # the U it runs along: down the left wall, along the floor, up the right wall (arc length in sim px)
-    path = [(200, 50 + 250 * v) for v in np.linspace(0, 1, 50)] +            [(200 + 240 * v, 300 + 6 * math.sin(math.pi * v)) for v in np.linspace(0, 1, 48)][1:] +            [(440, 300 - 220 * v) for v in np.linspace(0, 1, 44)][1:]
-    P = np.array(path, np.float32)
-    seg = np.hypot(*np.diff(P, axis=0).T)
-    S = np.concatenate([[0], np.cumsum(seg)])
-    drops = [(rng.uniform(380, 450), rng.uniform(40, 90), rng.uniform(0.6, 1.3), rng.uniform(-1, 1)) for _ in range(16)]
-    curls = [(rng.uniform(370, 450), rng.uniform(35, 75), rng.uniform(0, 6.28), rng.uniform(0.7, 1.2)) for _ in range(6)]
-
-    def along(s0, s1, off, wob, ph):
-        """The path from arc length s0 to s1, pushed `off` px into the U, with a wobble."""
-        idx = np.where((S >= s0) & (S <= s1))[0]
-        if len(idx) < 3:
-            return []
-        Q = P[idx]
-        T = np.gradient(Q, axis=0)
-        T /= np.maximum(1e-6, np.hypot(T[:, 0], T[:, 1]))[:, None]
-        N = np.stack([T[:, 1], -T[:, 0]], 1)        # pointing into the U (left wall: right, floor: up)
-        k = np.arange(len(Q))
-        return [tuple(q + n * (off + wob * math.sin(j * 0.45 + ph))) for j, (q, n) in zip(k, zip(Q, N))]
+    """Water drops in at the top left as a squiggle that folds into nested bands, falls down the left side as a column
+    of strands, hits the floor and runs right along it in nested bands, climbs the right wall and throws a crest off
+    the top, which curls over and breaks into drops that fade. 26 drawings on ones, each placed by hand from the grid
+    (ref_4498638_m3.py)."""
+    from ref_4498638_m3 import DRAWINGS
+    from ref_draw import render
+    s = _sim(len(DRAWINGS))
+    s.ones_until = len(DRAWINGS)
 
     def frame(f):
-        sec = f / 30.0
-        m = np.zeros((H_, W_), np.uint8)
-        if 0.08 <= sec < 0.22:
-            k = (sec - 0.08) / 0.14
-            nk = 1 + int(3 * min(1.0, k * 1.6))
-            for j in range(nk):
-                y0 = 45 + 22 * j + 10 * k
-                pts = [(200 + 8 * j + 85 * (1 - abs(((u * 2.4) % 2) - 1)) * (0.6 + 0.4 * k),
-                        y0 + 75 * u * (0.3 + 0.7 * k)) for u in np.linspace(0, 1, 36)]
-                _ribbon(pts, [6.0 * math.sin(math.pi * u) ** 0.4 + 1.0 for u in np.linspace(0, 1, 36)], m)
-        if 0.22 <= sec < 0.6:
-            k = sec - 0.22
-            head = min(S[-1], 250 + 2300 * k)
-            tail = max(0.0, -60 + 1700 * max(0.0, k - 0.06))
-            for j, (off, w) in enumerate(((6, 4.8), (19, 4.2), (32, 3.6), (45, 2.8))):
-                h_j = head - 40 * j
-                t_j = tail + 30 * j
-                if h_j - t_j < 20:
-                    continue
-                pts = along(t_j, h_j, off, 1.6, j * 1.3)
-                if len(pts) > 2:
-                    n = len(pts)
-                    _ribbon(pts, [w * math.sin(math.pi * (q / (n - 1))) ** 0.35 + 0.6 for q in range(n)], m)
-            if sec > 0.47:
-                # the wall of water tears: cut it into pieces
-                tear = _noise(f, 22.0, 33) > -0.8 + 2.6 * (sec - 0.47)
-                m &= tear.astype(np.uint8)
-        if 0.4 <= sec < 0.62:
-            k = (sec - 0.4) / 0.22
-            for j, (off, w) in enumerate(((6, 5.5), (19, 4.5), (32, 3.5))):
-                cx_, cy_ = 440 - off - 22, 85 - 12 * k
-                a0 = -0.2
-                pts = [(cx_ + (24 - 4 * j) * math.cos(a0 - 3.4 * u * (0.4 + 0.6 * k)),
-                        cy_ - 10 * j * 0 + (20 - 3 * j) * math.sin(a0 - 3.4 * u * (0.4 + 0.6 * k))) for u in np.linspace(0, 1, 18)]
-                ws = [w * (1 - 0.5 * u) * (1 - 0.6 * max(0.0, k - 0.6) / 0.4) + 0.4 for u in np.linspace(0, 1, 18)]
-                _ribbon(pts, ws, m)
-        if sec >= 0.55:
-            k = (sec - 0.55) / 0.27
-            if k < 1:
-                for (x, y, a, sz) in curls:
-                    pts = [(x + 14 * sz * math.cos(a + 3.5 * u), y - 30 * k + 10 * sz * math.sin(a + 3.5 * u))
-                           for u in np.linspace(0, 1, 16)]
-                    _ribbon(pts, [3.2 * sz * (1 - k) * math.sin(math.pi * u) ** 0.5 + 0.4 for u in np.linspace(0, 1, 16)], m)
-                balls = [(x + 20 * dx * k, y - 40 * k + 230 * k * k * sz, 3.0 * sz * (1 - k) + 0.5, 1.0, 1.8, math.pi / 2)
-                         for (x, y, sz, dx) in drops]
-                m |= _meta(balls).astype(np.uint8)
-        if sec > 0.8:
-            m[:] = 0
-        return _boil(m.astype(bool), f, 103, amp=1.2), np.zeros((H_, W_), bool)
+        fat = 1.0 + 0.3 * min(1.0, max(0.0, (f - 3) / 2)) * min(1.0, max(0.0, (16 - f) / 2))
+        return render(DRAWINGS[f], fat=fat), np.zeros((H_, W_), bool)
     return _finish(s, 3, frame)
 
 
