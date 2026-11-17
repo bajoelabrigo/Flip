@@ -175,6 +175,47 @@ def _finish(s, seed, frame, style="core"):
     return s
 
 
+def _drawn(module, palette=PACK, seed=0, style="core", glow=None, second=None, fat=1.0, extras=(), paint=None,
+           decorate=None):
+    """An element drawn by hand, drawing by drawing (ref_draw format): `module` has DRAWINGS (and TIMES, the time of
+    each drawing in the reference, so held drawings stay held); `second` names another list of the module drawn as
+    the second-colour layer (Sim.foam_palette); `extras` are more lists, each its own flat colour
+    ({"list", "name", "colour", "front", "glow", "paint", "opacity"}, see Sim.extra_layers); `paint` fills the body
+    with a gradient instead of the flat colour."""
+    import importlib
+    from ref_draw import render
+    mod = importlib.import_module(module)
+    D = mod.DRAWINGS
+    T = list(getattr(mod, "TIMES", [k / 30.0 for k in range(len(D))]))
+    t0 = T[0]
+    n = int(round((T[-1] - t0) * 30)) + 2
+    s = _glow_sim(n, palette, glow) if glow else _sim(n, palette)
+    s.ones_until = n
+    L2 = getattr(mod, second) if second else None
+
+    def pick(f):
+        t = t0 + f / 30.0 + 1e-3
+        return max(0, min(len(D) - 1, sum(1 for tt in T if tt <= t) - 1))
+
+    def frame(f):
+        i = pick(f)
+        z = np.zeros((H_, W_), bool)
+        liq = render(D[i], fat=fat) if f < n - 1 else z
+        two = render(L2[i], fat=fat) if L2 is not None and f < n - 1 else z
+        return liq | two, two
+
+    for e in extras:
+        lst = getattr(mod, e["list"])
+        L = {k: v for k, v in e.items() if k != "list"}
+        L["mask"] = (lambda lst: lambda f: render(lst[pick(f)], fat=fat) if f < n - 1 else np.zeros((H_, W_), bool))(lst)
+        s.extra_layers.append(L)
+    if paint is not None:
+        s.body_paint = paint
+    if decorate is not None:
+        s.decorate = decorate
+    return _finish(s, seed, frame, style=style)
+
+
 SAT = ("#28b4f8", "#2384c4", "#ffffff", "#1d7ec2")      # the saturated blue of the cloud
 
 
@@ -288,93 +329,21 @@ def m03_taza(rng):
 def m04_cometa(rng):
     """A blob shoots down from the top right like a comet, streaks trailing behind, and bursts on the left into a
     cloud of curly fragments that fade."""
-    s = _sim(16)
-    frags = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.6, 1.3)) for _ in range(38)]
-
-    def frame(f):
-        sec = f / 30.0
-        u = _ease(sec / 0.12)
-        brk = _ease((sec - 0.14) / 0.25)
-        hx, hy = 470 - 190 * u, 75 + 135 * u
-        balls = []
-        if brk < 1:
-            balls.append((hx, hy, 40 * (1 - brk)))
-            for k in range(3):
-                for q in range(20):
-                    v = q / 19
-                    balls.append((hx + (90 + 60 * v) * v + 14 * k, hy - (90 + 50 * k) * v - 10 * k,
-                                  12 * (1 - v) * (1 - brk) + 1.5))
-        if brk > 0:
-            for (dx, dy, sz) in frags:
-                balls.append((260 + dx * 130 * (0.5 + brk), 220 + dy * 90 * (0.5 + brk), 6 * sz * (1 - brk) + 0.8,
-                              1.7, 0.6, math.atan2(dy, dx) + 1.2))
-        m = _meta(balls)
-        return _boil(m, f, 104), np.zeros((H_, W_), bool)
-    return _finish(s, 4, frame)
+    return _drawn("ref_4498638_m04", seed=4)
 
 
 # ------------------------------------------------------------------------------------------- M5: white arc
 def m05_arco(rng):
     """A white drop on the left springs up into a curve that sweeps over as an arc across the top, then falls down the
     right side and breaks into drops that fall and fade."""
-    s = _sim(24, WHITE)
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-
-        def curve(a0, a1, cx=330, cy=260, r=270, w=6):
-            for q in range(40):
-                v = q / 39
-                a = a0 + (a1 - a0) * v
-                balls.append((cx + r * math.cos(a), cy + 0.62 * r * math.sin(a), w * math.sin(math.pi * v) ** 0.5 + 1))
-        if sec < 0.25:
-            k = sec / 0.25
-            head = math.radians(-170 + 50 * k)
-            curve(math.radians(-180), head, w=3 + 4 * k)
-        elif sec < 0.5:
-            k = (sec - 0.25) / 0.25
-            curve(math.radians(-120 + 60 * k), math.radians(-70 + 70 * k), w=7)
-        else:
-            k = (sec - 0.5) / 0.3
-            for q in range(10):
-                a = math.radians(-20 + 50 * q / 9)
-                balls.append((330 + 270 * math.cos(a), 260 + 167 * math.sin(a) + 60 * k * k, 5 * (1 - k) + 0.8))
-        m = _meta(balls)
-        return _boil(m, f, 105, amp=1.5), np.zeros((H_, W_), bool)
-    return _finish(s, 5, frame)
+    return _drawn("ref_4498638_m05", seed=5, palette=WHITE)
 
 
 # ------------------------------------------------------------------------------------------- M6: flat ring
 def m06_anillo(rng):
     """A thin flat ring of water flashes open across the middle (a ripple seen from the side), widens fast, then
     snaps into short arcs that are gone."""
-    s = _sim(10)
-    cx, cy = 318, 170
-    cuts = sorted(rng.uniform(0, 2 * math.pi, 7))
-
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.12)
-        brk = _ease((sec - 0.17) / 0.12)
-        rx = 120 + 145 * g
-        ry = 0.075 * rx
-        th = 5.5 - 2.5 * g
-        m = np.zeros((H_, W_), np.uint8)
-        cv2.ellipse(m, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, 1, max(1, int(th)))
-        m = m.astype(bool)
-        if brk > 0:
-            keep = np.zeros((H_, W_), np.uint8)
-            for i, c in enumerate(cuts):
-                span = math.degrees(0.5 * (1 - brk) + 0.05)
-                a = math.degrees(c)
-                cv2.ellipse(keep, (int(cx), int(cy + 6 * brk)), (int(rx + 10 * brk), int(ry + 6)), 0, a, a + span, 1, 12)
-            m &= keep.astype(bool)
-        if sec > 0.3:
-            m[:] = False
-        white = m & (np.roll(m, 2, 0) == False)
-        return _boil(m, f, 106, amp=1.2), white
-    return _finish(s, 6, frame)
+    return _drawn("ref_4498638_m06", seed=6)
 
 
 # ------------------------------------------------------------------------------------------- M7: dripping dome
@@ -453,157 +422,29 @@ def m07_cupula(rng):
 def m08_uve(rng):
     """Two little drops are tossed up from below, meet in the middle and burst into a V of two long streaks that fly
     up and out, which crumble into specks drifting up and fading."""
-    s = _sim(34)
-    specks = [(side, rng.uniform(0.2, 1.0), rng.uniform(-14, 14), rng.uniform(0.6, 1.3))
-              for side in (-1, 1) for _ in range(10)]
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        if sec < 0.4:
-            k = _ease(sec / 0.4)
-            for side, x0 in ((-1, 285), (1, 365)):
-                x = x0 + (327 - x0) * k
-                y = 330 - 88 * k
-                balls.append((x, y, 2.2 + 0.8 * k, 1.0, 2.0, -math.pi / 2 + 0.4 * side))
-        elif sec < 0.62:
-            u = _ease((sec - 0.4) / 0.2)
-            for side in (-1, 1):
-                L = 25 + 55 * u
-                hx, hy = 327 + side * (5 + 120 * u), 242 - 80 * u
-                for q in range(14):
-                    v = q / 13
-                    balls.append((hx - side * L * v * 0.82, hy + L * v * 0.57, (3.4 * (1 - v) + 1.2)))
-        if sec > 0.55:
-            k = (sec - 0.55) / 0.55
-            for (side, v, dy, sz) in specks:
-                x = 327 + side * (130 + 150 * v * k + 40 * v)
-                y = 160 - 150 * k * (0.5 + v) + dy
-                if k < 1:
-                    balls.append((x, y, 2.0 * sz * (1 - k) + 0.6))
-        m = _meta(balls)
-        return _boil(m, f, 108, amp=1.0), np.zeros((H_, W_), bool)
-    return _finish(s, 8, frame)
+    return _drawn("ref_4498638_m08", seed=8)
 
 
 # ------------------------------------------------------------------------------------------- M9: falling drop
 def m09_gota(rng):
-    """A drop forms at the top, swells, lets go and falls, stretching into a long streak; it hits the floor in a
-    little crown and lies there as a flat puddle that shrinks away."""
-    s = _sim(24)
-    x = 310
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        if sec < 0.17:
-            k = _ease(sec / 0.17)
-            balls.append((x, 56, 4 + 10 * k))
-            if k > 0.6:
-                balls.append((x + 2, 56 + 20 * (k - 0.6) / 0.4, 7))
-        elif sec < 0.45:
-            k = (sec - 0.17) / 0.28
-            y = 70 + 230 * k * k
-            L = 30 + 80 * math.sin(math.pi * min(1.0, k * 1.1))
-            w = 9 - 4 * k
-            for q in range(12):
-                v = q / 11
-                balls.append((x + 1.5 * math.sin(v * 5), y - L * v, w * (1 - 0.6 * v) + 1))
-        elif sec < 0.55:
-            k = (sec - 0.45) / 0.1
-            balls.append((x, 312, 6 * (1 - 0.4 * k)))
-            for side in (-1, 1):
-                for q in range(4):
-                    v = q / 3
-                    balls.append((x + side * (6 + 10 * v) * (0.5 + k), 312 - 14 * v * math.sin(math.pi * (0.3 + 0.7 * k)),
-                                  2.5 * (1 - v) + 1))
-        else:
-            k = (sec - 0.55) / 0.25
-            if k < 1:
-                for q in range(5):
-                    v = q / 4 - 0.5
-                    balls.append((x + 4 + 26 * v * (1 - 0.6 * k), 313, 3.6 * (1 - k) + 0.6, 2.0, 0.8, 0.0))
-        m = _meta(balls)
-        return _boil(m, f, 109, amp=1.0), np.zeros((H_, W_), bool)
-    return _finish(s, 9, frame)
+    """A drop forms at the top, swells and sags into two lobes, lets go and falls as a long column that sheds two
+    specks, hits the floor in a little crown, settles into a mound and a puddle that shrinks away. 20 drawings placed
+    by hand from the grid (ref_4498638_m09.py; two of them held a drawing longer, as in the original)."""
+    return _drawn("ref_4498638_m09", seed=9)
 
 
 # ------------------------------------------------------------------------------------------- M10: white curl
 def m10_rizo(rng):
     """A white flick on the left curls into a hook, throws itself right as a curling wave, which rolls into a ring;
     the ring winds tighter and comes apart in dashes flung out to the right that fade."""
-    s = _sim(30, WHITE)
-    specks = [(rng.uniform(0, 1), rng.uniform(-30, 30), rng.uniform(0.6, 1.3)) for _ in range(14)]
-
-    def ring(cx, cy, r, a0, span, w, n=36):
-        out = []
-        for q in range(n):
-            v = q / (n - 1)
-            a = a0 + span * v
-            rr = r * (1 - 0.25 * v)
-            out.append((cx + rr * math.cos(a), cy + rr * math.sin(a), w * (0.4 + 0.6 * math.sin(math.pi * v)) + 1))
-        return out
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        if sec < 0.1:
-            k = sec / 0.1
-            balls += ring(150, 230, 40, math.radians(110), math.radians(60 + 60 * k), 4)
-        elif sec < 0.3:
-            k = (sec - 0.1) / 0.2
-            cx = 150 + 50 * k
-            balls += ring(cx, 165 + 15 * k, 70, math.radians(-80 + 120 * k), math.radians(200 + 60 * k), 9)
-        elif sec < 0.4:
-            k = (sec - 0.3) / 0.1
-            # the wave: a fat crest thrown up and right, a trail of drops behind on the left
-            for q in range(30):
-                v = q / 29
-                x = 240 + 220 * v
-                y = 230 - 120 * math.sin(math.pi * v * 0.9) * (0.7 + 0.3 * k) + 30 * v * v
-                balls.append((x + 30 * k, y, 10 * math.sin(math.pi * v) + 3))
-            for q in range(6):
-                balls.append((80 + 30 * q, 240 + 6 * math.sin(q * 2), 4))
-        elif sec < 0.62:
-            k = (sec - 0.4) / 0.22
-            balls += ring(405 - 10 * k, 185 + 15 * k, 80 * (1 - 0.35 * k), math.radians(-60 + 300 * k),
-                          math.radians(300 - 40 * k), 10 * (1 - 0.3 * k))
-        if 0.55 < sec < 0.98:
-            k = (sec - 0.55) / 0.43
-            for (v, dy, sz) in specks:
-                balls.append((390 + 200 * v * k + 40 * v, 150 + dy - 80 * k * v, 5 * sz * (1 - k) + 0.7,
-                              2.2, 0.8, -0.3))
-        m = _meta(balls)
-        return _boil(m, f, 110, amp=1.4), np.zeros((H_, W_), bool)
-    return _finish(s, 10, frame)
+    return _drawn("ref_4498638_m10", seed=10, palette=WHITE)
 
 
 # ------------------------------------------------------------------------------------------- M11: thin arc
 def m11_arco_fino(rng):
     """A thin white line draws itself clockwise round a big oval — over the top, down the right side, along the
     bottom — and breaks into short dashes there that are gone."""
-    s = _sim(20, WHITE)
-    cx, cy, rx, ry = 340, 195, 135, 118
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        head = math.radians(-150 + 260 * _ease(sec / 0.45))
-        tail = math.radians(-160 + 260 * _ease((sec - 0.12) / 0.45))
-        brk = _ease((sec - 0.45) / 0.15)
-        n = 40
-        for q in range(n):
-            v = q / (n - 1)
-            a = tail + (head - tail) * v
-            if brk > 0 and (q // 4) % 2 == 1:
-                continue
-            w = (2.6 * math.sin(math.pi * v) + 0.8) * (1 - brk)
-            balls.append((cx + rx * math.cos(a), cy + ry * math.sin(a), w))
-        m = _meta(balls)
-        if sec > 0.62:
-            m[:] = False
-        return _boil(m, f, 111, amp=0.8), np.zeros((H_, W_), bool)
-    return _finish(s, 11, frame)
+    return _drawn("ref_4498638_m11", seed=11, palette=WHITE)
 
 
 # ------------------------------------------------------------------------------------------- M12: gradient wipe
@@ -995,106 +836,42 @@ def v07_chorreado(rng):
 
 # ------------------------------------------------------------------------------------------- V9: drips to title
 def v09_titulo_gotas(rng):
-    """Glowing drops rain down and splash on a line that flashes across; the big word stands up out of the splash,
-    a swirl of liquid sweeps over the top and wraps round the small word, writing it, and breaks into sparks."""
-    s = _glow_sim(56, PINK, PINK_GLOW)
-    drops = [(x, rng.uniform(0.85, 1.2), rng.uniform(0, 0.08)) for x in np.linspace(70, 570, 10)]
-    sparks = [(rng.uniform(150, 500), rng.uniform(60, 300), rng.uniform(0.6, 1.3), rng.uniform(1.4, 1.8))
-              for _ in range(14)]
-
-    def frame(f):
-        sec = f / 30.0
-        balls, lines = [], []
-        if sec < 0.32:
-            for (x, sp, t0) in drops:
-                k = (sec - t0) / 0.24
-                if k <= 0:
-                    continue
-                y = -40 + 185 * min(1.0, k) * sp
-                L = 60 * (1 - max(0.0, k - 1) * 3)
-                if L > 0:
-                    for q in range(8):
-                        v = q / 7
-                        balls.append((x, y - L * v, 7 * (1 - 0.6 * v) * min(1.0, 1.3 - 0.3 * k)))
-        if 0.22 < sec < 0.36:
-            k = (sec - 0.22) / 0.14
-            lines.append([(30 + 540 * k * v, 144) for v in np.linspace(0, 1, 20)])
-            balls += [(30 + 540 * k * v, 144, 2.2) for v in np.linspace(0, 1, 40)]
-        if 0.7 < sec < 1.4:
-            k = (sec - 0.7) / 0.5
-            # the swirl writing the small word: in from the right over the top, round it, off as a tail
-            pts = []
-            for q in range(40):
-                v = q / 39
-                a = math.radians(-20 + 400 * min(1.0, k) * v)
-                rr = 95 - 20 * v
-                pts.append((300 + rr * math.cos(a) * 1.3 * (1 - 0.2 * max(0.0, k - 1)), 112 + rr * 0.45 * math.sin(a)))
-            for j, (x, y) in enumerate(pts):
-                v = j / 39
-                balls.append((x, y, (20 * math.sin(math.pi * v) + 3) * (1 - _ease((k - 0.8) / 0.4))))
-            lines.append(pts[6:34])
-        if sec > 1.25:
-            k = (sec - 1.25) / 0.6
-            for (x, y, sz, t) in sparks:
-                if k < 1:
-                    balls.append((x, y, 2.6 * sz * math.sin(math.pi * k) + 0.4))
-        m = _meta(balls)
-        if sec > 1.85:
-            m[:] = False
-        m = _boil(m, f, 209, amp=1.2)
-        return m, _streaks(lines, 1.6) & m
-
+    """Eight glowing pink bars rain down with drips and a white comet; they land in crowns along a white line that
+    flashes across, the big word stands up out of them while drips run down inside its letters; a magenta swirl
+    pours over the top and writes the small word, a second pink swirl wraps round the title as a ring, breaks into
+    blobs and petals, and white sparks and specks are left. 55 drawings placed by hand from the grid
+    (ref_4498638_v09.py), in three colours: pink, magenta and glowing white."""
     def deco(t, tr, W, H, dur):
         from scene import centered, fill, keys, stroke, glow, text_style
         from water_g import _track
         trk = _track(t, True, "Título")
-        st = text_style("Montserrat", 330, [glow("#ff2f86", 26, 0.6), fill("#ff2f79"), stroke(5.0, "#ffffff")],
+        st = text_style("Montserrat", 330, [glow("#ff2f86", 26, 0.6), fill("#e8005a"), stroke(5.0, "#ffffff")],
                         weight=900, italic=True, line=1.0)
-        c = t.text(trk, "ELEMENTS", 0.0, t.duration, centered(W * 0.5, 640, W * 1.25, 440), st, label="ELEMENTS")
-        c["opacity"] = keys([(0, 0.0, "hold"), (0.36, 1.0, "hold")])
-        st2 = text_style("Montserrat", 130, [fill("#ffffff")], weight=800, italic=True, line=1.0)
-        c2 = t.text(trk, "LIQUID", 0.0, t.duration, centered(W * 0.47, 340, W * 0.6, 170), st2, label="LIQUID")
-        c2["opacity"] = keys([(0, 0.0, "hold"), (0.85, 1.0, "hold")])
-    s.decorate = deco
-    return _finish(s, 29, frame)
+        c = t.text(trk, "ELEMENTS", 0.0, t.duration, centered(W * 0.5, H * 0.61, W * 1.25, 440), st, label="ELEMENTS")
+        c["opacity"] = keys([(0, 0.0, "hold"), (0.30, 1.0, "hold")])
+        st2 = text_style("Montserrat", 150, [fill("#ffffff"), stroke(3.0, "#e0004a")], weight=600, italic=True, line=1.0)
+        c2 = t.text(trk, "LIQUID", 0.0, t.duration, centered(W * 0.47, H * 0.34, W * 0.6, 190), st2, label="LIQUID")
+        c2["opacity"] = keys([(0, 0.0, "hold"), (0.77, 0.35, "linear"), (1.17, 1.0, "hold")])
+    return _drawn("ref_4498638_v09", PINK, seed=29, glow=PINK_GLOW, decorate=deco, extras=(
+        {"list": "DRAWINGS_magenta", "name": "Remolino magenta", "colour": "#f03cb4", "front": True},
+        {"list": "DRAWINGS_white", "name": "Blanco", "colour": "#ffffff", "front": True,
+         "glow": ("#ff3fbf", 26, 0.75)}))
 
 
 # ------------------------------------------------------------------------------------------- V11: colour flood
 def v11_multicolor(rng):
-    """A transition: fat swirling blobs of colour (yellow, pink, violet) pour in from the corners and swirl together
-    over the whole picture, holes open in them, and they burst apart into flying pieces, showing the next shot."""
+    """A transition: two streams of colour (yellow to coral to magenta to violet, over a dusky see-through layer)
+    pour in from the top right and the bottom left, swing wide and flood the frame in a swirl round a dark eye, then
+    burst into blobs and strands that thin to diagonal threads, showing the next shot. 20 drawings placed by hand
+    from the grid (ref_4498638_v11.py)."""
     from scene import gradient
-    s = _sim(18)
-    s.body_paint = gradient([(0, "#ffe51f"), (0.45, "#ff3fc8"), (1, "#5b3df0")], angle=-40)
-    s.rim_w = 0.0
-    blobs = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.2, 1.1), rng.uniform(0.7, 1.3), rng.choice([-1, 1]))
-             for _ in range(34)]
-    frags = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.3, 1.0), rng.uniform(0.6, 1.4)) for _ in range(40)]
+    return _drawn("ref_4498638_v11", ("#ff6a6a", "#d04a7a", "#ffffff", "#ff6a6a"), seed=31,
+                  paint=gradient([(0, "#ffff30"), (0.4, "#ff6a6a"), (0.7, "#f020f0"), (1, "#3a20ff")], angle=-40),
+                  extras=({"list": "DRAWINGS_back", "name": "Fondo", "colour": "#b8708a", "front": False,
+                           "paint": gradient([(0, "#c8806a"), (0.5, "#b8708a"), (1, "#9a5ab0")], angle=-40),
+                           "opacity": 0.75},))
 
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.2)
-        brk = _ease((sec - 0.26) / 0.25)
-        balls = []
-        if brk < 1:
-            for (a, r, sz, sp) in blobs:
-                ang = a + sp * 2.5 * sec
-                rr = (r * 380) * (2.2 - 1.2 * g)
-                balls.append((320 + rr * math.cos(ang), 180 + 0.7 * rr * math.sin(ang), 70 * sz * (0.5 + 0.5 * g) * (1 - brk)))
-        if brk > 0:
-            for (a, r, sz) in frags:
-                rr = 60 + 420 * r * brk
-                balls.append((320 + rr * math.cos(a), 180 + 0.65 * rr * math.sin(a), 14 * sz * (1 - brk) + 1,
-                              1.8, 0.7, a + 1.2))
-        m = _meta(balls)
-        if sec > 0.1:
-            m &= _noise(f, 60.0, 51) > -0.55 + 0.9 * brk
-        if sec > 0.6:
-            m[:] = False
-        return _boil(m, f, 211, amp=2.0), np.zeros((H_, W_), bool)
-    s.raster = frame
-    s.shade = lambda f, l, d, sh: (np.zeros_like(l), np.zeros_like(l))
-    return s
+
 for _n, _fn, _es in (("b44_15", v01_abanicos, "Líquido: abanicos del suelo"), ("b44_16", v02_anillos, "Transición: anillos"), ("b44_17", v03_titulo_gotea, "Título: pintura que gotea"), ("b44_18", v04_hebras, "Transición: hebras de pintura"), ("b44_19", v05_petalos, "Transición: pétalos"), ("b44_20", v07_chorreado, "Líquido: chorreado"), ("b44_21", v09_titulo_gotas, "Título: gotas y remolino"), ("b44_22", v11_multicolor, "Transición: multicolor"), ("b44_08", m08_uve, "Líquido: uve lanzada"), ("b44_09", m09_gota, "Líquido: gota que cae"), ("b44_10", m10_rizo, "Líquido: rizo blanco"), ("b44_11", m11_arco_fino, "Líquido: arco fino"), ("b44_12", m12_barrido, "Transición: barrido líquido"), ("b44_13", m13_titulo_choque, "Título: choque de líquido"), ("b44_14", m14_estallido, "Título: estallido de color"), ("b44_06", m06_anillo, "Líquido: anillo plano"), ("b44_07", m07_cupula, "Líquido: cúpula que gotea"), ("b44_01", m01_remolino, "Líquido: remolino"), ("b44_02", m02_nube, "Líquido: nube"),
                      ("b44_03", m03_taza, "Líquido: taza"), ("b44_04", m04_cometa, "Líquido: cometa"),
                      ("b44_05", m05_arco, "Líquido: arco blanco")):

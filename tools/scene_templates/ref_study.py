@@ -40,7 +40,9 @@ def main() -> int:
         t += 1.0 / a.fps
     union = np.zeros(frames[0].shape[:2], bool)
     for fr in frames:
-        union |= (np.abs(fr.astype(int) - a.bg).max(2) > 40)
+        f_ = fr.astype(int)
+        # Coloured or white things only (grey watermarks and backgrounds do not count).
+        union |= ((f_.max(2) - f_.min(2)) > 45) | (f_.min(2) > 200)
     ys, xs = np.nonzero(union)
     if len(xs):
         x0, x1, y0, y1 = max(0, xs.min() - 20), min(union.shape[1], xs.max() + 20), max(0, ys.min() - 20), \

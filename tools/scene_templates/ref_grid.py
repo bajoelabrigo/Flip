@@ -21,10 +21,10 @@ def main() -> int:
     ap.add_argument("--step", type=int, default=20)
     ap.add_argument("--scale", type=float, default=3.0, help="output px per sim px")
     a = ap.parse_args()
+    from ref_overlay import _frame_at
     cap = cv2.VideoCapture(a.video)
-    cap.set(cv2.CAP_PROP_POS_MSEC, a.t * 1000)
-    ok, fr = cap.read()
-    if not ok:
+    fr = _frame_at(cap, a.t + 0.25 / (cap.get(cv2.CAP_PROP_FPS) or 30.0))   # a plain seek can land a frame early
+    if fr is None:
         return 1
     x0, y0, x1, y1 = (int(v) for v in a.box.split(","))
     crop = fr[y0 * 3:y1 * 3, x0 * 3:x1 * 3]

@@ -58,15 +58,20 @@ def arc(cx, cy, r, a0, a1, hw, n=8):
 
 
 def render(items, scale=1.0, dx=0.0, dy=0.0, fat=1.0):
-    """One drawing: [("s", pts, half-widths) | ("d", cx, cy, rx, ry[, angle])] -> mask. `fat` thickens strokes and
-    drops (half-widths read off a grid tend to come out thin)."""
+    """One drawing: [("s", pts, half-widths) | ("d", cx, cy, rx, ry[, angle])] -> mask. "hs"/"hd" are the same shapes
+    cut out again (a hole in a sheet of water), applied in order. `fat` thickens strokes and drops (half-widths read
+    off a grid tend to come out thin)."""
     m = np.zeros((H_, W_), np.uint8)
     for it in items:
-        if it[0] == "s":
-            stroke(m, it[1], [w * fat for w in it[2]], scale, dx, dy)
+        hole = it[0].startswith("h")
+        lay = np.zeros_like(m) if hole else m
+        if it[0] in ("s", "hs"):
+            stroke(lay, it[1], [w * (1.0 if hole else fat) for w in it[2]], scale, dx, dy)
         else:
             cx, cy, rx, ry = it[1:5]
             ang = it[5] if len(it) > 5 else 0.0
-            f2 = 1 + (fat - 1) * 0.6
-            drop(m, cx, cy, rx * f2, ry * f2, ang, scale=scale, dx=dx, dy=dy)
+            f2 = 1.0 if hole else 1 + (fat - 1) * 0.6
+            drop(lay, cx, cy, rx * f2, ry * f2, ang, scale=scale, dx=dx, dy=dy)
+        if hole:
+            m[lay > 0] = 0
     return m.astype(bool)

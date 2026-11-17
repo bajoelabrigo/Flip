@@ -109,7 +109,11 @@ class Sim:
     body_paint: dict | None = None  # a fill layer (scene.gradient) for the body instead of the flat colour
     foam_palette: tuple | None = None  # (fill, rim) of the second layer instead of white foam
     ss: int = 0                   # trace outlines supersampled this many times (smooth, sub-pixel edges); 0 = off
-    shine_polys: dict = field(default_factory=dict)  # frame -> [(points, holes)]: the shine drawn as vectors
+    shine_polys: dict = field(default_factory=dict)
+    # More flat colours (a hand-drawn piece in three colours): [{"name", "colour", "mask": f -> bool mask,
+    # "front": drawn over the water or behind it, "glow": (colour, radius, opacity) | None, "paint": layer | None,
+    # "opacity": 0..1}] — each its own part, so its colour stays editable.
+    extra_layers: list = field(default_factory=list)  # frame -> [(points, holes)]: the shine drawn as vectors
     rng: np.random.Generator = field(default_factory=lambda: np.random.default_rng(0))
 
     def add(self, *a, **k) -> int:
@@ -1376,6 +1380,7 @@ def build(name: str, seed: int):
     W, H = int(w * kk) // 2 * 2, int(h * kk) // 2 * 2
     box = (0.0, 0.0, float(w), float(h))
     bodies, darks, shines, foams, times = [], [], [], [], []
+    extras = [[] for _ in sim.extra_layers]
     last = None
     for i in drawn_frames(sim, len(frames)):
         liquid, dark, shine, foam = frames[i]
@@ -1395,9 +1400,12 @@ def build(name: str, seed: int):
             d = svg_of(outlines(dark, 6, 0.02, False, keep_edges=True), box)
             s = svg_of(outlines(shine, 3, 0.03, keep_edges=True), box)
             fo = svg_of(outlines(foam, 3, 0.002 if sim.raster else 0.006, keep_edges=True), box)
-        if (b, d, s, fo) == last:
+        ex = tuple(svg_of(outlines_ss(L["mask"](i), sim.ss or 4, 1.5), box) for L in sim.extra_layers)
+        if (b, d, s, fo, ex) == last:
             continue
-        last = (b, d, s, fo)
+        last = (b, d, s, fo, ex)
+        for k, e in enumerate(ex):
+            extras[k].append(e)
         bodies.append(b)
         darks.append(d)
         shines.append(s)
@@ -1427,6 +1435,20 @@ def build(name: str, seed: int):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
         fc, frc = sim.foam_palette or (FOAM, FOAM_RIM)
         st["parts"].insert(0, part("p0", "Espuma", W, H, fc, foams, times, rim=(1.0 * kk, frc)))
+    for k, L in enumerate(sim.extra_layers):
+        pt = part(f"x{k}", L["name"], W, H, L["colour"], extras[k], times)
+        lay = pt["shape"]["layers"]
+        if L.get("paint") is not None:
+            lay[-1] = L["paint"]
+        if L.get("glow") is not None:
+            from scene import glow as glow_layer
+            lay.insert(0, glow_layer(*L["glow"]))
+        if L.get("opacity") is not None:
+            lay[-1]["opacity"] = L["opacity"]
+        if L.get("front"):
+            st["parts"].insert(0, pt)
+        else:
+            st["parts"].append(pt)
     if sim.decorate is not None:
         sim.decorate(t, tr, W, H, dur)
     return t, dur, len(times)
