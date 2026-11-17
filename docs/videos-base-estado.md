@@ -29,7 +29,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | Fuego 21798952 (=22806113) | f21 | **hecho**, 24 rehechos dibujo por dibujo, comparación completa | — |
 | Fuego 26467463 | f26 | **hecho**, 10, comparación completa | e10: dibujado un ciclo de las alas; los otros 7 ciclos solo cambian colores y brillo |
 | Electricidad 1908013 | z19 | **hecho**, 13, comparación completa | — |
-| Electricidad 24055788 | z24 | e01–e05, e07–e18 hechos (e06 = catálogo, no va) | e19 masa en texto 25,9–27,4; e20 anillo y trazos 27,4–28,1; e21 lento/no lento 28,4–40,2; e22 burbujas y anillos 41–42,3; e23 arcos en texto 42,5–43 |
+| Electricidad 24055788 | z24 | e01–e05, e07–e20, e21, e21b, e21c hechos (e06 = catálogo; el resto de la parte de pares son repeticiones) | e22 burbujas y anillos 40,93–42,3 (pantalla completa, ~41 dibujos); e23 arcos alrededor de «THANKS FOR WATCHING!» 42,3–43,0; quizá un contorno chispeante 30,9–31,67 (parece e13) |
 | Electricidad 22809113 | (crear sección) | e01, e02 hechos | e03–e35: lista y ventanas en `tools/scene_templates/ref_22809113_LIST.txt` |
 | Electricidad 58324467 | — | sin empezar | todo |
 | Explosiones 22815458, 28720706; mixtos 38264631, 32067681 | — | sin empezar | todo |
