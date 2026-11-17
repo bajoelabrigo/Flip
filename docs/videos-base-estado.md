@@ -26,7 +26,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 | 21114231 humo | h11 | **hecho**, 33, con borde de bultitos (`ref_pack.scallop`), comparación completa | e11 desplazado 20–40 px (rehacer); e12 muestreado cada 6 cuadros |
 | 21241950 humo | h21 | **hecho**, 10, borde de bultitos, comparación completa | — |
 | 28430177 humo | h28 | **hecho**, 12, comparación completa | bultitos del borde algo lisos (e06), sombras aproximadas (e02, e03, e08) |
-| Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | e01–e16 rehechos (cada dibujo); faltan e17–e24 (en curso) |
+| Fuego 21798952 (=22806113) | f21 | 24 módulos de una primera pasada MUESTREADA (no sirve) | **hecho**, 24 rehechos dibujo por dibujo, comparación completa | — |
 | Fuego 26467463 | f26 | **hecho**, 10, comparación completa | e10: dibujado un ciclo de las alas; los otros 7 ciclos solo cambian colores y brillo |
 | Electricidad 1908013 | z19 | **hecho**, 13, comparación completa | — |
 | Electricidad 24055788 | (crear sección) | e01, e02 hechos | e03 chispa y anillo 1,5–2,3; e04 barrido 2,6–3,7; e05 rayo 3,7–3,9; e06 catálogo 4–9; e07 barrido blanco 9,2–9,5; e08 bola 9,9–10,3; e09 rayos tenista 10,2–12; e10 barrido bici 12,2–13; e11 contornos bici 13–16,1; e12 anillo oval 16,2–16,5; e13 chispas portátil 16,7–18,6; e14 círculo radial 18,7–19,1; e15 remolinos texto 19,2–21,9; e16 gran barrido 21,9–22,4; e17 contorno ícono 22,7–25,1; e18 estallido de rayos 25,2–25,5; e19 masa en texto 25,9–27,4; e20 anillo y trazos 27,4–28,1; e21 lento/no lento 28,4–40,2; e22 burbujas y anillos 41–42,3; e23 arcos en texto 42,5–43 |
