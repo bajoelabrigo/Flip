@@ -12,6 +12,9 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 5. Comparar: `py ref_compare_pack.py <video> <prefijo>` (saca los tiempos de TIMES; arma `comparacion-original-vs-flip.mp4`).
 6. Commit después de cada video o de cada tanda (nunca dejar dibujos sin commit al cerrar).
 
+## Orden (Jorge, 2026-11-17)
+La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo**: es la que más saldo gasta. Antes: explosiones, mixtos, transiciones, títulos, tercios y redes.
+
 ## Tabla
 | Video | Prefijo | Estado | Falta |
 |---|---|---|---|
