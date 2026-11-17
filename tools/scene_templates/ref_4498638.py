@@ -443,7 +443,8 @@ def v02_anillos(rng):
     the middle like ripples running out, showing the next shot."""
     return _drawn("ref_4498638_v02", ("#ffffff", "#ffffff", "#ffffff", "#ffffff"), seed=22, style="flat",
                   glow=("#e01cc8", 30, 0.6), extras=(
-                      {"list": "DRAWINGS_yellow", "name": "Amarillo", "colour": "#f6f22a", "front": True},))
+                      {"list": "DRAWINGS_yellow", "name": "Amarillo", "colour": "#f6f22a", "front": True},
+                      {"list": "DRAWINGS_magenta", "name": "Rayas magenta", "colour": "#e01cc8", "front": True}))
 
 
 # ------------------------------------------------------------------------------------------- V3: dripping title
