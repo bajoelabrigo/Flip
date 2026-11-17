@@ -25,7 +25,9 @@ ELEMENTS = (
     ("e18", "Electricidad: estallido de rayos"),
     ("e19", "Energía: masa alrededor del texto"),
     ("e20", "Energía: anillo y trazos"),
-    ("e21", "Energía: pares lentos"),
+    ("e21", "Energía: remolino en ojo"),
+    ("e21b", "Electricidad: alas"),
+    ("e21c", "Energía: herradura"),
     ("e22", "Energía: burbujas y anillos"),
     ("e23", "Electricidad: arcos alrededor del texto"),
 )
