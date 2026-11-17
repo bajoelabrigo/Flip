@@ -83,6 +83,8 @@ def _highlights(liquid, rng, band=3.0, wmax=1.9, dots=True):
         flip = m[py, px] > 0
         nx[flip], ny[flip] = -nx[flip], -ny[flip]
         facing = nx * LIGHT[0] + ny * LIGHT[1]
+        # the frame's own edge is not an edge of the water: no shine where a piece runs off the picture
+        facing[(sm[:, 0] < 2.5) | (sm[:, 0] > W_ - 3.5) | (sm[:, 1] < 2.5) | (sm[:, 1] > H_ - 3.5)] = -1.0
         i = int(rng.integers(0, 6))
         while i < n:
             if facing[i] < 0.3:
@@ -388,145 +390,33 @@ def m12_barrido(rng):
     corner with a curved edge and floods the screen; then a notch cuts in from the right, opening like an arrowhead,
     and the sheet withdraws to the left corners and is gone."""
     from scene import gradient
-    s = _sim(46)
-    s.body_paint = gradient([(0, "#3a62c6"), (1, "#2ff6ec")], angle=-35)
-    s.rim_w = 0.0
-    big = np.zeros((H_, W_), np.uint8)
-
-    def frame(f):
-        sec = f / 30.0
-        m = np.zeros((H_, W_), np.uint8)
-        if sec < 0.75:
-            u = min(1.0, sec / 0.62)
-            k = 1 - (1 - u) ** 2
-            # a tongue of liquid pours from the top-right corner down the diagonal, a second lobe fills behind it
-            r = 1150 * k
-            cv2.ellipse(m, (700, -60), (int(r), int(0.42 * r)), 152, 0, 360, 1, -1)
-            r2 = 900 * _ease((sec - 0.08) / 0.6)
-            cv2.ellipse(m, (720, 100), (int(r2), int(0.7 * r2)), 160, 0, 360, 1, -1)
-        else:
-            k = _ease((sec - 0.78) / 0.68)
-            r1 = 900 * (1 - k)
-            r2 = 760 * (1 - _ease((sec - 0.8) / 0.62))
-            if r1 > 1:
-                cv2.ellipse(m, (int(-220 + 40 * k), -330), (int(r1), int(r1 * 0.95)), 0, 0, 360, 1, -1)
-            if r2 > 1:
-                cv2.ellipse(m, (-260, 690), (int(r2), int(r2 * 0.95)), 0, 0, 360, 1, -1)
-        return m.astype(bool), np.zeros((H_, W_), bool)
-
-    def shade(f, liquid, dark, shine):
-        z = np.zeros_like(liquid)
-        return z, z
-    s.raster = frame
-    s.shade = shade
+    s = _drawn("ref_4498638_m12", seed=12, style="flat", paint=gradient([(0, "#3a62c6"), (1, "#2ff6ec")], angle=-35))
     return s
 
 
 # ------------------------------------------------------------------------------------------- M13: title crash
 def m13_titulo_choque(rng):
-    """Two blobs of water shoot in from both sides like comets, crash in the middle into a splash that throws a
-    plume up and whips out sideways; the title pops out of the crash and the water crumbles away round it."""
-    s = _sim(40)
-    cx, cy = 314, 176
-    bits = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.6, 1.3)) for _ in range(40)]
-
-    def comet(side, k):
-        out = []
-        x0 = 110 if side < 0 else 516
-        hx = x0 + (cx - 28 * side * (1 - k) - x0) * k
-        out.append((hx, cy, 22 + 10 * k, 1.5, 0.9, 0.0))
-        L = 60 + 200 * k
-        for lane, dy in ((0, 0), (1, -9), (2, 9)):
-            for q in range(14):
-                v = q / 13
-                out.append((hx + side * L * v * (1.0 - 0.15 * lane), cy + dy * v * 1.5 + 3 * math.sin(v * 7 + lane),
-                            (12 - 3 * lane) * (1 - v) + 1.5))
-        return out
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        if sec < 0.12:
-            k = _ease(sec / 0.12)
-            balls += comet(-1, k) + comet(1, k)
-        elif sec < 0.32:
-            u = _ease((sec - 0.12) / 0.15)
-            # the crash: a body in the middle, a plume up, curls down, whips out to the sides
-            balls.append((cx, cy, 20 * (1 - 0.6 * u)))
-            for q in range(14):
-                v = q / 13
-                balls.append((cx + 8 * math.sin(v * 7 + u * 3), cy - 85 * u * v, 9 * (1 - 0.5 * v) + 2))
-            balls.append((cx, cy - 85 * u, 10))
-            for side in (-1, 1):
-                for q in range(16):
-                    v = q / 15
-                    a = math.pi / 2 - side * (0.3 + 2.0 * v * u)
-                    balls.append((cx + side * 15 + 30 * u * v * side + 25 * math.cos(a) * v,
-                                  cy + 10 + 75 * u * v * math.sin(math.pi * 0.6 * v), 6 * (1 - v) + 1.5))
-                for lane, dy in ((0, -18), (1, 22), (2, -40)):
-                    for q in range(16):
-                        v = q / 15
-                        balls.append((cx + side * (40 + (120 + 100 * u) * v), cy + dy + 6 * math.sin(v * 9 + lane),
-                                      (4.5 - lane) * (1 - v) + 1.2))
-        if sec > 0.25:
-            k = (sec - 0.25) / 0.25
-            for (dx, dy, sz) in bits:
-                if k < 1:
-                    balls.append((cx + dx * 180 * (0.5 + 0.5 * k), cy + dy * 90 * (0.5 + 0.4 * k), 3.2 * sz * (1 - k) + 0.6,
-                                  1.8, 0.7, math.atan2(dy, dx * 2)))
-        m = _meta(balls)
-        if sec > 0.5:
-            m[:] = False
-        return _boil(m, f, 113, amp=1.4), np.zeros((H_, W_), bool)
-
+    """Two blobs fly in from the sides, stretch into comets with streaks behind, cross like an X and crash into a
+    knot with a knob on top, a loop each side and arcs below; the title pops out of the crash, the knot opens into two
+    lobes, breaks into dashes and crumbles into specks. 15 drawings placed by hand from the grid (ref_4498638_m13.py,
+    the left half mirrored as in the original)."""
     def deco(t, tr, W, H, dur):
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.16, 1.0, "hold")])
-    s.decorate = deco
-    return _finish(s, 13, frame)
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")])
+    return _drawn("ref_4498638_m13", seed=13, decorate=deco)
 
 
 # ------------------------------------------------------------------------------------------- M14: splash recolour
 def m14_estallido(rng):
-    """A white blob with a blue skin swells over the title, bursts open into blue curls and white swirls flung out to
-    the edges and fades — and the title it hit has changed colour (white to yellow)."""
-    s = _sim(22, ("#1f88c6", "#17689a", "#ffffff", "#1f88c6"))
-    cx, cy = 300, 179
-    lobes = [(2 * math.pi * k / 10 + rng.uniform(-0.15, 0.15), rng.uniform(0.85, 1.15)) for k in range(10)]
-    curls = [(rng.uniform(0, 2 * math.pi), rng.uniform(0.8, 1.3)) for _ in range(14)]
-
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.15)
-        brk = _ease((sec - 0.17) / 0.28)
-        m = np.zeros((H_, W_), bool)
-        white = np.zeros((H_, W_), bool)
-        if brk < 1:
-            R = 15 + 105 * g + 70 * brk
-            outer = _meta([(cx + 0.8 * R * r * math.cos(a), cy + 0.72 * R * r * math.sin(a), 0.3 * R) for (a, r) in lobes] +
-                          [(cx, cy, 0.5 * R)])
-            inner = _meta([(cx + 0.35 * R * r * math.cos(a + 0.5), cy + 0.3 * R * r * math.sin(a + 0.5), 0.24 * R)
-                           for (a, r) in lobes[::2]])
-            if brk > 0:
-                # bursting: the skin tears into curls, the white into swirls, both thinning as they fly
-                tear = _noise(f, 30.0, 14) > -0.9 + 1.6 * brk
-                hollow = _meta([(cx, cy, (0.3 + 0.5 * brk) * R)])
-                outer &= tear & ~hollow
-                inner &= _noise(f, 14.0, 15) > -0.4 + 1.4 * brk
-            m = outer | inner
-            white = inner if g > 0.3 else m
-        if brk > 0:
-            for (a, sz) in curls:
-                r = 160 + 160 * brk * sz
-                if brk < 1:
-                    m |= _meta([(cx + r * math.cos(a), cy + 0.8 * r * math.sin(a), 6 * sz * (1 - brk) + 0.8, 2.0, 0.7, a + 1.3)])
-        m = _boil(m, f, 114, amp=1.8)
-        return m, white & m
-
+    """A small blob lands on the title and swells into a lobed blob, blue skin over white; it bursts into a ring of
+    blue curls with white swirls inside and crumbles into specks — and the title it covered has changed colour (white
+    to yellow). 14 drawings placed by hand from the grid (ref_4498638_m14.py)."""
     def deco(t, tr, W, H, dur):
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 1.0, "hold"), (0.2, 0.0, "hold")], below=True)
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.2, 1.0, "hold")], "#ffe600", below=True)
-    s.decorate = deco
-    return _finish(s, 14, frame)
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 1.0, "hold"), (0.15, 0.0, "hold")], below=True)
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")], "#ffe600", below=True)
+    return _drawn("ref_4498638_m14", ("#1f88c6", "#17689a", "#ffffff", "#1f88c6"), seed=14, decorate=deco, extras=(
+        {"list": "DRAWINGS_WHITE", "name": "Blanco", "colour": "#e8e8e8", "front": True},))
+
+
 # =========================================================================== over the footage (7-24 s of the video)
 PINK = ("#ff5ad0", "#d02fa6", "#ffffff", "#ffd2f2")
 PINK_GLOW = ("#ff3fbf", 34, 0.75)
