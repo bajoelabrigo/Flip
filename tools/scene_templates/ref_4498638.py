@@ -668,43 +668,19 @@ def v02_anillos(rng):
 
 # ------------------------------------------------------------------------------------------- V3: dripping title
 def v03_titulo_gotea(rng):
-    """A title made of paint: blobs splash onto the letters, the letters are left wet and drips run down from their
-    bottoms, swelling at the tips, and hang there."""
-    s = _sim(60, YELLOW)
-    lines_ = ((135, 70, 570, 52), (228, 95, 545, 40))   # (centre y, x0, x1, half height) of each line in sim px
-    drips = [(rng.uniform(x0, x1), cy + hh, rng.uniform(0.4, 1.2), rng.uniform(0, 0.5)) for (cy, x0, x1, hh) in lines_
-             for _ in range(18)]
-    splats = [(rng.uniform(110, 530), rng.uniform(95, 250), rng.uniform(0.6, 1.4)) for _ in range(22)]
-
-    def frame(f):
-        sec = f / 30.0
-        balls = []
-        if sec < 0.35:
-            k = sec / 0.35
-            for (x, y, sz) in splats:
-                balls.append((x + 10 * math.sin(x), y, 16 * sz * math.sin(math.pi * min(1.0, k * 1.3))))
-        for (x, y0, ln, t0) in drips:
-            k = _ease((sec - 0.15 - t0) / 1.0)
-            if k <= 0:
-                continue
-            L = 60 * ln * k
-            for q in range(9):
-                v = q / 8
-                balls.append((x + 1.5 * math.sin(v * 4 + sec * 3), y0 - 6 + L * v, 5.0 - 1.8 * v))
-            balls.append((x, y0 - 6 + L, 5.5 * k))
-        m = _meta(balls)
-        return _boil(m, f, 203, amp=1.0), np.zeros((H_, W_), bool)
-
+    """A title made of paint: beads well up at the top of every letter stroke, run down inside the letters and hang
+    off the feet as drops; drops from the top word fall and splash in little crowns on the bottom word and flatten
+    into puddles; more rounds follow and the last one runs down and fades. 58 drawings placed by hand from the grid
+    (ref_4498638_v03.py)."""
     def deco(t, tr, W, H, dur):
         from scene import centered, fill, keys, stroke, text_style
         from water_g import _track
         trk = _track(t, True, "Título")
-        for txt, cy, size in (("LIQUID", 135, 390), ("ELEMENTS", 228, 290)):
+        for txt, cy, size in (("LIQUID", 138, 390), ("ELEMENTS", 232, 230)):
             st = text_style("Montserrat", size, [fill("#ffe81f"), stroke(4.0, "#1a1400")], weight=900, line=1.0)
             c = t.text(trk, txt, 0.0, t.duration, centered(W * 0.5, cy * 3.0, W * 0.9, size * 1.3), st, label=txt)
             c["opacity"] = keys([(0, 0.0, "hold"), (0.12, 1.0, "hold")])
-    s.decorate = deco
-    return _finish(s, 23, frame)
+    return _drawn("ref_4498638_v03", ("#e8a800", "#a87400", "#ffffff", "#3a2400"), seed=23, decorate=deco)
 
 
 # ------------------------------------------------------------------------------------------- V4: strand wipe
@@ -799,39 +775,12 @@ def v05_petalos(rng):
 
 # ------------------------------------------------------------------------------------------- V7: poured over
 def v07_chorreado(rng):
-    """Paint is poured over a round thing (a head, a ball): it lands on top, wraps over the crown, runs down the sides
-    in drips that stretch and thin, and dries away."""
-    s = _glow_sim(26, YELLOW, ("#ffd21f", 26, 0.6))
-    cx, cy, R = 315, 175, 100
-    drips = [(rng.uniform(-0.95, 0.95), rng.uniform(0.6, 1.3), rng.uniform(0, 0.12)) for _ in range(16)]
-
-    def frame(f):
-        sec = f / 30.0
-        g = _ease(sec / 0.15)
-        dry = _ease((sec - 0.55) / 0.3)
-        balls = []
-        for q in range(30):
-            v = q / 29
-            a = math.pi + math.pi * v
-            if abs(v - 0.5) > 0.5 * g:
-                continue
-            balls.append((cx + R * math.cos(a), cy + R * math.sin(a) * 0.95 + 6, (11 + 4 * math.sin(v * 13)) * (1 - dry)))
-        for (u, ln, t0) in drips:
-            k = _ease((sec - 0.1 - t0) / 0.4)
-            if k <= 0:
-                continue
-            x = cx + u * R
-            y = cy - math.sqrt(max(0.0, 1 - u * u)) * R * 0.4
-            L = 130 * ln * k
-            for q in range(10):
-                v = q / 9
-                balls.append((x + u * 18 * v, y + L * v, (6 - 3 * v) * (1 - dry) + 0.8 * (1 - dry)))
-            balls.append((x + u * 18, y + L, 4.5 * (1 - dry)))
-        m = _meta(balls)
-        if sec > 0.85:
-            m[:] = False
-        return _boil(m, f, 207, amp=1.3), np.zeros((H_, W_), bool)
-    return _finish(s, 27, frame)
+    """A band of yellow paint lands on top of a round shape and spreads into a cap; lobes and drips grow and run off
+    the bottom as drops, magenta paint runs over the yellow, and the paint slides down into a web that thins to
+    outlines and teardrops, leaving a few falling drops. 28 drawings placed by hand from the grid
+    (ref_4498638_v07.py), yellow with magenta on top."""
+    return _drawn("ref_4498638_v07", YELLOW, seed=27, extras=(
+        {"list": "DRAWINGS_magenta", "name": "Magenta", "colour": "#ff1fd2", "front": True},))
 
 
 # ------------------------------------------------------------------------------------------- V9: drips to title

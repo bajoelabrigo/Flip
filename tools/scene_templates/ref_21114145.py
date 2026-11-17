@@ -25,15 +25,43 @@ ELEMENTS = (
     ("w11", "Líquido: columna que se rompe"),
     ("w12", "Líquido: gotera"),
     ("w13", "Transición: mancha blanca a negro"),
+    ("w14", "Transición: entrada en tres tonos"),
+    ("w15", "Transición: remolino negro"),
+    ("w16", "Líquido: salpicón contra el logo"),
+    ("w17", "Transición: remolino azul a blanco"),
+    ("w18", "Transición: capas azules"),
+    ("w19", "Líquido: corona desde un hoyo"),
+    ("w20", "Líquido: salpicón azul"),
+    ("w21", "Líquido: salpicón azul 2"),
+    ("w22", "Transición: ola que descubre"),
+    ("w23", "Título: VIDEO que gotea"),
+    ("w24", "Transición: remolino"),
+    ("w25", "Transición: remolino 2"),
+    ("w26", "Líquido: salpicón por el título"),
+    ("w27", "Transición: manchas blancas"),
 )
 
 
 def _make(key, seed):
+    """COLOURS (in back-to-front order) gives each list its colour; lists before DRAWINGS go behind it, after it in
+    front, each its own part so each colour stays editable."""
     def make(rng):
         mod = importlib.import_module(f"ref_21114145_{key}")
-        extras = tuple({"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": getattr(mod, "COLOURS", {}).get(n, "#000000"),
-                        "front": False} for n in dir(mod) if n.startswith("DRAWINGS_"))
-        return _drawn(f"ref_21114145_{key}", FLAT, seed=seed, style="flat", extras=extras)
+        cols = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
+        order = [n for n in cols if n == "DRAWINGS" or hasattr(mod, n)]
+        order += [n for n in sorted(dir(mod)) if n.startswith("DRAWINGS_") and n not in order]
+        main = order.index("DRAWINGS") if "DRAWINGS" in order else 0
+        extras = []
+        for j, n in enumerate(order):
+            if n == "DRAWINGS":
+                continue
+            front = j > main
+            e = {"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": cols.get(n, "#000000"), "front": front}
+            # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
+            extras.append((j if front else -j, e))
+        extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
+        c = cols.get("DRAWINGS", "#ffffff")
+        return _drawn(f"ref_21114145_{key}", (c, c, c, c), seed=seed, style="flat", extras=tuple(extras))
     return make
 
 
