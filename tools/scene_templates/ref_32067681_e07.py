@@ -1,7 +1,7 @@
 """32067681 E07 (Acción: remolino amarillo -- on the chest of the dancer in the middle a yellow blob and a pink one
 pop, open into a flower of petals: yellow-rimmed petals filled orange or lime, red and pink petals; the petals fly
 out and stretch into long curls past the head and the arms, turn red and thin, and the last red specks drop away),
-drawing by drawing: 15 drawings every 1/30 s (9.9667 s on, on twos at 60 fps), read by eye off 0.7x and 1.5x grids
+drawing by drawing: 17 drawings every 1/30 s (9.9667 s on, on twos at 60 fps), read by eye off 0.7x and 1.5x grids
 and written by hand: each petal a (rotated) ellipse; a yellow-rimmed petal is the yellow ellipse with its fill drawn
 inside it by the rim width (PET). Five lists back to front: DRAWINGS = yellow, DRAWINGS_orange, DRAWINGS_lime,
 DRAWINGS_red, DRAWINGS_pink. --box 160,40,520,360 (all), 240,160,420,320 (start). Sim px.
@@ -37,7 +37,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TIMES = [round(9.9667 + k / 30.0, 4) for k in range(15)]
+TIMES = [round(9.9667 + k / 30.0, 4) for k in range(17)]
 
 # petals (cx, cy, rx, ry, angle in degrees, kind): yy yellow, yo yellow rim + orange, yl yellow rim + lime,
 # r red, p pink, rp red rim + pink, l lime
@@ -58,14 +58,16 @@ _PETALS = [
      (287, 280, 22, 38, 25, "yo"), (356, 259, 35, 26, 30, "yo"), (380, 229, 28, 10, 5, "p"),
      (352, 180, 10, 20, 35, "r"), (316, 253, 10, 8, 0, "r")],
     # 5
-    [(320, 176, 22, 14, 0, "yo"), (258, 206, 14, 8, 0, "yy"), (262, 265, 20, 45, 15, "yo"),
+    [(320, 176, 22, 14, 0, "yo"), (258, 206, 14, 8, 0, "yy"), (245, 272, 45, 16, -38, "yo"), (205, 195, 38, 16, 35, "yo"),
+     (290, 165, 8, 25, -20, "r"),
      (352, 270, 30, 45, -30, "yo"), (345, 170, 12, 9, 0, "r"), (275, 237, 18, 10, 0, "r"),
      (392, 224, 26, 14, 15, "rp"), (352, 215, 10, 6, 0, "p"),
-     (268, 112, 16, 48, -5, "yo"), (388, 135, 32, 16, -15, "yo"), (356, 140, 15, 18, 0, "r")],
+     (268, 112, 16, 48, -5, "yo"), (388, 138, 32, 16, -15, "yl"), (356, 140, 15, 18, 0, "r")],
     # 6  long curls past the head and the arms
-    [(266, 78, 16, 35, -10, "yo"), (420, 128, 50, 18, 15, "yl"), (217, 243, 40, 22, -30, "yo"),
-     (337, 275, 25, 70, -15, "yo"), (362, 120, 30, 15, -40, "r"), (223, 214, 10, 10, 0, "r"),
-     (398, 218, 30, 18, 30, "r"), (306, 282, 12, 22, 0, "r"), (309, 143, 8, 8, 0, "yy"),
+    [(272, 75, 16, 36, -10, "yo"), (274, 135, 10, 35, -15, "r"), (253, 215, 10, 12, 0, "yy"),
+     (180, 160, 12, 18, 0, "yy"), (420, 128, 50, 18, 15, "yl"), (217, 243, 40, 22, -30, "yo"),
+     (337, 275, 25, 70, -15, "yo"), (362, 120, 30, 15, -40, "r"), (245, 225, 22, 14, 20, "r"),
+     (398, 218, 30, 18, 30, "r"), (306, 282, 12, 22, 0, "r"), (312, 150, 8, 8, 0, "yy"),
      (225, 177, 5, 5, 0, "l")],
     # 7
     [(428, 153, 80, 30, 25, "yl"), (304, 296, 22, 55, 0, "yo"), (246, 93, 15, 45, 0, "r"),
@@ -90,7 +92,12 @@ _PETALS = [
     [(286, 224, 6, 10, 0, "yy"), (378, 56, 20, 7, 0, "r"), (364, 292, 14, 11, 0, "r"), (468, 121, 10, 25, 0, "l"),
      (490, 132, 10, 10, 0, "yo")],
     # 14 last specks
-    [(263, 246, 4, 6, 0, "yy"), (356, 296, 8, 8, 0, "r"), (470, 167, 6, 10, 0, "l")],
+    [(263, 246, 4, 6, 0, "yy"), (356, 296, 8, 8, 0, "r"), (470, 167, 6, 10, 0, "l"), (372, 55, 12, 6, 0, "r")],
+    # 15 the specks drop away (E08 starts at the right)
+    [(372, 50, 12, 5, 0, "r"), (348, 310, 8, 8, 0, "r"), (465, 220, 8, 10, 0, "yl"), (392, 118, 4, 4, 0, "yy"),
+     (238, 255, 3, 3, 0, "yy"), (238, 75, 2, 2, 0, "r")],
+    # 16 the last specks
+    [(369, 50, 7, 4, 0, "r"), (445, 260, 8, 10, 0, "l"), (229, 71, 2, 2, 0, "r"), (307, 87, 2, 2, 0, "yy")],
 ]
 
 _RIM = 4.0
@@ -99,7 +106,7 @@ _RIM = 4.0
 def _layer(i, name):
     out = []
     for cx, cy, rx, ry, deg, kind in _PETALS[i]:
-        a = math.radians(deg)
+        a = deg   # cv2 degrees (clockwise on screen)
         r = min(_RIM, 0.3 * min(rx, ry))
         inner = D(cx, cy, max(0.5, rx - r), max(0.5, ry - r), a)
         whole = D(cx, cy, rx, ry, a)
@@ -120,11 +127,11 @@ def _layer(i, name):
     return out
 
 
-DRAWINGS = [_layer(i, "yellow") for i in range(15)]
-DRAWINGS_orange = [_layer(i, "orange") for i in range(15)]
-DRAWINGS_lime = [_layer(i, "lime") for i in range(15)]
-DRAWINGS_red = [_layer(i, "red") for i in range(15)]
-DRAWINGS_pink = [_layer(i, "pink") for i in range(15)]
+DRAWINGS = [_layer(i, "yellow") for i in range(17)]
+DRAWINGS_orange = [_layer(i, "orange") for i in range(17)]
+DRAWINGS_lime = [_layer(i, "lime") for i in range(17)]
+DRAWINGS_red = [_layer(i, "red") for i in range(17)]
+DRAWINGS_pink = [_layer(i, "pink") for i in range(17)]
 
 COLOURS = {"DRAWINGS": "#fff200", "DRAWINGS_orange": "#f7941d", "DRAWINGS_lime": "#a6e22e",
            "DRAWINGS_red": "#e3161b", "DRAWINGS_pink": "#f2557f"}
