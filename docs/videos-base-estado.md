@@ -1,4 +1,10 @@
-# Videos de base — estado para retomar (actualizado 2026-11-17)
+# Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
+
+**Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
+mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
+y 32067681 desde la revisión de e05–e08; después transiciones, títulos, tercios y redes; al final la electricidad
+(22809113 desde e05, 58324467) y el e08 de 22815458. Para cada mixto falta crear su `ref_<video>.py` de sección
+(como `ref_28720706.py`), renderizar y comparar.
 
 Rama `flip/v0.32-vfx` (worktree `codigo\Flip-032-vfx`). Método: `tools/scene_templates/DRAWING_BRIEF.md`.
 Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se publica hasta terminar.
@@ -38,7 +44,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Explosiones 22815458 | x22 | **hecho**, 26 de 27, comparación completa | e08 (escombros que flotan, ~115 cuadros) va al final junto con la electricidad |
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
 | Mixto 38264631 | (crear sección) | e01–e14 hechos (53 en total) | e15–e53 (e15: el huevo blanco quieto desde 21,07 es de e16): lista en `tools/scene_templates/ref_38264631_LIST.txt` |
-| Mixto 32067681 | (crear sección) | e01–e04 hechos (53 en total) | e05–e53: lista en `tools/scene_templates/ref_32067681_LIST.txt` |
+| Mixto 32067681 | (crear sección) | e01–e04 hechos; e05–e08 dibujados pero SIN informe ni revisión final (el ayudante se paró al cerrar) | revisar e05–e08 con la superposición; e09–e53: lista en `tools/scene_templates/ref_32067681_LIST.txt` |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
