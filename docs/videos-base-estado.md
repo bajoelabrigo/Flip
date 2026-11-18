@@ -43,7 +43,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Electricidad 58324467 | — | sin empezar | todo |
 | Explosiones 22815458 | x22 | **hecho**, 26 de 27, comparación completa | e08 (escombros que flotan, ~115 cuadros) va al final junto con la electricidad |
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
-| Mixto 38264631 | (crear sección) | e01–e38 hechos (53 en total) | piezas fuera de lista en la página 34,5–39,2 (fuego con burbujas abajo al centro, piezas cian arriba y abajo a la derecha); e39–e53: lista en `tools/scene_templates/ref_38264631_LIST.txt` |
+| Mixto 38264631 | (crear sección) | e01–e40, e35b, e35d hechos (53 en total) | revisar rayo cian en zigzag (520–590, 220–250) de la página 34,5–39,2 (¿repite e12?); e41–e53: lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | (crear sección) | e01–e34 y e31b hechos; e35 a medias (dibujos 0–3) | terminar e35 (desde 29,93, ver su docstring); e31c burbujas azul violeta 27,93–28,07; e36–e53: lista en `tools/scene_templates/ref_32067681_LIST.txt` |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
