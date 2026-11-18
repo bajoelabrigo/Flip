@@ -37,7 +37,8 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Electricidad 58324467 | — | sin empezar | todo |
 | Explosiones 22815458 | (crear sección) | e01–e07, e09–e20 hechos | e08 (escombros, ~115 cuadros, dejado para después) y e21–e27: lista en `tools/scene_templates/ref_22815458_LIST.txt` |
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
-| Mixtos 38264631, 32067681 | — | sin empezar | todo |
+| Mixto 38264631 | (crear sección) | e01–e03 hechos (53 en total) | e04–e53: lista en `tools/scene_templates/ref_38264631_LIST.txt` |
+| Mixto 32067681 | — | sin empezar | todo |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)

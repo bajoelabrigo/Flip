@@ -1,0 +1,58 @@
+38264631 (mixed cartoon effects: fire, energy, action) -- element list in order, approximate windows (s).
+Skipped: footage, the FXBOX logo/watermark, the «33+ CARTOON FIRE ENERGY & EXPLOSIONS» counter card (UI), the
+54.3-60.2 grid preview of other packs (UI). The 6.5-10.0 small grid catalog repeats the 24-49 catalog pieces: listed
+once, at the big catalog. Text pieces are TITLE dicts, not drawn.
+
+e01  Acción: remolino blanco de entrada (trazos curvos que giran y se rompen)      0.00-0.45
+e02  Energía: barrido de energía cian con destello blanco (tapa la pantalla)        5.90-6.45
+e03  Energía: tajo de energía cian sobre el bailarín                              9.90-10.35
+e04  Energía: estelas cian en las piernas                                         10.90-11.45
+e05  Fuego: estela de fuego en las piernas                                        11.90-12.45
+e06  Energía: chispa cian pequeña                                                 12.60-12.95
+e07  Energía: tajo grande con título «DYNAMIC» (TITLE)                             13.00-14.20
+e08  Fuego: barrido de llamas a pantalla completa                                 14.20-15.10
+e09  Fuego: estallido de llamas con trozos que vuelan                             15.10-16.30
+e10  Acción: barrido líquido blanco                                                16.30-16.80
+e11  Acción: bocanadas de humo blanco                                              17.10-17.45
+e12  Energía: rayos alrededor de la persona                                        17.40-18.20
+e13  Fuego: revelado con llamas, título «CREATE LOGO REVEALS» (TITLE)              18.20-19.40
+e14  Fuego: el título se quema en brasas                                           19.40-20.65
+e15  Energía: tajo cian con gancho                                                20.65-21.40
+e16  Acción: gota blanca que late                                                  21.30-23.20
+e17  Acción: resorte blanco que se desenrolla                                      23.15-24.20
+e18  Fuego: fogata en bucle (catálogo, abajo izq.)                                 24.40-29.50
+e19  Fuego: chispazo pequeño (catálogo, arriba izq.)                               24.50-24.80
+e20  Energía: tajo cian diagonal (catálogo, arriba der.)                           24.50-28.40
+e21  Fuego: explosión con nube rosa (catálogo, centro)                             24.90-28.20
+e22  Energía: marco de esquina blanco y cian (catálogo, arriba der.)               25.00-28.80
+e23  Fuego: corona de fuego en el suelo (catálogo, abajo centro)                   24.70-28.10
+e24  Energía: chispas cian en el suelo (catálogo, abajo centro)                    24.50-27.50
+e25  Fuego: fueguito con remolino blanco (catálogo, abajo der.)                    24.60-28.10
+e26  Fuego: explosión con humo blanco (catálogo, centro arriba)                    29.50-34.00
+e27  Fuego: estallido con humo oscuro (catálogo, abajo izq.)                       29.70-34.00
+e28  Energía: látigos de energía cian (catálogo, arriba izq.)                      29.50-32.40
+e29  Energía: destellos en estrella cian (catálogo; se repite 45.7-48.1)           30.70-33.10
+e30  Fuego: lengua roja (catálogo, abajo der.)                                     29.60-33.70
+e31  Energía: arco cian (catálogo, arriba izq.)                                    32.40-32.75
+e32  Fuego: llama grande (catálogo, arriba der.)                                   34.40-39.20
+e33  Fuego: fuego que corre por el suelo (catálogo, arriba izq.)                   34.50-38.30
+e34  Acción: barrido blanco por el suelo (catálogo, abajo izq.)                    34.50-38.00
+e35  Fuego: bolitas de fuego (catálogo, derecha)                                   34.50-39.20
+e36  Energía: tajos grandes cian (catálogo, arriba der.)                           39.50-44.30
+e37  Energía: ganchos cian (catálogo, centro)                                      39.60-44.00
+e38  Fuego: columna de fuego (catálogo, abajo izq.)                                39.50-44.00
+e39  Fuego: brasas (catálogo, abajo der.)                                          39.70-44.00
+e40  Acción: humo gris (catálogo, arriba izq.)                                     40.00-42.60
+e41  Acción: destello blanco en estrella (catálogo, abajo)                         39.60-44.00
+e42  Acción: rayas blancas (catálogo, arriba izq.)                                 39.60-43.00
+e43  Acción: bocanada blanca (catálogo, arriba centro)                             44.50-49.00
+e44  Fuego: arco de fuego rojo (catálogo, arriba der.)                             44.50-49.00
+e45  Fuego: llama que baila (catálogo, centro)                                     44.50-49.00
+e46  Energía: tajo cian corto (catálogo, abajo izq.)                               44.50-49.00
+e47  Acción: anillo de humo gris (catálogo, izq.)                                  44.50-49.00
+e48  Acción: partículas blancas (catálogo, der.)                                   44.50-49.00
+e49  Acción: estrella blanca pequeña (catálogo, abajo der.)                        46.00-48.50
+e50  Título: «THANKS FOR WATCHING!» / «CHECK OUT OUR PORTFOLIO FOR MORE...» (TITLE) 49.70-52.50
+e51  Acción: barrido líquido amarillo y blanco                                     52.40-54.30
+e52  Acción: barrido de nubes blancas                                              60.20-60.80
+e53  Acción: estallido de tinta negra                                              60.90-61.60
