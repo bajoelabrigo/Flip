@@ -1,0 +1,60 @@
+32067681.mp4 (MFX Monster «Explosions Elements», 1920x1080 60 fps, 64.0 s) -- mixed cartoon elements in order of
+first appearance, read off a 4 fps contact sheet. Logos, the opening grid of mini previews (0.5-6.75 s, repeats of
+the pieces below), the title cards («EXPLOSIONS ELEMENTS», «GET READY»), footage and the customisation UI demo
+(32.0-46.6 s: the same blob in orange, red, pixelated, pink outline and cyan glow = E42) are skipped. A repeat is
+listed once. Windows are approximate (4 fps).
+
+key  name                                                  window (s)      notes
+E01  Explosión: salpicadura amarilla que tapa y cae     8.13 - 8.72     yellow blobs cover the «GET READY» card, cut, blobs fall and boil up from the ground with a white puff, break into curls and crescents
+E02  Humo: nube blanca que envuelve el brazo           8.77 - 8.97     white puff with grey rim round the swinging arm, opens into crescents
+E03  Explosión: estrella de cómic que deja un aro      8.90 - 9.17     yellow/orange/white spiky star over the head, opens a hole, ring of crescents
+E04  Explosión: segunda estrella de cómic              9.33 - 9.57     same kind of star at the top left over the dancer in red, ring of crescents
+E05  Humo: calaveras blancas                           9.45 - 9.75     white skull-shaped puffs over the three faces (repeat in the catalogue 49.6-50.0)
+E06  Energía: aros de burbujas cian                        9.70 - 10.00    rings of cyan bubbles round three heads
+E07  Acción: remolino amarillo                             10.00 - 10.30   yellow outlined curls with red dots on the dancer
+E08  Explosión: cortinilla amarilla                        10.45 - 11.30   yellow/orange blob explosion that fills the frame and breaks into leaves (transition)
+E09  Humo: nube de píxeles                                 12.50 - 13.20   pink-white pixelated puff over the title that dissolves it
+E10  Energía: arcos de neón                                13.40 - 13.80   magenta/blue glowing arcs at the stage
+E11  Explosión: estallido de colores                       14.20 - 14.80   red/yellow/pink blobs bursting over the crowd with yellow fire glow
+E12  Explosión: cortinilla naranja                         15.40 - 16.10   orange/red blobs that cover the frame and open (transition)
+E13  Humo: humareda gris con fuego                         16.20 - 16.60   grey-white smoke puffs with yellow flame behind the bike
+E14  Fuego: llamarada en la moto                           17.70 - 18.40   small yellow-orange flames on the bike
+E15  Explosión: humo crema y cortinilla naranja            18.55 - 19.35   cream smoke burst and an orange wiggly wipe
+E16  Acción: hojitas que caen                              19.40 - 20.00   small yellow/white leaves falling
+E17  Explosión: mancha lima con título                     20.00 - 20.75   lime blobs burst behind «DANCE», then a lime blob wipe (text: DANCE)
+E18  Acción: salpicaduras celestes                         20.70 - 21.40   light blue / orange splats and crescents round the dancers
+E19  Humo: nube celeste que tapa                           21.50 - 22.30   pale blue cloud that covers and opens (transition)
+E20  Acción: rizos blancos                                 22.20 - 22.45   white splash curls at the top left
+E21  Energía: tajos magenta                                22.50 - 23.00   magenta/white slashes and starbursts round the dancers
+E22  Energía: bola violeta                                 23.00 - 23.30   purple orb on the ground
+E23  Energía: torbellino magenta                           23.25 - 23.80   big magenta rings with arrow heads
+E24  Explosión: nube blanca con aura violeta               23.95 - 24.30   white smoke burst with violet rim and yellow bits
+E25  Acción: hojas amarillas                               24.25 - 24.90   yellow-orange leaves flying
+E26  Humo: rizos amarillos                                 25.00 - 25.25   yellow-orange smoke curls
+E27  Humo: rizos grises                                    25.25 - 25.60   white-grey curled smoke waves sweeping in
+E28  Acción: salpicadura naranja                           25.70 - 26.30   orange splash from the ground with white smoke
+E29  Humo: nube blanca                                     26.70 - 27.00   big white puffy cloud
+E30  Humo: anillo de humo                                  27.00 - 27.20   white ring of smoke round the skater
+E31  Fuego: gotas de fuego                                 27.20 - 27.45   red/orange fire drops flying out
+E32  Energía: aro violeta                                  28.20 - 28.45   purple ring round the skater
+E33  Energía: esquirlas violeta                            28.45 - 28.70   purple shards
+E34  Explosión: humo naranja que sube                      29.40 - 30.00   orange/red smoke columns rising with white base
+E35  Explosión: salpicadura rosa                           30.00 - 30.60   pink/orange/white splash explosion
+E36  Acción: salpicadura cian y violeta                    30.70 - 31.40   cyan and violet splash with bubbles over the lake
+E37  Humo: cortinilla de nubes blancas                     31.70 - 32.20   white cloud wipe (transition)
+E38  Explosión: mancha que se rompe                        46.70 - 47.45   orange blob that breaks into pieces (catalogue version of the UI demo)
+E39  Explosión: cúpula azul                                47.90 - 48.50   blue dome shockwave with dark hole and ground line, breaks into arcs
+E40  Humo: bocanada blanca                                 48.90 - 49.30   white puff that rises
+E41  Humo: anillo de bolitas                               49.95 - 50.50   white ring of puffs that turns into dots
+E42  Humo: nube pequeña                                    50.70 - 51.00   small white puff
+E43  Humo: anillo con contorno                             50.95 - 51.50   white smoke ring with outline that fades
+E44  Explosión: flor cian                                  51.70 - 52.60   cyan flower blob burst that breaks into dots
+E45  Acción: salpicadura verde                             52.90 - 53.60   green splat star, drops fly out
+E46  Acción: gotas verdeazuladas en espiral                53.70 - 54.40   small teal blob, drops in a spiral
+E47  Explosión: chispas naranjas                           54.40 - 55.10   tiny orange spark burst, sparks fly out
+E48  Acción: mancha verdeazulada                           55.70 - 56.30   teal blob, then dots
+E49  Explosión: destello amarillo                          56.40 - 56.90   yellow star flash, orange sparks
+E50  Humo: nube gris                                       57.20 - 57.70   grey cloud that turns into an outline ring
+E51  Explosión: estallido amarillo con título              58.20 - 59.00   yellow blobs burst, «CHECK OUT / OUR PORTFOLIO» appears (text)
+E52  Acción: esquirlas cian                                59.20 - 59.50   cyan leaf shards over the title
+E53  Humo: nube blanca sobre el título                     59.90 - 60.50   white cloud burst over the title that clears
