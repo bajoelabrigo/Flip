@@ -1,0 +1,38 @@
+21612734.mp4 (Mister Flash «Liquid Motion», 1280x720 30 fps, 71.7 s, 24 drawings/s) -- liquid transitions and
+elements in order of first appearance, read off a 4 fps contact sheet (10 fps round the transitions). Skipped: the
+Mister Flash logo intro (0.0-6.1, its splat, yellow drops and burst lines are the logo animation), the catalog grid
+(6.1-10.45: the same drips, flowers and swirls small, a repeat), the colour-change demo with the colour UI
+(34.9-39.3; its white flame is E26), footage, and the closing fire / lightning pieces (60.7 s on, other families).
+Windows of the elements after 39 s are from the 4 fps sheet only (about +-0.25 s).
+
+key  name                                                   window (s)      notes
+E01  Transición: goteo blanco desde arriba                  10.45 - 11.40   white drips fall from the top, join into a sheet that covers, drain down into drops over the pink shot
+E02  Elemento: chorro de espuma «BOOM!»                     11.60 - 13.60   white spray from the bottle (footage demo; text BOOM!, white, slanted, upper left)
+E03  Transición: flor blanca que estalla                    13.65 - 14.10   white splat grows on the pink shot, opens as a flower with green bays, ends in white speed lines
+E04  Elemento: remolino que revela el texto                 14.20 - 15.40   white curl sweeps across and reveals «IMPRESS YOUR / CLIENTS» (white, centre)
+E05  Transición: flor blanca y verde                        16.05 - 16.50   white blob flower with green rims covers the green and opens onto the teal shot
+E06  Elemento: salpicaduras alrededor de la chica           16.50 - 19.40   small white splashes and strands round the woman (footage demo)
+E07  Transición: goteo blanco y azul                        19.45 - 20.45   white and blue drips fall from the top and cover, the blue page stays with drops
+E08  Transición: flor azul oscuro                           20.55 - 21.20   navy blob flower grows from a speck and covers the blue
+E09  Transición: franjas blancas horizontales               21.95 - 22.60   white tongues shoot in from the right in rows and reveal the cereal shot
+E10  Elemento: salpicaduras sobre el bol                    22.60 - 25.40   small white splashes over the bowl (footage demo)
+E11  Transición: goteo blanco a negro                       25.65 - 26.60   white drips fall over the bowl, black opens between them, drops fall away
+E12  Elemento: mancha y anillo del logo                     27.40 - 28.40   white blob, ring burst and lines round the misterflash.com logo (logo not drawn)
+E13  Transición: flor blanca y celeste                      29.55 - 30.10   white blob flower with light-blue bays covers and opens onto the light-blue page, speed lines
+E14  Elemento: hilos blancos                                30.10 - 31.00   thin white strands fly over the light-blue page
+E15  Elemento: líquido que escribe el texto                 31.20 - 33.60   white liquid writes «EASY TO / CUSTOMIZE / EASY TO / CHANGE / COLOR» (white, centre)
+E16  Transición: franjas blancas y negras                   34.00 - 34.90   white then black horizontal tongues sweep and reveal the colour demo
+E17  Transición: franjas oscuras                            39.30 - 39.90   dark grey horizontal streaks sweep over the black
+E18  Elemento: hilo que cae                                 40.20 - 40.60   a thin white squiggle drips down
+E19  Elemento: remolino blanco                              41.00 - 41.70   white swirl blob that breaks into a ring of dots
+E20  Elemento: arcos de remolino                            42.00 - 42.40   thin white arcs spinning
+E21  Elemento: estallido de líneas                          42.90 - 43.70   sparkle, then thin white lines burst out of the middle
+E22  Transición: flor blanca que cubre                      44.15 - 45.55   white blob flower grows from a speck to cover the screen (thin black lines inside), white holds
+E23  Transición: goteo que se abre                          45.55 - 46.45   the white sheet drains down into drips from the top, black shows, drops fall away
+E24  Elemento: ola que gira                                 47.20 - 48.60   white splash wave that curls and breaks into bits
+E25  Elemento: llama líquida                                48.90 - 50.10   white flame-shaped liquid (same shape as the colour demo)
+E26  Elemento: hilos sueltos                                50.40 - 53.30   small white strands and hooks, one after another
+E27  Elemento: estrella y polvo                             54.40 - 55.00   white star splat that breaks into dots
+E28  Elemento: estallido de gotas                           55.80 - 56.60   white drops burst out and scatter
+E29  Elemento: líquido alrededor del texto                  57.50 - 58.10   white liquid round «UNIQUE / SOUND FX / INCLUDED» (white and yellow, centre)
+E30  Transición: estrella blanca que estalla                59.75 - 60.70   white star burst grows over the text and covers, black star-shaped holes open
