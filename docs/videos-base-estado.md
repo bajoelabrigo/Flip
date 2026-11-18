@@ -44,7 +44,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Explosiones 22815458 | x22 | **hecho**, 26 de 27, comparación completa | e08 (escombros que flotan, ~115 cuadros) va al final junto con la electricidad |
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
-| Mixto 32067681 | (crear sección) | e01–e48, e31b, e31c hechos | e49–e53: lista en `tools/scene_templates/ref_32067681_LIST.txt` |
+| Mixto 32067681 | (crear sección) | e01–e51, e31b, e31c hechos | e52 esquirlas cian 59,22–59,6; e53 nube blanca sobre el título 59,88–60,5: lista en `tools/scene_templates/ref_32067681_LIST.txt` |
 | Transiciones, títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
