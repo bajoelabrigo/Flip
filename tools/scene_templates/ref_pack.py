@@ -79,7 +79,7 @@ def _make(video, key, seed, style, deco=None, post=None):
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
         d = deco
         tt = getattr(mod, "TITLE", None)
-        if d is None and tt:                                     # a title noted in the module: its text clip
+        if d is None and tt and "text" in tt:                    # a title noted in the module: its text clip
             t0 = list(mod.TIMES)[0]
             d = title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
                       t_in=max(0.0, tt.get("t_in", t0) - t0),

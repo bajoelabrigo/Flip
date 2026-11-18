@@ -34,6 +34,9 @@ DRAWINGS_<name> = [...]   # only if part of the liquid is another colour: same l
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_<name>": "#000000"}   # the colour of each list, as seen
 # optional: STYLE = "flat" (plain colour) | "core" (cel shadow + white highlights, the engine adds them);
 #           PALETTE = (body, shadow, highlight, edge); GLOW = (colour, radius px, opacity)
+# text on screen (not drawn): TITLE = {"text": "LINE 1
+LINE 2", "cx": 320, "cy": 190, "size_px": 40,
+#           "colour": "#ffffff", "t_in": <s in the video>, "t_out": <s>}  — exactly these keys
 ```
 - Draw the SILHOUETTE of the liquid (its shadow and highlights count as body; not a soft glow). The engine adds
   shading, highlights and glow — draw the shape only. Holes: HS/HD after the body. A wipe that covers the screen is
