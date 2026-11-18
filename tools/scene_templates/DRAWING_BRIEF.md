@@ -15,6 +15,10 @@ hand from positions read BY EYE off a coordinate grid, written down as numbers. 
   run it on a module whose drawing is `[]`.
 - `ref_draw.py` renders the drawings; `ref_4498638_m1.py`, `_m09.py`, `_m10.py` are good examples.
 
+Read every drawing with ref_grid/ref_overlay only (they use the same frame reader, so a drawing always lines up
+with the frame it was read from); do not mix in frame numbers from other decoders — on ones a one-frame slip doubles
+one drawing and drops the next.
+
 ## The module
 ```python
 """<video> <element> (...), drawing by drawing: N drawings (t0 s on), read by eye off the grid and written by hand
