@@ -63,7 +63,7 @@ def _make(video, key, seed, style, deco=None, post=None):
     def make(rng):
         mod = importlib.import_module(f"ref_{video}_{key}")
         cols = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
-        order = [n for n in cols if n == "DRAWINGS" or hasattr(mod, n)]
+        order = list(getattr(mod, "ORDER", None) or [n for n in cols if n == "DRAWINGS" or hasattr(mod, n)])
         order += [n for n in sorted(dir(mod)) if n.startswith("DRAWINGS_") and n not in order]
         order = [n for n in order if n not in getattr(mod, "IGNORE", ())]   # e.g. a mask that is not liquid
         main = order.index("DRAWINGS") if "DRAWINGS" in order else 0
@@ -72,15 +72,23 @@ def _make(video, key, seed, style, deco=None, post=None):
             if n == "DRAWINGS":
                 continue
             front = j > main
-            e = {"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": cols.get(n, "#000000"), "front": front}
+            e = {"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": cols.get(n, "#000000"), "front": front,
+                 "glow": getattr(mod, "GLOW_" + n.split("_", 1)[1], None)}
             # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
+        d = deco
+        tt = getattr(mod, "TITLE", None)
+        if d is None and tt:                                     # a title noted in the module: its text clip
+            t0 = list(mod.TIMES)[0]
+            d = title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
+                      t_in=max(0.0, tt.get("t_in", t0) - t0),
+                      t_out=(tt["t_out"] - t0) if tt.get("t_out") else None)
         c = cols.get("DRAWINGS", "#ffffff")
         st = getattr(mod, "STYLE", style)
         pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))
         return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras),
-                      glow=getattr(mod, "GLOW", None), decorate=deco,
+                      glow=getattr(mod, "GLOW", None), decorate=d,
                       post=scallop(mod.SCALLOP) if hasattr(mod, "SCALLOP") else post)
     return make
 
