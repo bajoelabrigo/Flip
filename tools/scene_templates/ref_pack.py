@@ -78,12 +78,13 @@ def _make(video, key, seed, style, deco=None, post=None):
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
         d = deco
-        tt = getattr(mod, "TITLE", None)
-        if d is None and tt and "text" in tt:                    # a title noted in the module: its text clip
+        tts = [x for x in ([getattr(mod, "TITLE", None)] + list(getattr(mod, "TITLES", []))) if x and "text" in x]
+        if d is None and tts:                    # titles noted in the module (TITLE, or TITLES for one per line)
             t0 = list(mod.TIMES)[0]
-            d = title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
-                      t_in=max(0.0, tt.get("t_in", t0) - t0),
-                      t_out=(tt["t_out"] - t0) if tt.get("t_out") else None)
+            ds = [title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
+                        t_in=max(0.0, tt.get("t_in", t0) - t0),
+                        t_out=(tt["t_out"] - t0) if tt.get("t_out") else None) for tt in tts]
+            d = ds[0] if len(ds) == 1 else (lambda *a, _ds=ds: [f(*a) for f in _ds])
         c = cols.get("DRAWINGS", "#ffffff")
         st = getattr(mod, "STYLE", style)
         pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))

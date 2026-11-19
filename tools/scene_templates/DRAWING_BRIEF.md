@@ -41,6 +41,7 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_<name>": "#000000"}   # the colour o
 # text on screen (not drawn): TITLE = {"text": "LINE 1
 LINE 2", "cx": 320, "cy": 190, "size_px": 40,
 #           "colour": "#ffffff", "t_in": <s in the video>, "t_out": <s>}  — exactly these keys
+#           words that appear one by one: TITLES = [ {same keys}, ... ], one dict per word or line
 ```
 - Draw the SILHOUETTE of the liquid (its shadow and highlights count as body; not a soft glow). The engine adds
   shading, highlights and glow — draw the shape only. Holes: HS/HD after the body. A wipe that covers the screen is
