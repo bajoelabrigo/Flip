@@ -51,6 +51,12 @@ LINE 2", "cx": 320, "cy": 190, "size_px": 40,
   many). Keep the detail (curls, strands, drops); simplify only specks under ~1 px.
 - Write with the Write tool or `open(p, "w", encoding="utf-8", newline="")` (LF). It must import.
 
+## Repeats
+- A piece shown again identical (same shapes, motion and colours, e.g. a catalogue thumbnail): not redrawn.
+- Shown again in other colours: drawn as its own module (Jorge, 2026-11-18: «haz todo»).
+- Shown again flipped left to right: a module that calls `ref_mirror.mirror_module("<original module>", globals(),
+  t0=<its start>)` (our own numbers flipped), not redrawn.
+
 ## Rules
 - NEVER copy pixels or trace the reference programmatically (no thresholds/contours of the video to make shapes).
   Every number is read by eye and typed by hand. The overlay is only for checking.

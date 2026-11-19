@@ -17,6 +17,7 @@ ELEMENTS = (
     ("e09", "Transición: salpicón naranja"),
     ("e10", "Título: líquido que barre con gotas rojas"),
     ("e11", "Líquido: gotas de colores y bola"),
+    ("e12", "Transición: mancha blanca y azul (espejada)"),
     ("e13", "Líquido: gota que sube y estalla"),
     ("e14", "Líquido: corona"),
     ("e15", "Líquido: estela"),
