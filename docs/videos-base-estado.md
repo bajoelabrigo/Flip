@@ -48,7 +48,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | (crear sección) | e01–e04 hechos (30 en total) | e05–e30: lista en `tools/scene_templates/ref_21612734_LIST.txt` |
-| Transición 23506208 | (crear sección) | e01 hecho (23 en total) | e02–e23: lista en `tools/scene_templates/ref_23506208_LIST.txt` |
+| Transición 23506208 | (crear sección) | e01 hecho; e02 a medias (dibujos 0–34, hasta 18,267 s) | seguir e02 desde el cuadro 549 (ver informe en el docstring); e03–e23: lista en `tools/scene_templates/ref_23506208_LIST.txt` |
 | Transiciones (otras 6), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
