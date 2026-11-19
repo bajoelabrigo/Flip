@@ -47,6 +47,7 @@ LINE 2", "cx": 320, "cy": 190, "size_px": 40,
   big strokes/drops plus holes, following its real edge.
 - Big sheets, splashes and blobs: P with the outline read point by point round the edge (each finger and bay its
   own points; 20–80 points). NEVER fill with rows of strokes: it leaves stepped edges.
+- A P that reaches the frame bottom: put those points at y=374 (off screen); at y=362 the smoothing bulges the corners.
 - Half-widths in sim px, true to the reference. Taper thin ends (0.5–1.5). Enough points for curves (curls need
   many). Keep the detail (curls, strands, drops); simplify only specks under ~1 px.
 - Write with the Write tool or `open(p, "w", encoding="utf-8", newline="")` (LF). It must import.
