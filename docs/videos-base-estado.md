@@ -48,7 +48,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | (crear sección) | e01–e10 hechos (30 en total; el polvo brillante de e06 va como emisor propio en `ref_21612734_e06p.py` (aprobado por Jorge)) | e11 (cuadros 762–793, ver notas del agente: columnas blancas, gotas negras) – e30: lista en `tools/scene_templates/ref_21612734_LIST.txt` |
-| Transición 23506208 | (crear sección) | e01, e02 hechos; e03 a medias (cuadros 663–665) | seguir e03 desde el cuadro 666 (ver su docstring); e04–e23: lista en `tools/scene_templates/ref_23506208_LIST.txt` |
+| Transición 23506208 | (crear sección) | e01–e03 hechos | e04 (olas blancas, 24,50–25,90, cuadros ~735–777) – e23: lista en `tools/scene_templates/ref_23506208_LIST.txt` |
 | Transiciones (otras 6), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
