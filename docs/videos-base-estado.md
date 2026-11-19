@@ -1,6 +1,6 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
-**Al 2026-11-19: 21 de 40 videos terminados** (21612734 listo). En curso: 23506208 (e21–e23) y 24003182 (lista y e01 en adelante). Después: las otras 5 transiciones, títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-19: 22 de 40 videos terminados** (21612734 y 23506208 listos). En curso: 24003182 y 24233504. Después: las otras 5 transiciones, títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -48,7 +48,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | t21 | **hecho**, 30 + e06p, comparación completa (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | e30: puntas de la estrella algo redondeadas |
-| Transición 23506208 | t23 | **dibujado completo**, 23 (e06 y e22 aproximados, ±5–10 px) | renderizar y comparar |
+| Transición 23506208 | t23 | **hecho**, 23, comparación completa | e06 y e22 aproximados (±5–10 px); en e10 «TWO» queda algo pegado a «EDITABLE» |
 | Transición 24003182 | (crear sección) | lista hecha (26 elementos + 14 títulos como texto; 24 fps); e01 dibujado (cuadros 4–41; dibujos 12–37 sin segunda pasada) | segunda pasada de e01 (12–22 primero); e02–e26: lista en `tools/scene_templates/ref_24003182_LIST.txt` |
 | Transiciones (otras 5), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 

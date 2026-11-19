@@ -83,7 +83,8 @@ def _make(video, key, seed, style, deco=None, post=None):
             t0 = list(mod.TIMES)[0]
             ds = [title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
                         t_in=max(0.0, tt.get("t_in", t0) - t0),
-                        t_out=(tt["t_out"] - t0) if tt.get("t_out") else None) for tt in tts]
+                        t_out=(tt["t_out"] - t0) if tt.get("t_out") else None, front=tt.get("front", False))
+                  for tt in tts]
             d = ds[0] if len(ds) == 1 else (lambda *a, _ds=ds: [f(*a) for f in _ds])
         c = cols.get("DRAWINGS", "#ffffff")
         st = getattr(mod, "STYLE", style)
@@ -103,14 +104,14 @@ def register_pack(video, prefix, elements, style="flat", seed0=0, decorations=No
 
 
 def title(text, cx, cy, size, colour="#ffffff", t_in=0.0, t_out=None, font="Montserrat", weight=900, stroke=None,
-          colour2=None, t_colour=None):
+          colour2=None, t_colour=None, front=False):
     """A text clip for a title that the liquid plays round: centre and size in sim px (640x360), shown from t_in (s,
     from the element's start) to t_out; colour2 at t_colour switches it (a second clip that takes over)."""
     def deco(t, tr, W, H, dur):
         from scene import centered, fill, keys, stroke as stroke_l, text_style
         from water_g import _track
         k = W / 640.0
-        trk = _track(t, True, "Título")
+        trk = _track(t, not front, "Título")          # below the liquid unless front=True
         layers = [fill(colour)] + ([stroke_l(stroke[0] * k / 3, stroke[1])] if stroke else [])
         st = text_style(font, size * k, layers, weight=weight, line=1.0)
         c = t.text(trk, text, 0.0, t.duration, centered(cx * k, cy * k, W * 0.95, size * k * 2.6), st, label=text)

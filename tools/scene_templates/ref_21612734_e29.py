@@ -266,7 +266,7 @@ DRAWINGS_yellow += [[] for _ in range(len(FRAMES) - len(DRAWINGS_yellow))]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_yellow": "#f6b400"}
 
 TITLES = [
-    {"text": "UNIQUE", "cx": 321, "cy": 151.8, "size_px": 55, "colour": "#ffffff", "t_in": 57.6667, "t_out": 60.3},
-    {"text": "SOUND FX", "cx": 323.7, "cy": 190.5, "size_px": 40, "colour": "#f6b400", "t_in": 57.6667, "t_out": 60.3},
-    {"text": "INCLUDED", "cx": 321.7, "cy": 227.2, "size_px": 45, "colour": "#ffffff", "t_in": 57.6667, "t_out": 60.3},
+    {"text": "UNIQUE", "cx": 321, "cy": 151.8, "size_px": 55, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
+    {"text": "SOUND FX", "cx": 323.7, "cy": 190.5, "size_px": 40, "colour": "#f6b400", "t_in": 57.6667, "front": True, "t_out": 60.3},
+    {"text": "INCLUDED", "cx": 321.7, "cy": 227.2, "size_px": 45, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
 ]

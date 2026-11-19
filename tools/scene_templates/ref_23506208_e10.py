@@ -477,8 +477,8 @@ ORDER = ["DRAWINGS", "DRAWINGS_purple", "DRAWINGS_black"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#a87bb6", "DRAWINGS_black": "#0b0b0d"}
 STYLE = "flat"
 TITLES = [
-    {"text": "EASY TO", "cx": 224, "cy": 160, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "t_out": 45.47},
-    {"text": "CUSTOMIZE", "cx": 406, "cy": 160, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "t_out": 45.47},
-    {"text": "TWO", "cx": 160, "cy": 205, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "t_out": 45.47},
-    {"text": "EDITABLE COLORS", "cx": 366, "cy": 205, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "t_out": 45.47},
+    {"text": "EASY TO", "cx": 224, "cy": 160, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "CUSTOMIZE", "cx": 406, "cy": 160, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "TWO", "cx": 160, "cy": 205, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "EDITABLE COLORS", "cx": 366, "cy": 205, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
 ]
