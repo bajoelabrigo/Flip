@@ -61,7 +61,8 @@ LINE 2", "cx": 320, "cy": 190, "size_px": 40,
 
 ## Rules
 - NEVER copy pixels or trace the reference programmatically (no thresholds/contours of the video to make shapes).
-  Every number is read by eye and typed by hand. The overlay is only for checking.
+  Every number is read by eye and typed by hand. The overlay is only for checking. Read positions only off the
+  image grids (ref_grid / overlay): no character or text maps of the frame, no sampled pixel rows or thresholded views.
 - Logos and brand marks of the pack are not drawn (the liquid round them is). Text stays a text clip: note its
   words, position, size, colour and timing instead.
 - Do NOT launch helper agents of your own (it multiplies the cost); work through your elements one by one and
