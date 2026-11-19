@@ -67,7 +67,8 @@ LINE 2", "cx": 320, "cy": 190, "size_px": 40,
   words, position, size, colour and timing instead.
 - Do NOT launch helper agents of your own (it multiplies the cost); work through your elements one by one and
   save each module as soon as it is done, so nothing is lost if the session stops.
-- Look at grids at the smallest scale that is readable (crop with --box instead of big full frames).
+- Look at grids at the smallest scale that is readable (crop with --box instead of big full frames). Keep each image
+  under ~550 px wide at scale 2.5–4: wider sheets are shown scaled down and positions read off them drift 5–20 px.
 - Use your own scratch folder for images; touch no other file; do not commit; do not run the app.
 - Report: per element the file, number of drawings, t0, the --box, colours of each list, any text, and what the
   drawings could not capture.
