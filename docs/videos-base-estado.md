@@ -48,7 +48,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | t21 | **hecho**, 30 + e06p, comparación completa (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | e30: puntas de la estrella algo redondeadas |
-| Transición 23506208 | (crear sección) | e01–e22 hechos (e06 y e22 aproximados, ±5–10 px) | e23 (manchas negras, desde el cuadro 1784; esqueleto listo): lista en `tools/scene_templates/ref_23506208_LIST.txt` |
+| Transición 23506208 | t23 | **dibujado completo**, 23 (e06 y e22 aproximados, ±5–10 px) | renderizar y comparar |
 | Transición 24003182 | (crear sección) | lista hecha (26 elementos + 14 títulos como texto; 24 fps); e01 dibujado (cuadros 4–41; dibujos 12–37 sin segunda pasada) | segunda pasada de e01 (12–22 primero); e02–e26: lista en `tools/scene_templates/ref_24003182_LIST.txt` |
 | Transiciones (otras 5), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
