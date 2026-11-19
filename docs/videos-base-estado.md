@@ -1,6 +1,6 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
-**Al 2026-11-18: los dos mixtos están terminados (20 de 40 videos).** Lo que sigue: transiciones (21612734 y 23506208 en curso), títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-19: 21 de 40 videos terminados** (21612734 listo). En curso: 23506208 (e21–e23) y 24003182 (lista y e01 en adelante). Después: las otras 5 transiciones, títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -47,7 +47,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
-| Transición 21612734 | t21 | **dibujado completo**, 30 + e06p (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | renderizar y comparar |
+| Transición 21612734 | t21 | **hecho**, 30 + e06p, comparación completa (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | e30: puntas de la estrella algo redondeadas |
 | Transición 23506208 | (crear sección) | e01–e20 hechos, e21 a medias (cuadros 1656–1679) (e06: cuadros densos 960–978 aproximados) | seguir e21 desde el cuadro 1680 (ver su docstring); e22 (desde ~1716) – e23: lista en `tools/scene_templates/ref_23506208_LIST.txt` |
 | Transiciones (otras 6), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
