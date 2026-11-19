@@ -1,5 +1,7 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
+**Al 2026-11-18: los dos mixtos están terminados (20 de 40 videos).** Lo que sigue: transiciones (21612734 y 23506208 en curso), títulos, tercios y redes; al final la electricidad.
+
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
 y 32067681 desde la revisión de e05–e08; después transiciones, títulos, tercios y redes; al final la electricidad
@@ -44,7 +46,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Explosiones 22815458 | x22 | **hecho**, 26 de 27, comparación completa | e08 (escombros que flotan, ~115 cuadros) va al final junto con la electricidad |
 | Explosiones 28720706 | x28 | **hecho**, 13 + 5 títulos (texto como clip, desde `TITLE`), comparación completa | — |
 | Mixto 38264631 | m38 | **hecho**, 56 (53 + 3 extra del catálogo), comparación completa | llamas algo simplificadas y el brillo más suave que en el original lista en `tools/scene_templates/ref_38264631_LIST.txt` |
-| Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — | lista en `tools/scene_templates/ref_32067681_LIST.txt` |
+| Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | (crear sección) | e01 hecho (30 en total) | e02–e30: lista en `tools/scene_templates/ref_21612734_LIST.txt` |
 | Transiciones (otras 7), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
