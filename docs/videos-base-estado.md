@@ -49,7 +49,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Mixto 32067681 | m32 | **hecho**, 55 (53 + 2 extra), comparación completa | — |
 | Transición 21612734 | t21 | **hecho**, 30 + e06p, comparación completa (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | e30: puntas de la estrella algo redondeadas |
 | Transición 23506208 | t23 | **hecho**, 23, comparación completa | e06 y e22 aproximados (±5–10 px); en e10 «TWO» queda algo pegado a «EDITABLE» |
-| Transición 24003182 | (crear sección) | lista hecha (26 + 14 títulos como texto; 24 fps); e01–e06 hechos (e04 ±8–10 px en 379–392; e05 una sola pasada), e07 dibujado sin corregir (602–632) | corregir e07 (ver su docstring); e08–e26 (lista en `tools/scene_templates/ref_24003182_LIST.txt`); repasar e01 dibujos 14 y 16 (abajo izquierda) y 29–37, e03 cuadro 284 |
+| Transición 24003182 | (crear sección) | lista hecha (26 + 14 títulos como texto; 24 fps); e01–e07 hechos (e04 ±8–10 px en 379–392; e05 una sola pasada), e07 hecho (624–632 solo revisado a grandes rasgos) | e08 (~cuadros 705–740) – e26 (lista en `tools/scene_templates/ref_24003182_LIST.txt`); repasar e01 dibujos 14 y 16 (abajo izquierda) y 29–37, e03 cuadro 284 |
 | Transición 24233504 | (crear sección) | lista hecha (32 transiciones + 4 títulos; 30 fps); e01–e07 hechos, e08 a medias (725–729) | seguir e08 desde el cuadro 730 (ver su docstring); e09 (desde 750) – e32: lista en `tools/scene_templates/ref_24233504_LIST.txt` |
 | Transiciones (otras 4: 32173824, 45359259, 50502562, 53434525), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
