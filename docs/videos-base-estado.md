@@ -1,6 +1,6 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
-**Al 2026-11-19: 22 de 40 videos terminados** (21612734 y 23506208 listos). En curso: 24003182 y 24233504. Después: las otras 4 transiciones, títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-24: 23 de 40 videos terminados** (21612734, 23506208 y 53434525 listos). En curso: 24003182 y 24233504. Después: las otras 4 transiciones, títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -53,7 +53,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 24233504 | (crear sección) | lista hecha (32 transiciones + 4 títulos; 30 fps); e01–e11 hechos (e10–e11 tinte con OPACITY_tint 0,7; el tinte quieto 809–836 y el texto 27,2–27,9 s no entran en ningún elemento) | e12 (~cuadros 874–901) – e32: lista en `tools/scene_templates/ref_24233504_LIST.txt` |
 | Transición 45359259 | (crear sección) | lista hecha (9 elementos, sin texto; 24 fps); e01–e03 hechos, e04 a medias (236–240) | seguir e04 desde el cuadro 241 (ver su docstring); e05–e09: lista en `tools/scene_templates/ref_45359259_LIST.txt` |
 | Transición 50502562 | (crear sección) | lista hecha (8 elementos + 2 títulos; 24 fps); e01–e02 hechos (e02 209–218 sin segunda pasada a 2,5x), e03 a medias (219–234) | seguir e03 desde el cuadro 235 (ver su docstring); e04–e08: lista en `tools/scene_templates/ref_50502562_LIST.txt` |
-| Transición 53434525 | t53 | **dibujado completo**, 11 + 1 título (e03–e07 y e11 aproximados ±5–10 px; e11 sin segunda pasada) | renderizar y comparar |
+| Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
 | Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01 dibujado (510–529 con una sola pasada) | segunda pasada de e01 510–529 a 3x; e02 (~cuadros 686–725) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
