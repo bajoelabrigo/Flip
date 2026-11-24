@@ -53,7 +53,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 24233504 | (crear sección) | lista hecha (32 transiciones + 4 títulos; 30 fps); e01–e08 hechos, e09 a medias (748–749) | seguir e09 desde el cuadro 750 (ver su docstring); e10–e32: lista en `tools/scene_templates/ref_24233504_LIST.txt` |
 | Transición 45359259 | (crear sección) | lista hecha (9 elementos, sin texto; 24 fps); e01–e03 hechos, e04 a medias (236–240) | seguir e04 desde el cuadro 241 (ver su docstring); e05–e09: lista en `tools/scene_templates/ref_45359259_LIST.txt` |
 | Transición 50502562 | (crear sección) | lista hecha (8 elementos + 2 títulos; 24 fps); e01–e02 hechos (e02 209–218 sin segunda pasada a 2,5x), e03 a medias (219–234) | seguir e03 desde el cuadro 235 (ver su docstring); e04–e08: lista en `tools/scene_templates/ref_50502562_LIST.txt` |
-| Transición 53434525 | (crear sección) | lista hecha (11 elementos + 1 título; 24 fps); e01–e04 hechos (e03 y e04 leídos en parte a 0,85x: ±5 px) | e05 (ola de agua azul, ~cuadros 265–292) – e11: lista en `tools/scene_templates/ref_53434525_LIST.txt` |
+| Transición 53434525 | (crear sección) | lista hecha (11 elementos + 1 título; 24 fps); e01–e07 hechos (e03–e07 leídos en parte a menos de 2x: ±5–10 px) | e08 (trazo magenta, ~cuadros 329–341) – e11: lista en `tools/scene_templates/ref_53434525_LIST.txt` |
 | Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01 dibujado (510–529 con una sola pasada) | segunda pasada de e01 510–529 a 3x; e02 (~cuadros 686–725) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
