@@ -1,6 +1,6 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
-**Al 2026-11-24: 23 de 40 videos terminados** (21612734, 23506208 y 53434525 listos). En curso: 24003182 y 24233504. Después: las otras 4 transiciones, títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-24: 23 de 40 videos terminados** (21612734, 23506208 y 53434525 listos). En curso: 24003182, 24233504, 32173824, 45359259 y 50502562. Después: títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
