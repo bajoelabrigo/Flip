@@ -1,6 +1,6 @@
 # Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
 
-**Al 2026-11-24: 24 de 40 videos terminados** (21612734, 23506208, 53434525 y 45359259 listos). En curso: 24003182, 24233504, 32173824 y 50502562. Después: títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-24: 25 de 40 videos terminados** (21612734, 23506208, 53434525, 45359259 y 50502562 listos). En curso: 24003182, 24233504 y 32173824. Después: títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -52,7 +52,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 24003182 | (crear sección) | lista hecha (26 + 14 títulos como texto; 24 fps); e01–e08 hechos (e04 ±8–10 px en 379–392; e05 una sola pasada; e07 624–632 solo revisado a grandes rasgos) | e09 hecho (789–830; ±5–10 px, falta segunda pasada 789–804); e10–e11 hechos, e12 hecho (966–1006, ±10 px; 983–984 mitad derecha pendiente), e13 a medias (1027–1044) | seguir e13 desde el cuadro 1045 (ver su docstring); e14–e26 (lista en `tools/scene_templates/ref_24003182_LIST.txt`); repasar e01 dibujos 14 y 16 (abajo izquierda) y 29–37, e03 cuadro 284 |
 | Transición 24233504 | (crear sección) | lista hecha (32 transiciones + 4 títulos; 30 fps); e01–e12 hechos (e10–e11 tinte con OPACITY_tint 0,7; el tinte quieto 809–836 y el texto 27,2–27,9 s no entran en ningún elemento) ; e12–e15 hechos (e15 revisado a 0,8x), e16 hecho (1209–1235; 1213–1218 sin segunda pasada), e17 a medias (1277–1307) | seguir e17 desde el cuadro 1308 (ver su docstring); e18–e32: lista en `tools/scene_templates/ref_24233504_LIST.txt` |
 | Transición 45359259 | t45 | **hecho**, 9, comparación completa | e09: faltan los bordes magenta alrededor de los huecos (solo están en las curvas); e08 363–366 y e09 con una sola pasada |
-| Transición 50502562 | t50 | **dibujado completo**, 8 + 2 títulos (e06–e08 una sola pasada en parte) | renderizar y comparar |
+| Transición 50502562 | t50 | **hecho**, 8 + 2 títulos, comparación completa | título «LIQUID TRANSITIONS» algo más angosto que el original (otra fuente); e06–e08 una sola pasada en parte |
 | Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
 | Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01–e02 hechos (e02: DRAWINGS_win es la ventana a la toma, color de relleno provisional), e03–e05 hechos (e03 819–835 y e04 930–996 a 1,6x; e05 una pasada, 1107–1127 aproximado), e06 hecho (una pasada), e07 a medias (1368–1403) | seguir e07 desde el cuadro 1404 (ver su docstring); e08 – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |

@@ -533,6 +533,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_cyan", "DRAWINGS_purple", "DRAWINGS_rim", "DRAWIN
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_cyan": "#4fffe8", "DRAWINGS_purple": "#c73df5", "DRAWINGS_rim": "#ffffff", "DRAWINGS_black": "#000000", "DRAWINGS_dots": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LIQUID", "cx": 311, "cy": 158, "size_px": 34, "colour": "#ffffff", "t_in": 6.79, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 202, "size_px": 34, "colour": "#ffffff", "t_in": 7.0, "t_out": 9.0},
+    {"text": "LIQUID", "cx": 311, "cy": 158, "size_px": 34, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
+    {"text": "TRANSITIONS", "cx": 312, "cy": 202, "size_px": 34, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
