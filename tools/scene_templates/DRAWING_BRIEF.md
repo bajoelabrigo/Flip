@@ -66,6 +66,8 @@ LINE 2", "cx": 320, "cy": 190, "size_px": 40,
   image grids (ref_grid / overlay): no character or text maps of the frame, no sampled pixel rows or thresholded views.
 - Logos and brand marks of the pack are not drawn (the liquid round them is). Text stays a text clip: note its
   words, position, size, colour and timing instead.
+- Footage showing through the liquid is a HOLE (HP/HS/HD) in the liquid lists, never a list of its own in a
+  stand-in colour. Never fill a drawing by copying and widening another one: each is read from its own frame.
 - Do NOT launch helper agents of your own (it multiplies the cost); work through your elements one by one and
   save each module as soon as it is done, so nothing is lost if the session stops.
 - Look at grids at the smallest scale that is readable (crop with --box instead of big full frames). Keep each image
