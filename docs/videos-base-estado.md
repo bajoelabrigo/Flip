@@ -1,6 +1,6 @@
-# Videos de base — estado para retomar (actualizado 2026-11-17, cierre)
+# Videos de base — estado para retomar (actualizado 2026-11-24, pausa)
 
-**Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:\FlipStudio	iendafx-estudioideos-base\estudio-<video>\comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
+**Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:/FlipStudio/tienda/vfx-estudio/videos-base/estudio-<video>/comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
 
 **Al 2026-11-24: 25 de 40 videos terminados** (21612734, 23506208, 53434525, 45359259 y 50502562 listos). En curso: 24003182, 24233504 y 32173824. Después: títulos, tercios y redes; al final la electricidad.
 
