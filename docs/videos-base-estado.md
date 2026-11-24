@@ -54,7 +54,8 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 45359259 | (crear sección) | lista hecha (9 elementos, sin texto; 24 fps); e01 hecho, e02 a medias (182–184) | seguir e02 desde el cuadro 185 (ver su docstring; 184 rehacer); e03–e09: lista en `tools/scene_templates/ref_45359259_LIST.txt` |
 | Transición 50502562 | (crear sección) | lista hecha (8 elementos + 2 títulos; 24 fps); e01 dibujado (150–175 con una sola pasada) | segunda pasada de e01 150–175; e02 (desde ~175) – e08: lista en `tools/scene_templates/ref_50502562_LIST.txt` |
 | Transición 53434525 | (crear sección) | lista hecha (11 elementos + 1 título; 24 fps); e01–e04 hechos (e03 y e04 leídos en parte a 0,85x: ±5 px) | e05 (ola de agua azul, ~cuadros 265–292) – e11: lista en `tools/scene_templates/ref_53434525_LIST.txt` |
-| Transiciones (otras 4: 32173824, 45359259, 50502562, 53434525), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
+| Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01 dibujado (510–529 con una sola pasada) | segunda pasada de e01 510–529 a 3x; e02 (~cuadros 686–725) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
+| Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
 - Formas grandes con `P(contorno)`/`HP`, nunca filas de trazos (bordes en escalera).
