@@ -74,6 +74,9 @@ def _make(video, key, seed, style, deco=None, post=None):
             front = j > main
             e = {"list": n, "name": n.split("_", 1)[1].capitalize(), "colour": cols.get(n, "#000000"), "front": front,
                  "glow": getattr(mod, "GLOW_" + n.split("_", 1)[1], None)}
+            op = getattr(mod, "OPACITY_" + n.split("_", 1)[1], None)   # a see-through tint over the footage
+            if op is not None:
+                e["opacity"] = op
             # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
