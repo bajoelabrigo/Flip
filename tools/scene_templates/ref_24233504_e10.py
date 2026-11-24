@@ -1,21 +1,18 @@
-"""24233504 E10 (Transicion: tinte azul que cae), drawing by drawing, read by eye off the grid and written by hand.
-Sim px. --box 0,0,640,360.
-STATUS: IN PROGRESS -- only frame 790 drawn (checked with the overlay). RESUME READING AT FRAME 791. 790 is the first
-mark (789 is the plain sea; the list's 26.33 s = frame 790 is right). A new drawing every frame 790-~803 (contact
-sheet): blue tint drops and fingers fall from the top (790-793), spread down and join (794-797), cover the frame except
-untinted holes that shrink and leave at the bottom (a white-foam lobe at about 330-390 x, 180-330 y in 796-801 and
-thin untinted strands at the bottom left until about 803) -- check the end frame by frame (first fully blue frame).
-One list: DRAWINGS = the blue tint. It is a translucent colour blend over the sea footage (bright blue over the foam,
-dark navy over the dark sea and rocks: the "dark curls" of 793-799 are the same tint over dark footage, not a second
-colour). Untinted strands inside it (e.g. the pale curl through the tint at the left in 794-796) are HP holes.
-Over the dark sea the tint edge is hard to see: read it where it crosses foam and follow the shape between.
+"""24233504 E10 (Transicion: tinte azul que cae), drawing by drawing: 19 drawings, frames 790-808 (26.333 s on), read by
+eye off the grid and written by hand. Sim px. --box 0,0,640,360.
+STATUS: DONE -- every drawing checked with the overlay in two passes. 790 is the first mark (789 is the plain sea);
+809 is the first fully tinted frame (the tint then holds still until E11 starts at 837).
+The whole effect is ONE see-through blue tint (list DRAWINGS_tint, OPACITY_tint 0.7): bright blue over the white
+foam, navy over the dark sea and rocks. DRAWINGS (opaque) stays empty. Drops and slanted fingers fall from the top
+(790-793), join and cover the top down to the foam line (794-797), then the sand (798-801); untinted parts are HP
+holes: pale strands and curls through the tint, the white foam dome and lobe with the rocks under them, rock
+ridges at the bottom right, and two pale diagonal bands over the sand at the bottom left that sink and leave at the
+bottom (the last bit at 808). Over the dark sea the tint edge is hard to see: read where it crosses foam and sand.
 Colour: #0b70c9 (one pixel of the tint over flat white foam, frame 801 at 600,150).
-Text (not drawn, TITLES clip with "front": True, over the tint): "SOUND FX INCLUDED", white bold caps, one line about
-470 px wide, cap height about 27 px, centred at x about 322; it slides down from above the top edge (first seen at
-794) to y about 78 at 803 and keeps moving down through E11 (y about 200 at 844, off the bottom after 857) -- measure
-cx/cy/size on grid crops before writing TITLES (one dict per stretch of the slide).
-E11 is NOT this element reversed: in E11 the tint melts away with its own holes (round bubbles and drips opening from
-the top down, 844-857), so E11 is drawn as its own module."""
+Text (not drawn): "SOUND FX INCLUDED", white bold caps, one line 88-556 x (centre x 322), cap height about 30 px
+(size_px about 42). It slides down from above the top edge without stopping: first seen at 795 (cut at the top),
+cy about 45 at 799, 78 at 803, 150 at 820; from 837 (27.9 s) it belongs to E11. Written as TITLES stretches with
+"front": True (it sits over the tint); the slide itself is not animated here."""
 
 
 def S(pts, hws):
@@ -42,14 +39,58 @@ def HP(pts):
     return ("hp", pts)
 
 
-FRAMES = list(range(790, 791))
+FRAMES = list(range(790, 809))
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 
-DRAWINGS = [
+DRAWINGS_tint = [
     # 0  (790) three tint drops hang from the top: a round one at 412-451 (to y 46), thin fingers at 505-521 (to 72) and 559-583 (to 96)
     [P([(410, -14), (412, 0), (413, 20), (418, 35), (426, 44), (434, 46), (442, 42), (448, 30), (450, 15), (451, 0), (452, -14)]), P([(504, -14), (505, 0), (506, 25), (507, 45), (509, 60), (512, 72), (516, 68), (519, 55), (520, 35), (521, 15), (522, -14)]), P([(558, -14), (559, 0), (561, 24), (565, 60), (568, 76), (572, 88), (577, 95), (581, 88), (580, 70), (578, 50), (577, 30), (576, 0), (576, -14)])],
+    # 1  (791) the three drops lengthen into slanted fingers: round one to (465,108), middle to (535,135), right to (618,178)
+    [P([(408, -14), (410, 20), (405, 60), (410, 90), (430, 102), (455, 108), (468, 104), (462, 90), (450, 60), (450, 20), (452, -14)]), P([(500, -14), (503, 30), (507, 60), (515, 90), (522, 115), (530, 135), (536, 132), (540, 115), (535, 90), (527, 60), (522, 30), (522, -14)]), P([(552, -14), (555, 25), (565, 50), (572, 80), (585, 110), (598, 140), (608, 165), (615, 178), (625, 172), (622, 150), (612, 120), (600, 90), (592, 60), (582, 35), (578, -14)])],
+    # 2  (792) left: a blob at 172-240 x 40-92 and a drop 283-318 to y 128; right: three wide slanted bands A (395-475, to 160), B (500-575, to 212), C (560-654, to 240); pale untinted strips between them
+    [P([(395, -14), (392, 60), (390, 100), (400, 125), (430, 140), (455, 155), (470, 162), (478, 140), (475, 100), (470, 60), (470, 0), (470, -14)]), P([(498, -14), (500, 40), (505, 80), (520, 120), (535, 150), (545, 180), (555, 205), (565, 212), (575, 205), (572, 180), (560, 150), (552, 120), (545, 90), (540, 60), (538, 0), (538, -14)]), P([(560, -14), (565, 30), (575, 80), (590, 120), (605, 150), (615, 190), (620, 235), (632, 242), (654, 240), (654, 150), (635, 135), (620, 100), (605, 70), (595, 40), (588, -14)]), P([(240, 40), (236, 55), (225, 72), (210, 85), (195, 92), (180, 90), (172, 80), (178, 68), (195, 62), (215, 55), (232, 44)]), P([(300, -14), (302, 30), (296, 70), (286, 95), (283, 108), (285, 118), (295, 128), (308, 126), (316, 112), (318, 92), (314, 70), (310, 30), (310, -14)])],
+    # 3  (793) tint spreads: curl at 115-265 x 35-122 and a finger 262-312 to y 150 on the left, the right covered 370-654 down to 190-258 with pale strands (holes)
+    [P([(115, 45), (130, 35), (160, 40), (200, 55), (240, 50), (258, 40), (265, 60), (258, 90), (250, 110), (235, 122), (215, 118), (200, 100), (190, 80), (160, 72), (130, 72), (115, 60)]), P([(262, -14), (262, 20), (268, 60), (270, 100), (275, 130), (285, 150), (298, 150), (308, 135), (312, 100), (305, 60), (300, 20), (300, -14)]), P([(-14, 125), (3, 125), (10, 135), (8, 148), (-14, 152)]), P([(370, -14), (372, 50), (378, 100), (382, 130), (400, 148), (420, 170), (440, 186), (452, 175), (460, 150), (472, 135), (500, 132), (530, 140), (545, 150), (560, 200), (575, 250), (600, 258), (625, 250), (654, 245), (654, -14)]), HP([(598, 50), (620, 40), (654, 38), (654, 150), (640, 145), (628, 120), (612, 90), (600, 65)]), HP([(478, 85), (490, 78), (500, 100), (512, 130), (520, 150), (505, 150), (490, 130), (480, 105)]), HP([(550, 125), (556, 120), (565, 150), (575, 200), (572, 215), (562, 200), (552, 160)])],
+    # 4  (794) the tint covers the top down to the foam line on the left (to 150-245) and nearly all the right; holes: pale wedge + white lobe (318-415), a pale curl at the top left, a pale band along the top, rock ridges at 497-565 and 585-615
+    [P([(-14, -14), (654, -14), (654, 262), (630, 290), (612, 320), (598, 350), (595, 374), (565, 374), (555, 330), (540, 290), (528, 240), (515, 185), (505, 140), (500, 128), (497, 135), (503, 180), (512, 230), (515, 265), (500, 290), (475, 312), (450, 335), (430, 355), (420, 374), (418, 374), (425, 300), (400, 290), (350, 280), (320, 250), (315, 200), (305, 187), (290, 180), (280, 165), (260, 150), (240, 148), (200, 155), (160, 160), (120, 150), (80, 160), (60, 195), (50, 215), (40, 240), (30, 245), (20, 225), (5, 205), (-14, 200)]), HP([(342, -14), (374, -14), (382, 40), (395, 90), (410, 130), (425, 165), (436, 200), (432, 225), (415, 248), (390, 265), (350, 268), (322, 245), (318, 210), (325, 185), (332, 150), (336, 100), (340, 40)]), HP([(35, -14), (65, -14), (80, 40), (105, 90), (125, 115), (120, 140), (100, 150), (70, 150), (45, 140), (30, 120), (45, 100), (55, 60), (40, 20)]), HP([(150, -14), (330, -14), (330, 20), (300, 30), (260, 25), (220, 30), (180, 20), (160, 8)]), HP([(598, 215), (604, 222), (608, 250), (612, 290), (615, 330), (605, 345), (590, 330), (585, 300), (590, 260), (594, 230)])],
+    # 5  (795) the whole frame tinted down to the foam line, a tinted finger over the sand (10,205)-(140,312); holes: pale arc at the left, sand/foam/white lobe and the rocks under it, rock ridges at 455-545 and 575-618, the bottom right corner
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(-14, 374), (-14, 215), (5, 215), (50, 255), (95, 290), (125, 318), (140, 320), (150, 374)]), HP([(65, 222), (130, 217), (180, 215), (220, 208), (255, 197), (280, 178), (300, 170), (315, 178), (318, 235), (335, 200), (341, 150), (347, 120), (355, 95), (362, 86), (370, 90), (385, 110), (402, 135), (418, 170), (429, 205), (428, 240), (418, 265), (405, 285), (395, 310), (388, 374), (160, 374), (145, 318), (140, 302), (120, 272), (90, 245)]), HP([(30, -14), (62, -14), (55, 40), (45, 80), (42, 120), (45, 150), (60, 175), (90, 185), (130, 190), (170, 196), (165, 205), (120, 205), (80, 203), (50, 195), (30, 175), (20, 140), (18, 100), (22, 50)]), HP([(533, 195), (540, 200), (545, 230), (545, 270), (540, 310), (535, 374), (455, 374), (480, 330), (505, 290), (522, 250), (528, 215)]), HP([(588, 282), (596, 285), (605, 310), (615, 340), (618, 374), (575, 374), (578, 330), (583, 300)]), HP([(654, 255), (654, 374), (625, 374), (628, 330), (638, 290)])],
+    # 6  (796) all tinted down to the foam line (207-232) except a white dome (218-298) and the white lobe (338-428, tip y 125) with the rocks under them; two tinted diagonal fingers over the sand; holes: pale strand at 25-50, rock ridges at the bottom right
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(-14, 212), (40, 207), (80, 216), (100, 222), (140, 226), (180, 221), (215, 216), (225, 205), (240, 193), (255, 188), (272, 190), (290, 205), (298, 225), (320, 232), (338, 258), (342, 210), (348, 170), (358, 140), (372, 125), (385, 130), (400, 150), (415, 180), (425, 210), (428, 240), (420, 265), (405, 285), (395, 300), (390, 374), (-14, 374)]), P([(-14, 250), (20, 262), (55, 295), (80, 330), (95, 374), (-14, 374)]), P([(70, 232), (100, 240), (140, 270), (175, 300), (200, 330), (205, 350), (185, 352), (150, 320), (115, 290), (85, 262)]), HP([(30, 110), (42, 108), (48, 140), (50, 175), (48, 200), (35, 205), (28, 170), (25, 135)]), HP([(544, 238), (550, 260), (548, 300), (540, 340), (530, 374), (460, 374), (490, 330), (515, 290), (535, 255)]), HP([(560, 322), (566, 330), (560, 374), (545, 374)]), HP([(622, 260), (632, 265), (654, 300), (654, 374), (588, 374), (600, 330), (612, 290)])],
+    # 7  (797) tinted down to the foam line (215-240); the white dome (244-296) and lobe (344-420, tip y 148) shrink; two tinted fingers over the sand; holes: pale strand 25-50, two rock ridges at the bottom right
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(-14, 215), (10, 215), (40, 219), (80, 222), (130, 225), (180, 228), (220, 232), (240, 222), (250, 212), (262, 206), (278, 207), (290, 218), (296, 236), (320, 240), (344, 268), (345, 230), (350, 190), (360, 160), (375, 148), (392, 155), (405, 175), (415, 205), (420, 245), (415, 272), (400, 288), (392, 300), (390, 374), (-14, 374)]), P([(-14, 245), (5, 250), (35, 285), (60, 330), (75, 374), (-14, 374)]), P([(55, 222), (85, 228), (130, 262), (170, 300), (195, 335), (200, 352), (180, 352), (145, 318), (110, 285), (75, 255)]), HP([(28, 125), (40, 122), (47, 150), (50, 180), (46, 200), (34, 202), (28, 170), (25, 140)]), HP([(532, 272), (538, 285), (530, 320), (515, 350), (505, 374), (470, 374), (490, 340), (510, 305), (525, 285)]), HP([(640, 305), (654, 300), (654, 374), (600, 374), (615, 345), (628, 320)])],
+    # 8  (798) tinted down to y 228-240; tiny dome at 256-290 and the lobe (347-413, tip y 169) with the rocks under them; two tinted diagonal bands over the sand either side of a pale untinted band (another pale band at 70-230); two small ridges at the bottom right
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(-14, 228), (40, 230), (100, 232), (160, 234), (220, 236), (250, 236), (258, 232), (270, 229), (282, 231), (290, 240), (300, 240), (320, 250), (347, 270), (348, 230), (352, 200), (362, 178), (378, 169), (395, 175), (405, 192), (411, 215), (413, 250), (408, 275), (395, 290), (390, 310), (388, 374), (-14, 374)]), P([(-14, 232), (8, 232), (20, 260), (50, 300), (80, 340), (95, 374), (-14, 374)]), P([(40, 232), (70, 232), (100, 260), (125, 280), (165, 320), (200, 355), (210, 374), (135, 374), (120, 340), (90, 300), (55, 255)]), HP([(516, 300), (522, 310), (515, 335), (505, 374), (470, 374), (490, 345), (505, 320)]), HP([(640, 325), (654, 320), (654, 374), (605, 374), (620, 350)])],
+    # 9  (799) tinted down to y 222-250; the dome is gone (pale rock strip at 256-288 below the edge); the lobe shrinks (355-407, tip y 194) with its rock; two tinted bands over the sand; a small ridge at 474-503
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(-14, 222), (60, 222), (120, 225), (180, 230), (230, 236), (260, 245), (290, 248), (320, 255), (345, 265), (355, 275), (357, 240), (363, 215), (372, 200), (383, 194), (395, 200), (402, 220), (405, 245), (407, 275), (398, 292), (395, 310), (393, 374), (-14, 374)]), P([(310, 255), (330, 258), (347, 268), (348, 300), (345, 374), (310, 374), (300, 300)]), P([(-14, 232), (8, 232), (20, 260), (50, 300), (80, 340), (95, 374), (-14, 374)]), P([(40, 228), (70, 228), (100, 260), (125, 280), (165, 320), (200, 355), (210, 374), (135, 374), (120, 340), (90, 300), (55, 255)]), HP([(497, 326), (503, 335), (500, 374), (474, 374), (485, 350)])],
+    # 10  (800) the sand is tinted too: only two pale bands (37-145, 92-220), the rock strip at 258-298, the shrinking lobe (358-398, tip y 225) with its rock and a ridge tip at 478-500 stay untinted
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(45, 258), (55, 262), (95, 300), (125, 340), (145, 374), (100, 374), (85, 340), (60, 300), (37, 268)]), HP([(92, 238), (105, 235), (140, 270), (175, 300), (205, 330), (220, 350), (218, 374), (195, 374), (185, 345), (150, 310), (115, 275)]), HP([(262, 290), (290, 288), (296, 320), (298, 374), (258, 374), (260, 330)]), HP([(347, 374), (352, 320), (360, 295), (362, 262), (370, 238), (382, 225), (392, 235), (398, 262), (395, 300), (392, 374)]), HP([(495, 340), (500, 374), (478, 374)])],
+    # 11  (801) the two pale sand bands retreat to the bottom (tips at y 285 and 256); the lobe is a small tip (366-392, y 262) on its rock
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(62, 285), (75, 290), (100, 320), (125, 345), (145, 374), (105, 374), (95, 345), (75, 315)]), HP([(125, 256), (140, 258), (165, 290), (190, 320), (210, 345), (220, 374), (195, 374), (185, 345), (160, 310), (135, 280)]), HP([(354, 374), (358, 320), (366, 290), (370, 272), (377, 262), (386, 272), (392, 295), (392, 374)])],
+    # 12  (802) all tinted but the last pale sand bands (C tip at y 267, A tip at y 316) and the lobe's rock (355-390 from y 316)
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(160, 266), (172, 268), (185, 290), (200, 315), (218, 340), (230, 374), (200, 374), (192, 345), (178, 315), (165, 290)]), HP([(92, 316), (102, 318), (115, 335), (130, 355), (135, 374), (108, 374), (100, 350)]), HP([(365, 316), (375, 318), (385, 335), (390, 374), (355, 374), (358, 340)])],
+    # 13  (803) the three untinted bits sink: band C tip at y 274, band A at y 332, rock at y 325
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(165, 274), (176, 276), (188, 295), (203, 320), (220, 345), (230, 374), (202, 374), (195, 348), (180, 320), (168, 295)]), HP([(108, 332), (118, 334), (130, 350), (138, 374), (115, 374), (110, 350)]), HP([(368, 325), (378, 328), (388, 345), (390, 374), (358, 374), (362, 345)])],
+    # 14  (804) band C (tip y 277) and a speck of band A at the bottom; the rock is tinted
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(176, 277), (186, 280), (200, 300), (212, 320), (223, 345), (228, 374), (205, 374), (198, 345), (185, 315), (178, 295)]), HP([(122, 350), (132, 352), (136, 374), (120, 374)])],
+    # 15  (805) only band C left, tip at y 288
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(182, 288), (192, 292), (205, 312), (215, 335), (225, 355), (228, 374), (208, 374), (203, 350), (193, 325), (185, 305)])],
+    # 16  (806) band C tip at y 307
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(191, 307), (200, 312), (210, 330), (220, 350), (226, 374), (210, 374), (205, 350), (197, 330)])],
+    # 17  (807) band C tip at y 322
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(198, 322), (206, 328), (215, 345), (222, 374), (208, 374), (205, 350), (200, 335)])],
+    # 18  (808) the last bit of band C at the bottom (tip y 341); 809 is fully tinted
+    [P([(-14, -14), (654, -14), (654, 374), (-14, 374)]), HP([(204, 341), (212, 347), (220, 374), (208, 374), (205, 355)])],
 ]
 
-ORDER = ["DRAWINGS"]
-COLOURS = {"DRAWINGS": "#0b70c9"}   # the blue tint as seen over the white foam; it is a translucent colour blend over the sea footage
+DRAWINGS = [[] for _ in FRAMES]   # nothing opaque: the whole effect is the see-through tint below
+
+ORDER = ["DRAWINGS", "DRAWINGS_tint"]
+COLOURS = {"DRAWINGS": "#0b70c9", "DRAWINGS_tint": "#0b70c9"}   # the blue tint as seen over the white foam
+OPACITY_tint = 0.7   # see-through: vivid blue over the foam, navy over the dark sea and rocks
 STYLE = "flat"
+TITLES = [   # one static position per stretch of the slide (see the docstring)
+    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 45, "size_px": 42, "colour": "#ffffff", "t_in": 26.5, "t_out": 26.7, "front": True},
+    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 85, "size_px": 42, "colour": "#ffffff", "t_in": 26.7, "t_out": 27.2, "front": True},
+    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 150, "size_px": 42, "colour": "#ffffff", "t_in": 27.2, "t_out": 27.9, "front": True},
+]
