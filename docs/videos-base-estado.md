@@ -54,7 +54,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 45359259 | (crear sección) | lista hecha (9 elementos, sin texto; 24 fps); e01–e08 hechos (e07 354–358 y e08 leídos a menos de 1x: repasar) | segunda pasada de e08 a 2x; e09 (391–418): lista en `tools/scene_templates/ref_45359259_LIST.txt` |
 | Transición 50502562 | (crear sección) | lista hecha (8 elementos + 2 títulos; 24 fps); e01–e02 hechos (e02 209–218 sin segunda pasada a 2,5x), e03 a medias (219–234) | seguir e03 desde el cuadro 235 (ver su docstring); e04–e08: lista en `tools/scene_templates/ref_50502562_LIST.txt` |
 | Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
-| Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01–e02 hechos (e02: DRAWINGS_win es la ventana a la toma, color de relleno provisional) | e03 (~cuadros 794–850) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
+| Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01–e02 hechos (e02: DRAWINGS_win es la ventana a la toma, color de relleno provisional), e03 hecho (819–835 a 1,6x, falta segunda pasada) | e04 (~cuadros 920–1000) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
