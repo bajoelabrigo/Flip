@@ -52,6 +52,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 24003182 | (crear sección) | lista hecha (26 + 14 títulos como texto; 24 fps); e01–e07 hechos (e04 ±8–10 px en 379–392; e05 una sola pasada), e07 hecho (624–632 solo revisado a grandes rasgos) | e08 (~cuadros 705–740) – e26 (lista en `tools/scene_templates/ref_24003182_LIST.txt`); repasar e01 dibujos 14 y 16 (abajo izquierda) y 29–37, e03 cuadro 284 |
 | Transición 24233504 | (crear sección) | lista hecha (32 transiciones + 4 títulos; 30 fps); e01–e07 hechos, e08 a medias (725–729) | seguir e08 desde el cuadro 730 (ver su docstring); e09 (desde 750) – e32: lista en `tools/scene_templates/ref_24233504_LIST.txt` |
 | Transición 45359259 | (crear sección) | lista hecha (9 elementos, sin texto; 24 fps); e01 hecho, e02 a medias (182–184) | seguir e02 desde el cuadro 185 (ver su docstring; 184 rehacer); e03–e09: lista en `tools/scene_templates/ref_45359259_LIST.txt` |
+| Transición 50502562 | (crear sección) | lista hecha (8 elementos + 2 títulos; 24 fps); e01 dibujado (150–175 con una sola pasada) | segunda pasada de e01 150–175; e02 (desde ~175) – e08: lista en `tools/scene_templates/ref_50502562_LIST.txt` |
 | Transiciones (otras 4: 32173824, 45359259, 50502562, 53434525), títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)

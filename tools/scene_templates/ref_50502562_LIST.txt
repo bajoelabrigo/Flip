@@ -1,0 +1,23 @@
+50502562.mp4 («Liquid Transitions» pack promo, 1920x1080 24 fps, 614 frames = 25.6 s) -- hand-drawn liquid transitions
+in order of first appearance, read off a 0.5 s contact sheet and 4-frame / 3-frame / 1-frame sheets round every
+transition (windows about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times =
+frame / 24). The drawings are on ones (a new drawing every frame at 24 fps). Skipped: the opening catalogue grid
+(0.0-6.0 s: a dozen tiles playing the pack's transitions in black/white/teal/purple/yellow, repeats; the small liquids
+inside the tiles are the tiles' own), footage (skater 9.7-11.2, sneakers 14.0-15.5, concert 16.8-18.3), the green page
+dimming into the closing catalogue grid (18.8-19.5) and the closing catalogue grid itself (19.5-25.6, the same tiles
+again). No logos.
+Repeats: none identical outside the catalogue grids.
+
+key  name                                                   window (s)      notes
+E01  Transición: oleada cian y violeta                       5.79 -  7.33   cyan and white liquid with purple cores sweeps in from the right over the catalogue grid, purple sheet covers, black and cyan bits in it shrink, last cyan streaks leave at the top right
+E02  Transición: espuma blanca que cubre                     7.30 -  9.08   a small white foam puff at the right of the purple page grows, foam clouds with teal shadows roll in from the right and bottom and cover onto the teal water page
+E03  Transición: agua turquesa y espuma que abre             9.00 - 10.50   the teal water page (darker teal wave strokes, white bubbles) is covered by foam clouds from the left and the top, the foam opens onto the skater footage, a last teal wave and foam slides away at the bottom
+E04  Transición: manchas magenta y amarillas                11.00 - 12.60   magenta blobs with yellow inside drop in over the skater, yellow covers, magenta and black specks shrink and fade
+E05  Transición: celdas turquesas                           12.75 - 14.67   a dark teal splash with light teal cells rises from the bottom over the yellow and covers, the cells break into teal drops that float apart over the sneakers and leave
+E06  Transición: remolino blanco y cian                     15.30 - 16.58   white and cyan swirl arms wind in from the edges over the sneakers and cover cyan
+E07  Transición: lenguas blancas que abren                  16.58 - 17.30   white tongues with dark gaps rise from the bottom over the cyan and open onto the concert footage, white specks leave
+E08  Transición: líquido amarillo y verde                   17.45 - 18.83   yellow liquid with green inside sweeps in from the bottom left over the concert, green covers, dark bits shrink
+
+titles (TITLE / TITLES clips, not drawn; windows from the sheets)
+T01  Título: «LIQUID / TRANSITIONS»                          6.80 -  9.00   white bold, two lines at the centre (y about 158 / 202 sim px) of the purple page; letters write on one by one 6.8-7.4; covered by the E02 foam (behind it)
+T02  Título: «HAND-DRAWN / ANIMATIONS»                      11.55 - 12.85   white bold, two lines at the centre (y about 155 / 172) of the yellow page; letters write on 11.55-12.0 over the last magenta blobs ("front": True); covered by the E05 teal (behind it)
