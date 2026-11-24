@@ -2,7 +2,17 @@
 (966-1006); 985-1006 drawn as P band outlines + drops (no P(FULL)); the last white is two specks at 1006. Second pass on
 970-984 done at whole-frame scale (cm2 0.45-0.9): 970-982 match within ~10 px; 975's top strip moved 15-20 px left
 (fixed). Still owed: 983-984 right half - in the reference the white bands there end in ROUND tips at x 510-545 with
-night street beyond (mine run to a flat cut at x 550, bands 10-15 px off in y). 965 is the clean skier shot; 966 is the first drawing (three white tips at the right
+night street beyond (mine run to a flat cut at x 550, bands 10-15 px off in y). First readings of 983 (3x crops 170x110 over
+x 300-640, 2026-11-24, NOT applied - two crops disagreed by ~15 px in y at x 470, y 160-200; re-read and check with an
+overlay before using): navy tongue 1 round left tip (317,25), upper edge (327,13),(410,10),(470,2), lower edge
+(327,38),(367,47),(410,43),(450,35),(470,32); white band W2 below it ends round at about (512,13) (a drop touching it at
+(514,12)); tongue 2 upper edge (300,70),(367,68),(433,58),(470,48), lower edge (300,110),(367,112),(450,103),(470,98);
+white band W3 under it ends round at (546,70) (upper (490,87),(520,72); lower (490,110),(520,97)), with two dark
+ellipses at (315,141) and (352,146) r 17x9; ball-pit footage below W3 from (300,173),(400,148),(470,130); white bands
+ending round at about (508,190), (507,238) and (495,290); white ellipses (555,57) 13x8 -50, (525,152) 13x9 -40,
+(517,225) 22x9 -30, (540,255) 11x6 -30, (558,198) 12x7 -40, (497,348) 18x7 -25, (520,341) 10x5 -30; specks (587,20),
+(585,105), (594,171), (616,204), (614,283), (555,322), (635,345). The pale blue balls of the ball pit are footage, not
+white. 965 is the clean skier shot; 966 is the first drawing (three white tips at the right
 edge); on ones at 24 fps (one drawing per frame). (Old note: resume at 985 - done.)
 976-984: skier bands come in from the left (HP left region + HS bands ending round); the night street is diagonal
 bands (HS tongues pointing down-left, round tips) with a column HP at the right edge; the white fingers between them
