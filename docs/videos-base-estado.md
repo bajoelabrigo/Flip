@@ -2,7 +2,7 @@
 
 **Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:/FlipStudio/tienda/vfx-estudio/videos-base/estudio-<video>/comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
 
-**Al 2026-11-24: 25 de 40 videos terminados** (21612734, 23506208, 53434525, 45359259 y 50502562 listos). En curso: 24003182, 24233504 y 32173824. Después: títulos, tercios y redes; al final la electricidad.
+**Al 2026-11-25: 26 de 40 videos terminados** (21612734, 23506208, 53434525, 45359259, 50502562 y 24233504 listos). En curso: 24003182 y 32173824. Después: títulos, tercios y redes; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -59,7 +59,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 21612734 | t21 | **hecho**, 30 + e06p, comparación completa (polvo brillante con emisor propio, aprobado por Jorge); e26 hilos finos con coincidencia 0,45–0,75 | e30: puntas de la estrella algo redondeadas |
 | Transición 23506208 | t23 | **hecho**, 23, comparación completa | e06 y e22 aproximados (±5–10 px); en e10 «TWO» queda algo pegado a «EDITABLE» |
 | Transición 24003182 | (crear sección) | lista hecha (26 + 14 títulos como texto; 24 fps); e01–e08 hechos (e04 ±8–10 px en 379–392; e05 una sola pasada; e07 624–632 solo revisado a grandes rasgos) | e09 hecho (789–830; ±5–10 px, falta segunda pasada 789–804); e10–e11 hechos, e12 hecho (966–1006, ±10 px; 983–984 mitad derecha pendiente), e13 hecho (1027–1058, una pasada en su mayoría) | e12 983–984 rehacer mitad derecha (ver su docstring); e14–e15 hechos (e15 1177–1180 ±5–10 px), e16–e18 hechos (e17 1253–1260 ±5–10 px), e19 a medias (1306–1311) | seguir e19 desde el cuadro 1312 (ver su docstring); e20 (desde 1328) – e26 (lista en `tools/scene_templates/ref_24003182_LIST.txt`); repasar e01 dibujos 14 y 16 (abajo izquierda) y 29–37, e03 cuadro 284 |
-| Transición 24233504 | t42 | **dibujado completo**, 32 (muchos ±4–8 px; e22 una pasada) | renderizar y comparar |
+| Transición 24233504 | t42 | **hecho**, 32, comparación completa | muchos bordes ±4–8 px; e22 y algunos con una sola pasada |
 | Transición 45359259 | t45 | **hecho**, 9, comparación completa | e09: faltan los bordes magenta alrededor de los huecos (solo están en las curvas); e08 363–366 y e09 con una sola pasada |
 | Transición 50502562 | t50 | **hecho**, 8 + 2 títulos, comparación completa | título «LIQUID TRANSITIONS» algo más angosto que el original (otra fuente); e06–e08 una sola pasada en parte |
 | Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
