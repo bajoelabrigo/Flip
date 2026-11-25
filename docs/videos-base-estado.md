@@ -24,6 +24,7 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 
 ## Subida a Stock (Jorge, 2026-11-25)
 Jorge revisó las comparaciones y está de acuerdo: **al terminar los lower thirds se sube todo a Stock** (los videos terminados hasta ese momento). El resto (títulos, redes, electricidad, repasos) se sigue haciendo poco a poco y se sube después.
+**En el mismo paso se publica la 0.32** (los elementos usan su motor): unir `flip/v0.32-vfx` a `flip/v0.32`, precheck, compilación en GitHub, prueba en ventana, PR/tag 0.32.0/release/MSIX; los elementos en Stock piden 0.32. Jorge: MSIX a Partner Center y TXT `version` (aprobado 2026-11-25).
 
 ## Orden (Jorge, 2026-11-24)
 Terminar las tres transiciones en curso (24003182, 24233504, 32173824) y después los tercios (lower thirds); luego títulos y redes; al final la electricidad. Ritmo repartido para que el límite semanal dure hasta el restablecimiento: un agente a la vez.
