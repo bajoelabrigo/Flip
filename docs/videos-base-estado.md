@@ -22,6 +22,9 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 5. Comparar: `py ref_compare_pack.py <video> <prefijo>` (saca los tiempos de TIMES; arma `comparacion-original-vs-flip.mp4`).
 6. Commit después de cada video o de cada tanda (nunca dejar dibujos sin commit al cerrar).
 
+## Subida a Stock (Jorge, 2026-11-25)
+Jorge revisó las comparaciones y está de acuerdo: **al terminar los lower thirds se sube todo a Stock** (los videos terminados hasta ese momento). El resto (títulos, redes, electricidad, repasos) se sigue haciendo poco a poco y se sube después.
+
 ## Orden (Jorge, 2026-11-24)
 Terminar las tres transiciones en curso (24003182, 24233504, 32173824) y después los tercios (lower thirds); luego títulos y redes; al final la electricidad. Ritmo repartido para que el límite semanal dure hasta el restablecimiento: un agente a la vez.
 
