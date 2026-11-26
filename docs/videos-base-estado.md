@@ -65,7 +65,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
 | Transición 32173824 | `ref_32173824.py` (t32) | **hecho**: 24 elementos + 5 títulos, renderizados y comparados (`estudio-32173824/comparacion-original-vs-flip.mp4`) | segunda pasada: e08 dedos 1521–1527, e14 2920–2932 (±15 px), e22 hebras 3369–3381; los degradados son tres franjas planas (se notan los escalones en e13–e22) |
 | Tercio 39880637 | `ref_39880637.py` (l39) | **hecho**: 10 tercios + 19 títulos, renderizados y comparados (`estudio-39880637/comparacion-original-vs-flip.mp4`) | segunda pasada: e01 con lector nuevo por cuadro, e07 cadencia 24/s, e09 salida unos cuadros antes que el original; brillos de las barras en la pausa no dibujados |
-| Tercio 52059047 | (crear sección) | lista hecha (`ref_52059047_LIST.txt`: 12 + 17 títulos, 25 fps, cada cuadro) e01–e08 hechos (logos = huecos; e05 empieza como círculo rosa con logo X) | e09–e10 en curso; e11–e12 |
+| Tercio 52059047 | (crear sección) | lista hecha (`ref_52059047_LIST.txt`: 12 + 17 títulos, 25 fps, cada cuadro) e01–e08 hechos (logos = huecos; e05 empieza como círculo rosa con logo X), e09–e10 hechos | e11–e12 en curso |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
