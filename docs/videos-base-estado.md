@@ -2,7 +2,7 @@
 
 **Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:/FlipStudio/tienda/vfx-estudio/videos-base/estudio-<video>/comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
 
-**Al 2026-11-26: 32 de 40 videos terminados** (las 8 transiciones y los tercios 39880637, 52059047, 52076951, 52589536). Siguen: 54600799 (e04 en curso) y 57009305; después subir a Stock y publicar la 0.32; luego títulos; al final la electricidad.
+**Al 2026-11-26: 33 de 40 videos terminados** (las 8 transiciones y los tercios 39880637, 52059047, 52076951, 52589536, 54600799). Sigue: 57009305 (el último de tercios); después subir a Stock y publicar la 0.32; luego títulos; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -68,7 +68,8 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Tercio 52059047 | `ref_52059047.py` (l52) | **hecho**: 12 elementos (tercios y círculos de redes, logos = huecos) + títulos, renderizados y comparados (`estudio-52059047/comparacion-original-vs-flip.mp4`) | segunda pasada: brillos (gloss) no dibujados, textos no escalan en la salida |
 | Tercio 52076951 | `ref_52076951.py` (l50) | **hecho**: 12 tercios tipo plumón + títulos (2 en coreano), renderizados y comparados (`estudio-52076951/comparacion-original-vs-flip.mp4`) | segunda pasada: nuestra letra no tiene contorno ni sombra y es más ancha que la de plumón (los títulos se salen de la barra); las letras crecen con la barra en el original y aquí salen ya grandes; destellos eléctricos y brillos no dibujados |
 | Tercio 52589536 | `ref_52589536.py` (l58) | **hecho**: 8 placas de redes con entrada en llamas (íconos y envato = huecos) + 16 títulos, renderizados y comparados (`estudio-52589536/comparacion-original-vs-flip.mp4`) | segunda pasada: bordes blancos brillantes y halos no dibujados; salpicaduras que siguen en la pausa = un dibujo |
-| Tercio 54600799 | (crear sección) | lista hecha (`ref_54600799_LIST.txt`: 4 tercios eléctricos de redes, 6 títulos, 30 fps; íconos = huecos; chispas de la pausa = un bucle corto); e01–e03 hechos | e04 |
+| Tercio 54600799 | `ref_54600799.py` (l54) | **hecho**: 4 tercios eléctricos de redes (íconos = huecos) + 6 títulos, renderizados y comparados (`estudio-54600799/comparacion-original-vs-flip.mp4`) | segunda pasada: núcleos blancos y brillo de los rayos no dibujados (rayos como trazo de color); alas de e04 = bucle de 4 dibujos |
+| Tercio 57009305 | (crear sección) | lista en curso | todo |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
