@@ -26,6 +26,16 @@ Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se p
 Jorge revisó las comparaciones y está de acuerdo: **al terminar los lower thirds se sube todo a Stock** (los videos terminados hasta ese momento). El resto (títulos, redes, electricidad, repasos) se sigue haciendo poco a poco y se sube después.
 **En el mismo paso se publica la 0.32** (los elementos usan su motor): unir `flip/v0.32-vfx` a `flip/v0.32`, precheck, compilación en GitHub, prueba en ventana, PR/tag 0.32.0/release/MSIX; los elementos en Stock piden 0.32. Jorge: MSIX a Partner Center y TXT `version` (aprobado 2026-11-25).
 
+### Cómo se suben (investigado 2026-11-26)
+- Stock › Stickers › VFX solo acepta Lottie: estos elementos van como **plantillas nativas** (Stock › Plantillas, entrega
+  «scene-template»: zip con template.json + project.json + media/), como decía `plan-vfx.md`.
+- No existe todavía el paso elemento → paquete. Camino corto: `build.py` (build_package + render de miniatura y vista
+  previa con la portable 0.32) con un modo que recorra las secciones `ref_*` de `vfx_water.SECTIONS`
+  (`vfx_liquid_gen.build(name, seed)` ya da un `scene.Template`, id `vfx-liquido-propio-<name>-<seed>`, categoría «vfx»);
+  luego `publish.py` (añadir categorías en CATEGORY_NAMES y la regla minAppVersion **0.32.0** para estos ids, antes de
+  la de 0.31) y `publish_delta.py` / `apply_delta.sh` para el servidor, al mismo tiempo que sale la 0.32.
+- Licencia: Jorge confirmó el 2026-11-26 «sí, los subes todos».
+
 ## Orden (Jorge, 2026-11-24)
 Terminar las tres transiciones en curso (24003182, 24233504, 32173824) y después los tercios (lower thirds); luego títulos y redes; al final la electricidad. Ritmo repartido para que el límite semanal dure hasta el restablecimiento: un agente a la vez.
 
