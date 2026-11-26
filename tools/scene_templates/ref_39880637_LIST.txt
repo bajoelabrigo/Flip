@@ -1,0 +1,50 @@
+39880637.mp4 (liquid / social-media lower thirds pack promo, 1920x1080 30 fps, 53.7 s, ~1611 frames) -- lower thirds in
+order of first appearance, read off a 0.5 s contact sheet and 0.05-0.1 s sheets round every start and end (windows
+about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times = frame / 30), all read
+with ref_overlay._frame_at. Each lower third is one element (its liquid splash, the two rounded bars it settles into,
+the bubbles and its exit); its words are T lines tied to it. Skipped: the opening catalogue (0.4-6.6: coloured liquid
+strokes burst over a soft grey-green gradient at 1.0-1.7 and settle into a grid of ~18 small lower thirds -- repeats of
+the pack's designs at thumbnail size), the same catalogue grid at the end (46.6-52.3: strokes burst again, grid, then
+fade to black 52.3-53.2), and the footage (woman with coffee, three-way split of girl at laptop / dancing man / girl on
+beach, bearded man in beanie, two-way split of book / man with glasses, woman with flowers, older woman in chair,
+surfer). The footage is cut hard between shots; the split screens are hard-edged panes (thirds at x 640 / 1280; halves
+at x 960), each pane with its own lower third. All bars are flat rounded rectangles (radius ~ a third of the height)
+with a soft two-tone horizontal gradient on the coloured ones; they hold still with the text on them until the exit.
+Fonts: one heavy rounded cartoon display face (bubbly, all caps, upright, not italic) throughout. Social icon: the
+Telegram paper plane (blue, in a white blob) in E05 -- becomes a generic send icon or the Flip logo hole. No brand
+logos. Text animation: the words write on letter by letter (left to right, ~0.4 s) once the bars have formed, and
+squeeze out with the bars.
+Repeats: none -- every lower third is a different design (E08 and E09 both start with a coloured drop and a white
+curl, but the shapes, rings and timing differ: checked side by side at 30.05-30.50 vs 35.72-36.17).
+
+key  name                                                   window (s)      notes
+E01  Tercio inferior: salpicadura celeste y blanca          7.05 - 12.30    thin white arcs swing in at centre-right over the woman, a sky-blue and white splash streams in from the left, shakes into two stacked bars (white top, sky-blue bottom) at screen centre with bubbles, holds; at 12.0-12.3 the bars squash to a blob and pop away
+E02  Tercio inferior: trazo rosa (pantalla en tres, izq.)   12.80 - 17.42   left pane (x 0-640): a magenta-pink streak sweeps in at the bottom left, white splash, settles into a pink bar over a white bar low in the pane; squeezes out by 17.42
+E03  Tercio inferior: gota blanca y verde (centro, arriba)  12.83 - 18.02   centre pane (x 640-1280): a white drop falls in at the top, splashes into a green bar over a pale-yellow bar near the top of the pane; shrinks to a sliver and out at 17.85-18.02
+E04  Tercio inferior: rizo amarillo y rojo (der.)            12.80 - 17.68   right pane (x 1280-1920): a yellow curl hooks in at the bottom right, yellow and red splash, settles into a yellow bar over a red-pink bar low in the pane; squeezes out by 17.68
+E05  Tercio inferior: línea azul con globo (Telegram)       18.20 - 23.85   a white oval pops at the left edge over the bearded man, a blue line shoots right from it, swells into a blue pill bar with a white rounded blob holding the Telegram icon on its left, bubbles; at 23.6-23.85 the bar retracts into the blob and it pops
+E06  Tercio inferior: remolino morado (dos paneles, izq.)    24.25 - 29.47   left half (x 0-960): purple swirl strokes and white streaks spin in over the book, form a white bar over a purple-violet gradient bar; out by 29.47
+E07  Tercio inferior: hebras cian y rosa (der.)              24.25 - 29.47   right half (x 960-1920): cyan and pink strands curl in over the man's hands, form a cyan-to-white bar over a pink bar; out by 29.47
+E08  Tercio inferior: gota morada con anillo                29.95 - 35.25   a purple drop falls in at the left over the flowers, white curl and a pink ring splash, settles into a purple bar over a white bar in the lower left; out by 35.25
+E09  Tercio inferior: mancha roja con anillos blancos        35.62 - 40.95   a red drop slaps in at the left over the older woman, white rings and splashes swirl round it, settles into a red gradient bar over a white bar in the lower left; squeezes out by 40.95
+E10  Tercio inferior: olas naranja y azul («gracias»)        41.30 - 46.55   orange and blue wave strokes with white crests roll in at screen centre over the surfer, settle into an orange gradient bar over a blue gradient bar; squeezes out by 46.55
+
+T01  Título: «LIQUID LOWER»     8.0 - 12.1     E01 top bar: sky-blue (#7cc8f0-ish) text on the white bar (x 645-1255, y 370-515), bold rounded caps, one line, cap height ~55 px (5% of frame), centred
+T02  Título: «THIRDS»           8.0 - 12.1     E01 bottom bar: white text on the sky-blue bar (x 645-1255, y 555-700), same face and size, centred
+T03  Título: «KAREN BROWN»      13.4 - 17.3    E02 top bar: white text on the pink-magenta gradient bar (x 92-520, y 790-855), cap height ~28 px, centred in the bar
+T04  Título: «DESIGNER»         13.4 - 17.3    E02 bottom bar: pink text on the white bar (x 92-520, y 868-932), same size
+T05  Título: «FULL COLOR»       13.4 - 17.9    E03 top bar: white text on the green gradient bar (x 790-1130, y 110-195), cap height ~25 px
+T06  Título: «CONTROL»          13.4 - 17.9    E03 bottom bar: amber-orange text on the pale-yellow bar (x 790-1130, y 205-290), same size
+T07  Título: «USE FOR»          13.4 - 17.6    E04 top bar: dark brown text on the yellow bar (x 1495-1760, y 780-840), cap height ~22 px
+T08  Título: «STORIES»          13.4 - 17.6    E04 bottom bar: white text on the red-pink gradient bar (x 1520-1785, y 857-921), same size
+T09  Título: «JOHN HARRIS»      19.0 - 23.6    E05 blue bar (x 455-855, y 665-745, the icon blob at x 228-466, y 627-772): white text, cap height ~28 px, centred in the bar right of the icon
+T10  Título: «MICHAEL LUCAS»    25.0 - 29.4    E06 top bar: purple text on the white bar (x 255-740, y 675-757), cap height ~28 px
+T11  Título: «TEACHER»          25.0 - 29.4    E06 bottom bar: white text on the purple-violet gradient bar (x 305-685, y 789-867), same size
+T12  Título: «EDWARD JOHNSON»   25.0 - 29.4    E07 top bar: dark navy text on the cyan-to-white bar (x 1195-1670, y 696-768), cap height ~26 px
+T13  Título: «PROFESSOR»        25.0 - 29.4    E07 bottom bar: white text on the pink bar (x 1195-1670, y 792-864), same size
+T14  Título: «ANITA HAWKINS»    30.6 - 35.1    E08 top bar: white text on the purple bar (x 270-840, y 565-640), cap height ~38 px
+T15  Título: «FLORIST»          30.6 - 35.1    E08 bottom bar: purple text on the white bar (x 270-840, y 650-725), same size
+T16  Título: «SYLVIA GARCIA»    36.4 - 40.8    E09 top bar: white text on the red gradient bar (x 258-916, y 608-752), cap height ~50 px
+T17  Título: «PSYCHOLOGIST»     36.4 - 40.8    E09 bottom bar: dark red text on the white bar (x 258-916, y 770-921), same size
+T18  Título: «THANKS FOR»       42.0 - 46.4    E10 top bar: white text on the orange gradient bar (x 645-1275, y 375-520), cap height ~50 px, centred
+T19  Título: «WATCHING»         42.0 - 46.4    E10 bottom bar: white text on the light-blue gradient bar (x 645-1275, y 548-696), same size
