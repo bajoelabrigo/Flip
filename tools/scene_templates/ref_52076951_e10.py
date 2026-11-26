@@ -209,10 +209,7 @@ ORDER = ["DRAWINGS"]
 COLOURS = {"DRAWINGS": "#f4f5a6"}
 STYLE = "flat"
 TITLES = [
-    {"text": "EASY", "cx": 416, "cy": 83, "size_px": 40, "colour": "#f26a5e", "t_in": 16.13, "t_out": 19.0,
-     "front": True},
-    {"text": "TO", "cx": 486, "cy": 83, "size_px": 40, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
-     "front": True},
-    {"text": "USE", "cx": 545, "cy": 83, "size_px": 40, "colour": "#f26a5e", "t_in": 16.43, "t_out": 19.03,
+    # one title: three separate words overlapped in our font (wider than the marker face)
+    {"text": "EASY TO USE", "cx": 480, "cy": 83, "size_px": 34, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
      "front": True},
 ]
