@@ -2,7 +2,7 @@
 
 **Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:/FlipStudio/tienda/vfx-estudio/videos-base/estudio-<video>/comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
 
-**Al 2026-11-25: 27 de 40 videos terminados** (21612734, 23506208, 53434525, 45359259, 50502562, 24233504 y 24003182 listos). En curso: 32173824. Después: tercios (lower thirds), subir a Stock y publicar la 0.32; luego títulos y redes; al final la electricidad.
+**Al 2026-11-25: 28 de 40 videos terminados** (transiciones listas: 21612734, 23506208, 53434525, 45359259, 50502562, 24233504, 24003182, 32173824). En curso: tercios, 39880637 (lista hecha; e01 hecho; e02–e03 en curso). Después: los otros cinco de tercios y redes, subir a Stock y publicar la 0.32; luego títulos; al final la electricidad.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
@@ -63,7 +63,8 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 45359259 | t45 | **hecho**, 9, comparación completa | e09: faltan los bordes magenta alrededor de los huecos (solo están en las curvas); e08 363–366 y e09 con una sola pasada |
 | Transición 50502562 | t50 | **hecho**, 8 + 2 títulos, comparación completa | título «LIQUID TRANSITIONS» algo más angosto que el original (otra fuente); e06–e08 una sola pasada en parte |
 | Transición 53434525 | t53 | **hecho**, 11 + 1 título, comparación completa | e11 se ve tosco en la comparación (manchas rosadas angulosas, faltan burbujas redondas): rehacer con segunda pasada; e03–e07 ±5–10 px |
-| Transición 32173824 | (crear sección) | lista hecha (24 elementos + 5 títulos; 60 fps, dibujos a doses); e01–e02 hechos (e02: DRAWINGS_win es la ventana a la toma, color de relleno provisional), e03–e05 hechos (e03 819–835 y e04 930–996 a 1,6x; e05 una pasada, 1107–1127 aproximado), e06 hecho (una pasada), e07 hecho (1390–1403 sin segunda pasada), e08 hecho (dedos 1521–1527 por releer), e09–e12 hechos (una pasada), e13 hecho (2869–2907), e14 hecho (2914–2988; 2920–2932 por repasar, ±15 px), e15–e17 hechos, e18–e22 hechos (e22: hebras 3369–3381 sin dibujar) | e23–e24 en curso (desde 2914) – e24: lista en `tools/scene_templates/ref_32173824_LIST.txt` |
+| Transición 32173824 | `ref_32173824.py` (t32) | **hecho**: 24 elementos + 5 títulos, renderizados y comparados (`estudio-32173824/comparacion-original-vs-flip.mp4`) | segunda pasada: e08 dedos 1521–1527, e14 2920–2932 (±15 px), e22 hebras 3369–3381; los degradados son tres franjas planas (se notan los escalones en e13–e22) |
+| Tercio 39880637 | (crear sección) | lista hecha (`ref_39880637_LIST.txt`: 10 tercios + 19 títulos, 30 fps); e01 hecho (212–369, cada cuadro; `RR()` para barras redondeadas) | e02–e10 |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
