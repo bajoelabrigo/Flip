@@ -66,7 +66,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Transición 32173824 | `ref_32173824.py` (t32) | **hecho**: 24 elementos + 5 títulos, renderizados y comparados (`estudio-32173824/comparacion-original-vs-flip.mp4`) | segunda pasada: e08 dedos 1521–1527, e14 2920–2932 (±15 px), e22 hebras 3369–3381; los degradados son tres franjas planas (se notan los escalones en e13–e22) |
 | Tercio 39880637 | `ref_39880637.py` (l39) | **hecho**: 10 tercios + 19 títulos, renderizados y comparados (`estudio-39880637/comparacion-original-vs-flip.mp4`) | segunda pasada: e01 con lector nuevo por cuadro, e07 cadencia 24/s, e09 salida unos cuadros antes que el original; brillos de las barras en la pausa no dibujados |
 | Tercio 52059047 | `ref_52059047.py` (l52) | **hecho**: 12 elementos (tercios y círculos de redes, logos = huecos) + títulos, renderizados y comparados (`estudio-52059047/comparacion-original-vs-flip.mp4`) | segunda pasada: brillos (gloss) no dibujados, textos no escalan en la salida |
-| Tercio 52076951 | (crear sección) | lista hecha (`ref_52076951_LIST.txt`: 12 + 12 títulos, 30 fps, cada cuadro; T04/T08 en coreano, confirmar T08); e03–e04 hechos | e01–e02 en curso; e05–e12 |
+| Tercio 52076951 | (crear sección) | lista hecha (`ref_52076951_LIST.txt`: 12 + 12 títulos, 30 fps, cada cuadro; T04/T08 en coreano, confirmar T08); e01–e04 hechos | e05–e06 en curso; e07–e12 |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
