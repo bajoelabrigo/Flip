@@ -1,0 +1,63 @@
+52589536.mp4 (liquid lower thirds / social media elements pack promo, «tercios y redes» group, 1920x1080 24 fps, 22.0 s,
+528 frames) -- elements in order of first appearance, read off a 0.5 s contact sheet and 0.04-0.25 s sheets round every
+start and end (windows about +-0.1 s, frame by frame at each entrance and exit; times = frame / 24), all read with
+ref_overlay._frame_at; positions in 1080p px off grid crops. Each lower third / social element is one element (its
+flame-liquid entrance, the icon shape and the bar it settles into, its hold and its exit); its words are T lines tied to
+it. Drawing rate: on ones, a new drawing every frame (24 per s; consecutive frames 121-125, 216-219 and 311-315 all
+differ). Skipped: the opening catalogue (0.4-4.9: ~9 small social lower thirds -- the pack's designs, several of them
+the ones below, plus a «JUST VILLIAM» orange triangle -- pop in a 3x3 grid over a dark background with a big slowly
+turning teal light swirl, specks gone by 4.92), the catalogue at the end (16.97-21.4: flame strokes burst again over the
+same teal swirl and settle into the grid of the same thumbnails, then black to 22.0), and the backgrounds: 5.00-8.92
+footage of three young women laughing on a sofa, one holding a pink card (hard cut in at frame 120 = 5.00, out at
+8.92); 8.96-12.88 three-way split screen (left x 0-640 young man in a grey T-shirt meditating, hands together, centre x
+640-1280 three women hugging and laughing on a white floor, right x 1280-1920 curly-haired woman sitting on a black
+chair before a palm-leaf wallpaper), hard cut in at 8.96 (frame 215) and to black at 12.91, hard-edged panes, each pane
+with its own element; 12.91-16.9 plain black, four elements one per quadrant. Every entrance is the same idea: tongues
+of liquid FLAME (wavy upright licks with white inner edges and a soft glow, in the element's colour) rise from below,
+merge and pop into the icon shape (~0.3 s), the icon may tumble/slide to its place, then the bar slides or flips out
+from behind the icon (tilted slab that straightens, 2-4 frames) with white splash streaks and drops, and the letters pop
+in one by one (~0.2 s). Holds: small white specks drift round; bars and icons bob slightly; E06 gets thin white spark
+lines flickering off its frame. Exits: a short swell (~0.15 s bigger) then a shrink to a tilted sliver and specks
+(~0.2 s). Icons and bars are flat colours with a thick white rim (the icon) and white/soft rims on the bars, several
+bars semi-opaque (footage faintly through). Gradients: E06's box has a visible inner vignette (bright violet centre to
+deeper violet edges, checked at 3 points); E02's band is two-tone (darker violet top face, lighter front, a pale rim
+curve between); the rest are flat. Glows: soft lilac halo round E02 and E04; white glowing rims on E05-E07's icon
+squares. No gloss sweeps seen. Logos and icons -- holes for the Flip logo, never drawn: E01 the pack's white
+flame/drop «your logo» mark, E02 the «envato» word-mark (brand logo), E03 Instagram, E04 Threads, E05 Telegram, E06
+Twitch, E07 Facebook, E08 TikTok. Fonts: one rounded hand-brush display face (all caps, slightly uneven) for the names,
+white or coloured, with a blurred darker drop shadow offset ~10 px down-right; the second lines in a rounded lowercase
+hand face, dark or grey; E06 in Hangul in the same style.
+Repeats: none identical. E03-E08 share one layout (icon shape left + two-line bar to its right) in other shapes and
+colours (triangle, circle, squares/box, circle with fuse); E04 and E08 are both a circle icon with a bar (violet vs
+orange, E08 has a fuse blob on top) -- own modules. E05 and E07 are both a tilted-in square icon + bar with splatter
+blobs (violet vs blue, E07's entrance drips downward like icicles instead of rising flames) -- own modules. Against
+ref_39880637_LIST, ref_52059047_LIST and ref_52076951_LIST: no shared shapes (flame-lick entrances and icon+bar layouts
+are new here); the social-icon circles are like 52059047 E06-E08 in idea only (there the caption sits under or round
+the circle, here a bar beside it).
+
+key  name                                                   window (s)      notes
+E01  Redes: escudo lavanda con barra (sofá)                 5.04 - 8.75     over the three women: lavender flame licks with white edges rise at centre-left (x ~600-850, from y ~900, 5.04-5.17), burst into a ragged ring (5.21) and pop into a big lavender rounded PENTAGON badge pointing down with a thick white rim and the white logo mark (5.25), wobbles and eases left to x ~515-860, y ~575-890 (5.25-5.85); a tilted lavender slab flips out behind it (5.92-5.96) and straightens at 6.00 into a periwinkle-lavender bar (x ~830-1440, y ~640-755) with a smaller, more see-through bar under it (x ~830-1180, y ~775-855); white specks drift; swells at 8.58-8.66, shrinks to a small pill at ~(960,725) at 8.71-8.75, gone at 8.79
+E02  Redes: cinta morada envato (pantalla en tres, centro)  9.00 - 12.75    centre pane top: three clusters of violet flame licks rise (9.00-9.17, x ~760-1160, y ~90-230), merge into a flaming wavy band (9.21-9.33), set at 9.38 into a violet 3D band/ribbon seen from above (x ~785-1135, y ~135-330: arched top edge, darker top face, pale inner rim curve at y ~185-215, front face, white rim on the sides with corner ticks), lilac glow halo round it; swells 12.42-12.58, shrinks to a tilted speck 12.66-12.71, gone 12.75
+E03  Redes: triángulo naranja Instagram (izq., abajo)       9.04 - 12.75    left pane: orange flame licks rise at pane centre bottom (9.04-9.25), pop into a light-orange rounded TRIANGLE with a thick white rim and the Instagram glyph at (~320,780) (9.33), it tumbles tilted down-left (9.41-9.66) and straightens at the bottom left (apex ~170,750, base y ~935, x ~50-275) by 10.0; at 10.08 a tilted peach slab and a white swoosh stroke fly out, the slab settles into a peach bar (x ~250-560, y ~830-910) while the swoosh breaks into white drops (10.16-10.41); thin white accent lines; swells 12.42-12.58, shrinks out 12.62-12.71
+E04  Redes: círculo violeta Threads (der., abajo)           9.04 - 12.83    right pane: violet flame licks rise (9.04-9.21), swirl into a violet CIRCLE with a white ring and the Threads glyph (9.25-9.33) at pane centre, drift down-left to centre (1445,862) r ~85 with a soft lilac glow (9.4-10.4); at 10.41-10.58 a lilac-violet bar wipes out to the right from behind it (x ~1500-1800, y ~805-930) with two round blobs on its top edge (~1715,780 and ~1785,775); swells ~12.5, shrinks to a sliver 12.75-12.79, gone 12.83
+E05  Redes: cuadrado magenta Telegram (arriba izq.)         12.96 - 16.84   top left on black: violet flame licks rise (12.96-13.17), splash with drips (13.29), become a magenta-violet rounded SQUARE with a glowing white rim and the Telegram glyph, tilted ~30 deg (13.42-14.04), straightens (14.29) at x ~215-420, y ~160-345; the pink-lilac bar grows out to the right (14.17, x ~420-780, y ~185-310) with round splatter blobs on its top and bottom edges and a small lower blob-bar for the second line (y ~310-370); swells ~16.5, shrinks to a sliver 16.63-16.72, specks 16.80, gone 16.84
+E06  Redes: caja violeta Twitch (arriba der.)               12.96 - 16.84   top right: violet flame licks rise in a row (12.96-13.17), merge into a wavy flaming box with drips hanging under it (13.29-13.42), set into a small box (13.54) that grows to a violet rounded BOX with a thick glowing white frame (x ~1165-1720, y ~175-365, inner vignette lighter at the centre, purple glow outside), Twitch glyph at left (x ~1210-1300, y ~230-320); thin white spark lines flicker off the frame now and then; shrinks out 16.63-16.80
+E07  Redes: cuadrado azul Facebook (abajo izq.)             12.96 - 16.84   bottom left: blue liquid DRIPS hang down from a short top edge like icicles (12.96-13.17, x ~380-460, y ~700-800), gather into a blue rounded SQUARE with a white glowing rim and the Facebook glyph (13.29, x ~200-390, y ~710-905); a pale-blue bar with a white rim slides out to the right (13.42-13.67, x ~385-760, y ~735-895) and blue splats burst round its edges (13.79-14.04, round blobs at the top and bottom); shrinks out 16.63-16.80
+E08  Redes: círculo naranja TikTok con mecha (abajo der.)   13.04 - 16.84   bottom right: an orange spark flickers (13.04-13.17), an orange CIRCLE with a blob «fuse» on top and drops above it pops in (13.29; circle centre ~1230,806, r ~108, fuse blob ~1240,690, drops up to y ~640) holding the TikTok glyph; a cream-beige bar slides out to the right (13.67-13.92, x ~1320-1740, y ~730-880); shrinks out 16.63-16.80
+
+T01  Título: «FRIENDS VISIT»    6.00 - 8.71    E01 top bar: white brush caps with a dark slate-purple blurred shadow (~12 px down-right), x ~880-1420, cap top y ~639, cap height ~63 px (2x crop); letters pop in one by one 6.00-6.20
+T02  Título: «our vlog»         6.00 - 8.71    E01 lower bar: dark slate-grey rounded lowercase, x ~880-1130, y ~792-840 (x-height ~38, ascender ~48 px)
+T03  Título: «LINK TO»          9.38 - 12.66   E02 band front: white caps with a dark purple outline/shadow, centred x ~960, y ~247-293, cap height ~46 px
+T04  Título: «yourwebsite.com»  9.42 - 12.66   E02 under the band's front edge: dark purple lowercase, centred x ~960, y ~290-320 (x-height ~20 px)
+T05  Título: «JANET WILLIAMS»   10.16 - 12.70  E03 bar: coral-red/pink brush caps with a soft pale shadow, x ~285-555, cap y ~837-867, cap height ~30 px (2x crop)
+T06  Título: «yoga teacher»     10.25 - 12.70  E03 bar second line: grey-taupe rounded lowercase, x ~280-460, y ~872-900 (x-height ~18 px)
+T07  Título: «JUDITH HARVEY»    10.50 - 12.79  E04 bar: white brush caps with a dark purple blurred shadow, x ~1550-1775, cap y ~820-847, cap height ~28 px (2x crop); types on 10.50-10.75
+T08  Título: «model»            10.58 - 12.79  E04 bar second line: dark purple lowercase, x ~1610-1700, y ~865-895 (x-height ~20 px)
+T09  Título: «THERESA HALE»     14.17 - 16.63  E05 bar: white brush caps with a dark purple shadow, x ~435-765, cap y ~207-253, cap height ~45 px (0.75x crop; check at 2x)
+T10  Título: «blogger»          14.2 - 16.63   E05 lower blob-bar: dark purple lowercase, x ~455-580, y ~320-345 (x-height ~20 px)
+T11  Título: «넬리 로페스»      13.67 - 16.63  E06 box line 1: white Hangul with a dark purple shadow, x ~1375-1640, y ~212-262, height ~50 px (2x crop)
+T12  Título: «나른 아르라»      13.75 - 16.63  E06 box line 2: dark violet Hangul, x ~1375-1640, y ~287-326, height ~40 px (reading to be confirmed on a bigger crop)
+T13  Título: «@YOURNAME»        14.04 - 16.63  E07 bar: mid-blue brush caps with a darker blue shadow, x ~435-735, cap y ~760-805, cap height ~42 px (0.75x crop; check at 2x)
+T14  Título: «subscribe»        14.04 - 16.63  E07 bar second line: grey-blue lowercase, x ~470-670, y ~820-870 (x-height ~28 px)
+T15  Título: «GORDON DUNN»      14.04 - 16.63  E08 bar: pink (#e8508a-ish) brush caps, x ~1355-1710, cap y ~750-800, cap height ~45 px (0.75x crop; check at 2x)
+T16  Título: «new video»        14.04 - 16.63  E08 bar second line: grey-brown lowercase, x ~1355-1600, y ~815-865 (x-height ~30 px)
