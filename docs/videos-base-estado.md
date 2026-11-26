@@ -79,7 +79,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Tercio 52076951 | `ref_52076951.py` (l50) | **hecho**: 12 tercios tipo plumón + títulos (2 en coreano), renderizados y comparados (`estudio-52076951/comparacion-original-vs-flip.mp4`) | segunda pasada: nuestra letra no tiene contorno ni sombra y es más ancha que la de plumón (los títulos se salen de la barra); las letras crecen con la barra en el original y aquí salen ya grandes; destellos eléctricos y brillos no dibujados |
 | Tercio 52589536 | `ref_52589536.py` (l58) | **hecho**: 8 placas de redes con entrada en llamas (íconos y envato = huecos) + 16 títulos, renderizados y comparados (`estudio-52589536/comparacion-original-vs-flip.mp4`) | segunda pasada: bordes blancos brillantes y halos no dibujados; salpicaduras que siguen en la pausa = un dibujo |
 | Tercio 54600799 | `ref_54600799.py` (l54) | **hecho**: 4 tercios eléctricos de redes (íconos = huecos) + 6 títulos, renderizados y comparados (`estudio-54600799/comparacion-original-vs-flip.mp4`) | segunda pasada: núcleos blancos y brillo de los rayos no dibujados (rayos como trazo de color); alas de e04 = bucle de 4 dibujos |
-| Tercio 57009305 | (crear sección) | lista hecha (`ref_57009305_LIST.txt`: 7 redes con líquido de dibujos animados, 7 títulos, 30 fps, ~600 dibujos; íconos = huecos); e01–e04 hechos (e04: salida a dos) | e05–e06 en curso; e07 |
+| Tercio 57009305 | (crear sección) | lista hecha (`ref_57009305_LIST.txt`: 7 redes con líquido de dibujos animados, 7 títulos, 30 fps, ~600 dibujos; íconos = huecos); e01–e06 hechos (e04: salida a dos) | e07 en curso |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
