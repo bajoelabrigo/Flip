@@ -68,6 +68,7 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 | Tercio 52059047 | `ref_52059047.py` (l52) | **hecho**: 12 elementos (tercios y círculos de redes, logos = huecos) + títulos, renderizados y comparados (`estudio-52059047/comparacion-original-vs-flip.mp4`) | segunda pasada: brillos (gloss) no dibujados, textos no escalan en la salida |
 | Tercio 52076951 | `ref_52076951.py` (l50) | **hecho**: 12 tercios tipo plumón + títulos (2 en coreano), renderizados y comparados (`estudio-52076951/comparacion-original-vs-flip.mp4`) | segunda pasada: nuestra letra no tiene contorno ni sombra y es más ancha que la de plumón (los títulos se salen de la barra); las letras crecen con la barra en el original y aquí salen ya grandes; destellos eléctricos y brillos no dibujados |
 | Tercio 52589536 | (crear sección) | lista hecha (`ref_52589536_LIST.txt`: 8 redes con ícono + barra, 16 títulos, 24 fps; entradas en llamas; todos los íconos y el logo de envato = huecos; la pausa con leve balanceo = un dibujo) | e01–e08 |
+| Tercio 54600799 | (crear sección) | lista hecha (`ref_54600799_LIST.txt`: 4 tercios eléctricos de redes, 6 títulos, 30 fps; íconos = huecos; chispas de la pausa = un bucle corto) | e01–e04 |
 | Títulos, tercios y redes (ver `videos-base.md`) | — | sin empezar | todo |
 
 ## Reglas aprendidas (para los ayudantes)
