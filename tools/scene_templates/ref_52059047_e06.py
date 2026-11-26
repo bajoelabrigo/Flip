@@ -17,7 +17,7 @@ Exit: a peach loop drops through the caption (459-461), smears into a streak alo
 (462-465), gathers into a slug that slides off to the left with drops (466-478); the circle shrinks (470-473) to a dot
 (474) and is gone by 476.
 Lists: DRAWINGS_orange (#f8c88c, the peach while it is peach under the red, 371-396), DRAWINGS_red (#f0647a, the red
-strokes and the red circle, 373-410), DRAWINGS_orangefront (#f8c88c, the peach over the red from 398, and the peach
+strokes and the red circle, 373-410), DRAWINGS (#f8c88c, the peach over the red from 398, and the peach
 circle, drips and exit), DRAWINGS_yellow (#fff2c0, the pale-yellow flash, 406-409). Each colour shows only in the
 drawings where the circle is that colour.
 Text (TITLES, front): @ACCOUNTNAME (white with a pink-orange shadow, caps y 126-142, x 416-538), read at 1.6x on 418.
@@ -368,7 +368,7 @@ DRAWINGS_red = [
     [],
 ] # end DRAWINGS_red
 
-DRAWINGS_orangefront = [
+DRAWINGS = [
     # 0  (371)
     [],
     # 1  (372)
@@ -539,7 +539,7 @@ DRAWINGS_orangefront = [
     [S([(400, 143), (408, 142), (416, 139)], [1, 2, 1]), D(426, 131, 1.5, 1.5), D(443, 133, 1.5, 1.5)],
     # 52  (480)
     [],
-] # end DRAWINGS_orangefront
+] # end DRAWINGS
 
 DRAWINGS_yellow = [
     # 0  (371)
@@ -651,8 +651,8 @@ DRAWINGS_yellow = [
     [],
 ] # end DRAWINGS_yellow
 
-ORDER = ['DRAWINGS_orange', 'DRAWINGS_red', 'DRAWINGS_orangefront', 'DRAWINGS_yellow']   # back to front
-COLOURS = {"DRAWINGS_orange": "#f8c88c", "DRAWINGS_red": "#f0647a", "DRAWINGS_orangefront": "#f8c88c",
+ORDER = ['DRAWINGS_orange', 'DRAWINGS_red', 'DRAWINGS', 'DRAWINGS_yellow']   # back to front
+COLOURS = {"DRAWINGS_orange": "#f8c88c", "DRAWINGS_red": "#f0647a", "DRAWINGS": "#f8c88c",
            "DRAWINGS_yellow": "#fff2c0"}
 STYLE = "flat"
 TITLES = [{"text": "@ACCOUNTNAME", "cx": 477, "cy": 134, "size_px": 11, "colour": "#ffffff", "t_in": 16.4,

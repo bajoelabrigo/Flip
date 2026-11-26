@@ -1,0 +1,56 @@
+52076951.mp4 (liquid lower thirds / social media elements pack promo, «tercios y redes» group, 1920x1080 30 fps, 23.6 s,
+~708 frames) -- elements in order of first appearance, read off a 0.5 s contact sheet and 0.03-0.1 s sheets round every
+start and end (windows about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times =
+frame / 30), all read with ref_overlay._frame_at. Each lower third is one element (its liquid strokes and splash, the bar
+it settles into, its growth and gloss, and its exit); its words are T lines tied to it. Drawing rate: on ones, a new
+drawing every frame (30 per s; ref_frames lists every frame over black at 12.0-12.7 and 16.0-16.7; frames 482/483 look
+almost the same, so watch for an odd held drawing; over footage read the cadence by eye). Skipped: the opening catalogue
+(0.4-3.5: ~30 small coloured lower thirds pop in a grid on black and clear by 3.5 -- repeats of the pack's designs at
+thumbnail size; black 3.5-3.77), the catalogue at the end (20.0-23.5: coloured strokes burst on black and settle into a
+4x4 grid of 16 small lower thirds, then clear to black -- thumbnails of the pack's designs, several of them the ones
+below), and the footage: 3.80-7.80 three young women taking a selfie at a picnic in a park (hard cut in at 3.80, out at
+7.83); 7.83-11.87 three-way split screen (left x 0-640 man with a guitar in the back of a blue camper van on a road,
+centre x 640-1280 two women seen from behind, one in a rainbow-striped swimsuit, right x 1280-1920 three laughing women in
+denim against a white wall), hard cut in at 7.83 and out at 11.90, hard-edged panes with thin pale dividers, each pane
+with its own lower third; 11.90-20.0 plain black (two groups of four elements, one per quadrant). No gradients worth
+drawing: the bars are flat colours (E01's is a pale lavender-white, nearly opaque); the only soft light is a bluish-white
+electric glow / spark burst in the entrances of E01, E02, E07, E10 and E12 (glow, not body). All bars are rough hand-made
+rounded rectangles (corner radius ~ a quarter of the height, edges slightly wobbly, brush-marker look), single bars except
+E05 (a yellow brush bar over a white bar); the words are bigger than the bars and overflow them. The bars of the split
+screen get a white gloss wipe across them at ~9.50-9.65; the bars of 11.9-19.2 form small first and pop once to full
+size (~13.2 / ~17.2). Exits: a quick squash/shrink to a speck with a few droplets (~0.2-0.3 s). Fonts: one chunky
+hand-lettered marker face (all caps, upright, uneven strokes) with a thick contrasting outline and an offset drop shadow;
+two titles are Korean (Hangul) in the same marker style. No brand logos and no social icons (only the words
+«SUBSCRIBE US» and «#YOURTAGLINE»): no Flip logo holes. Text animation: the words appear small inside the forming bar
+and scale up with it; they squash out with the bar; E01's and E03's letters scatter apart on exit.
+Repeats: none -- every element is its own design and colour (E09-E12 reuse the layout of E05-E08 -- four single bars,
+one per quadrant, words overflowing -- but shapes, colours and entrances differ). Against ref_52059047_LIST and
+ref_39880637_LIST: no shared shapes (those packs use smooth bubbly bars with the words inside; here rough marker bars with
+outlined words overflowing them); the white gloss wipe is like 52059047 E01's gloss flash.
+
+key  name                                                   window (s)      notes
+E01  Tercio inferior: barra lavanda (centro, picnic)        3.97 - 7.00     a thin white curved stroke swings in at centre over the picnic, swells into a white wedge/flag blob (4.13-4.40), curls into a crescent (4.50), whips round as a bluish-white electric glow ring (4.60-4.75), drops to a small pale bar with the words (4.80) that grows to a pale lavender-white rough bar (x ~430-1490, y ~635-860) by 5.20, holds; at 6.80-6.97 the bar goes and the letters scatter and shrink to specks, gone at 7.00
+E02  Tercio inferior: barra roja (pantalla en tres, izq.)   8.03 - 11.00    left pane: thin red-pink streaks flutter down near the top (8.03-8.70), gather into a small red blob that bursts in a white electric spark glow (9.0-9.2), settles into a coral-red rough bar (x ~160-445, y ~135-257); white gloss wipe at ~9.6; shrinks out at 10.87-10.97
+E03  Tercio inferior: barra rosa (centro, abajo)            8.03 - 11.00    centre pane: a thin pink stroke winds in low over the swimsuit, curls round and round (8.0-8.9), becomes a pink blob with a white ring splash (9.0-9.2), settles into a pink rough bar (x ~795-1120, y ~825-960); white gloss wipe at ~9.6; letters scatter, bar squashes out at 10.80-10.97
+E04  Tercio inferior: barra morada (der., arriba)           7.90 - 11.07    right pane: a purple drop then a purple streak swings in near the top (7.90-8.10), splashes into a purple blob with drops (8.13-8.25), a white ring swirls round it (8.33-8.45), settles into a small purple bar (8.55), pops up to a bigger purple rough bar (x ~1443-1768, y ~117-262) at ~9.1; white gloss wipe at 9.50-9.65; shrinks to a speck at 10.93-11.07
+E05  Tercio inferior: barra amarilla y blanca (arriba izq.) 11.93 - 15.07   top left on black: a yellow stroke draws a loop (12.0-12.2) with a magenta tick, a pink splash bursts like fireworks with dots (12.37-12.63), the loop pulls in to a small yellow bar (12.7-13.1), pops to full size at ~13.2: a yellow brush bar over a white bar (x ~148-775, y ~277-350); shrinks out at 14.87-15.07
+E06  Tercio inferior: barra melocotón (arriba der.)         11.93 - 15.07   top right: a thin cream arc swings in, bursts into cream branching strands like a flower (12.07-12.27), white blobs pop at the centre (12.47-12.57), light-blue drops, small bar (12.8-13.1), pops to a peach bar with a white rim (x ~1162-1742, y ~210-340); shrinks out at 14.87-15.07
+E07  Tercio inferior: barra azul (abajo izq.)               12.00 - 15.07   bottom left: thin blue strokes curl in (12.0-12.2), branch out as blue lightning with a bluish-white electric glow burst (12.27-12.5), shrink to a small pink-blue bar (12.7-13.1), pops to a blue rough bar (x ~173-756, y ~738-875); shrinks out at 14.87-15.07
+E08  Tercio inferior: barra verde azulado (abajo der.)      11.93 - 15.07   bottom right: a teal curl hooks in (11.93-12.2), whips into a teal wave stroke (12.3-12.4), sets as a teal slab with spray drops (12.47-12.7), small bar (12.8-13.1), pops to a teal rough bar (x ~1118-1753, y ~738-878); shrinks out at 14.87-15.07
+E09  Tercio inferior: barra naranja (arriba izq.)           15.93 - 19.20   top left on black: an orange spider-splat with long branching legs bursts out (15.93-16.27), the legs break into drops while the body becomes a small orange bar (16.3-16.6), a little orange splash (16.8), small bar (16.9-17.1), pops to a full orange rough bar (x ~173-745, y ~210-343) at ~17.2; shrinks out at 18.93-19.20
+E10  Tercio inferior: barra amarillo pálido (arriba der.)   15.93 - 19.20   top right: a pale-yellow stroke sweeps in as an arc (16.0-16.2), splashes into a pale lime-yellow slab, bluish-white electric spark burst (16.6-16.9), small bar (16.9-17.1), pops to a pale lime-yellow rough bar (x ~1236-1635, y ~177-350); shrinks out first, at 18.87-19.20
+E11  Tercio inferior: barra celeste (abajo izq.)            16.00 - 19.20   bottom left: thin light-blue streaks and specks drift in (16.0-16.6), gather into a small light-blue bar with a faint glow (16.8-17.1), pops with splash bits to a light-blue rough bar (x ~295-701, y ~712-893); shrinks out at 18.93-19.20
+E12  Tercio inferior: barra lima (abajo der.)               15.93 - 19.20   bottom right: lime-yellow strands spray in (15.93-16.3), gather into a lime blob inside a bluish electric glow ring (16.4-16.8), small bar (16.9-17.1), pops to a lime-green rough bar (x ~1155-1727, y ~749-886); shrinks out at 18.93-19.20
+
+T01  Título: «LOWER THIRDS»     4.80 - 6.97    E01 bar: aqua-turquoise marker caps with a white outline and a blue offset shadow, one line overflowing the bar (x ~360-1560, centre y ~745), cap height ~85 px at full size (small at 4.80, full by 5.20)
+T02  Título: «HENRY REED»       9.1 - 10.97    E02 bar: white caps with a thick blue outline and a cream shadow, overflowing the bar (x ~100-505, centre y ~190), cap height ~55 px
+T03  Título: «FRIENDS»          9.1 - 10.97    E03 bar: pink caps with a thick white outline, overflowing the bar (x ~760-1120, centre y ~890), cap height ~70 px
+T04  Título: «마케팅!»          8.45 - 11.07   E04 bar: Hangul in yellow-to-pink marker letters with a dark purple outline and shadow, centred in the bar (centre x ~1605, y ~190), cap height ~75 px at full size (small until ~9.1)
+T05  Título: «SUBSCRIBE US»     12.9 - 15.07   E05 bar: white caps with an orange outline and shadow, overflowing (x ~100-850, centre y ~255), cap height ~85 px at full size
+T06  Título: «#YOURTAGLINE»     12.9 - 15.07   E06 bar: light-blue caps with a dark navy outline, centred (x ~1140-1760, centre y ~260), cap height ~70 px
+T07  Título: «DESIGNER»         12.9 - 15.07   E07 bar: white caps with a thick orange outline, overflowing (x ~165-740, centre y ~800), cap height ~80 px
+T08  Título: «액체 오타»        12.9 - 15.07   E08 bar: Hangul in cream-white with a brown-orange outline, centred (x ~1150-1690, centre y ~810), cap height ~85 px (reading of the Hangul to be confirmed on a big crop)
+T09  Título: «PERFECTLY»        16.9 - 19.20   E09 bar: pale grey-white caps with a dark orange-brown outline, centred (x ~210-700, centre y ~275), cap height ~75 px
+T10  Título: «EASY TO USE»      16.9 - 19.20   E10 bar: coral-red caps with a white outline, overflowing (x ~1144-1734, centre y ~250), cap height ~80 px
+T11  Título: «MOTION»           16.9 - 19.20   E11 bar: dark slate-blue caps with a white outline, overflowing (x ~203-804, centre y ~790), cap height ~135 px
+T12  Título: «SMOOTH»           16.9 - 19.20   E12 bar: white caps with a black outline and a teal shadow, centred (x ~1160-1720, centre y ~810), cap height ~100 px
