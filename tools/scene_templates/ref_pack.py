@@ -94,7 +94,7 @@ def _make(video, key, seed, style, deco=None, post=None):
         pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))
         return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras),
                       glow=getattr(mod, "GLOW", None), decorate=d,
-                      post=scallop(mod.SCALLOP) if hasattr(mod, "SCALLOP") else post)
+                      post=scallop(mod.SCALLOP) if isinstance(getattr(mod, "SCALLOP", None), (int, float)) else post)
     return make
 
 
