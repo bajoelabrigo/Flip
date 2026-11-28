@@ -66,7 +66,7 @@ La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
 - **Publicada en GitHub: 0.32.0** (2026-11-28, PR #58, tag v0.32.0; MSIX en `tienda\FlipStudio-Store\paquete-0.32.0` y en
-  OneDrive; **falta Jorge: Partner Center y TXT `version`**; `docs/plan-0.32.md` § 9): Colores en el panel Plantilla, «Instalar
+  OneDrive; MSIX subido a Partner Center y TXT `version` = 0.32.0 (Jorge, 2026-11-28); `docs/plan-0.32.md` § 9): Colores en el panel Plantilla, «Instalar
   todo», motor de dibujo animado, «Pasar a través», y **684 efectos de los Videos de base en Stock** (subidos el
   2026-11-28, piden 0.32): cada uno en su lugar de Plantillas (transition / lowerthird / vfx) y en Stock › Stickers ›
   VFX › subsecciones (etiqueta `vfx:<sección>`; el servidor busca la categoría también en las etiquetas).
