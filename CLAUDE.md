@@ -60,23 +60,24 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 ---
 
 
-## Estado (actualizado 2026-11-17)
+## Estado (actualizado 2026-11-28)
 
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
-- **Publicada:** 0.31.0 (2026-11-10), en la Store y en el TXT `version`. Stock en vivo con los kits de YouTube,
-  TikTok, Instagram y logos; yp8–yp17 publicados el 2026-11-16 (yp10/15/16 piden 0.32).
-- **0.32 en curso:** rama `flip/v0.32`, worktree `codigo\Flip-032` (`docs/plan-0.32.md`): Colores en el panel
-  Plantilla, «Instalar todo» en segundo plano, ventana de sesión de Stock, desenfoque del cristal y «Pasar a
-  través» de las composiciones (hecho y probado). Arreglo de etiquetas del Goteo `c9b8b` **sin compilar**.
-- **VFX y Videos de base:** rama `flip/v0.32-vfx`, worktree `codigo\Flip-032-vfx`. Líquidos propios aprobados
-  (`docs/plan-vfx.md`). Videos de base: rehacer los 40 videos de `OneDrive\FlipStudio\Videos de base` dibujo por
-  dibujo (método aprobado por Jorge: `tools/scene_templates/DRAWING_BRIEF.md`). **Qué falta y cómo retomar:
-  `docs/videos-base-estado.md` en ese worktree.** Jorge: «hazme todos y al final me mandas». Nada de VFX en Stock
-  sin Jorge.
+- **0.32.0 lista para publicar** (rama `flip/v0.32`, `docs/plan-0.32.md` § 9): Colores en el panel Plantilla, «Instalar
+  todo», motor de dibujo animado, «Pasar a través», y **684 efectos de los Videos de base en Stock** (subidos el
+  2026-11-28, piden 0.32): cada uno en su lugar de Plantillas (transition / lowerthird / vfx) y en Stock › Stickers ›
+  VFX › subsecciones (etiqueta `vfx:<sección>`; el servidor busca la categoría también en las etiquetas).
+  Paquetes con `tools/scene_templates/build_vfx.py` (`--best-thumb`), luego `publish.py` y `publish_delta.py`.
+- **Videos de base:** 34 de 40 hechos; faltan títulos (23555189, 34240753, 39634167, 52923002) y electricidad
+  (22809113 desde e05, 58324467). Cómo retomar: `docs/videos-base-estado.md` (rama `flip/v0.32-vfx`).
 - **Editor web:** congelado (solo arreglos; empuja a instalar la app). Rama viva `web/kits-escritorio`.
 - **Pendiente de Jorge:** pagos y tiendas de usuarios al final de todo; todo Stock gratis hasta entonces.
+
+**ONNX Runtime (2026-11-27):** el repositorio `microsoft/onnxruntime` dejó de responder (404) y la compilación se caía
+al bajarlo. `cmake/FetchOnnxRuntime.cmake` prueba después nuestra copia (release `deps-onnxruntime`, mismo hash). Para
+otra plataforma o versión, subir su archivo a ese release.
 
 ### Ahorro de saldo (Jorge, 2026-11-17)
 - Como mucho 3–4 agentes a la vez, y ningún agente lanza los suyos.

@@ -194,3 +194,13 @@ el JSON: si falta, se dibuja como antes.
   una foto en un Short esmerila la foto; apagándolo vuelve nítida; los arreglos se ven. **Sin ver:** la tarjeta de
   «Instalar todo» en su nuevo lugar (necesita una instalación en curso).
 - yp15/yp16 vueltas a subir a Stock con `passThrough` (23 piezas, 2026-11-16).
+
+## 9. Videos de base en Stock y release (2026-11-27/28)
+- `build_vfx.py` arma un paquete de plantilla por elemento (684): id `fx-<prefijo>-<clave>`, categoría por familia
+  (transition, lowerthird, vfx) y etiqueta `vfx:<sección>`; `publish.py` les pone `minAppVersion` 0.32.0.
+- App: Stock › Stickers › VFX con subsecciones (Animados = los Lottie de antes; Transiciones, Tercios y redes, Humo,
+  Fuego, Agua y líquidos, Electricidad, Explosiones, Acción), categoría «Efectos VFX» en Plantillas; 16 idiomas.
+- Servidor (`flipstudio-api` d777d): el filtro de categoría también mira las etiquetas. Desplegado 2026-11-28.
+- Subidos 684 paquetes (delta de 266 MB, 3529 plantillas en vivo).
+- CI 46101477080 en verde (tras el arreglo de ONNX Runtime). En ventana (portable `pruebas\FlipStudio-0.32-final`):
+  abre sin errores, VFX › Transiciones y Tercios cargan, una transición se inserta con texto y colores editables.
