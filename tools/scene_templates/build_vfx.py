@@ -77,6 +77,25 @@ def elements(only: set[str]):
             yield video, prefix, key, es, name, n
 
 
+def best_moment(preview: Path, duration: float) -> float | None:
+    """When the effect covers the most of the frame, read off an earlier preview (preview-wide.mp4): the card's moment
+    for effects that are empty at 55 % of their length (a puff that has gone, specks between two bursts)."""
+    import cv2
+    cap = cv2.VideoCapture(str(preview))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    best, at, i = -1.0, None, 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        cover = float((cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) > 40).mean())
+        if cover > best:
+            best, at = cover, i / fps
+        i += 1
+    cap.release()
+    return None if at is None else min(max(at, 0.0), duration - 1 / 30)
+
+
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
     category, section, family, base = FAMILY[prefix[0]]
@@ -102,6 +121,8 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--best-thumb", action="store_true",
+                    help="take the card at the fullest moment of the package's earlier preview-wide.mp4")
     args = ap.parse_args()
     vfx_water.load_sections()
     only = {s for s in args.only.split(",") if s}
@@ -116,6 +137,11 @@ def main() -> int:
         except Exception as e:      # one broken element must not stop the other 680
             print(f"FAILED {name}: {type(e).__name__}: {e}", flush=True)
             continue
+        old_preview = args.out / t.id / "preview-wide.mp4"
+        if args.best_thumb and old_preview.exists():
+            moment = best_moment(old_preview, t.duration)
+            if moment is not None:
+                t.thumb_at = moment
         render_path = build.build_package(t, args.out, args.work, build.DEFAULTS["samples"], build.DEFAULTS["music"])
         print(f"built {t.id}: {t.category}, {t.duration:.2f} s, {t.w}x{t.h}", flush=True)
         jobs.append((t, render_path, args.out / t.id))
