@@ -1,0 +1,35 @@
+22815458.mp4 (Mister Flash «Explosion Elements», 1280x720 30 fps, 73.9 s, 24 drawings/s) -- explosion elements in
+order of first appearance, read off a 4 fps contact sheet. Logos (Mister Flash intro 1.2-6.6, logo at 32.7-34.0),
+UI text, footage (boombox, band) and the closing liquid / fire / lightning wipes (63.7 s on, other families) are
+skipped. The pack shows each element twice: first glowing cyan (white body, cyan rim + soft cyan glow), then flat
+white; the white repeat is listed once with its cyan original. The catalog grid (6.75-13.2) shows the same elements
+small: a repeat.
+
+key  name                                             window (s)      notes
+E01  Explosión: cortinilla de humo en S               13.20 - 13.70   full-frame cyan-rimmed smoke band in an S that sweeps the frame and breaks into wisps
+E02  Explosión: nube sobre el parlante                14.15 - 14.90   glow flash on the boombox, a wide cloud of smoke with a cyan rim bursts and breaks into curls (footage demo)
+E03  Explosión: estallido de rayos                    18.20 - 18.40   cyan lightning burst across the frame (footage demo; electric, see 22809113)
+E04  Explosión: humo que revela el texto              18.45 - 19.10   white smoke puffs burst round «BOOMBOX» and clear (text: BOOMBOX, white, centre)
+E05  Explosión: cortinilla en espiral                 20.20 - 20.60   white/cyan spiral of smoke arms covers the frame and unwinds
+E06  Explosión: nube cian sobre la banda              21.60 - 22.30   big cyan smoke burst over the band (footage demo)
+E07  Explosión: bola blanca y cortinilla de círculos  22.45 - 23.10   white ball grows to fill the frame, cyan circles open holes in it
+E08  Explosión: escombros                             23.20 - 27.00   rock shards (outlined) and small white fragments drift and spin (debris)
+E09  Explosión: chispa en estrella                    27.20 - 27.40   four-point star spark (again 30.0, with the text AMAZING ELEMENTS)
+E10  Explosión: cortinilla en remolino                30.70 - 32.00   huge white/cyan curling smoke sweeps in, fills the frame and leaves in streaks
+E11  Explosión: remolino pequeño                      32.20 - 32.70   small cyan swirl that closes into a ball
+E12  Explosión: remolino que estalla                  34.15 - 34.90   cyan swirl/disc explosion that bursts into bits (white repeat 55.2-55.9 / 56.4-57.1 is a sibling, see E19)
+E13  Explosión: rayos de luz                          35.40 - 35.60   fan of thin cyan rays (sunburst) from the ground (white repeat 54.0)
+E14  Explosión: anillo de humo sobre el texto         35.70 - 36.20   a smoke dome with cyan rim over «EASY TO CUSTOMIZE» that breaks into bits (text: EASY TO white, CUSTOMIZE yellow)
+E15  Explosión: corona de chispas                     37.20 - 37.90   crown of spiky sparks bursts up and scatters (white repeat 50.3-50.8)
+E16  Explosión: arcos eléctricos                      38.70 - 39.10   small electric arcs crawling sideways
+E17  Explosión: coma que se enrosca                   39.70 - 40.50   cyan comma blob curls into a crescent and spins into bits (white repeat 41.0-41.6)
+E18  Explosión: bola que se vuelve anillo de puntos   42.20 - 43.10   ball pops, becomes a ring of dots that fades (white repeat 43.5-44.4)
+E19  Explosión: rayo en zigzag                        44.70 - 45.30   cyan zigzag bolt with sparkles (white repeat 45.7-46.3, with a splash at its foot)
+E20  Explosión: anillo que se deshace                 46.70 - 47.10   glowing ring dissolves into dots (white repeat 47.2-47.7)
+E21  Explosión: dispersión de chispas                 48.40 - 48.70   fine spark scatter in a ring
+E22  Explosión: corona cian                           49.20 - 49.90   spiky cyan burst shoots up and scatters (sibling of E15)
+E23  Explosión: onda de choque                        51.40 - 51.70   flat ellipse ring (shockwave) on the ground (white repeat 52.0-52.3)
+E24  Explosión: nube baja                             52.60 - 53.20   low cyan cloud puff bursts and breaks up (white repeat 54.2-54.6)
+E25  Explosión: media luna en remolino                55.20 - 55.90   crescent becomes a curling swirl, then bits (white repeat 56.4-57.1)
+E26  Explosión: bola cortada                          57.40 - 58.40   glowing ball with a slash that opens into a ring and fades (white repeat 58.7-59.3)
+E27  Explosión: humo a ras del suelo                  59.90 - 60.60   white smoke puff spreads along the ground and breaks up (cyan repeat 61.2-61.9, text after: UNIQUE SOUND FX INCLUDED)

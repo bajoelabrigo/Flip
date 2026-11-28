@@ -29,6 +29,20 @@ Item {
     readonly property string backgroundsId: "__stock_backgrounds__"
     // Stock › VFX (0.26, Jorge): the cartoon / anime effects, right after Trending.
     readonly property string vfxId: "__stock_vfx__"
+    // Stock › VFX sections (0.32, Jorge): «Animated» are the Lottie VFX of before; the others list the hand-drawn
+    // effects of the Videos de base (scene templates tagged «vfx:<section>», also in their own template category).
+    property string vfxSection: ""
+    readonly property var vfxSections: [
+        { "id": "", "label": qsTr("Animated") },
+        { "id": "vfx:transiciones", "label": qsTr("Transitions") },
+        { "id": "vfx:tercios", "label": qsTr("Lower thirds and social") },
+        { "id": "vfx:humo", "label": qsTr("Smoke") },
+        { "id": "vfx:fuego", "label": qsTr("Fire") },
+        { "id": "vfx:agua", "label": qsTr("Water and liquids") },
+        { "id": "vfx:electricidad", "label": qsTr("Electricity") },
+        { "id": "vfx:explosiones", "label": qsTr("Explosions") },
+        { "id": "vfx:accion", "label": qsTr("Action") }
+    ]
     property int stockTick: 0
     readonly property var stockChips: {
         void root.stockTick
@@ -176,13 +190,35 @@ Item {
                 anchors.fill: parent
                 visible: root.showingStockOnly
                 clip: true
-                contentHeight: stockOnlyCards.height + Theme.spacingXl
+                contentHeight: (vfxSectionChips.visible ? vfxSectionChips.height + Theme.spacingSm : 0)
+                               + (stockOnlyCards.visible ? stockOnlyCards.height : 0)
+                               + (vfxTemplateCards.visible ? vfxTemplateCards.height : 0) + Theme.spacingXl
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: AppScrollBar { }
 
+                Flow {
+                    id: vfxSectionChips
+                    visible: root.activeCategory === root.vfxId
+                    x: Theme.pagePadding
+                    y: Theme.pagePadding
+                    width: stockView.width - Theme.pagePadding * 2
+                    spacing: Theme.spacingXs
+                    Repeater {
+                        model: root.vfxSections
+                        ThemedChip {
+                            required property var modelData
+                            text: modelData.label
+                            variant: "outline"
+                            selected: root.vfxSection === modelData.id
+                            onClicked: root.vfxSection = modelData.id
+                        }
+                    }
+                }
+
                 StockPanelCards {
                     id: stockOnlyCards
-                    y: Theme.pagePadding
+                    visible: root.activeCategory !== root.vfxId || root.vfxSection === ""
+                    y: vfxSectionChips.visible ? vfxSectionChips.y + vfxSectionChips.height + Theme.spacingSm : Theme.pagePadding
                     width: stockView.width
                     sidePadding: Theme.pagePadding
                     flickable: stockView
@@ -194,6 +230,26 @@ Item {
                     glyph: Theme.icons.smile
                     isInstalled: function(item) { return root.stockInstalled(item) }
                     apply: function(item) { root.applyStock(item) }
+                }
+
+                // Stock › VFX (0.32): a section of the hand-drawn effects (transitions, lower thirds, smoke, fire…),
+                // scene templates tagged «vfx:<section>», put on the timeline as templates.
+                StockPanelCards {
+                    id: vfxTemplateCards
+                    visible: root.activeCategory === root.vfxId && root.vfxSection !== ""
+                    y: vfxSectionChips.y + vfxSectionChips.height + Theme.spacingSm
+                    width: stockView.width
+                    sidePadding: Theme.pagePadding
+                    flickable: stockView
+                    type: "template"
+                    layout: "wide"
+                    categories: [root.vfxSection]
+                    glyph: Theme.icons.layers
+                    isInstalled: function(item) { return Market.sceneTemplateInstalled(item.id) }
+                    apply: function(item) {
+                        EditorState.insertSceneTemplate(Market.sceneTemplateIdForItem(item.id))
+                        root.added()
+                    }
                 }
             }
 

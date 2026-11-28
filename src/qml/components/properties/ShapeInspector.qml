@@ -209,8 +209,12 @@ Item {
                         propDef: root.partKnob("x", qsTr("Position X"), 0)
                         keyframeList: root.partKeyframes("x")
                         useSlider: true
-                        sliderFrom: -2000
-                        sliderTo: 2000
+                        // ±2000 on a half-width slider moved a part ~25 px per pixel dragged (window test,
+                        // 2026-11-16): the slider spans ±500, the number still takes up to ±8000.
+                        sliderFrom: -500
+                        sliderTo: 500
+                        inputFrom: -8000
+                        inputTo: 8000
                         unit: "px"
                     }
                     PropertyKeyframeRow {
@@ -218,8 +222,12 @@ Item {
                         propDef: root.partKnob("y", qsTr("Position Y"), 0)
                         keyframeList: root.partKeyframes("y")
                         useSlider: true
-                        sliderFrom: -2000
-                        sliderTo: 2000
+                        // ±2000 on a half-width slider moved a part ~25 px per pixel dragged (window test,
+                        // 2026-11-16): the slider spans ±500, the number still takes up to ±8000.
+                        sliderFrom: -500
+                        sliderTo: 500
+                        inputFrom: -8000
+                        inputTo: 8000
                         unit: "px"
                     }
                 }
@@ -272,6 +280,38 @@ Item {
                     currentIndex: Math.max(0, modes.indexOf(root.part ? root.part.blend : "normal"))
                     onActivated: index => EditorState.setShapePartBlend(EditorState.selectedTrack, EditorState.selectedClip,
                                                                        root.part.id, modes[index])
+                }
+                // After Effects' Merge Paths in a group (0.32), live: the parts stay editable and animated.
+                ThemedLabel {
+                    visible: !!root.part && root.part.group === true
+                    text: qsTr("Merge the parts of the group")
+                }
+                ThemedComboBox {
+                    visible: !!root.part && root.part.group === true
+                    width: parent.width
+                    tooltip: qsTr("The bottom part is the base; the parts above are added to it, cut out of it, and so on. They stay animated.")
+                    model: [qsTr("Off"), qsTr("Add"), qsTr("Subtract"), qsTr("Intersect"), qsTr("Exclude intersections")]
+                    currentIndex: Math.round(Number(root.part ? root.part.mergeMode || 0 : 0))
+                    onActivated: index => EditorState.setShapeGroupMerge(EditorState.selectedTrack, EditorState.selectedClip,
+                                                                        root.part.id, index)
+                }
+                ThemedSwitch {
+                    visible: !!root.part && root.part.group === true
+                    width: parent.width
+                    text: qsTr("Show the parts only inside the bottom one")
+                    tooltip: qsTr("A clipping group: the parts above are seen only inside the bottom part, each with its own colour (dark pockets, shine)")
+                    checked: !!root.part && root.part.clipChildren === true
+                    onToggled: EditorState.setShapeGroupClip(EditorState.selectedTrack, EditorState.selectedClip,
+                                                             root.part.id, checked)
+                }
+                // With one part there is nothing to clip, and the switch did nothing without a word (window test,
+                // 2026-11-16).
+                ThemedLabel {
+                    visible: !!root.part && root.part.group === true && root.part.clipChildren === true
+                             && Number(root.part.childCount || 0) < 2
+                    width: parent.width
+                    opacity: 0.8
+                    text: qsTr("Needs at least two parts inside the group: the bottom one clips the ones above it.")
                 }
                 // After Effects' Wiggle Transform (0.28): the part jitters on its own; nothing moves while the
                 // amounts are 0.
@@ -470,6 +510,7 @@ Item {
                         ThemedMenuItem { text: qsTr("Shadow"); onTriggered: root.addLayer("shadow") }
                         ThemedMenuItem { text: qsTr("Glow"); onTriggered: root.addLayer("glow") }
                         ThemedMenuItem { text: qsTr("Extrude"); onTriggered: root.addLayer("extrude") }
+                        ThemedMenuItem { text: qsTr("Inner tone"); onTriggered: root.addLayer("innerTone") }
                     }
                 }
             }
@@ -905,6 +946,32 @@ Item {
                     checked: parent.pathState.animated === true
                     onToggled: EditorState.setShapePathAnimated(EditorState.selectedTrack, EditorState.selectedClip, checked)
                 }
+                ThemedSwitch {
+                    width: parent.width
+                    visible: root.shapeStyle.kind === "custom" && parent.pathState.animated === true
+                    text: qsTr("Smooth morph between different paths")
+                    tooltip: qsTr("Keys whose paths have different points still blend smoothly: a blob grows, wobbles or splits into drops")
+                    checked: Number(root.shapeStyle.smoothMorph || 0) >= 0.5
+                    onToggled: root.setShapeKey("smoothMorph", checked ? 1 : 0)
+                }
+                ThemedSwitch {
+                    width: parent.width
+                    visible: root.shapeStyle.kind === "custom" && parent.pathState.animated === true
+                             && Number(root.shapeStyle.smoothMorph || 0) >= 0.5
+                    text: qsTr("Keep sharp corners")
+                    tooltip: qsTr("Points where the path turns sharply (the tip of a flame, a spark) stay pointed while the rest blends smoothly")
+                    checked: Number(root.shapeStyle.morphCorners || 0) > 0
+                    onToggled: root.setShapeKey("morphCorners", checked ? 40 : 0)
+                }
+                ThemedSwitch {
+                    width: parent.width
+                    visible: root.shapeStyle.kind === "custom" && parent.pathState.animated === true
+                             && Number(root.shapeStyle.smoothMorph || 0) >= 0.5
+                    text: qsTr("New contours grow from their centre")
+                    tooltip: qsTr("A hole or a drop that only one key has opens from (or closes into) its own centre")
+                    checked: Number(root.shapeStyle.morphFromCentre || 0) >= 0.5
+                    onToggled: root.setShapeKey("morphFromCentre", checked ? 1 : 0)
+                }
                 ThemedLabel {
                     width: parent.width
                     visible: parent.pathState.animated === true
@@ -1143,6 +1210,91 @@ Item {
                         inputTo: 1000
                     }
                 }
+                // «On twos» (0.32): a new random wobble a few times a second, held in between, as hand-drawn boil.
+                PropertyKeyframeRow {
+                    width: parent.width
+                    propDef: root.knob("wiggleStepRate", qsTr("Drawings per second (0 = smooth)"), 0)
+                    keyframeList: root.knobKeyframes("wiggleStepRate")
+                    useSlider: true
+                    sliderFrom: 0
+                    sliderTo: 30
+                    inputTo: 60
+                }
+            }
+        }
+        // ----- Drip (0.32, cartoon / liquid motion) ------------------------------------------------
+        CollapsibleSection {
+            visible: root.showShapeSections
+            width: parent.width
+            title: qsTr("Drip")
+            expanded: Number((root.shapeStyle || {}).dripLength || 0) > 0 || Number((root.shapeStyle || {}).dripFall || 0) > 0
+
+            Column {
+                width: parent.width
+                spacing: Theme.spacingMd
+
+                ThemedLabel {
+                    width: parent.width
+                    opacity: 0.8
+                    text: qsTr("Thick liquid runs down from the bottom of the shape. Animate Length to let it drip and Drop fall to let the drops go; the Liquid effect melts them together.")
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("dripLength", qsTr("Length"), 0)
+                        keyframeList: root.knobKeyframes("dripLength")
+                        useSlider: true
+                        sliderFrom: 0
+                        sliderTo: 400
+                        inputTo: 4000
+                        unit: "px"
+                    }
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("dripFall", qsTr("Drop fall"), 0)
+                        keyframeList: root.knobKeyframes("dripFall")
+                        useSlider: true
+                        sliderFrom: 0
+                        sliderTo: 400
+                        inputTo: 4000
+                        unit: "px"
+                    }
+                }
+                // Two a row: three a row cut the labels to «C…», «A…», «Se…» (window test, 2026-11-16).
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("dripCount", qsTr("Drips"), 0)
+                        keyframeList: root.knobKeyframes("dripCount")
+                        useSlider: true
+                        sliderFrom: 1
+                        sliderTo: 20
+                        inputTo: 64
+                    }
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("dripWidth", qsTr("Width"), 0)
+                        keyframeList: root.knobKeyframes("dripWidth")
+                        useSlider: true
+                        sliderFrom: 1
+                        sliderTo: 120
+                        inputTo: 1000
+                        unit: "px"
+                    }
+                }
+                PropertyKeyframeRow {
+                    width: parent.width
+                    propDef: root.knob("dripSeed", qsTr("Random seed"), 0)
+                    keyframeList: root.knobKeyframes("dripSeed")
+                    useSlider: true
+                    sliderFrom: 0
+                    sliderTo: 100
+                    inputTo: 1000
+                }
             }
         }
         // ----- Several shapes in one layer, Merge / Offset / Zig zag / Twist (0.26, stage G) --------
@@ -1251,6 +1403,29 @@ Item {
                     checked: Number(root.shapeStyle.zigzagSmooth || 0) >= 0.5
                     onToggled: root.setShapeKey("zigzagSmooth", checked ? 1 : 0)
                 }
+                // An uneven, broken zig zag redrawn on twos (0.32): electricity.
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("zigzagJitter", qsTr("Randomness"), 0)
+                        keyframeList: root.knobKeyframes("zigzagJitter")
+                        useSlider: true
+                        sliderFrom: 0
+                        sliderTo: 100
+                        unit: "%"
+                    }
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("zigzagStepRate", qsTr("Drawings per second"), 0)
+                        keyframeList: root.knobKeyframes("zigzagStepRate")
+                        useSlider: true
+                        sliderFrom: 0
+                        sliderTo: 30
+                        inputTo: 60
+                    }
+                }
                 PropertyKeyframeRow {
                     width: parent.width
                     propDef: root.knob("twistAngle", qsTr("Twist"), 0)
@@ -1261,6 +1436,79 @@ Item {
                     inputFrom: -3600
                     inputTo: 3600
                     unit: "°"
+                }
+            }
+        }
+
+        // ----- Break apart (0.32, cartoon VFX): holes open from inside until nothing is left ----------
+        CollapsibleSection {
+            visible: root.showShapeSections
+            width: parent.width
+            title: qsTr("Break apart")
+            expanded: Number((root.shapeStyle || {}).erodeAmount || 0) > 0
+
+            Column {
+                width: parent.width
+                spacing: Theme.spacingMd
+
+                ThemedLabel {
+                    width: parent.width
+                    opacity: 0.8
+                    text: qsTr("Holes open inside the shape and grow until it is gone: animate Amount from 0 to 100 % so an effect dies by breaking up instead of fading. Stretch turns the holes into strips along the angle.")
+                }
+                PropertyKeyframeRow {
+                    width: parent.width
+                    propDef: root.knob("erodeAmount", qsTr("Amount"), 0)
+                    keyframeList: root.knobKeyframes("erodeAmount")
+                    useSlider: true
+                    sliderFrom: 0
+                    sliderTo: 100
+                    unit: "%"
+                }
+                // One a row: half a row cut «Tamaño de los huecos» (window test, 2026-11-16).
+                PropertyKeyframeRow {
+                    width: parent.width
+                    propDef: root.knob("erodeSize", qsTr("Hole size"), 0)
+                    keyframeList: root.knobKeyframes("erodeSize")
+                    useSlider: true
+                    sliderFrom: 4
+                    sliderTo: 300
+                    inputTo: 2000
+                    unit: "px"
+                }
+                PropertyKeyframeRow {
+                    width: parent.width
+                    propDef: root.knob("erodeStretch", qsTr("Stretch"), 1)
+                    keyframeList: root.knobKeyframes("erodeStretch")
+                    useSlider: true
+                    sliderFrom: 1
+                    sliderTo: 10
+                    inputFrom: 1
+                    inputTo: 20
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("erodeAngle", qsTr("Angle"), 0)
+                        keyframeList: root.knobKeyframes("erodeAngle")
+                        useSlider: true
+                        sliderFrom: -180
+                        sliderTo: 180
+                        inputFrom: -3600
+                        inputTo: 3600
+                        unit: "°"
+                    }
+                    PropertyKeyframeRow {
+                        width: (parent.width - parent.spacing) / 2
+                        propDef: root.knob("erodeSeed", qsTr("Random seed"), 0)
+                        keyframeList: root.knobKeyframes("erodeSeed")
+                        useSlider: true
+                        sliderFrom: 0
+                        sliderTo: 100
+                        inputTo: 1000
+                    }
                 }
             }
         }

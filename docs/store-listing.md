@@ -110,6 +110,28 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.0)**. Lo nuevo desde la 0.31.0.
+
+> Novedades de la 0.32.0
+> - Más de 680 efectos nuevos dibujados a mano en Stock: transiciones líquidas, tercios inferiores y de redes sociales,
+>   humo, fuego, agua, electricidad y explosiones. Están en Stock › Stickers › VFX, ordenados por tipo, y en Plantillas.
+>   Se ponen encima de tu video y les cambias los colores y el texto.
+> - Colores en el panel Plantilla: cambia un color en toda la plantilla con un clic.
+> - «Instalar todo» en Extras: instala todos los extras de una vez, también en segundo plano.
+> - Motor de dibujo animado para formas: transformación suave, 12 dibujos por segundo, goteo y más.
+> - «Pasar a través» en las composiciones: el cristal esmerilado de los tercios desenfoca el video de abajo.
+> - Arreglos en los paneles de formas y en las plantillas al pasar de Short a horizontal.
+
+> What's new in 0.32.0
+> - Over 680 new hand-drawn effects in Stock: liquid transitions, lower thirds and social media badges, smoke, fire,
+>   water, electricity and explosions, in Stock › Stickers › VFX (sorted by kind) and in Templates. They sit over your
+>   video and you can change their colours and text.
+> - Colours in the Template panel: change a colour across the whole template in one click.
+> - «Install all» in Extras, also in the background.
+> - Cartoon animation engine for shapes: smooth morphing, animation on twos, drips and more.
+> - «Pass through» for compositions: frosted-glass lower thirds blur the video under them.
+> - Fixes in the shape panels and when switching a template between Short and landscape.
+
 **Notas para la Store (0.31.0)**. Lo nuevo desde la 0.30.2. Unos 640/1500 caracteres en español. Si la 0.30.2 no se
 subió, pegar estas primero y las de la 0.30.2 debajo, recortando sus últimas líneas hasta quedar en 1500.
 

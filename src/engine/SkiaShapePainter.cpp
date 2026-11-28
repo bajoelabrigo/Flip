@@ -8,6 +8,7 @@
 #include <QtMath>
 
 #include <cmath>
+#include <utility>
 
 #include "include/core/SkCanvas.h"
 #include "include/core/SkClipOp.h"
@@ -183,9 +184,14 @@ SkPath wiggledPath(const SkPath &path, double size, double detail, double phase,
                 out.quadTo(pts[i], mid(pts[i], pts[(i + 1) % n]));
             out.close();
         } else {
+            // Through the midpoints too (0.32): a wiggled open stroke stays round instead of a polyline.
             out.moveTo(pts.front());
-            for (size_t i = 1; i < pts.size(); ++i)
-                out.lineTo(pts[i]);
+            const auto mid = [](const SkPoint &a, const SkPoint &b) {
+                return SkPoint{(a.x() + b.x()) * 0.5f, (a.y() + b.y()) * 0.5f};
+            };
+            for (size_t i = 1; i + 1 < pts.size(); ++i)
+                out.quadTo(pts[i], mid(pts[i], pts[i + 1]));
+            out.lineTo(pts.back());
         }
     } while (measure.nextContour());
     SkPath result = out.detach();
@@ -349,10 +355,20 @@ SkPath puckerBloated(const SkPath &path, double amount)
     return result;
 }
 
+// A repeatable 0..1 value for (a, b) (0.32): the zig zag's and the break-apart's random draws.
+double hash01(double a, double b)
+{
+    const double v = std::sin(a * 12.9898 + b * 78.233) * 43758.5453;
+    return v - std::floor(v);
+}
+
 // Zig Zag and Twist (0.26): every contour resampled, each point pushed alternately either side of
 // the outline (zig zag), then turned about `centre` by twist × its distance from the centre over
 // the farthest one.
-SkPath zigzagTwisted(const SkPath &path, double size, int ridges, bool smooth, double twistDeg, SkPoint centre)
+// `jitter` (0..1, 0.32): each point of the zig zag gets its own size (down to 1 - jitter of it) and a nudge along the
+// outline of up to half a step, from `seed`: an uneven, broken bolt instead of even teeth.
+SkPath zigzagTwisted(const SkPath &path, double size, int ridges, bool smooth, double twistDeg, SkPoint centre,
+                     double jitter = 0.0, double seed = 0.0)
 {
     const bool zig = size > 0.0;
     const bool twist = qAbs(twistDeg) > 1e-6;
@@ -379,10 +395,13 @@ SkPath zigzagTwisted(const SkPath &path, double size, int ridges, bool smooth, d
         for (int i = 0; i <= last; ++i) {
             SkPoint pos;
             SkVector tan;
-            if (!measure.getPosTan(float(length * i / count), &pos, &tan))
+            const bool pinned = !closed && (i == 0 || i == last);
+            const double nudge = zig && jitter > 0.0 && !pinned ? jitter * 0.45 * (hash01(i + 0.5, seed + 3.1) * 2.0 - 1.0) : 0.0;
+            if (!measure.getPosTan(float(length * (i + nudge) / count), &pos, &tan))
                 continue;
             if (zig) {
-                const double side = (i % 2 == 0 ? 1.0 : -1.0) * size;
+                const double amount = jitter > 0.0 ? 1.0 - jitter * hash01(i + 0.25, seed) : 1.0;
+                const double side = (i % 2 == 0 ? 1.0 : -1.0) * size * amount;
                 pos = {float(pos.x() - tan.y() * side), float(pos.y() + tan.x() * side)};
             }
             if (twist) {
@@ -422,6 +441,61 @@ SkPath zigzagTwisted(const SkPath &path, double size, int ridges, bool smooth, d
     } while (measure.nextContour());
     SkPath result = out.detach();
     result.setFillType(path.getFillType());
+    return result;
+}
+
+// Break apart (0.32, plan-vfx D): holes on a jittered grid of `cell` px cells (strips `stretch` times as long along
+// `angleDeg`) cut out of the outline, each opening from its own centre at its own moment as `amount` goes 0 → 1;
+// at 1 nothing is left. The same seed gives the same holes in preview and export.
+SkPath erodedPath(const SkPath &path, double amount, double cell, double seed, double angleDeg, double stretch)
+{
+    if (amount <= 0.0 || path.isEmpty())
+        return path;
+    if (amount >= 1.0) {
+        SkPath none;
+        none.setFillType(path.getFillType());
+        return none;
+    }
+    const SkRect b = path.getBounds();
+    // The grid lives in a frame turned by the angle: the outline's box measured there.
+    SkMatrix toLocal;
+    toLocal.setRotate(float(-angleDeg));
+    const SkRect local = toLocal.mapRect(b);
+    double cw = qMax(1.0, cell * qMax(1.0, stretch));
+    double ch = qMax(1.0, cell);
+    // At most ~900 holes: a tiny cell on a big shape grows instead.
+    const double cells = (local.width() / cw + 2.0) * (local.height() / ch + 2.0);
+    if (cells > 900.0) {
+        const double k = std::sqrt(cells / 900.0);
+        cw *= k;
+        ch *= k;
+    }
+    const int cols = int(std::ceil(local.width() / cw)) + 1;
+    const int rows = int(std::ceil(local.height() / ch)) + 1;
+    SkPathBuilder holes;
+    for (int gy = -1; gy < rows; ++gy) {
+        // Every other row shifted half a cell, so the strips do not line up in a lattice.
+        const double rowShift = (gy & 1) ? 0.5 : 0.0;
+        for (int gx = -1; gx < cols; ++gx) {
+            const double key = gx * 131.0 + gy * 17.0;
+            const double delay = hash01(key, seed + 5.0) * 0.6;
+            const double grow = qBound(0.0, (amount - delay) / 0.4, 1.0);
+            if (grow <= 0.0)
+                continue;
+            const double cx = local.left() + (gx + 0.5 + rowShift + (hash01(key, seed + 1.0) - 0.5) * 0.6) * cw;
+            const double cy = local.top() + (gy + 0.5 + (hash01(key, seed + 2.0) - 0.5) * 0.6) * ch;
+            // Round off the opening so a hole starts as a dot and swells (ease out).
+            const double r = 1.0 - (1.0 - grow) * (1.0 - grow);
+            const double rx = r * cw * 0.8, ry = r * ch * 0.8;
+            holes.addOval(SkRect::MakeLTRB(float(cx - rx), float(cy - ry), float(cx + rx), float(cy + ry)));
+        }
+    }
+    SkMatrix toCanvas;
+    toCanvas.setRotate(float(angleDeg));
+    const SkPath cut = holes.detach().makeTransform(toCanvas);
+    SkPath result;
+    if (!Op(path, cut, kDifference_SkPathOp, &result))
+        return path;
     return result;
 }
 
@@ -485,8 +559,10 @@ bool strokeHasProfile(const TextShadingLayer &layer)
 
 SkPath profiledStroke(const SkPath &path, double width, const TextShadingLayer &layer, double scale)
 {
+    // Non-zero, with a ring's two sides wound opposite ways (0.32): a thick band round a tight bend folds over
+    // itself on the inside, and even-odd punched a hole there.
     SkPathBuilder out;
-    out.setFillType(SkPathFillType::kEvenOdd);
+    out.setFillType(SkPathFillType::kWinding);
     SkContourMeasureIter iter(path, false, 1.0f);
     const double ease = qBound(0.0, layer.taperEase / 100.0, 1.0);
     const auto shape = [ease](double t) {
@@ -508,6 +584,10 @@ SkPath profiledStroke(const SkPath &path, double width, const TextShadingLayer &
         std::vector<SkPoint> left, right;
         left.reserve(size_t(steps) + 1);
         right.reserve(size_t(steps) + 1);
+        // The ends of an open band (centre, direction, half width) for its round caps.
+        SkPoint firstP{}, lastP{};
+        SkVector firstT{}, lastT{};
+        double firstHalf = 0.0, lastHalf = 0.0;
         for (int i = 0; i <= steps; ++i) {
             const double d = len * i / steps;
             const double f = d / len;
@@ -524,6 +604,14 @@ SkPath profiledStroke(const SkPath &path, double width, const TextShadingLayer &
             if (!cm->getPosTan(float(d), &p, &tan))
                 continue;
             const SkVector n{-tan.y(), tan.x()};
+            if (left.empty()) {
+                firstP = p;
+                firstT = tan;
+                firstHalf = half;
+            }
+            lastP = p;
+            lastT = tan;
+            lastHalf = half;
             left.push_back({p.x() + n.x() * float(half), p.y() + n.y() * float(half)});
             right.push_back({p.x() - n.x() * float(half), p.y() - n.y() * float(half)});
         }
@@ -531,14 +619,118 @@ SkPath profiledStroke(const SkPath &path, double width, const TextShadingLayer &
             continue;
         if (cm->isClosed()) {
             out.addPolygon({left.data(), left.size()}, true);
-            out.addPolygon({right.data(), right.size()}, true);
+            const std::vector<SkPoint> inner(right.rbegin(), right.rend());
+            out.addPolygon({inner.data(), inner.size()}, true);
         } else {
+            // A round cap (0.32, the cartoon packs) closes each end with a half circle of the width there, as After
+            // Effects draws a tapered stroke with round caps: a brush stroke gets its round head and a soft tail.
+            const bool roundCap = layer.cap == StrokeCap::Round;
+            const auto cap = [](std::vector<SkPoint> &band, SkPoint c, SkVector tan, double half, double sign) {
+                if (half <= 0.05)
+                    return;
+                const SkVector n{-tan.y(), tan.x()};
+                const int segs = qBound(4, int(std::ceil(half)), 24);
+                for (int k = 1; k < segs; ++k) {
+                    const double a = M_PI * k / segs;
+                    const double cn = std::cos(a) * half * sign, ct = std::sin(a) * half * sign;
+                    band.push_back({float(c.x() + n.x() * cn + tan.x() * ct), float(c.y() + n.y() * cn + tan.y() * ct)});
+                }
+            };
             std::vector<SkPoint> band(left);
+            if (roundCap)
+                cap(band, lastP, lastT, lastHalf, 1.0);
             band.insert(band.end(), right.rbegin(), right.rend());
+            if (roundCap)
+                cap(band, firstP, firstT, firstHalf, -1.0);
             out.addPolygon({band.data(), band.size()}, true);
         }
     }
     return out.detach();
+}
+
+// Drip (0.32, the cartoon packs): thick liquid running down from the outline. Each closed contour hangs `count` drips
+// from the parts of its edge that face down: a finger `length` px long and about `width` px wide (each drip a little
+// longer or thinner than the next, from `seed`), ending in a round bulb a bit wider than the finger. `fall` px lets
+// the bulbs go: each one leaves its finger as a drop that falls that far and shrinks a little, the finger keeps a
+// smaller tip. Fingers and body are joined (path union) so the fill is one liquid shape; a gooey effect on top melts
+// the necks. Lengths in box px (already scaled for the render).
+SkPath drippedPath(const SkPath &path, double length, int count, double width, double fall, double seed)
+{
+    if ((length <= 0.05 && fall <= 0.05) || width <= 0.05 || count < 1)
+        return path;
+    const auto hash = [seed](int i, int salt) {
+        const double v = std::sin((i + 1) * 12.9898 + salt * 78.233 + seed * 37.719) * 43758.5453;
+        return v - std::floor(v);
+    };
+    SkPathBuilder drips;
+    drips.setFillType(SkPathFillType::kWinding);
+    // Forced closed: a filled outline whose last point merely returns to its first (an ellipse from QPainterPath)
+    // is not marked closed, and a fill closes every contour anyway.
+    SkContourMeasureIter iter(path, true, 1.0f);
+    int contour = 0;
+    while (sk_sp<SkContourMeasure> cm = iter.next()) {
+        ++contour;
+        const double len = cm->length();
+        if (len <= 1.0)
+            continue;
+        // Sample the edge, keep the places that face down (outward normal pointing down), away from the corners.
+        const int samples = qBound(24, int(len / 3.0), 2000);
+        std::vector<SkPoint> pos(static_cast<size_t>(samples));
+        std::vector<SkVector> tan(static_cast<size_t>(samples));
+        double cx = 0.0, cy = 0.0;
+        for (int i = 0; i < samples; ++i) {
+            cm->getPosTan(float(len * i / samples), &pos[size_t(i)], &tan[size_t(i)]);
+            cx += pos[size_t(i)].x();
+            cy += pos[size_t(i)].y();
+        }
+        cx /= samples;
+        cy /= samples;
+        std::vector<int> down;
+        for (int i = 0; i < samples; ++i) {
+            SkVector n{-tan[size_t(i)].y(), tan[size_t(i)].x()};
+            if (n.x() * (pos[size_t(i)].x() - cx) + n.y() * (pos[size_t(i)].y() - cy) < 0.0)
+                n = SkVector{-n.x(), -n.y()};
+            if (n.y() > 0.6)
+                down.push_back(i);
+        }
+        if (down.empty())
+            continue;
+        const int hang = qMin(count, int(down.size()));
+        for (int k = 0; k < hang; ++k) {
+            // Spread along the downward edge, each one nudged off its slot.
+            const double slot = (k + 0.5 + (hash(k + contour * 97, 1) - 0.5) * 0.7) / hang;
+            const SkPoint at = pos[size_t(down[size_t(qBound(0, int(slot * down.size()), int(down.size()) - 1))])];
+            const double w = width * (0.6 + 0.6 * hash(k + contour * 97, 2));
+            const double l = length * (0.35 + 0.65 * hash(k + contour * 97, 3));
+            const double bulb = w * 0.62;
+            const double top = at.y() - w * 0.8; // starts inside the body
+            const double end = at.y() + l;
+            const double x = at.x();
+            const double halfTop = w * 0.5, halfEnd = w * 0.36;
+            if (l > 0.5) {
+                // The finger: a little narrower towards its end, so the bulb reads as a hanging drop.
+                const SkPoint finger[4] = {{float(x - halfTop), float(top)}, {float(x + halfTop), float(top)},
+                                           {float(x + halfEnd), float(end)}, {float(x - halfEnd), float(end)}};
+                drips.addPolygon({finger, 4}, true);
+            }
+            const double drop = fall * (0.6 + 0.4 * hash(k + contour * 97, 4));
+            if (drop <= 0.5) {
+                drips.addCircle(float(x), float(end), float(bulb));
+            } else {
+                // The drop has let go: a smaller tip stays on the finger, the drop falls and shrinks a little.
+                drips.addCircle(float(x), float(end), float(halfEnd));
+                const double r = bulb * (1.0 - 0.25 * qMin(1.0, drop / qMax(1.0, l + drop)));
+                drips.addCircle(float(x), float(end + drop + bulb * 0.4), float(r));
+            }
+        }
+    }
+    SkPath extra = drips.detach();
+    if (extra.isEmpty())
+        return path;
+    SkPath result;
+    if (!Op(path, extra, kUnion_SkPathOp, &result))
+        return path;
+    return result;
 }
 
 class ShapePainter final : public VectorPainter
@@ -568,27 +760,66 @@ public:
         m_silhouetteStrokePx = widestOutwardStroke(style) * m_scale * 2.0;
         m_boxW = width;
         m_boxH = height;
-        // After Effects' order down the stack: merge, offset, pucker & bloat, zig zag / twist, wiggle, trim.
+        // After Effects' order down the stack: merge, offset, pucker & bloat, zig zag / twist, (drip,) wiggle, trim.
         if (m_style.mergeMode >= 0.5)
             m_path = mergedPath(m_path, qRound(m_style.mergeMode));
         if (qAbs(m_style.offsetPath) >= 0.01)
             m_path = offsetOutline(m_path, m_style.offsetPath * m_scale);
         if (qAbs(m_style.puckerBloat) > 1e-6)
             m_path = puckerBloated(m_path, m_style.puckerBloat);
-        if (m_style.zigzagSize > 0.0 || qAbs(m_style.twistAngle) > 1e-6)
+        if (m_style.zigzagSize > 0.0 || qAbs(m_style.twistAngle) > 1e-6) {
+            // On twos (0.32): a fresh draw of the uneven zig zag zigzagStepRate times a second.
+            const double jitter = qBound(0.0, m_style.zigzagJitter / 100.0, 1.0);
+            double seed = m_style.zigzagSeed;
+            if (jitter > 0.0 && m_style.zigzagStepRate > 0.0)
+                seed += std::floor(m_timeSec * m_style.zigzagStepRate + 1e-6) * 31.7;
             m_path = zigzagTwisted(m_path, m_style.zigzagSize * m_scale, qRound(m_style.zigzagRidges),
                                    m_style.zigzagSmooth >= 0.5, m_style.twistAngle,
-                                   SkPoint{float(width / 2.0), float(height / 2.0)});
-        if (m_style.hasWiggle())
-            m_path = wiggledPath(m_path, m_style.wiggleSize * m_scale, m_style.wiggleDetail * m_scale,
-                                 m_timeSec * m_style.wiggleSpeed, m_style.wiggleSeed);
+                                   SkPoint{float(width / 2.0), float(height / 2.0)}, jitter, seed);
+        }
+        if (m_style.hasDrip())
+            m_path = drippedPath(m_path, m_style.dripLength * m_scale, qRound(m_style.dripCount),
+                                 m_style.dripWidth * m_scale, m_style.dripFall * m_scale, m_style.dripSeed);
+        if (m_style.hasWiggle()) {
+            // Stepped (0.32, «on twos»): a new random wobble wiggleStepRate times a second, held in between.
+            double phase = m_timeSec * m_style.wiggleSpeed;
+            double seed = m_style.wiggleSeed;
+            if (m_style.wiggleStepRate > 0.0) {
+                seed += std::floor(m_timeSec * m_style.wiggleStepRate + 1e-6) * 17.17;
+                phase = 0.0;
+            }
+            m_path = wiggledPath(m_path, m_style.wiggleSize * m_scale, m_style.wiggleDetail * m_scale, phase, seed);
+        }
+        if (m_style.hasErode())
+            m_path = erodedPath(m_path, m_style.erodeAmount / 100.0, m_style.erodeSize * m_scale, m_style.erodeSeed,
+                                m_style.erodeAngle, m_style.erodeStretch);
         if (m_style.hasTrim() || !qFuzzyIsNull(m_style.trimOffset))
             m_path = trimmedPath(m_path, m_style.trimStart, m_style.trimEnd, m_style.trimOffset,
                                  qRound(m_style.trimSegments), m_style.trimReverse > 0.5);
     }
 
+    // Merge Paths in a group (0.32): an outline already built (the group's parts combined, in the layer's canvas px)
+    // painted with `style`'s layers at `renderScale`. Its repeater is not drawn.
+    ShapePainter(const ShapeStyle &style, const SkPath &outline, double renderScale, double timeSec)
+        : m_style(style), m_scale(renderScale), m_timeSec(timeSec), m_bleed(0.0), m_path(outline)
+    {
+        m_style.keyframes.clear();
+        m_style.repeatCopies = 1.0;
+        m_style.repeatOffset = 0.0;
+        m_silhouetteStrokePx = widestOutwardStroke(style) * m_scale * 2.0;
+        const SkRect b = outline.getBounds();
+        m_boxW = b.width();
+        m_boxH = b.height();
+        m_size = QSize(qMax(1, int(std::ceil(b.right()))), qMax(1, int(std::ceil(b.bottom()))));
+    }
+
     QSize size() const override { return m_size; }
     quint64 cacheKey() const override { return m_key; }
+    // The final outline, operators applied, in the painter's own px (before its bleed margin).
+    const SkPath &outline() const { return m_path; }
+    double bleed() const { return m_bleed; }
+    double renderScale() const { return m_scale; }
+    const ShapeStyle &style() const { return m_style; }
 
     void paint(SkCanvas &canvas) const override
     {
@@ -627,11 +858,59 @@ private:
                 continue;
             const ShadingLayerGroup group = beginShadingLayer(canvas, layer, m_scale);
             canvas.save();
-            canvas.translate(float(layer.offsetX * m_scale), float(layer.offsetY * m_scale));
-            drawLayer(canvas, layer, box);
+            if (layer.kind == TextLayerKind::Fill && layer.innerTone) {
+                drawInnerTone(canvas, layer, box);
+            } else {
+                canvas.translate(float(layer.offsetX * m_scale), float(layer.offsetY * m_scale));
+                drawLayer(canvas, layer, box);
+            }
             canvas.restore();
             endShadingLayer(canvas, group);
         }
+    }
+
+    // Inner tone (0.32, plan-vfx C): the cel second tone. Inside the outline only, hard-edged: where a copy of the
+    // outline moved by the layer's offset (scaled and turned about the box centre) does not reach — or, inverted,
+    // where it does. It follows the outline as it morphs, wiggles or breaks apart.
+    void drawInnerTone(SkCanvas &canvas, const TextShadingLayer &layer, const QRectF &box) const
+    {
+        const float k = float(qMax(0.01, layer.toneScale / 100.0));
+        const auto copyOf = [&](const SkPath &path, SkPoint c, float dx, float dy) {
+            SkMatrix m;
+            m.setTranslate(-c.x(), -c.y());
+            m.postScale(k, k);
+            m.postRotate(float(layer.toneRotation));
+            m.postTranslate(c.x() + dx, c.y() + dy);
+            return path.makeTransform(m);
+        };
+        const SkPathOp op = layer.toneInvert ? kIntersect_SkPathOp : kDifference_SkPathOp;
+        SkPath tone;
+        if (layer.tonePerContour) {
+            // Per piece (0.32): each contour against its own copy, the offset in % of its own size; the union is
+            // kept inside the whole outline, so holes stay holes.
+            SkPath all;
+            for (const SkPath &piece : splitContours(m_path)) {
+                const SkRect b = piece.getBounds();
+                SkPath part;
+                if (Op(piece, copyOf(piece, {b.centerX(), b.centerY()}, float(layer.offsetX / 100.0 * b.width()),
+                                         float(layer.offsetY / 100.0 * b.height())), op, &part)) {
+                    SkPath joined;
+                    if (Op(all, part, kUnion_SkPathOp, &joined))
+                        all = joined;
+                }
+            }
+            if (!Op(all, m_path, kIntersect_SkPathOp, &tone))
+                return;
+        } else {
+            const SkPoint c{float(box.center().x()), float(box.center().y())};
+            if (!Op(m_path, copyOf(m_path, c, float(layer.offsetX * m_scale), float(layer.offsetY * m_scale)), op, &tone))
+                return;
+        }
+        SkPaint paint;
+        paint.setAntiAlias(true);
+        applyShadingPaint(paint, layer.paint, box, m_timeSec, 1.0);
+        paint.setPathEffect(fillPathEffectFor(layer, m_scale));
+        canvas.drawPath(tone, paint);
     }
 
     void drawLayer(SkCanvas &canvas, const TextShadingLayer &layer, const QRectF &box) const
@@ -781,6 +1060,9 @@ double painterBleed(const ShapeStyle &style, int w, int h, double renderScale)
     // box, capped so a runaway repeater cannot ask for a texture the GPU will not hold.
     double operators = (style.wiggleSize + qMax(0.0, style.offsetPath) + style.zigzagSize) * renderScale
                        + qMin(4096.0, repeaterReach(style, w, h, renderScale));
+    // Drips hang below the outline: their length, the fallen drops and a bulb.
+    if (style.hasDrip())
+        operators += qMin(4096.0, (style.dripLength + style.dripFall + style.dripWidth * 1.5) * renderScale);
     // A custom outline edited past its box (a vertex or handle dragged out, a morph between keys)
     // is still drawn whole.
     if (style.kind == ShapeKind::Custom) {
@@ -846,7 +1128,64 @@ struct PartNode
     std::shared_ptr<const ShapePainter> painter;
     SkMatrix toCanvas; // the painter's image px into the layer's canvas px
     std::vector<PartNode> children; // top first, as the parts
+    // A clipping group (0.32): the children above the bottom one are drawn only inside this outline (canvas px).
+    bool clipChildren = false;
+    SkPath clip;
 };
+
+void buildPartNodes(const std::vector<ShapePart> &parts, const SkMatrix &parent, double timeSec,
+                    std::vector<PartNode> &out, SkRect &bounds);
+
+// Every shape part under `nodes`, top first, as (its outline in the layer's canvas px, its node).
+void collectPartOutlines(const std::vector<PartNode> &nodes, std::vector<std::pair<SkPath, const PartNode *>> &out)
+{
+    for (const PartNode &node : nodes) {
+        if (node.group) {
+            collectPartOutlines(node.children, out);
+            continue;
+        }
+        if (!node.painter)
+            continue;
+        SkMatrix m = node.toCanvas;
+        m.preTranslate(float(node.painter->bleed()), float(node.painter->bleed()));
+        out.emplace_back(node.painter->outline().makeTransform(m), &node);
+    }
+}
+
+// Merge Paths in a group (0.32, After Effects): the group's parts combined into one outline, the bottom part the
+// base and each part above merged onto it with `mode` (1 add, 2 subtract, 3 intersect, 4 exclude), painted with the
+// bottom part's layers. Returns false (the parts are painted one by one) when there is nothing to merge.
+bool mergeGroupNode(PartNode &node, int mode, double timeSec, SkRect &bounds)
+{
+    std::vector<std::pair<SkPath, const PartNode *>> outlines;
+    collectPartOutlines(node.children, outlines);
+    if (outlines.size() < 2 || mode <= 0)
+        return false;
+    const SkPathOp op = mode == 2 ? kDifference_SkPathOp : mode == 3 ? kIntersect_SkPathOp
+                      : mode == 4 ? kXOR_SkPathOp : kUnion_SkPathOp;
+    SkPath merged = outlines.back().first;
+    for (auto it = std::next(outlines.rbegin()); it != outlines.rend(); ++it) {
+        SkPath next;
+        if (Op(merged, it->first, op, &next))
+            merged = next;
+    }
+    const PartNode &base = *outlines.back().second;
+    // The base's px per canvas px: its strokes and offsets keep the width they had on the base part.
+    const double r = base.painter->renderScale() * std::sqrt(std::abs(double(base.toCanvas.getScaleX()) * base.toCanvas.getScaleY()
+                                                                      - double(base.toCanvas.getSkewX()) * base.toCanvas.getSkewY()));
+    PartNode leaf;
+    leaf.alpha = base.alpha;
+    leaf.blend = base.blend;
+    leaf.painter = std::make_shared<ShapePainter>(base.painter->style(), merged, qMax(0.01, r), timeSec);
+    leaf.toCanvas = SkMatrix::I();
+    SkRect b = merged.getBounds();
+    const float reach = float(shapeBleedFor(base.painter->style()) * r);
+    b.outset(reach, reach);
+    bounds.join(b);
+    node.children.clear();
+    node.children.push_back(std::move(leaf));
+    return true;
+}
 
 void buildPartNodes(const std::vector<ShapePart> &parts, const SkMatrix &parent, double timeSec,
                     std::vector<PartNode> &out, SkRect &bounds)
@@ -861,9 +1200,25 @@ void buildPartNodes(const std::vector<ShapePart> &parts, const SkMatrix &parent,
         SkMatrix m = parent;
         m.preConcat(partMatrix(wiggledTransform(part.transform, timeSec)));
         if (part.group) {
-            buildPartNodes(part.children, m, timeSec, node.children, bounds);
+            SkRect childBounds = SkRect::MakeEmpty();
+            buildPartNodes(part.children, m, timeSec, node.children, childBounds);
             if (node.children.empty())
                 continue;
+            if (!(part.mergeMode >= 0.5 && mergeGroupNode(node, qRound(part.mergeMode), timeSec, bounds))) {
+                bounds.join(childBounds);
+                if (part.clipChildren && node.children.size() >= 2) {
+                    // The bottom part's outline, operators applied, clips the parts above it.
+                    std::vector<std::pair<SkPath, const PartNode *>> base;
+                    collectPartOutlines({node.children.back()}, base);
+                    SkPathBuilder clip;
+                    for (const auto &piece : base)
+                        clip.addPath(piece.first);
+                    node.clip = clip.detach();
+                    if (!base.empty())
+                        node.clip.setFillType(base.front().first.getFillType());
+                    node.clipChildren = true;
+                }
+            }
             out.push_back(std::move(node));
             continue;
         }
@@ -901,7 +1256,14 @@ void paintPartNodes(SkCanvas &canvas, const std::vector<PartNode> &nodes)
             paint.setBlendMode(node.blend);
             canvas.saveLayer(nullptr, &paint);
         }
-        if (node.group) {
+        if (node.group && node.clipChildren) {
+            // The bottom part as it is, the rest only inside it.
+            paintPartNodes(canvas, std::vector<PartNode>(node.children.end() - 1, node.children.end()));
+            canvas.save();
+            canvas.clipPath(node.clip, true);
+            paintPartNodes(canvas, std::vector<PartNode>(node.children.begin(), node.children.end() - 1));
+            canvas.restore();
+        } else if (node.group) {
             paintPartNodes(canvas, node.children);
         } else {
             canvas.concat(node.toCanvas);

@@ -1,0 +1,35 @@
+23506208.mp4 (Mister Flash «Liquid Transitions», 1280x720 30 fps, 67.6 s) -- liquid transitions in order of first
+appearance, read off a 4 fps contact sheet (10 fps from 14.5 to 40.3 s). Skipped: the Mister Flash logo intro
+(0.0-7.7: its yellow/white blobs and the black/white/yellow rings round the logo are the logo animation), the
+catalog grid (8.3-15.0: twelve small tiles playing the same transitions, repeats; the purple/magenta spatter tile is
+the spatter of E18), the camera illustration (15.8-17.3: its red arcs, white wedge and dashes are the shot's own animation), the phone illustration (33.5-35.3), footage, the slogan screen (43.3-45.2, text only: «EASY TO
+CUSTOMIZE / TWO EDITABLE COLORS», white with the second words yellow, centre) and the closing fire / lightning /
+ember pieces (60.3 s on, other families) with the end card «YOU ALWAYS CAN FIND WHAT YOU WANT / IN OUR PORTFOLIO».
+From 45 s the pack re-plays its transitions in two editable colours over flat colour pages; where one is plainly a
+repeat it is marked, the rest are listed because their shape differs. Windows after 40.3 s are from the 4 fps sheet
+only (about +-0.25 s).
+
+key  name                                                   window (s)      notes
+E01  Transición: remolino blanco, rosa y azul               14.83 - 15.80   white curl sweeps in from the right over the catalog, pink and navy bands follow, pink and navy follow, teal ray of the camera shot at the end
+E02  Transición: ola blanca con franjas diagonales         17.00 - 19.50   white wave from the right; navy, pink and teal diagonal bands slide in behind it, teal floods, navy rounded bands, then the white covers and draws back to the left onto the swimmers
+E03  Transición: goteo azul y blanco                        22.00 - 23.00   blue and white drips fall from the top, cover and drain onto the asparagus
+E04  Transición: olas blancas que suben y bajan             24.50 - 25.90   white waves rise from the bottom, cover, then sink as waves onto the tunnel
+E05  Transición: gota que se abre en anillos                28.90 - 30.60   a white drop rises at the bottom centre and opens into white, blue and orange rings onto the synth shot
+E06  Transición: manchas verdes y blancas                   31.60 - 33.20   green and white blobs splash up from the bottom, cover in white, white breaks off to the right
+E07  Transición: cintas blancas en remolino                 35.30 - 36.10   white, cream and red ribbons sweep across and curl away onto the dancers
+E08  Transición: ola blanca desde la derecha (borde rojo)   36.60 - 37.90   white wave with a red rim comes from the right and leaves to the left onto the car
+E09  Transición: ola blanca de la derecha a la izquierda    39.20 - 40.10   white wave from the right covers the car and leaves at the left onto the fruit
+E10  Transición: lengua blanca y negra                      42.60 - 43.40   white tongue with a black wave behind sweeps from the right onto the black slogan screen
+E11  Transición: goteo amarillo y blanco                    45.20 - 46.00   yellow drips with white rims fall from the top over the black (repeat of E03 in two colours)
+E12  Transición: goteo blanco sobre amarillo                46.10 - 46.70   white drips fall from the top over the yellow and cover
+E13  Transición: ola turquesa con borde blanco              46.70 - 47.40   cyan wave comes in from the left over the white
+E14  Transición: ola rosa con borde turquesa                47.50 - 48.00   pink wave with a cyan rim from the left over the cyan
+E15  Transición: ola rosa claro diagonal                    48.10 - 48.80   white and light-pink waves rise diagonally over the pink
+E16  Transición: manchas grises                             48.90 - 50.30   grey and white spatter blobs cover the light pink and clear to white
+E17  Transición: gota azul y roja en anillos                50.40 - 52.10   a drop rises at the bottom and opens into blue and red rings (repeat of E05 in two colours)
+E18  Transición: diagonal salmón y granate                  52.20 - 53.30   salmon then maroon sweep diagonally from the top right
+E19  Transición: verde azulado desde la izquierda           53.40 - 54.40   teal wave from the left over the maroon
+E20  Transición: rosa desde la derecha                      54.40 - 55.30   pink wave from the right over the teal
+E21  Transición: ondas azules y blancas                     55.40 - 57.60   blue and white wavy bands snake across over the pink and leave blue
+E22  Transición: ola crema                                  57.60 - 59.60   cream and white waves sweep over the blue and leave cream
+E23  Transición: manchas negras                             59.60 - 60.30   black blobs and white splash over the cream, then the fire section starts

@@ -71,6 +71,9 @@ QString labelForCategory(const QString &slug)
         return QCoreApplication::translate("SceneTemplateCatalog", "TikTok Kit");
     if (slug == QLatin1String("instagram"))
         return QCoreApplication::translate("SceneTemplateCatalog", "Instagram Kit");
+    // The hand-drawn «Videos de base» effects (0.32): smoke, fire, water, electricity, explosions.
+    if (slug == QLatin1String("vfx"))
+        return QCoreApplication::translate("SceneTemplateCatalog", "VFX effects");
     if (slug.isEmpty())
         return QCoreApplication::translate("SceneTemplateCatalog", "Other");
     QString label = slug;
@@ -128,6 +131,7 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.slotCount = qMax(0, root.value(QStringLiteral("slots")).toInt());
     entry.textCount = qMax(0, root.value(QStringLiteral("texts")).toInt());
     entry.premium = root.value(QStringLiteral("premium")).toBool(false);
+    entry.passThrough = root.value(QStringLiteral("passThrough")).toBool(false);
     entry.origin = root.value(QStringLiteral("origin")).toString();
     for (const QJsonValue &tag : root.value(QStringLiteral("tags")).toArray())
         entry.tags.append(tag.toString());

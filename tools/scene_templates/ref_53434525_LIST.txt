@@ -1,0 +1,25 @@
+53434525.mp4 («Liquid Transitions» promo, 1920x1080 24 fps, 20.0 s, 480 frames) -- hand-drawn liquid transitions and
+liquid strokes in order of first appearance, read off a 0.5 s contact sheet and 3-frame sheets round every element
+(windows about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times = frame / 24).
+Drawings are on ones (a new drawing every frame).
+Skipped: the catalogue grid at the start (0.00-5.60: about twenty tiles play the pack's elements, repeats) and again
+at the end (17.50-20.00), footage (skater in the street, sneakers on beige, singer on stage) and the camera spin of
+the singer shot (footage), the letters of the title animating in (text clip).
+Repeats: none identical; E11 (orange and pink bubbles) is the same kind of bubble wipe as E03 (yellow and pink) in
+other colours: drawn as its own module.
+
+key  name                                                   window (s)      notes
+E01  Transición: ola menta y blanca                          5.88 -  6.50   mint wave with white crests and teal veins sweeps up from the bottom right over the catalogue and leaves the flat teal page
+E02  Elemento: remolino rosa y amarillo en el título         7.17 -  8.21   magenta and pink strokes with yellow drops swirl round the title on the teal page and fade in specks
+E03  Transición: burbujas amarillas y rosas                  8.17 -  9.33   yellow bubbles with white shines and pink foam blobs burst in from the right over the teal, cover and open onto the skater footage
+E04  Elemento: trazos verdes y magenta                       9.29 - 10.54   green and magenta strokes whip round the skater (over the footage) and break into drops
+E05  Transición: ola de agua azul                           11.04 - 12.17   blue water with white streaks sweeps in from the left over the skater, covers and breaks into blue drips that open onto the sneakers
+E06  Elemento: trazos amarillos                             11.55 - 12.40   yellow strokes and drops splash over the sneakers as the blue leaves
+E07  Elemento: salpicaduras verde lima                      12.30 - 13.05   lime-green splashes and drops burst over the sneakers and fall
+E08  Elemento: trazo magenta en las zapatillas              13.70 - 14.20   a magenta stroke curls over the sneakers
+E09  Transición: aro amarillo y arcos magenta               14.20 - 15.20   a yellow ring and magenta arcs spin in over the sneakers, the shot turns to the singer, arcs break into dashes
+E10  Elemento: trazos magenta, verdes y amarillos           15.20 - 16.40   magenta, green and yellow strokes swing round the singer (over the footage) and break up
+E11  Transición: burbujas naranjas y rosas                  16.30 - 17.70   orange bubbles with cream shines and pink foam blobs burst in from the right over the singer, cover and open onto the catalogue grid
+
+titles (TITLE / TITLES clips, not drawn; windows from the sheets)
+T01  Título: «LIQUID / TRANSITIONS»                          6.79 -  8.30   white bold, two lines centred at about (320, 185), letters pop in one by one; covered by the E03 bubbles; E02 swirls over it

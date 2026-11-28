@@ -417,6 +417,67 @@
     </message>
 </context>
 <context>
+    <name>AddonBulkStrip</name>
+    <message>
+        <source>Click to see the extras</source>
+        <translation>Haz clic para ver los extras</translation>
+    </message>
+    <message>
+        <source>Installing extras: %1 of %2</source>
+        <translation>Instalando extras: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Stop installing the extras that are left</source>
+        <translation>Dejar de instalar los extras que faltan</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 de %2</translation>
+    </message>
+</context>
+<context>
+    <name>AddonInstallAllDialog</name>
+    <message>
+        <source>Install all the extras?</source>
+        <translation>¿Instalar todos los extras?</translation>
+    </message>
+    <message>
+        <source>Install all</source>
+        <translation>Instalar todo</translation>
+    </message>
+    <message>
+        <source>The extras are already being installed.</source>
+        <translation>Los extras ya se están instalando.</translation>
+    </message>
+    <message>
+        <source>You already have every extra.</source>
+        <translation>Ya tienes todos los extras.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n extra(s) will be downloaded and installed: %1 in total.</source>
+        <translation>
+            <numerusform>Se descargará e instalará %n extra: %1 en total.</numerusform>
+            <numerusform>Se descargarán e instalarán %n extras: %1 en total.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>You can keep editing while they install: the progress shows at the bottom of the window. If you close Flip Studio, it finishes first and then closes by itself.</source>
+        <translation>Puedes seguir editando mientras se instalan: el avance se ve abajo, en la ventana. Si cierras Flip Studio, termina primero y luego se cierra solo.</translation>
+    </message>
+    <message>
+        <source>Another Flip Studio window is already installing the extras.</source>
+        <translation>Otra ventana de Flip Studio ya está instalando los extras.</translation>
+    </message>
+    <message>
+        <source>Nothing to install right now.</source>
+        <translation>No hay nada que instalar ahora.</translation>
+    </message>
+</context>
+<context>
     <name>AddonManager</name>
     <message>
         <source>Automatic (recommended)</source>
@@ -449,6 +510,51 @@
     <message>
         <source>Could not use this addon (%1).</source>
         <translation>No se pudo usar este complemento (%1).</translation>
+    </message>
+    <message>
+        <source>Another Flip Studio window is already installing the extras.</source>
+        <translation>Otra ventana de Flip Studio ya está instalando los extras.</translation>
+    </message>
+    <message>
+        <source>Installing the extras was cancelled.</source>
+        <translation>Se canceló la instalación de los extras.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Done: %n extra(s) installed.</source>
+        <translation>
+            <numerusform>Listo: se instaló %n extra.</numerusform>
+            <numerusform>Listo: se instalaron %n extras.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n installed, </source>
+        <translation>
+            <numerusform>%n instalado, </numerusform>
+            <numerusform>%n instalados, </numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n failed: %1</source>
+        <translation>
+            <numerusform>%n falló: %1</numerusform>
+            <numerusform>%n fallaron: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Installing extras: %1 of %2</source>
+        <translation>Instalando extras: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Open Flip Studio</source>
+        <translation>Abrir Flip Studio</translation>
+    </message>
+    <message>
+        <source>Cancel and quit</source>
+        <translation>Cancelar y salir</translation>
+    </message>
+    <message>
+        <source>Flip Studio will finish installing the extras and then close by itself.</source>
+        <translation>Flip Studio terminará de instalar los extras y se cerrará solo.</translation>
     </message>
     <message>
         <source>This is not a Flip Studio effect file (%1).</source>
@@ -556,6 +662,18 @@
     <message>
         <source>AI engine</source>
         <translation>Motor de IA</translation>
+    </message>
+    <message>
+        <source>Installing all…</source>
+        <translation>Instalando todo…</translation>
+    </message>
+    <message>
+        <source>Install all (%1)</source>
+        <translation>Instalar todo (%1)</translation>
+    </message>
+    <message>
+        <source>Downloads every extra you don&apos;t have yet, and the updates. You can keep editing meanwhile.</source>
+        <translation>Descarga todos los extras que todavía no tienes y las actualizaciones. Mientras tanto puedes seguir editando.</translation>
     </message>
     <message>
         <source>Checking for extras…</source>
@@ -723,6 +841,17 @@
     <message>
         <source>Don&apos;t remind me of future addon updates</source>
         <translation>No recordarme futuras actualizaciones de complementos</translation>
+    </message>
+    <message>
+        <source>Install all the extras (%1)</source>
+        <translation>Instalar todos los extras (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Also the AI tools, subtitles, voices and the rest: %n extra(s)</source>
+        <translation>
+            <numerusform>También las herramientas de IA, los subtítulos, las voces y el resto: %n extra</numerusform>
+            <numerusform>También las herramientas de IA, los subtítulos, las voces y el resto: %n extras</numerusform>
+        </translation>
     </message>
     <message>
         <source>Hide</source>
@@ -5573,6 +5702,10 @@
         <translation>«%1» oculto</translation>
     </message>
     <message>
+        <source>Clipping group</source>
+        <translation>Grupo de recorte</translation>
+    </message>
+    <message>
         <source>Order changed</source>
         <translation>Orden cambiado</translation>
     </message>
@@ -5635,6 +5768,14 @@
     <message>
         <source>Mask fixed on screen</source>
         <translation>Máscara fija en la pantalla</translation>
+    </message>
+    <message>
+        <source>Posterize time</source>
+        <translation>Posterizar tiempo</translation>
+    </message>
+    <message>
+        <source>Pass through</source>
+        <translation>Pasar a través</translation>
     </message>
     <message>
         <source>Translating the captions…</source>
@@ -7111,6 +7252,10 @@
     <message>
         <source>My brand applied</source>
         <translation>Mi marca aplicada</translation>
+    </message>
+    <message>
+        <source>Change a template colour</source>
+        <translation>Cambiar un color de la plantilla</translation>
     </message>
     <message>
         <source>My logo</source>
@@ -18232,6 +18377,40 @@ LA PRÓXIMA</translation>
         <translation>Mostrar u ocultar guías</translation>
     </message>
     <message>
+        <source>Installing the extras was cancelled.</source>
+        <translation>Se canceló la instalación de los extras.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Done: %n extra(s) installed.</source>
+        <translation>
+            <numerusform>Listo: se instaló %n extra.</numerusform>
+            <numerusform>Listo: se instalaron %n extras.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 installed, %2 could not be installed: %3</source>
+        <translation>Se instalaron %1, %2 no se pudieron instalar: %3</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Reintentar</translation>
+    </message>
+    <message>
+        <source>Flip Studio is still finishing installing the extras in the background.</source>
+        <translation>Flip Studio todavía está terminando de instalar los extras en segundo plano.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n extra(s) were left to install last time.</source>
+        <translation>
+            <numerusform>La última vez quedó %n extra por instalar.</numerusform>
+            <numerusform>La última vez quedaron %n extras por instalar.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Install them</source>
+        <translation>Instalarlos</translation>
+    </message>
+    <message>
         <source>Your example is ready. Try this:</source>
         <translation>Tu ejemplo está listo. Prueba esto:</translation>
     </message>
@@ -20075,6 +20254,30 @@ LA PRÓXIMA</translation>
     <message>
         <source>Off, the mask stays fixed on screen while this layer moves through it</source>
         <translation>Apagado, la máscara queda fija en la pantalla y esta capa pasa a través de ella</translation>
+    </message>
+    <message>
+        <source>Posterize time</source>
+        <translation>Posterizar tiempo</translation>
+    </message>
+    <message>
+        <source>Draws the layer fewer times a second and holds each drawing, like hand-drawn animation on twos</source>
+        <translation>Dibuja la capa menos veces por segundo y mantiene cada dibujo, como la animación a mano «en dos»</translation>
+    </message>
+    <message>
+        <source>drawings per second</source>
+        <translation>dibujos por segundo</translation>
+    </message>
+    <message>
+        <source>Pass through</source>
+        <translation>Pasar a través</translation>
+    </message>
+    <message>
+        <source>The adjustment layers inside this composite (a blur, a colour grade) also change the video under it, like a Photoshop group in Pass Through</source>
+        <translation>Las capas de ajuste de esta composición (un desenfoque, una corrección de color) también cambian el video que está debajo, como un grupo de Photoshop en «Pasar a través»</translation>
+    </message>
+    <message>
+        <source>Works while the composite stays as it is: moving, scaling, fading or adding effects to it draws it as a plain composite again.</source>
+        <translation>Funciona mientras la composición queda como está: si la mueves, la escalas, la desvaneces o le pones efectos, vuelve a dibujarse como una composición normal.</translation>
     </message>
     <message>
         <source>Motion blur</source>
@@ -23428,6 +23631,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Kit de Instagram</translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>Efectos VFX</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>Otras</translation>
     </message>
@@ -24522,6 +24729,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Expandir capa</translation>
     </message>
     <message>
+        <source>Inner tone</source>
+        <translation>Tono interior</translation>
+    </message>
+    <message>
         <source>Bring forward</source>
         <translation>Traer adelante</translation>
     </message>
@@ -24740,6 +24951,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Offset Y</source>
         <translation>Desplazamiento Y</translation>
+    </message>
+    <message>
+        <source>The tone fills the shape where a copy moved by the offset does not reach: offset up for a band along the bottom.</source>
+        <translation>El tono rellena la forma donde no llega una copia movida por el desplazamiento: desplázala hacia arriba para una franja abajo.</translation>
+    </message>
+    <message>
+        <source>Copy scale</source>
+        <translation>Escala de la copia</translation>
+    </message>
+    <message>
+        <source>Copy rotation</source>
+        <translation>Rotación de la copia</translation>
+    </message>
+    <message>
+        <source>Each piece on its own (offset in % of its size)</source>
+        <translation>Cada pieza por separado (desplazamiento en % de su tamaño)</translation>
+    </message>
+    <message>
+        <source>Paint where the copy reaches</source>
+        <translation>Pintar donde llega la copia</translation>
     </message>
     <message>
         <source>Radius</source>
@@ -25131,6 +25362,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Aclarar</translation>
     </message>
     <message>
+        <source>Merge the parts of the group</source>
+        <translation>Combinar las partes del grupo</translation>
+    </message>
+    <message>
+        <source>The bottom part is the base; the parts above are added to it, cut out of it, and so on. They stay animated.</source>
+        <translation>La parte de abajo es la base; las de arriba se le suman, se le recortan, etc. Siguen animadas.</translation>
+    </message>
+    <message>
+        <source>Show the parts only inside the bottom one</source>
+        <translation>Mostrar las partes solo dentro de la de abajo</translation>
+    </message>
+    <message>
+        <source>A clipping group: the parts above are seen only inside the bottom part, each with its own colour (dark pockets, shine)</source>
+        <translation>Un grupo de recorte: las partes de arriba solo se ven dentro de la parte de abajo, cada una con su color (bolsillos oscuros, brillos)</translation>
+    </message>
+    <message>
+        <source>Needs at least two parts inside the group: the bottom one clips the ones above it.</source>
+        <translation>Necesita al menos dos partes dentro del grupo: la de abajo recorta a las de arriba.</translation>
+    </message>
+    <message>
         <source>Wiggle</source>
         <translation>Transformación ondulada</translation>
     </message>
@@ -25193,6 +25444,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Extrude</source>
         <translation>Extrusión</translation>
+    </message>
+    <message>
+        <source>Inner tone</source>
+        <translation>Tono interior</translation>
     </message>
     <message>
         <source>No layers. Add a fill to start.</source>
@@ -25303,6 +25558,30 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Tamaño de la cola</translation>
     </message>
     <message>
+        <source>Break apart</source>
+        <translation>Romperse</translation>
+    </message>
+    <message>
+        <source>Holes open inside the shape and grow until it is gone: animate Amount from 0 to 100 % so an effect dies by breaking up instead of fading. Stretch turns the holes into strips along the angle.</source>
+        <translation>Se abren huecos dentro de la forma y crecen hasta que desaparece: anima Cantidad de 0 a 100 % para que un efecto muera rompiéndose en vez de desvanecerse. Estirar convierte los huecos en tiras a lo largo del ángulo.</translation>
+    </message>
+    <message>
+        <source>Amount</source>
+        <translation>Cantidad</translation>
+    </message>
+    <message>
+        <source>Hole size</source>
+        <translation>Tamaño de los huecos</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Estirar</translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation>Ángulo</translation>
+    </message>
+    <message>
         <source>Path</source>
         <translation>Trazado</translation>
     </message>
@@ -25349,6 +25628,30 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>After Effects&apos; Path stopwatch: a key with this outline at the playhead</source>
         <translation>El cronómetro de Trazado de After Effects: una clave con este contorno en el cabezal</translation>
+    </message>
+    <message>
+        <source>Smooth morph between different paths</source>
+        <translation>Transformación suave entre trazados distintos</translation>
+    </message>
+    <message>
+        <source>Keys whose paths have different points still blend smoothly: a blob grows, wobbles or splits into drops</source>
+        <translation>Las claves con trazados de distintos puntos también se mezclan suave: una mancha crece, ondula o se parte en gotas</translation>
+    </message>
+    <message>
+        <source>Keep sharp corners</source>
+        <translation>Conservar las esquinas en punta</translation>
+    </message>
+    <message>
+        <source>Points where the path turns sharply (the tip of a flame, a spark) stay pointed while the rest blends smoothly</source>
+        <translation>Los puntos donde el trazado gira de golpe (la punta de una llama, una chispa) siguen en punta mientras el resto se mezcla suave</translation>
+    </message>
+    <message>
+        <source>New contours grow from their centre</source>
+        <translation>Los contornos nuevos crecen desde su centro</translation>
+    </message>
+    <message>
+        <source>A hole or a drop that only one key has opens from (or closes into) its own centre</source>
+        <translation>Un hueco o una gota que solo tiene una clave se abre desde su propio centro (o se cierra en él)</translation>
     </message>
     <message>
         <source>Editing the key at the playhead.</source>
@@ -25475,6 +25778,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Sumar</translation>
     </message>
     <message>
+        <source>Drip</source>
+        <translation>Goteo</translation>
+    </message>
+    <message>
+        <source>Thick liquid runs down from the bottom of the shape. Animate Length to let it drip and Drop fall to let the drops go; the Liquid effect melts them together.</source>
+        <translation>Un líquido espeso chorrea desde la parte de abajo de la forma. Anima Largo para que gotee y Caída de gotas para que las gotas se suelten; el efecto Líquido las funde entre sí.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Largo</translation>
+    </message>
+    <message>
+        <source>Drop fall</source>
+        <translation>Caída de gotas</translation>
+    </message>
+    <message>
+        <source>Drips</source>
+        <translation>Chorros</translation>
+    </message>
+    <message>
         <source>Subtract</source>
         <translation>Restar</translation>
     </message>
@@ -25485,6 +25808,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Exclude intersections</source>
         <translation>Excluir intersecciones</translation>
+    </message>
+    <message>
+        <source>Drawings per second (0 = smooth)</source>
+        <translation>Dibujos por segundo (0 = suave)</translation>
     </message>
     <message>
         <source>Offset, pucker, zig zag and twist</source>
@@ -25509,6 +25836,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Smooth zig zag</source>
         <translation>Zigzag suave</translation>
+    </message>
+    <message>
+        <source>Randomness</source>
+        <translation>Azar</translation>
+    </message>
+    <message>
+        <source>Drawings per second</source>
+        <translation>Dibujos por segundo</translation>
     </message>
     <message>
         <source>Twist</source>
@@ -25797,6 +26132,74 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Fruncir e inflar</translation>
     </message>
     <message>
+        <source>Smooth morph</source>
+        <translation>Transformación suave</translation>
+    </message>
+    <message>
+        <source>Keep corners sharper than</source>
+        <translation>Conservar esquinas más agudas que</translation>
+    </message>
+    <message>
+        <source>New contours grow from their centre</source>
+        <translation>Los contornos nuevos crecen desde su centro</translation>
+    </message>
+    <message>
+        <source>Wiggle drawings per second</source>
+        <translation>Dibujos por segundo del temblor</translation>
+    </message>
+    <message>
+        <source>Zig zag randomness</source>
+        <translation>Azar del zigzag</translation>
+    </message>
+    <message>
+        <source>Zig zag drawings per second</source>
+        <translation>Dibujos por segundo del zigzag</translation>
+    </message>
+    <message>
+        <source>Zig zag seed</source>
+        <translation>Semilla del zigzag</translation>
+    </message>
+    <message>
+        <source>Break apart</source>
+        <translation>Romperse</translation>
+    </message>
+    <message>
+        <source>Break apart: hole size</source>
+        <translation>Romperse: tamaño de los huecos</translation>
+    </message>
+    <message>
+        <source>Break apart: seed</source>
+        <translation>Romperse: semilla</translation>
+    </message>
+    <message>
+        <source>Break apart: angle</source>
+        <translation>Romperse: ángulo</translation>
+    </message>
+    <message>
+        <source>Break apart: stretch</source>
+        <translation>Romperse: estirar</translation>
+    </message>
+    <message>
+        <source>Drip length</source>
+        <translation>Largo del goteo</translation>
+    </message>
+    <message>
+        <source>Drips</source>
+        <translation>Chorros</translation>
+    </message>
+    <message>
+        <source>Drip width</source>
+        <translation>Ancho del goteo</translation>
+    </message>
+    <message>
+        <source>Drop fall</source>
+        <translation>Caída de gotas</translation>
+    </message>
+    <message>
+        <source>Drip seed</source>
+        <translation>Semilla del goteo</translation>
+    </message>
+    <message>
         <source>Points</source>
         <translation>Puntas</translation>
     </message>
@@ -25976,6 +26379,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Inicia sesión para usar las tendencias</translation>
     </message>
     <message>
+        <source>Sign in to use Stock</source>
+        <translation>Inicia sesión para usar Stock</translation>
+    </message>
+    <message>
         <source>Sign in to use this voice</source>
         <translation>Inicia sesión para usar esta voz</translation>
     </message>
@@ -25986,6 +26393,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Flip Studio is free: exporting, Stock and every template cost nothing.</source>
         <translation>Flip Studio es gratis: exportar, Stock y todas las plantillas no cuestan nada.</translation>
+    </message>
+    <message>
+        <source>Stock&apos;s templates, music, stickers and effects are all free. You only need to sign in with your Google account: it takes a moment and it is done once.</source>
+        <translation>Las plantillas, la música, los stickers y los efectos de Stock son todos gratis. Solo tienes que iniciar sesión con tu cuenta de Google: toma un momento y se hace una sola vez.</translation>
     </message>
     <message>
         <source>Trending animations are for signed-in users. You only need to sign in with your Google account: it takes a moment, it is done once, and your project stays just as it is.</source>
@@ -27060,6 +27471,42 @@ Si la reproducción se corta, prueba con otra opción.</translation>
 </context>
 <context>
     <name>StickersTab</name>
+    <message>
+        <source>Animated</source>
+        <translation>Animados</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Transiciones</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Tercios y redes</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Humo</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Fuego</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Agua y líquidos</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Electricidad</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Explosiones</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Acción</translation>
+    </message>
     <message>
         <source>Trending</source>
         <translation>Tendencias</translation>
@@ -28192,6 +28639,21 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Changes every text you edited at once (one undo step)</source>
         <translation>Cambia de una vez todos los textos que editaste (un solo deshacer)</translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation>Colores</translation>
+    </message>
+    <message>
+        <source>Click a colour to change it everywhere in the template</source>
+        <translation>Haz clic en un color para cambiarlo en toda la plantilla</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 — used %n time(s). Click to change it</source>
+        <translation>
+            <numerusform>%1: se usa %n vez. Haz clic para cambiarlo</numerusform>
+            <numerusform>%1: se usa %n veces. Haz clic para cambiarlo</numerusform>
+        </translation>
     </message>
     <message>
         <source>Music</source>
@@ -30683,6 +31145,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Sketch deviation</source>
         <translation>Desviación del boceto</translation>
+    </message>
+    <message>
+        <source>Inner tone: scale</source>
+        <translation>Tono interior: escala</translation>
+    </message>
+    <message>
+        <source>Inner tone: rotation</source>
+        <translation>Tono interior: rotación</translation>
     </message>
     <message>
         <source>Red</source>

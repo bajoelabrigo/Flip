@@ -417,6 +417,67 @@
     </message>
 </context>
 <context>
+    <name>AddonBulkStrip</name>
+    <message>
+        <source>Click to see the extras</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing extras: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop installing the extras that are left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AddonInstallAllDialog</name>
+    <message>
+        <source>Install all the extras?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The extras are already being installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You already have every extra.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n extra(s) will be downloaded and installed: %1 in total.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>You can keep editing while they install: the progress shows at the bottom of the window. If you close Flip Studio, it finishes first and then closes by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another Flip Studio window is already installing the extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to install right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AddonManager</name>
     <message>
         <source>Automatic (recommended)</source>
@@ -448,6 +509,51 @@
     </message>
     <message>
         <source>Could not use this addon (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another Flip Studio window is already installing the extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing the extras was cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Done: %n extra(s) installed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n installed, </source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n failed: %1</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Installing extras: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Flip Studio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel and quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip Studio will finish installing the extras and then close by itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -556,6 +662,18 @@
     <message>
         <source>AI engine</source>
         <translation>AI එන්ජිම</translation>
+    </message>
+    <message>
+        <source>Installing all…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install all (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloads every extra you don&apos;t have yet, and the updates. You can keep editing meanwhile.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Checking for extras…</source>
@@ -723,6 +841,17 @@
     <message>
         <source>Don&apos;t remind me of future addon updates</source>
         <translation>ඉදිරි ඇඩෝන යාවත්කාලීන ගැන මට නැවත මතක් නොකරන්න</translation>
+    </message>
+    <message>
+        <source>Install all the extras (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Also the AI tools, subtitles, voices and the rest: %n extra(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Hide</source>
@@ -5573,6 +5702,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Clipping group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Order changed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5634,6 +5767,14 @@
     </message>
     <message>
         <source>Mask fixed on screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Posterize time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pass through</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7110,6 +7251,10 @@
     </message>
     <message>
         <source>My brand applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change a template colour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -18228,6 +18373,40 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Installing the extras was cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Done: %n extra(s) installed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 installed, %2 could not be installed: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip Studio is still finishing installing the extras in the background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n extra(s) were left to install last time.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Install them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Your example is ready. Try this:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -20070,6 +20249,30 @@ NEXT TIME</source>
     </message>
     <message>
         <source>Off, the mask stays fixed on screen while this layer moves through it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Posterize time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws the layer fewer times a second and holds each drawing, like hand-drawn animation on twos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawings per second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pass through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The adjustment layers inside this composite (a blur, a colour grade) also change the video under it, like a Photoshop group in Pass Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Works while the composite stays as it is: moving, scaling, fading or adding effects to it draws it as a plain composite again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -23424,6 +23627,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>VFX ප්‍රයෝග</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation type="unfinished">වෙනත්</translation>
     </message>
@@ -24518,6 +24725,10 @@ If playback stutters, try another.</source>
         <translation>ස්තරය දිගහරින්න</translation>
     </message>
     <message>
+        <source>Inner tone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bring forward</source>
         <translation>ඉදිරියට ගෙනෙන්න</translation>
     </message>
@@ -24736,6 +24947,26 @@ If playback stutters, try another.</source>
     <message>
         <source>Offset Y</source>
         <translation>විස්ථාපනය Y</translation>
+    </message>
+    <message>
+        <source>The tone fills the shape where a copy moved by the offset does not reach: offset up for a band along the bottom.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy rotation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each piece on its own (offset in % of its size)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paint where the copy reaches</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Radius</source>
@@ -25127,6 +25358,26 @@ If playback stutters, try another.</source>
         <translation>ආලෝකමත් කරන්න</translation>
     </message>
     <message>
+        <source>Merge the parts of the group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bottom part is the base; the parts above are added to it, cut out of it, and so on. They stay animated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the parts only inside the bottom one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A clipping group: the parts above are seen only inside the bottom part, each with its own colour (dark pockets, shine)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs at least two parts inside the group: the bottom one clips the ones above it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Wiggle</source>
         <translation type="unfinished"></translation>
     </message>
@@ -25189,6 +25440,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Extrude</source>
         <translation>Extrude</translation>
+    </message>
+    <message>
+        <source>Inner tone</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No layers. Add a fill to start.</source>
@@ -25299,6 +25554,30 @@ If playback stutters, try another.</source>
         <translation>වලිගයේ ප්‍රමාණය</translation>
     </message>
     <message>
+        <source>Break apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holes open inside the shape and grow until it is gone: animate Amount from 0 to 100 % so an effect dies by breaking up instead of fading. Stretch turns the holes into strips along the angle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Path</source>
         <translation type="unfinished"></translation>
     </message>
@@ -25344,6 +25623,30 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>After Effects&apos; Path stopwatch: a key with this outline at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth morph between different paths</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keys whose paths have different points still blend smoothly: a blob grows, wobbles or splits into drops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep sharp corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Points where the path turns sharply (the tip of a flame, a spark) stay pointed while the rest blends smoothly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New contours grow from their centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A hole or a drop that only one key has opens from (or closes into) its own centre</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -25471,6 +25774,26 @@ If playback stutters, try another.</source>
         <translation>එකතු කරන්න</translation>
     </message>
     <message>
+        <source>Drip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thick liquid runs down from the bottom of the shape. Animate Length to let it drip and Drop fall to let the drops go; the Liquid effect melts them together.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop fall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Subtract</source>
         <translation type="unfinished"></translation>
     </message>
@@ -25480,6 +25803,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Exclude intersections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawings per second (0 = smooth)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -25504,6 +25831,14 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Smooth zig zag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Randomness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawings per second</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -25793,6 +26128,74 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Smooth morph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep corners sharper than</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New contours grow from their centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wiggle drawings per second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zig zag randomness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zig zag drawings per second</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zig zag seed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break apart: hole size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break apart: seed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break apart: angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break apart: stretch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drip length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drips</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drip width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop fall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drip seed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Points</source>
         <translation>ලක්ෂ්‍ය (Points)</translation>
     </message>
@@ -25972,6 +26375,10 @@ If playback stutters, try another.</source>
         <translation>ප්‍රවණතා භාවිත කිරීමට පුරන්න</translation>
     </message>
     <message>
+        <source>Sign in to use Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Sign in to use this voice</source>
         <translation>මෙම හඬ භාවිත කිරීමට පුරන්න</translation>
     </message>
@@ -25981,6 +26388,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Flip Studio is free: exporting, Stock and every template cost nothing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock&apos;s templates, music, stickers and effects are all free. You only need to sign in with your Google account: it takes a moment and it is done once.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -27056,6 +27467,42 @@ If playback stutters, try another.</source>
 </context>
 <context>
     <name>StickersTab</name>
+    <message>
+        <source>Animated</source>
+        <translation>සජීවිකරණ</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>සංක්‍රාන්ති</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>පහළ තීරු සහ සමාජ</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>දුම</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>ගින්න</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>ජලය සහ දියර</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>විදුලිය</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>පිපිරීම්</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>ක්‍රියාව</translation>
+    </message>
     <message>
         <source>Trending</source>
         <translation type="unfinished"></translation>
@@ -28188,6 +28635,21 @@ If playback stutters, try another.</source>
     <message>
         <source>Changes every text you edited at once (one undo step)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a colour to change it everywhere in the template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 — used %n time(s). Click to change it</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Music</source>
@@ -30046,7 +30508,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>Ice</source>
@@ -30359,7 +30821,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>Candy</source>
@@ -30681,6 +31143,14 @@ If playback stutters, try another.</source>
         <translation>ස්කෙච් අපගමනය</translation>
     </message>
     <message>
+        <source>Inner tone: scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inner tone: rotation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Red</source>
         <translation>රතු (Red)</translation>
     </message>
@@ -30966,7 +31436,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>ON FIRE</source>

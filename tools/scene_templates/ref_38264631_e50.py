@@ -1,0 +1,46 @@
+"""38264631 E50 (Título: «THANKS FOR WATCHING!» / «CHECK OUT OUR PORTFOLIO FOR MORE...» -- on the black page the
+first line rises into place from under a straight edge at y ~181 (1486-1492), the second line rises the same way
+under y ~212 (1494-1501); both then hold still until the yellow and white liquid wipe (E51) covers them from 52.4
+and the page is gone by 53.6). No drawn effect round the text: nothing but the two lines moves on the page (checked
+frame by frame 1486-1501 and every 6th frame 1478-1580). The text stays a text clip: TITLE.
+Line 1: white, bold sans caps, x 92-549, caps y 155-180 (cap height ~25 sim px). Line 2: orange-yellow #f5b21e,
+the same font, x 135-509, caps y 199-211 (cap height ~12 sim px). Sim px.
+
+Not captured: the rise from under the edge (a wipe-up reveal of each line, 0.2 s), the second line's own colour
+and smaller size (TITLE has one colour and one size: line 2 is written in the same text), the thin dark cuts in
+the white letters."""
+
+
+def S(pts, hws):
+    return ("s", pts, hws)
+
+
+def D(cx, cy, rx, ry, ang=0.0):
+    return ("d", cx, cy, rx, ry, ang)
+
+
+def HS(pts, hws):
+    return ("hs", pts, hws)
+
+
+def HD(cx, cy, rx, ry, ang=0.0):
+    return ("hd", cx, cy, rx, ry, ang)
+
+
+def P(outline):
+    return ("p", outline)
+
+
+def HP(outline):
+    return ("hp", outline)
+
+
+TIMES = [round(1486 / 30.0, 4)]
+DRAWINGS = [
+    # 0  1486  nothing drawn: the title rises in
+    [],
+]
+COLOURS = {"DRAWINGS": "#ffffff"}
+STYLE = "flat"
+TITLE = {"text": "THANKS FOR WATCHING!\nCHECK OUT OUR PORTFOLIO FOR MORE...", "cx": 320, "cy": 186, "size_px": 34,
+         "colour": "#ffffff", "t_in": 49.53, "t_out": 53.6}

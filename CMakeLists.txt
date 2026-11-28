@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.31.0 LANGUAGES CXX C)
+project(Drift VERSION 0.32.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -1267,6 +1267,7 @@ set_source_files_properties(src/qml/ValueMath.qml PROPERTIES QT_QML_SINGLETON_TY
 # AndroidBottomSheet and the drop is performed by AndroidTimeline.
 set_source_files_properties(src/qml/TouchDrag.qml PROPERTIES QT_QML_SINGLETON_TYPE true)
 set_source_files_properties(src/qml/AssetDrag.qml PROPERTIES QT_QML_SINGLETON_TYPE true)
+set_source_files_properties(src/qml/SessionFlags.qml PROPERTIES QT_QML_SINGLETON_TYPE true)
 
 # Lucide icons: use the original scalable SVG sources in QML.
 file(GLOB DRIFT_LUCIDE_ICONS RELATIVE "${CMAKE_SOURCE_DIR}" CONFIGURE_DEPENDS
@@ -1308,6 +1309,7 @@ qt_add_qml_module(drift
         src/qml/ValueMath.qml
         src/qml/TouchDrag.qml
         src/qml/AssetDrag.qml
+        src/qml/SessionFlags.qml
         src/qml/EditorHeader.qml
         src/qml/AppMenuBar.qml
         src/qml/AssetsPanel.qml
@@ -1523,6 +1525,8 @@ qt_add_qml_module(drift
         src/qml/components/AndroidLifecycle.qml
         src/qml/components/AddonManagerDialog.qml
         src/qml/components/AddonStartupDialog.qml
+        src/qml/components/AddonInstallAllDialog.qml
+        src/qml/components/AddonBulkStrip.qml
         src/qml/components/MissingAddonsDialog.qml
         src/qml/components/MissingMediaDialog.qml
         src/qml/components/AboutDialog.qml
@@ -1817,6 +1821,7 @@ endif()
 
 # Defined here rather than in the header so there is exactly one place to change them.
 target_compile_definitions(drift PRIVATE
+    FLIP_ADDON_TRAY
     DRIFT_ADDON_INDEX_URL="${DRIFT_ADDON_INDEX_URL}"
     DRIFT_ADDON_CLIENT_TOKEN="${DRIFT_ADDON_CLIENT_TOKEN}"
     DRIFT_MARKET_API_URL="${DRIFT_MARKET_API_URL}"
