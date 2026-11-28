@@ -6,8 +6,8 @@ docs/videos-base-estado.md) and renders their thumbnails and previews with a 0.3
     py tools/scene_templates/build_vfx.py --list
 
 Each element becomes one native template (16:9, its liquid as shape clips over whatever the user has under it; the
-project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01), category by family — liquid transitions
-«transition», lower thirds and social badges «lowerthird», smoke / fire / water / electricity / explosions «vfx».
+project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01), all in category «vfx» (Stock › Plantillas ›
+Efectos VFX and Stock › Stickers › VFX); the English name says the family.
 publish.py gives every fx-* id minAppVersion 0.32.0 (clip groups, per-piece tone, the drawn-shape engine).
 Packages go next to the others in tienda/plantillas/paquetes (build.py's layout), so publish.py and
 publish_delta.py take them as they take any template.
@@ -43,8 +43,9 @@ import vfx_liquid_gen as g  # noqa: E402
 import vfx_water  # noqa: E402
 
 FAMILY = {  # prefix letter -> (category, English family name, order base)
-    "t": ("transition", "Liquid transition", 9100),
-    "l": ("lowerthird", "Liquid lower third", 9500),
+    # Jorge (2026-11-27): every element of the videos goes in VFX (Stock › Stickers › VFX lists category «vfx»).
+    "t": ("vfx", "Liquid transition", 9100),
+    "l": ("vfx", "Liquid lower third", 9500),
     "a": ("vfx", "Water", 9700), "b": ("vfx", "Flat liquid", 9700), "c": ("vfx", "Liquid", 9700),
     "h": ("vfx", "Smoke", 9800), "f": ("vfx", "Fire", 9850), "z": ("vfx", "Electricity", 9900),
     "x": ("vfx", "Explosion", 9950), "m": ("vfx", "Action FX", 9970),
@@ -83,7 +84,7 @@ def make_template(video, prefix, key, es, name, n):
     t.category = category
     t.order = base + n
     tags = ["vfx", "videos-base", f"pack:{prefix}"]
-    if category == "lowerthird":
+    if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
     return t
