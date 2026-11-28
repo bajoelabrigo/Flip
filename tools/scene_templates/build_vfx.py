@@ -6,8 +6,9 @@ docs/videos-base-estado.md) and renders their thumbnails and previews with a 0.3
     py tools/scene_templates/build_vfx.py --list
 
 Each element becomes one native template (16:9, its liquid as shape clips over whatever the user has under it; the
-project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01), all in category «vfx» (Stock › Plantillas ›
-Efectos VFX and Stock › Stickers › VFX); the English name says the family.
+project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01). Category by family (transitions
+«transition», lower thirds «lowerthird», the rest «vfx») and a tag vfx:<section> for the sections of Stock › VFX (the
+server's category filter also matches tags).
 publish.py gives every fx-* id minAppVersion 0.32.0 (clip groups, per-piece tone, the drawn-shape engine).
 Packages go next to the others in tienda/plantillas/paquetes (build.py's layout), so publish.py and
 publish_delta.py take them as they take any template.
@@ -42,13 +43,16 @@ ref_pack.register_pack = _recording_register_pack
 import vfx_liquid_gen as g  # noqa: E402
 import vfx_water  # noqa: E402
 
-FAMILY = {  # prefix letter -> (category, English family name, order base)
-    # Jorge (2026-11-27): every element of the videos goes in VFX (Stock › Stickers › VFX lists category «vfx»).
-    "t": ("vfx", "Liquid transition", 9100),
-    "l": ("vfx", "Liquid lower third", 9500),
-    "a": ("vfx", "Water", 9700), "b": ("vfx", "Flat liquid", 9700), "c": ("vfx", "Liquid", 9700),
-    "h": ("vfx", "Smoke", 9800), "f": ("vfx", "Fire", 9850), "z": ("vfx", "Electricity", 9900),
-    "x": ("vfx", "Explosion", 9950), "m": ("vfx", "Action FX", 9970),
+FAMILY = {  # prefix letter -> (template category, Stock › VFX section tag, English family name, order base)
+    # Jorge (2026-11-27): each element sits in its family's place in Plantillas (transitions in «Transiciones», lower
+    # thirds in «Tercios inferiores», the rest in «Efectos VFX») AND in a section of Stock › VFX (tag vfx:<section>).
+    "t": ("transition", "vfx:transiciones", "Liquid transition", 9100),
+    "l": ("lowerthird", "vfx:tercios", "Liquid lower third", 9500),
+    "a": ("vfx", "vfx:agua", "Water", 9700), "b": ("vfx", "vfx:agua", "Flat liquid", 9700),
+    "c": ("vfx", "vfx:agua", "Liquid", 9700),
+    "h": ("vfx", "vfx:humo", "Smoke", 9800), "f": ("vfx", "vfx:fuego", "Fire", 9850),
+    "z": ("vfx", "vfx:electricidad", "Electricity", 9900), "x": ("vfx", "vfx:explosiones", "Explosion", 9950),
+    "m": ("vfx", "vfx:accion", "Action FX", 9970),
 }
 SEED = 1
 
@@ -75,7 +79,7 @@ def elements(only: set[str]):
 
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
-    category, family, base = FAMILY[prefix[0]]
+    category, section, family, base = FAMILY[prefix[0]]
     num = re.sub(r"\D", "", key) or str(n)
     t.id = f"fx-{prefix}-{key}".replace("_", "-").lower()
     es_name = es.split(":", 1)[-1].strip() if ":" in es else es
@@ -83,7 +87,7 @@ def make_template(video, prefix, key, es, name, n):
     t.names = {"es": es_name, "en": f"{family} {prefix[1:]}-{num}"}
     t.category = category
     t.order = base + n
-    tags = ["vfx", "videos-base", f"pack:{prefix}"]
+    tags = ["vfx", section, "videos-base", f"pack:{prefix}"]
     if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
@@ -107,7 +111,11 @@ def main() -> int:
         return 0
     jobs = []
     for video, prefix, key, es, name, n in elements(only):
-        t = make_template(video, prefix, key, es, name, n)
+        try:
+            t = make_template(video, prefix, key, es, name, n)
+        except Exception as e:      # one broken element must not stop the other 680
+            print(f"FAILED {name}: {type(e).__name__}: {e}", flush=True)
+            continue
         render_path = build.build_package(t, args.out, args.work, build.DEFAULTS["samples"], build.DEFAULTS["music"])
         print(f"built {t.id}: {t.category}, {t.duration:.2f} s, {t.w}x{t.h}", flush=True)
         jobs.append((t, render_path, args.out / t.id))
