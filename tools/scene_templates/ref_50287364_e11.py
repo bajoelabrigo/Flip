@@ -250,10 +250,10 @@ def _holes(items):
 # which tone lies on top, read off each drawing (bottom -> top): the streams go white over yellow, then yellow blobs lie on
 # a white ground, then a black sheet floods with white pools on it and yellow specks in them. Each list has what lies above
 # it cut out, so the tones never overlap and the stack order of the lists does not matter.
-ORDER = ([("Y", "W", "B")] * 18 + [("W", "Y", "B")] * 6 + [("B", "W", "Y")] * 5)
+_TONE_ORDER = ([("Y", "W", "B")] * 18 + [("W", "Y", "B")] * 6 + [("B", "W", "Y")] * 5)
 _L = {"Y": Y, "W": W, "B": B}
 _out = {"Y": [], "W": [], "B": []}
-for i, order in enumerate(ORDER):
+for i, order in enumerate(_TONE_ORDER):
     for k, name in enumerate(order):
         cut = []
         for above in order[k + 1:]:
