@@ -176,7 +176,7 @@ Item {
                 anchors.fill: parent
                 visible: root.showingStockOnly
                 clip: true
-                contentHeight: stockOnlyCards.height + Theme.spacingXl
+                contentHeight: stockOnlyCards.height + (vfxTemplateCards.visible ? vfxTemplateCards.height : 0) + Theme.spacingXl
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: AppScrollBar { }
 
@@ -194,6 +194,26 @@ Item {
                     glyph: Theme.icons.smile
                     isInstalled: function(item) { return root.stockInstalled(item) }
                     apply: function(item) { root.applyStock(item) }
+                }
+
+                // Stock › VFX (0.32): the hand-drawn effects (transitions, lower thirds, smoke, fire…) are scene
+                // templates of category «vfx»: listed under the Lottie ones and put on the timeline as templates.
+                StockPanelCards {
+                    id: vfxTemplateCards
+                    visible: root.activeCategory === root.vfxId
+                    y: stockOnlyCards.y + stockOnlyCards.height + Theme.spacingLg
+                    width: stockView.width
+                    sidePadding: Theme.pagePadding
+                    flickable: stockView
+                    type: "template"
+                    layout: "wide"
+                    categories: ["vfx"]
+                    glyph: Theme.icons.layers
+                    isInstalled: function(item) { return Market.sceneTemplateInstalled(item.id) }
+                    apply: function(item) {
+                        EditorState.insertSceneTemplate(Market.sceneTemplateIdForItem(item.id))
+                        root.added()
+                    }
                 }
             }
 
