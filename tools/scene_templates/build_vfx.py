@@ -6,8 +6,9 @@ docs/videos-base-estado.md) and renders their thumbnails and previews with a 0.3
     py tools/scene_templates/build_vfx.py --list
 
 Each element becomes one native template (16:9, its liquid as shape clips over whatever the user has under it; the
-project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01), category by family — liquid transitions
-«transition», lower thirds and social badges «lowerthird», smoke / fire / water / electricity / explosions «vfx».
+project background is not inserted): id fx-<prefix>-<key> (fx-t21-e01). Category by family (transitions
+«transition», lower thirds «lowerthird», the rest «vfx») and a tag vfx:<section> for the sections of Stock › VFX (the
+server's category filter also matches tags).
 publish.py gives every fx-* id minAppVersion 0.32.0 (clip groups, per-piece tone, the drawn-shape engine).
 Packages go next to the others in tienda/plantillas/paquetes (build.py's layout), so publish.py and
 publish_delta.py take them as they take any template.
@@ -42,12 +43,16 @@ ref_pack.register_pack = _recording_register_pack
 import vfx_liquid_gen as g  # noqa: E402
 import vfx_water  # noqa: E402
 
-FAMILY = {  # prefix letter -> (category, English family name, order base)
-    "t": ("transition", "Liquid transition", 9100),
-    "l": ("lowerthird", "Liquid lower third", 9500),
-    "a": ("vfx", "Water", 9700), "b": ("vfx", "Flat liquid", 9700), "c": ("vfx", "Liquid", 9700),
-    "h": ("vfx", "Smoke", 9800), "f": ("vfx", "Fire", 9850), "z": ("vfx", "Electricity", 9900),
-    "x": ("vfx", "Explosion", 9950), "m": ("vfx", "Action FX", 9970),
+FAMILY = {  # prefix letter -> (template category, Stock › VFX section tag, English family name, order base)
+    # Jorge (2026-11-27): each element sits in its family's place in Plantillas (transitions in «Transiciones», lower
+    # thirds in «Tercios inferiores», the rest in «Efectos VFX») AND in a section of Stock › VFX (tag vfx:<section>).
+    "t": ("transition", "vfx:transiciones", "Liquid transition", 9100),
+    "l": ("lowerthird", "vfx:tercios", "Liquid lower third", 9500),
+    "a": ("vfx", "vfx:agua", "Water", 9700), "b": ("vfx", "vfx:agua", "Flat liquid", 9700),
+    "c": ("vfx", "vfx:agua", "Liquid", 9700),
+    "h": ("vfx", "vfx:humo", "Smoke", 9800), "f": ("vfx", "vfx:fuego", "Fire", 9850),
+    "z": ("vfx", "vfx:electricidad", "Electricity", 9900), "x": ("vfx", "vfx:explosiones", "Explosion", 9950),
+    "m": ("vfx", "vfx:accion", "Action FX", 9970),
 }
 SEED = 1
 
@@ -72,9 +77,28 @@ def elements(only: set[str]):
             yield video, prefix, key, es, name, n
 
 
+def best_moment(preview: Path, duration: float) -> float | None:
+    """When the effect covers the most of the frame, read off an earlier preview (preview-wide.mp4): the card's moment
+    for effects that are empty at 55 % of their length (a puff that has gone, specks between two bursts)."""
+    import cv2
+    cap = cv2.VideoCapture(str(preview))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    best, at, i = -1.0, None, 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        cover = float((cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) > 40).mean())
+        if cover > best:
+            best, at = cover, i / fps
+        i += 1
+    cap.release()
+    return None if at is None else min(max(at, 0.0), duration - 1 / 30)
+
+
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
-    category, family, base = FAMILY[prefix[0]]
+    category, section, family, base = FAMILY[prefix[0]]
     num = re.sub(r"\D", "", key) or str(n)
     t.id = f"fx-{prefix}-{key}".replace("_", "-").lower()
     es_name = es.split(":", 1)[-1].strip() if ":" in es else es
@@ -82,8 +106,8 @@ def make_template(video, prefix, key, es, name, n):
     t.names = {"es": es_name, "en": f"{family} {prefix[1:]}-{num}"}
     t.category = category
     t.order = base + n
-    tags = ["vfx", "videos-base", f"pack:{prefix}"]
-    if category == "lowerthird":
+    tags = ["vfx", section, "videos-base", f"pack:{prefix}"]
+    if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
     return t
@@ -97,6 +121,8 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--best-thumb", action="store_true",
+                    help="take the card at the fullest moment of the package's earlier preview-wide.mp4")
     args = ap.parse_args()
     vfx_water.load_sections()
     only = {s for s in args.only.split(",") if s}
@@ -106,7 +132,16 @@ def main() -> int:
         return 0
     jobs = []
     for video, prefix, key, es, name, n in elements(only):
-        t = make_template(video, prefix, key, es, name, n)
+        try:
+            t = make_template(video, prefix, key, es, name, n)
+        except Exception as e:      # one broken element must not stop the other 680
+            print(f"FAILED {name}: {type(e).__name__}: {e}", flush=True)
+            continue
+        old_preview = args.out / t.id / "preview-wide.mp4"
+        if args.best_thumb and old_preview.exists():
+            moment = best_moment(old_preview, t.duration)
+            if moment is not None:
+                t.thumb_at = moment
         render_path = build.build_package(t, args.out, args.work, build.DEFAULTS["samples"], build.DEFAULTS["music"])
         print(f"built {t.id}: {t.category}, {t.duration:.2f} s, {t.w}x{t.h}", flush=True)
         jobs.append((t, render_path, args.out / t.id))
