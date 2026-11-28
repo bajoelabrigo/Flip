@@ -86,10 +86,30 @@ if(NOT EXISTS "${_onnxruntime_prefix}/include/onnxruntime_cxx_api.h")
     set(_onnxruntime_archive_path "${_onnxruntime_staging}/${_onnxruntime_archive}")
 
     if(NOT EXISTS "${_onnxruntime_archive_path}")
-        message(STATUS "Downloading ONNX Runtime ${_onnxruntime_version}: ${_onnxruntime_url}")
-        file(DOWNLOAD "${_onnxruntime_url}" "${_onnxruntime_archive_path}"
-            EXPECTED_HASH SHA256=${_onnxruntime_sha256}
-            SHOW_PROGRESS)
+        # Our own copy of the same archive (same hash) for when Microsoft's download is gone: on 2026-11-27 the
+        # microsoft/onnxruntime repository answered 404 and every build stopped here.
+        set(_onnxruntime_mirror
+            "https://github.com/bajoelabrigo/Flip/releases/download/deps-onnxruntime/${_onnxruntime_archive}")
+        foreach(_onnxruntime_try IN ITEMS "${_onnxruntime_url}" "${_onnxruntime_mirror}")
+            message(STATUS "Downloading ONNX Runtime ${_onnxruntime_version}: ${_onnxruntime_try}")
+            # No EXPECTED_HASH here: with it a failed download is a hard error before the next try.
+            file(DOWNLOAD "${_onnxruntime_try}" "${_onnxruntime_archive_path}"
+                STATUS _onnxruntime_status
+                SHOW_PROGRESS)
+            list(GET _onnxruntime_status 0 _onnxruntime_code)
+            if(_onnxruntime_code EQUAL 0)
+                file(SHA256 "${_onnxruntime_archive_path}" _onnxruntime_got)
+                if(_onnxruntime_got STREQUAL _onnxruntime_sha256)
+                    break()
+                endif()
+                set(_onnxruntime_status "hash ${_onnxruntime_got}")
+            endif()
+            message(WARNING "ONNX Runtime download failed (${_onnxruntime_status}): ${_onnxruntime_try}")
+            file(REMOVE "${_onnxruntime_archive_path}")
+        endforeach()
+        if(NOT EXISTS "${_onnxruntime_archive_path}")
+            message(FATAL_ERROR "Could not download ONNX Runtime ${_onnxruntime_version}")
+        endif()
     endif()
 
     file(ARCHIVE_EXTRACT
