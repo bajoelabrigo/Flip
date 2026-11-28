@@ -27474,6 +27474,42 @@ Si la lecture saccade, essayez une autre option.</translation>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>Animés</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Transitions</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Tiers inférieurs et réseaux</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Fumée</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Feu</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Eau et liquides</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Électricité</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Explosions</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Action</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>Tendances</translation>
     </message>

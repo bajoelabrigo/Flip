@@ -27569,6 +27569,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>Анимации</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Переходы</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Плашки и соцсети</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Дым</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Огонь</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Вода и жидкости</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Электричество</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Взрывы</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Экшн</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>В тренде</translation>
     </message>

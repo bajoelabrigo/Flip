@@ -27375,6 +27375,42 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>Hoạt hình</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Chuyển cảnh</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Lower third và mạng xã hội</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Khói</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Lửa</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Nước và chất lỏng</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Điện</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Vụ nổ</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Hành động</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>Thịnh hành</translation>
     </message>

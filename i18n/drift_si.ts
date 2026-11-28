@@ -27468,6 +27468,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>සජීවිකරණ</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>සංක්‍රාන්ති</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>පහළ තීරු සහ සමාජ</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>දුම</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>ගින්න</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>ජලය සහ දියර</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>විදුලිය</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>පිපිරීම්</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>ක්‍රියාව</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30472,7 +30508,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>Ice</source>
@@ -30785,7 +30821,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>Candy</source>
@@ -31400,7 +31436,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>ගින්න</translation>
     </message>
     <message>
         <source>ON FIRE</source>

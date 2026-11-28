@@ -27375,6 +27375,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>アニメーション</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>トランジション</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>テロップとSNS</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>煙</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>炎</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>水と液体</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>電気</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>爆発</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>アクション</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>トレンド</translation>
     </message>

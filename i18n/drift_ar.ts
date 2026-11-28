@@ -27860,6 +27860,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>متحركة</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>انتقالات</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>الأشرطة السفلية والتواصل</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>دخان</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>نار</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>ماء وسوائل</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>كهرباء</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>انفجارات</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>أكشن</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>الرائج</translation>
     </message>

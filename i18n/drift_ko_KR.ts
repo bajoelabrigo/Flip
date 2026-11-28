@@ -27373,6 +27373,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>애니메이션</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>전환</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>하단 자막과 SNS</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>연기</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>불</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>물과 액체</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>전기</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>폭발</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>액션</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>트렌드</translation>
     </message>

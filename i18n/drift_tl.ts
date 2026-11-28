@@ -27460,6 +27460,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>Animated</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Mga transition</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Lower third at social</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Usok</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Apoy</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Tubig at likido</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Kuryente</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Pagsabog</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Aksyon</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30464,7 +30500,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>Apoy</translation>
     </message>
     <message>
         <source>Ice</source>
@@ -30777,7 +30813,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>Apoy</translation>
     </message>
     <message>
         <source>Candy</source>
@@ -31392,7 +31428,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>Apoy</translation>
     </message>
     <message>
         <source>ON FIRE</source>

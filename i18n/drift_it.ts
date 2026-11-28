@@ -27472,6 +27472,42 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>Animati</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>Transizioni</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>Terzi inferiori e social</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Fumo</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Fuoco</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>Acqua e liquidi</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>Elettricità</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>Esplosioni</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Azione</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation>Di tendenza</translation>
     </message>

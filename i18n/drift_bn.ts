@@ -27468,6 +27468,42 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
+        <source>Animated</source>
+        <translation>অ্যানিমেটেড</translation>
+    </message>
+    <message>
+        <source>Transitions</source>
+        <translation>ট্রানজিশন</translation>
+    </message>
+    <message>
+        <source>Lower thirds and social</source>
+        <translation>লোয়ার থার্ড ও সোশ্যাল</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>ধোঁয়া</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>আগুন</translation>
+    </message>
+    <message>
+        <source>Water and liquids</source>
+        <translation>জল ও তরল</translation>
+    </message>
+    <message>
+        <source>Electricity</source>
+        <translation>বিদ্যুৎ</translation>
+    </message>
+    <message>
+        <source>Explosions</source>
+        <translation>বিস্ফোরণ</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>অ্যাকশন</translation>
+    </message>
+    <message>
         <source>Trending</source>
         <translation type="unfinished"></translation>
     </message>
@@ -30472,7 +30508,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>আগুন</translation>
     </message>
     <message>
         <source>Ice</source>
@@ -30785,7 +30821,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>আগুন</translation>
     </message>
     <message>
         <source>Candy</source>
@@ -31380,7 +31416,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Fire</source>
-        <translation type="unfinished"></translation>
+        <translation>আগুন</translation>
     </message>
     <message>
         <source>ON FIRE</source>
