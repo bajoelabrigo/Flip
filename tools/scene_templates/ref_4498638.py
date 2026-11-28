@@ -1,0 +1,541 @@
+"""Reference video 4498638 (a pack of flat liquid elements): our hand-made versions, as close as we can, studied
+frame by frame (docs/videos-base.md). Everything drawn by our own code — no pixels taken from the video.
+
+Look of this pack (measured on full-size frames): cel shading. A light sky-blue body (#64c2f8) with a thin darker
+edge; inside it a mid-blue core (#4a9acc) shifted down and right, so a wide light band shows on the top-left side and
+a narrow one on the bottom-right; sharp tapered white highlights just inside the edges that face the light (top left:
+the outer edge's upper side, the lower-right side of each hole), a few white dots. Very fast (about half a second per
+element), drawn at 12 drawings a second.
+"""
+
+from __future__ import annotations
+
+import math
+
+import cv2
+import numpy as np
+
+from vfx_liquid_gen import Sim, _ease
+from vfx_water import register
+from ref_36189143 import H_, W_, _meta, _soft, _streaks
+
+
+def _boil(m, f, seed=0, amp=0.0, scale=0.0):
+    """This pack has no hand-drawn wobble: each drawing is a clean, smooth curve. Kept as a no-op so the
+    elements read the same."""
+    return m
+
+PACK = ("#64c2f8", "#4a9acc", "#ffffff", "#2f86c4")     # body, core, highlight, edge
+WHITE = ("#f6fbff", "#a9d9f6", "#ffffff", "#7fbfe8")    # the white elements (arcs, curls)
+LIGHT = (-0.62, -0.78)                                  # where the light comes from (top left)
+
+
+def _sim(frames, palette=PACK):
+    s = Sim(W_, H_, frames, gravity=0.0)
+    s.palette = palette
+    s.rim_w = 0.0          # no outline: the edge is the body colour against the background
+    s.ss = 4
+    return s
+
+
+_YS, _XS = np.mgrid[0:H_, 0:W_].astype(np.float32)
+
+
+def _noise(f, scale=26.0, seed=0):
+    rs = np.random.default_rng(seed * 997 + f // 2)
+    g = rs.uniform(-1, 1, (H_ // int(scale) + 2, W_ // int(scale) + 2)).astype(np.float32)
+    return cv2.resize(g, (W_, H_), interpolation=cv2.INTER_CUBIC)
+
+
+def _dist(m):
+    return cv2.distanceTransform(cv2.copyMakeBorder(m.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_REPLICATE),
+                                 cv2.DIST_L2, 5)[1:-1, 1:-1]
+
+
+def _shift(m, dx, dy):
+    M = np.float32([[1, 0, dx], [0, 1, dy]])
+    return cv2.warpAffine(m.astype(np.float32), M, (W_, H_), flags=cv2.INTER_LINEAR) > 0.5
+
+
+def _highlights(liquid, rng, band=3.0, wmax=1.9, dots=True):
+    """Sharp white strokes just inside the edges that face the light, as vector shapes: each a thin crescent that
+    tapers to points at both ends, in dashes along the edge; a white dot now and then beside one."""
+    m = liquid.astype(np.uint8)
+    cs, _ = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    dist = _dist(liquid)
+    polys = []
+    for c in cs:
+        pts = c.reshape(-1, 2).astype(np.float32)
+        n = len(pts)
+        if n < 16:
+            continue
+        # smooth the pixel contour, then its outward normals
+        k = 5
+        pad = np.concatenate([pts[-k:], pts, pts[:k]])
+        ker = np.ones(2 * k + 1, np.float32) / (2 * k + 1)
+        sm = np.stack([np.convolve(pad[:, 0], ker, "valid"), np.convolve(pad[:, 1], ker, "valid")], 1)
+        tan = np.roll(sm, -2, 0) - np.roll(sm, 2, 0)
+        tl = np.maximum(1e-6, np.hypot(tan[:, 0], tan[:, 1]))
+        nx, ny = tan[:, 1] / tl, -tan[:, 0] / tl
+        # which side is outside: step out along the normal and look
+        px = np.clip((sm[:, 0] + 2 * nx).astype(int), 0, W_ - 1)
+        py = np.clip((sm[:, 1] + 2 * ny).astype(int), 0, H_ - 1)
+        flip = m[py, px] > 0
+        nx[flip], ny[flip] = -nx[flip], -ny[flip]
+        facing = nx * LIGHT[0] + ny * LIGHT[1]
+        # the frame's own edge is not an edge of the water: no shine where a piece runs off the picture
+        facing[(sm[:, 0] < 2.5) | (sm[:, 0] > W_ - 3.5) | (sm[:, 1] < 2.5) | (sm[:, 1] > H_ - 3.5)] = -1.0
+        i = int(rng.integers(0, 6))
+        while i < n:
+            if facing[i] < 0.3:
+                i += 1
+                continue
+            L = int(rng.integers(10, 34))
+            j = i
+            while j < min(n, i + L) and facing[j] >= 0.15:
+                j += 1
+            if j - i >= 6:
+                seg = range(i, j)
+                left, right = [], []
+                for q, t in enumerate(seg):
+                    v = q / max(1, j - i - 1)
+                    ix, iy = sm[t, 0] - band * nx[t], sm[t, 1] - band * ny[t]
+                    if dist[int(np.clip(iy, 0, H_ - 1)), int(np.clip(ix, 0, W_ - 1))] < band * 0.8:
+                        continue
+                    w = wmax * min(1.0, facing[t] + 0.3) * math.sin(math.pi * v) ** 0.8
+                    left.append((ix + w * nx[t], iy + w * ny[t]))
+                    right.append((ix - w * nx[t], iy - w * ny[t]))
+                if len(left) >= 4:
+                    polys.append((left + right[::-1], []))
+                    if dots and rng.random() < 0.25:
+                        t = j + 3 if j + 3 < n else i
+                        dx, dy = sm[t % n, 0] - (band + 0.4) * nx[t % n], sm[t % n, 1] - (band + 0.4) * ny[t % n]
+                        r = rng.uniform(0.7, 1.1)
+                        polys.append(([(dx + r * math.cos(a), dy + r * math.sin(a)) for a in np.linspace(0, 6.28, 9)[:-1]], []))
+            i = j + int(rng.integers(4, 16))
+    return polys
+
+
+def _ribbon(pts, widths, m=None):
+    """A strip of the given half-widths along a centre line: the union of discs swept along it (sub-pixel). Unlike an
+    offset polygon it never folds over itself where it bends tighter than it is wide, so the edge stays round."""
+    if m is None:
+        m = np.zeros((H_, W_), np.uint8)
+    P = np.array(pts, np.float32)
+    Wd = np.array(widths, np.float32)
+    if len(P) == 0:
+        return m
+    for i in range(len(P)):
+        a, wa = P[i], Wd[i]
+        b, wb = (P[i + 1], Wd[i + 1]) if i + 1 < len(P) else (P[i], Wd[i])
+        L = float(np.hypot(*(b - a)))
+        steps = max(1, int(L / max(0.35, 0.25 * min(wa, wb))))
+        for t in np.linspace(0, 1, steps, endpoint=False) if i + 1 < len(P) else [0.0]:
+            x, y = a + (b - a) * t
+            w = wa + (wb - wa) * t
+            if w > 0.15:
+                cv2.circle(m, (int(round(x * 8)), int(round(y * 8))), max(1, int(round(w * 8))), 1, -1,
+                           lineType=cv2.LINE_8, shift=3)
+    return m
+
+
+def _shadow_strokes(liquid, f, seed, inset=(1.6, 4.6)):
+    """Dark strokes just inside the edges that face away from the light (the cloud's style): long pieces, not crumbs."""
+    dist = _dist(liquid)
+    gx = cv2.Sobel(dist, cv2.CV_32F, 1, 0, ksize=5)
+    gy = cv2.Sobel(dist, cv2.CV_32F, 0, 1, ksize=5)
+    gl = np.maximum(1e-3, np.hypot(gx, gy))
+    toward = (gx * LIGHT[0] + gy * LIGHT[1]) / gl          # inward normal pointing at the light = a shadow edge
+    band = liquid & (dist > inset[0]) & (dist < inset[1]) & (toward > 0.35)
+    return band & (_noise(f, 70.0, seed + 9) > -0.35)
+
+
+def _cel_shade(sim, seed, band=1.8, off=8.0, style="core"):
+    """The core: the body pulled in by `band` and shifted down-right by `off` (a wide light rim on the lit side, a
+    narrow one on the other); pieces too thin for it stay light. Highlights go to the vector shine layer."""
+    def shade(f, liquid, dark, shine):
+        z = np.zeros_like(liquid)
+        if not liquid.any() or style == "flat":     # flat: one plain colour, no shadow and no highlights
+            return z, z
+        if style == "strokes":
+            core = _shadow_strokes(liquid, f, seed)
+        else:
+            # the shadow: a crescent along the lower-right side — the part the body does not cover when it is moved
+            # up and to the left — kept a little off the edge so a thin light line stays round it
+            moved = _shift(liquid, -off, -off * 1.1)
+            dsm = cv2.GaussianBlur(_dist(liquid), (0, 0), 1.2)
+            core = liquid & ~moved & (dsm > band)
+        rng = np.random.default_rng(seed * 7919 + f // 2)
+        sim.shine_polys[f] = _highlights(liquid, rng)
+        return core, z
+    return shade
+
+
+def _finish(s, seed, frame, style="core"):
+    s.raster = frame
+    s.shade = _cel_shade(s, seed, style=style)
+    return s
+
+
+def _drawn(module, palette=PACK, seed=0, style="core", glow=None, second=None, fat=1.0, extras=(), paint=None,
+           decorate=None, post=None):
+    """An element drawn by hand, drawing by drawing (ref_draw format): `module` has DRAWINGS (and TIMES, the time of
+    each drawing in the reference, so held drawings stay held); `second` names another list of the module drawn as
+    the second-colour layer (Sim.foam_palette); `extras` are more lists, each its own flat colour
+    ({"list", "name", "colour", "front", "glow", "paint", "opacity"}, see Sim.extra_layers); `paint` fills the body
+    with a gradient instead of the flat colour."""
+    import importlib
+    from ref_draw import render
+    mod = importlib.import_module(module)
+    D = mod.DRAWINGS
+    T = list(getattr(mod, "TIMES", [k / 30.0 for k in range(len(D))]))
+    t0 = T[0]
+    n = int(round((T[-1] - t0) * 30)) + 2
+    s = _glow_sim(n, palette, glow) if glow else _sim(n, palette)
+    s.ones_until = n
+    L2 = getattr(mod, second) if second else None
+
+    def pick(f):
+        t = t0 + f / 30.0 + 1e-3
+        return max(0, min(len(D) - 1, sum(1 for tt in T if tt <= t) - 1))
+
+    def frame(f):
+        i = pick(f)
+        z = np.zeros((H_, W_), bool)
+        liq = render(D[i], fat=fat) if f < n - 1 else z
+        if post is not None and liq.any():
+            liq = post(liq)
+        two = render(L2[i], fat=fat) if L2 is not None and f < n - 1 else z
+        return liq | two, two
+
+    for e in extras:
+        lst = getattr(mod, e["list"])
+        L = {k: v for k, v in e.items() if k != "list"}
+        L["mask"] = (lambda lst: lambda f: render(lst[pick(f)], fat=fat) if f < n - 1 else np.zeros((H_, W_), bool))(lst)
+        s.extra_layers.append(L)
+    if paint is not None:
+        s.body_paint = paint
+    if decorate is not None:
+        s.decorate = decorate
+    return _finish(s, seed, frame, style=style)
+
+
+SAT = ("#28b4f8", "#2384c4", "#ffffff", "#1d7ec2")      # the saturated blue of the cloud
+
+
+def _title(t, W, H, text, ops, colour="#ffffff", below=False, size=150):
+    """This pack's title: heavy italic white with a thin dark outline, no shadow. ops = opacity keys."""
+    from scene import centered, fill, keys, stroke, text_style
+    from water_g import _track
+    tr = _track(t, below, "Título")
+    style = text_style("Montserrat", size, [fill(colour), stroke(3.0, "#0b2236")], weight=800, italic=True, line=1.0)
+    clip = t.text(tr, text, 0.0, t.duration, centered(W * 0.49, H * 0.49, W * 0.8, size * 2.4), style, label="Título")
+    clip["opacity"] = keys(ops)
+    return clip
+
+
+# ------------------------------------------------------------------------------------------- M1: pinwheel
+def m01_remolino(rng):
+    """A thin S-shaped streak lashes in on the diagonal, splits into strands that bunch up, opens into two thick hooks
+    with bands nested in them, which turn about a little vortex (an X, an S, the hooks again), comes apart into
+    pieces that gather back onto the diagonal as a broken line, thins to dashes and is gone. 23 drawings on ones,
+    each placed by hand from the grid (ref_4498638_m1.py)."""
+    from ref_4498638_m1 import DRAWINGS
+    from ref_draw import render
+    s = _sim(len(DRAWINGS))
+    s.ones_until = len(DRAWINGS)
+
+    def frame(f):
+        fat = 1.0 + 0.5 * min(1.0, max(0.0, (f - 2) / 2)) * min(1.0, max(0.0, (14 - f) / 2))
+        return render(DRAWINGS[f], fat=fat), np.zeros((H_, W_), bool)
+    return _finish(s, 1, frame)
+
+
+# ------------------------------------------------------------------------------------------- M2: holey cloud
+def m02_nube(rng):
+    """A drop pops into a puffy cloud of water that swells; holes open in it and grow until only a thick lumpy rim is
+    left; the rim splits into pieces that drift outward, thin to dashes and specks, and are gone (hd-m2.png)."""
+    s = _sim(17, SAT)
+    cx, cy = 330, 186
+    harm = [(k, rng.uniform(0.035, 0.07) * (5 / k) ** 0.6, rng.uniform(0, 6.28)) for k in (2, 3, 4, 5, 6, 7)]
+    holes = [(-0.32, -0.05, 1.0), (0.22, -0.28, 1.1), (0.05, 0.3, 0.9)]
+    cuts = [(2 * math.pi * k / 14 + rng.uniform(-0.12, 0.12), rng.uniform(0.75, 1.5), rng.uniform(0.6, 1.35),
+             rng.uniform(-0.06, 0.06)) for k in range(14)]
+
+    def blob(R, f, scale=1.0, ph=0.0):
+        """A lumpy round outline: the radius wobbles with a few bumps of different sizes (no metaballs: they melt
+        into a plain disc)."""
+        pts = []
+        for th in np.linspace(0, 2 * math.pi, 120, endpoint=False):
+            rr = 1.0 + sum(amp * math.sin(k * th + p0 + ph + 0.15 * (f // 2)) for (k, amp, p0) in harm)
+            pts.append((cx + R * scale * rr * math.cos(th), cy + 0.86 * R * scale * rr * math.sin(th)))
+        m = np.zeros((H_, W_), np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(pts) * 8).astype(np.int32)], 1, shift=3)
+        return m.astype(bool)
+
+    def frame(f):
+        sec = f / 30.0
+        if sec < 0.06:
+            return np.zeros((H_, W_), bool), np.zeros((H_, W_), bool)
+        g = _ease((sec - 0.06) / 0.14)
+        R = 32 + 96 * g + 22 * _ease((sec - 0.2) / 0.28)
+        m = blob(R, f)
+        op = _ease((sec - 0.1) / 0.18)                       # the holes open
+        if op > 0:
+            hole = np.zeros((H_, W_), np.uint8)
+            for (dx, dy, sz) in holes:
+                rx = R * sz * (0.14 + 0.42 * op)
+                cv2.ellipse(hole, (int(cx + dx * R), int(cy + dy * R)), (int(rx), int(0.75 * rx)), 15, 0, 360, 1, -1)
+            hole = cv2.dilate(hole, np.ones((3, 3), np.uint8)) if op > 0.7 else hole
+            if op > 0.85:                                     # by now the holes have run together: a rim is left
+                hole |= blob(R, f, 0.78, ph=0.7).astype(np.uint8)
+            m &= ~hole.astype(bool)
+        brk = _ease((sec - 0.28) / 0.26)
+        if brk > 0:
+            # the rim comes apart into pieces: tapered strips along the middle of the rim, shrinking as they go
+            m = np.zeros((H_, W_), np.uint8)
+            for (c, ln, wd, dr) in cuts:
+                span = (2 * math.pi / 14) * ln * (0.95 - 0.65 * brk)
+                n = 14
+                pts, ws = [], []
+                for u in np.linspace(0, 1, n):
+                    th = c + span * u
+                    rr = 1.0 + sum(amp * math.sin(k * th + p0 + 0.15 * (f // 2)) for (k, amp, p0) in harm)
+                    rad = R * (0.9 + dr) * rr * (1 + 0.1 * brk)
+                    pts.append((cx + rad * math.cos(th), cy + 0.86 * rad * math.sin(th)))
+                    ws.append(R * 0.07 * wd * (1 - 0.7 * brk) * math.sin(math.pi * u) ** 0.45 + 0.3)
+                _ribbon(pts, ws, m)
+            m = m.astype(bool)
+        if sec > 0.55:
+            m[:] = False
+        return _boil(m, f, 102, amp=1.6), np.zeros((H_, W_), bool)
+    return _finish(s, 2, frame, style="strokes")
+
+
+# ------------------------------------------------------------------------------------------- M3: bowl slosh
+def m03_taza(rng):
+    """Water drops in at the top left as a squiggle that folds into nested bands, falls down the left side as a column
+    of strands, hits the floor and runs right along it in nested bands, climbs the right wall and throws a crest off
+    the top, which curls over and breaks into drops that fade. 26 drawings on ones, each placed by hand from the grid
+    (ref_4498638_m3.py)."""
+    from ref_4498638_m3 import DRAWINGS
+    from ref_draw import render
+    s = _sim(len(DRAWINGS))
+    s.ones_until = len(DRAWINGS)
+
+    def frame(f):
+        fat = 1.0 + 0.3 * min(1.0, max(0.0, (f - 3) / 2)) * min(1.0, max(0.0, (16 - f) / 2))
+        return render(DRAWINGS[f], fat=fat), np.zeros((H_, W_), bool)
+    return _finish(s, 3, frame)
+
+
+# ------------------------------------------------------------------------------------------- M4: comet
+def m04_cometa(rng):
+    """A blob shoots down from the top right like a comet, streaks trailing behind, and bursts on the left into a
+    cloud of curly fragments that fade."""
+    return _drawn("ref_4498638_m04", seed=4)
+
+
+# ------------------------------------------------------------------------------------------- M5: white arc
+def m05_arco(rng):
+    """A white drop on the left springs up into a curve that sweeps over as an arc across the top, then falls down the
+    right side and breaks into drops that fall and fade."""
+    return _drawn("ref_4498638_m05", seed=5, palette=WHITE)
+
+
+# ------------------------------------------------------------------------------------------- M6: flat ring
+def m06_anillo(rng):
+    """A thin flat ring of water flashes open across the middle (a ripple seen from the side), widens fast, then
+    snaps into short arcs that are gone."""
+    return _drawn("ref_4498638_m06", seed=6)
+
+
+# ------------------------------------------------------------------------------------------- M7: dripping dome
+def m07_cupula(rng):
+    """A dome of water drops in from the top like a jellyfish, swells, its rim starts to drip, the drips stretch down
+    and the whole dome melts into streaks that fall apart as rain and fade."""
+    return _drawn("ref_4498638_m07", seed=7)
+
+
+# ------------------------------------------------------------------------------------------- M8: thrown V
+def m08_uve(rng):
+    """Two little drops are tossed up from below, meet in the middle and burst into a V of two long streaks that fly
+    up and out, which crumble into specks drifting up and fading."""
+    return _drawn("ref_4498638_m08", seed=8)
+
+
+# ------------------------------------------------------------------------------------------- M9: falling drop
+def m09_gota(rng):
+    """A drop forms at the top, swells and sags into two lobes, lets go and falls as a long column that sheds two
+    specks, hits the floor in a little crown, settles into a mound and a puddle that shrinks away. 20 drawings placed
+    by hand from the grid (ref_4498638_m09.py; two of them held a drawing longer, as in the original)."""
+    return _drawn("ref_4498638_m09", seed=9)
+
+
+# ------------------------------------------------------------------------------------------- M10: white curl
+def m10_rizo(rng):
+    """A white flick on the left curls into a hook, throws itself right as a curling wave, which rolls into a ring;
+    the ring winds tighter and comes apart in dashes flung out to the right that fade."""
+    return _drawn("ref_4498638_m10", seed=10, palette=WHITE)
+
+
+# ------------------------------------------------------------------------------------------- M11: thin arc
+def m11_arco_fino(rng):
+    """A thin white line draws itself clockwise round a big oval — over the top, down the right side, along the
+    bottom — and breaks into short dashes there that are gone."""
+    return _drawn("ref_4498638_m11", seed=11, palette=WHITE)
+
+
+# ------------------------------------------------------------------------------------------- M12: gradient wipe
+def m12_barrido(rng):
+    """A transition: a sheet of liquid (cyan at the top right to blue at the bottom left) pours in from the top-right
+    corner with a curved edge and floods the screen; then a notch cuts in from the right, opening like an arrowhead,
+    and the sheet withdraws to the left corners and is gone."""
+    from scene import gradient
+    s = _drawn("ref_4498638_m12", seed=12, style="flat", paint=gradient([(0, "#3a62c6"), (1, "#2ff6ec")], angle=-35))
+    return s
+
+
+# ------------------------------------------------------------------------------------------- M13: title crash
+def m13_titulo_choque(rng):
+    """Two blobs fly in from the sides, stretch into comets with streaks behind, cross like an X and crash into a
+    knot with a knob on top, a loop each side and arcs below; the title pops out of the crash, the knot opens into two
+    lobes, breaks into dashes and crumbles into specks. 15 drawings placed by hand from the grid (ref_4498638_m13.py,
+    the left half mirrored as in the original)."""
+    def deco(t, tr, W, H, dur):
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")])
+    return _drawn("ref_4498638_m13", seed=13, decorate=deco)
+
+
+# ------------------------------------------------------------------------------------------- M14: splash recolour
+def m14_estallido(rng):
+    """A small blob lands on the title and swells into a lobed blob, blue skin over white; it bursts into a ring of
+    blue curls with white swirls inside and crumbles into specks — and the title it covered has changed colour (white
+    to yellow). 14 drawings placed by hand from the grid (ref_4498638_m14.py)."""
+    def deco(t, tr, W, H, dur):
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 1.0, "hold"), (0.15, 0.0, "hold")], below=True)
+        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")], "#ffe600", below=True)
+    return _drawn("ref_4498638_m14", ("#1f88c6", "#17689a", "#ffffff", "#1f88c6"), seed=14, decorate=deco, extras=(
+        {"list": "DRAWINGS_WHITE", "name": "Blanco", "colour": "#e8e8e8", "front": True},))
+
+
+# =========================================================================== over the footage (7-24 s of the video)
+PINK = ("#ff5ad0", "#d02fa6", "#ffffff", "#ffd2f2")
+PINK_GLOW = ("#ff3fbf", 34, 0.75)
+YELLOW = ("#ffe81f", "#e0b400", "#ffffff", "#fff3a0")
+
+
+def _glow_sim(frames, palette, glow):
+    s = _sim(frames, palette)
+    s.glow = glow
+    return s
+
+
+# ------------------------------------------------------------------------------------------- V1: ground fans
+def v01_abanicos(rng):
+    """Two fans of glowing liquid burst out of the floor on both sides, their streaks curling at the tips, and crumble
+    into specks."""
+    return _drawn("ref_4498638_v01", ("#f7a8f0", "#d47ad0", "#ffffff", "#ffffff"), seed=21,
+                  glow=("#b04cff", 34, 0.75))
+
+
+# ------------------------------------------------------------------------------------------- V2: ring transition
+def v02_anillos(rng):
+    """A transition: wobbly rings of liquid sweep in from the edges and close over the picture, then open again from
+    the middle like ripples running out, showing the next shot."""
+    return _drawn("ref_4498638_v02", ("#ffffff", "#ffffff", "#ffffff", "#ffffff"), seed=22, style="flat",
+                  glow=("#e01cc8", 30, 0.6), extras=(
+                      {"list": "DRAWINGS_yellow", "name": "Amarillo", "colour": "#f6f22a", "front": True},
+                      {"list": "DRAWINGS_magenta", "name": "Rayas magenta", "colour": "#e01cc8", "front": True}))
+
+
+# ------------------------------------------------------------------------------------------- V3: dripping title
+def v03_titulo_gotea(rng):
+    """A title made of paint: beads well up at the top of every letter stroke, run down inside the letters and hang
+    off the feet as drops; drops from the top word fall and splash in little crowns on the bottom word and flatten
+    into puddles; more rounds follow and the last one runs down and fades. 58 drawings placed by hand from the grid
+    (ref_4498638_v03.py)."""
+    def deco(t, tr, W, H, dur):
+        from scene import centered, fill, keys, stroke, text_style
+        from water_g import _track
+        trk = _track(t, True, "Título")
+        for txt, cy, size in (("LIQUID", 138, 390), ("ELEMENTS", 232, 230)):
+            st = text_style("Montserrat", size, [fill("#ffe81f"), stroke(4.0, "#1a1400")], weight=900, line=1.0)
+            c = t.text(trk, txt, 0.0, t.duration, centered(W * 0.5, cy * 3.0, W * 0.9, size * 1.3), st, label=txt)
+            c["opacity"] = keys([(0, 0.0, "hold"), (0.12, 1.0, "hold")])
+    return _drawn("ref_4498638_v03", ("#e8a800", "#a87400", "#ffffff", "#3a2400"), seed=23, decorate=deco)
+
+
+# ------------------------------------------------------------------------------------------- V4: strand wipe
+def v04_hebras(rng):
+    """A transition: thick wavy strands of yellow paint rush in slanting from the top-right and pile up until the
+    screen is covered; a pink blob swells in the middle, bursts open into a ring, and the ring flies out, wiping the
+    paint off the next shot."""
+    return _drawn("ref_4498638_v04", YELLOW, seed=24, extras=(
+        {"list": "DRAWINGS_pink", "name": "Rosa", "colour": "#e66ee6", "front": True},))
+
+
+# ------------------------------------------------------------------------------------------- V5: petal transition
+def v05_petalos(rng):
+    """A transition: petals of liquid — pink fading to yellow, a white one on top — sweep in from the left and cover
+    the picture; a dark lens with a white rim opens from the left and pushes them off to the right."""
+    from scene import gradient
+    return _drawn("ref_4498638_v05", ("#e8000e", "#e8000e", "#ffffff", "#e8000e"), seed=25, style="flat",
+                  paint=gradient([(0, "#e8000e"), (0.6, "#ff7aa0"), (1, "#ffe6ec")], angle=0), extras=(
+                      {"list": "DRAWINGS_magenta", "name": "Pétalo 2", "colour": "#e600a0", "front": True,
+                       "paint": gradient([(0, "#e600a0"), (0.5, "#f28a3c"), (1, "#f8ea00")], angle=0)},
+                      {"list": "DRAWINGS_white", "name": "Rayas blancas", "colour": "#ffffff", "front": True}))
+
+
+# ------------------------------------------------------------------------------------------- V7: poured over
+def v07_chorreado(rng):
+    """A band of yellow paint lands on top of a round shape and spreads into a cap; lobes and drips grow and run off
+    the bottom as drops, magenta paint runs over the yellow, and the paint slides down into a web that thins to
+    outlines and teardrops, leaving a few falling drops. 28 drawings placed by hand from the grid
+    (ref_4498638_v07.py), yellow with magenta on top."""
+    return _drawn("ref_4498638_v07", YELLOW, seed=27, extras=(
+        {"list": "DRAWINGS_magenta", "name": "Magenta", "colour": "#ff1fd2", "front": True},))
+
+
+# ------------------------------------------------------------------------------------------- V9: drips to title
+def v09_titulo_gotas(rng):
+    """Eight glowing pink bars rain down with drips and a white comet; they land in crowns along a white line that
+    flashes across, the big word stands up out of them while drips run down inside its letters; a magenta swirl
+    pours over the top and writes the small word, a second pink swirl wraps round the title as a ring, breaks into
+    blobs and petals, and white sparks and specks are left. 55 drawings placed by hand from the grid
+    (ref_4498638_v09.py), in three colours: pink, magenta and glowing white."""
+    def deco(t, tr, W, H, dur):
+        from scene import centered, fill, keys, stroke, glow, text_style
+        from water_g import _track
+        trk = _track(t, True, "Título")
+        st = text_style("Montserrat", 330, [glow("#ff2f86", 26, 0.6), fill("#e8005a"), stroke(5.0, "#ffffff")],
+                        weight=900, italic=True, line=1.0)
+        c = t.text(trk, "ELEMENTS", 0.0, t.duration, centered(W * 0.5, H * 0.61, W * 1.25, 440), st, label="ELEMENTS")
+        c["opacity"] = keys([(0, 0.0, "hold"), (0.30, 1.0, "hold")])
+        st2 = text_style("Montserrat", 150, [fill("#ffffff"), stroke(3.0, "#e0004a")], weight=600, italic=True, line=1.0)
+        c2 = t.text(trk, "LIQUID", 0.0, t.duration, centered(W * 0.47, H * 0.34, W * 0.6, 190), st2, label="LIQUID")
+        c2["opacity"] = keys([(0, 0.0, "hold"), (0.77, 0.35, "linear"), (1.17, 1.0, "hold")])
+    return _drawn("ref_4498638_v09", PINK, seed=29, glow=PINK_GLOW, decorate=deco, extras=(
+        {"list": "DRAWINGS_magenta", "name": "Remolino magenta", "colour": "#f03cb4", "front": True},
+        {"list": "DRAWINGS_white", "name": "Blanco", "colour": "#ffffff", "front": True,
+         "glow": ("#ff3fbf", 26, 0.75)}))
+
+
+# ------------------------------------------------------------------------------------------- V11: colour flood
+def v11_multicolor(rng):
+    """A transition: two streams of colour (yellow to coral to magenta to violet, over a dusky see-through layer)
+    pour in from the top right and the bottom left, swing wide and flood the frame in a swirl round a dark eye, then
+    burst into blobs and strands that thin to diagonal threads, showing the next shot. 20 drawings placed by hand
+    from the grid (ref_4498638_v11.py)."""
+    from scene import gradient
+    return _drawn("ref_4498638_v11", ("#ff6a6a", "#d04a7a", "#ffffff", "#ff6a6a"), seed=31, fat=1.3,
+                  paint=gradient([(0, "#ffff30"), (0.4, "#ff6a6a"), (0.7, "#f020f0"), (1, "#3a20ff")], angle=-40),
+                  extras=({"list": "DRAWINGS_back", "name": "Fondo", "colour": "#b8708a", "front": False,
+                           "paint": gradient([(0, "#c8806a"), (0.5, "#b8708a"), (1, "#9a5ab0")], angle=-40),
+                           "opacity": 0.75},))
+
+
+for _n, _fn, _es in (("b44_15", v01_abanicos, "Líquido: abanicos del suelo"), ("b44_16", v02_anillos, "Transición: anillos"), ("b44_17", v03_titulo_gotea, "Título: pintura que gotea"), ("b44_18", v04_hebras, "Transición: hebras de pintura"), ("b44_19", v05_petalos, "Transición: pétalos"), ("b44_20", v07_chorreado, "Líquido: chorreado"), ("b44_21", v09_titulo_gotas, "Título: gotas y remolino"), ("b44_22", v11_multicolor, "Transición: multicolor"), ("b44_08", m08_uve, "Líquido: uve lanzada"), ("b44_09", m09_gota, "Líquido: gota que cae"), ("b44_10", m10_rizo, "Líquido: rizo blanco"), ("b44_11", m11_arco_fino, "Líquido: arco fino"), ("b44_12", m12_barrido, "Transición: barrido líquido"), ("b44_13", m13_titulo_choque, "Título: choque de líquido"), ("b44_14", m14_estallido, "Título: estallido de color"), ("b44_06", m06_anillo, "Líquido: anillo plano"), ("b44_07", m07_cupula, "Líquido: cúpula que gotea"), ("b44_01", m01_remolino, "Líquido: remolino"), ("b44_02", m02_nube, "Líquido: nube"),
+                     ("b44_03", m03_taza, "Líquido: taza"), ("b44_04", m04_cometa, "Líquido: cometa"),
+                     ("b44_05", m05_arco, "Líquido: arco blanco")):
+    register(_n, _fn, _es)

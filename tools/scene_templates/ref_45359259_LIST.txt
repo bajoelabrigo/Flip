@@ -1,0 +1,24 @@
+45359259.mp4 (hand-drawn transitions pack promo, 1920x1080 24 fps, 581 frames = 24.2 s) -- hand-drawn transitions in
+order of first appearance, read off a 0.5 s contact sheet, 8 fps sheets and frame-by-frame sheets round every
+transition (24 fps on ones: every frame is a new drawing; times = frame / 24; each start and end is checked frame by
+frame when the element is drawn). Skipped: the catalogue grid at the start (0.00-6.40: a 3x3 grid of tiles playing
+the pack's transitions over flat colours, repeats; at 6.2-6.4 the grid tilts and zooms into the yellow tile, a camera
+move) and the crossfade from the grid into the yellow page (frame 154), the cyan page dissolving into the boxing
+footage (265-271, a plain opacity fade, no shapes), the zoom blur of the street footage before E07 (camera, footage),
+the catalogue grid at the end (419-580, repeats), and all footage (shoe, skater, boxer, street, DJ desk).
+No text on screen (no titles).
+Repeats: none identical outside the catalogue grids; E07/E08 are one swirl split into its cover and its reveal, E05/E06
+are the same black bands in and out (drawn as separate elements).
+
+key  name                                                   window (s)      notes
+E01  Transición: página amarilla que se abre                 6.46 -  7.54   frames 155-181: a small black, white and cyan swirl opens a hole in the yellow page, grows and breaks the yellow into blobs over the shoe footage, yellow blobs and drops leave at the bottom left and the bottom
+E02  Transición: ondas azules, moradas y amarillas           7.58 -  8.21   frames 182-197: light-blue then purple waves sweep in from the right over the shoe, yellow waves follow and cover onto the yellow page, last purple specks fade
+E03  Transición: amarillo que se abre en vetas               8.25 -  8.83   frames 198-212: the yellow page splits into diagonal streaks with purple edges and opens onto the skater footage, yellow streaks and drops leave at the left and the bottom
+E04  Transición: ola cian que se enrosca                     9.83 - 11.00   frames 236-264: a cyan wave with thin magenta lines rises from the bottom left over the skater, curls into a hook and covers cyan, the last holes close (the cyan then dissolves, skipped)
+E05  Transición: bandas negras con borde verde azulado      11.38 - 12.67   frames 273-304: thin black curved bands with teal rims sweep in from the right over the boxer, widen and cover black; thin bands left
+E06  Transición: bandas negras que abren la calle           12.71 - 13.96   frames 305-335: curved slits with teal rims open in the black from the left and widen onto the street footage, the last thin black bands leave at the top
+E07  Transición: remolino magenta y cian                    14.42 - 14.92   frames 346-358: a small magenta and cyan swirl grows from the right over the street and spins out to cover cyan
+E08  Transición: remolino cian que abre el DJ               14.96 - 15.29   frames 359-367: a hole opens in the middle of the cyan, cyan swirl arms spin out and thin over the DJ footage and leave
+E09  Transición: humo negro con bordes magenta              16.29 - 17.42   frames 391-418: black smoke blobs with magenta rims grow from the top over the DJ desk and cover black, magenta rim bits fade (cut to the grid at 419)
+
+titles: none

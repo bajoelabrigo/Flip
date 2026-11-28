@@ -1,0 +1,59 @@
+52059047.mp4 (liquid lower thirds / social media elements pack promo, «tercios y redes» group, 1920x1080 25 fps, 29.9 s,
+~748 frames) -- elements in order of first appearance, read off a 0.5 s contact sheet and 0.04-0.16 s sheets round every
+start and end (windows about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times =
+frame / 25), all read with ref_overlay._frame_at. Each lower third / social element is one element (its liquid splash or
+swirl, the bar or circle it settles into, and its exit); its words are T lines tied to it. Drawing rate: on ones, every
+frame a new drawing (25 per s; ref_frames lists every frame through the entrances). Skipped: the opening catalogue
+(0.4-5.0: ~40 small coloured lower thirds, logo circles and liquid bits pop in a grid on black and clear by 4.9 --
+repeats of the pack's designs at thumbnail size), the same kind of catalogue grid at the end (24.9-29.6 on black, then
+black to 29.9), and the backgrounds: 5.0-9.9 a static black crumpled-paper texture; 9.96-14.7 three-way split screen of
+footage (left x 0-640 woman with blond short hair in a suit against a brick wall, centre x 640-1280 woman in black sitting
+on a stool, right x 1280-1920 girl with glasses and a cap under a «GAME OVER» neon), hard cut in at 9.96 and out at
+14.72, panes hard-edged with thin pale dividers, each pane with its own lower third; 14.72-24.8 a moving purple smoke
+background (deep violet to lilac soft streaks drifting diagonally -- a real, clearly visible gradient, footage-like, not
+drawn). All bars are flat rounded rectangles (radius ~ a third of the height), some with a soft horizontal two-tone
+gradient (E01 light blue, E09 periwinkle, E11 blue-to-light-blue); the white bars carry a thin purple drop shadow. They
+hold still with the text until the exit, which is a quick squash/shrink with a few droplets (~0.2-0.4 s). E01's bar gets
+a white gloss flash twice while holding (7.8, 9.4). Fonts: one heavy rounded cartoon display face (bubbly, all caps,
+upright), white with a darker drop shadow on coloured bars, coloured on white bars. Social icons: the Threads «@» mark
+(white in a blue circle) in E07 -- a hole for the Flip logo, never drawn; E06 and E08 hold a generic white flame/drop
+«your logo» mark (the pack's placeholder) -- also holes for the Flip logo. No brand logos otherwise. Text animation:
+letters scatter in (pop in one by one at random places, ~0.5 s) once the bar has formed, and squeeze out with the bar.
+Repeats: E12 is the same design and colours as E10 (small purple bar over a white bar with purple text) with its own
+entrance (E10 starts with a white curl, E12 with a purple curl) -- drawn as its own module; E08 is E06's design (logo
+circle + caption under it) in purple instead of orange, own entrance -- own module; E02 and E04 are the same single-bar
+shape in other colours (purple, orange), entrances differ (E02 purple slab with a white streak, E04 an orange curl
+hooking in) -- own modules. Against ref_39880637_LIST: no shared shapes (that pack's lower thirds are two stacked bars
+from bigger splashes; only the words «FULL COLOR / CONTROL» recur, in another design).
+
+key  name                                                   window (s)      notes
+E01  Tercio inferior: salpicadura celeste (título)          5.08 - 9.88     light-blue drops and a splash burst at screen centre over the black paper, swirl into a light-blue gradient rounded bar (x ~570-1380, y ~355-700) with white bits round it, hold with two gloss flashes; at 9.6-9.88 it shrinks, tilts and flicks off as a speck
+E02  Tercio inferior: barra morada (pantalla en tres, izq.) 10.20 - 14.38   left pane: a purple slab with a white streak slides in near the top, settles into a violet rounded bar (x 142-498, y 156-256); squeezes out by 14.38
+E03  Tercio inferior: barra fucsia (centro, abajo)          10.28 - 14.46   centre pane: a magenta streak sweeps in from the left low in the pane, settles into a magenta-pink rounded bar (x 797-1124, y 811-914); shrinks out by 14.46
+E04  Tercio inferior: rizo naranja (der., arriba)           10.12 - 14.58   right pane: an orange curl hooks in near the top, settles into a pale-orange rounded bar (x 1433-1778, y 160-249) over the neon; squeezes out by 14.58
+E05  Redes: barra morada «FOLLOW» (arriba izq.)             14.84 - 19.60   violet swirl strokes and white streaks spin in top left, form a big violet rounded bar (x 275-675, y 175-375), hold; shrinks out by 19.60
+E06  Redes: círculo naranja con logo (arriba der.)          15.00 - 18.90   pink/red swirl and drops spin in top right, form a circle (centre 1440,231, r ~121) that flashes red, pale yellow, then holds pale orange with a white logo mark (Flip logo hole); caption below; shrinks to a dot by 18.90
+E07  Redes: círculo azul Threads (abajo izq.)               14.88 - 18.90   a blue curl and white strokes wind in lower left, form a blue circle (centre 480,825, r ~128) holding the Threads mark (Flip logo hole), arched caption above; white swirl exit by 18.90
+E08  Redes: círculo morado con logo (abajo der.)            15.00 - 18.55   a purple splash and white drops lower right, form a lilac-purple circle (centre 1440,740, r ~124) with the white logo mark (Flip logo hole), caption below; out by 18.55
+E09  Tercio inferior: barra azul lavanda (arriba izq.)      20.15 - 24.30   a periwinkle blob slaps in top left with white bits, settles into a periwinkle-to-light-lilac gradient bar (x 242-725, y 185-345); shrinks out by 24.30
+E10  Tercio inferior: morado sobre blanco (arriba der.)     19.92 - 24.10   a purple streak and a white curl swing in top right, settle into a small violet bar (x 1287-1593, y 164-263) over a wider white bar (x 1248-1628, y 274-395); out by 24.10
+E11  Tercio inferior: barra azul degradada (abajo izq.)     19.88 - 24.60   a thin blue streak shoots in lower left, swells into a blue-to-light-blue gradient bar (x 263-697, y 733-871); last to leave, shrinks to a sliver by 24.60
+E12  Tercio inferior: morado sobre blanco (abajo der.)      20.20 - 24.15   a purple curl and white blob swirl in lower right, settle into a small violet bar (x 1287-1590, y 708-800) over a wider white bar (x 1252-1628, y 818-935); same design as E10; out by 24.15
+
+T01  Título: «LIQUID LOWER»     6.2 - 9.7      E01 bar top line: white text with a blue shadow, bold rounded caps, cap height ~35 px, centred in the bar (centre x ~975, y ~470)
+T02  Título: «THIRDS»           6.2 - 9.7      E01 bar bottom line: white, same face, cap height ~65 px, centred (y ~560)
+T03  Título: «STYLISH LOOK»     10.8 - 14.3    E02 violet bar: white text, cap height ~25 px, centred in the bar
+T04  Título: «NEVER»            10.8 - 14.4    E03 magenta bar top line: white text, cap height ~22 px, centred (y ~840)
+T05  Título: «STOP»             10.8 - 14.4    E03 magenta bar bottom line: white, cap height ~40 px, centred (y ~885)
+T06  Título: «EASY TO USE»      10.8 - 14.5    E04 orange bar: white text with an orange shadow, cap height ~25 px, centred
+T07  Título: «YOUR TAGNAME»     17.0 - 19.5    E05 bar top line: white with a purple shadow, cap height ~25 px, centred (y ~238)
+T08  Título: «FOLLOW!!!»        17.0 - 19.5    E05 bar bottom line: white, cap height ~43 px, centred (y ~310)
+T09  Título: «@ACCOUNTNAME»     16.4 - 18.8    E06 caption under the circle: white with a pink shadow, cap height ~22 px, centred x 1440, y ~395
+T10  Título: «@YOURACCOUNT»     16.0 - 18.8    E07 caption arched over the top of the circle (left-upper arc): white, cap height ~20 px
+T11  Título: «YOUR LOGO»        16.4 - 18.5    E08 caption under the circle: white, cap height ~25 px, centred x 1440, y ~917
+T12  Título: «USE ANY FONTS»    20.8 - 24.2    E09 bar: white text with a blue shadow, two lines («USE ANY» / «FONTS»), cap height ~40 px, centred
+T13  Título: «PERFECT»          20.8 - 24.0    E10 small violet bar: white text, cap height ~20 px, centred
+T14  Título: «DESIGN»           20.8 - 24.0    E10 white bar: violet text with a dark purple shadow, cap height ~45 px, centred
+T15  Título: «DRAG AND DROP»    20.8 - 24.5    E11 bar: white text, two lines («DRAG AND» ~20 px / «DROP» ~40 px cap height), centred
+T16  Título: «FULL COLOR»       21.0 - 24.1    E12 small violet bar: white text, cap height ~20 px, centred
+T17  Título: «CONTROL»          21.0 - 24.1    E12 white bar: violet text with a dark purple shadow, cap height ~40 px, centred

@@ -1,0 +1,44 @@
+54600799.mp4 (liquid lower thirds / social media elements pack promo, «tercios y redes» group, 1920x1080 30 fps, 32.3 s,
+~969 frames) -- elements in order of first appearance, read off a 0.5 s contact sheet and 0.03-0.15 s sheets round every
+start and end (windows about +-0.1 s; each start and end is checked frame by frame when the element is drawn; times =
+frame / 30), all read with ref_overlay._frame_at; positions in 1080p px, cap heights on 2x-3x crops. Each social lower
+third is one element (its electric strands, the icon plate, the flash it bursts into, the pill it settles into, its
+hold crackles and its exit); its words are T lines tied to it. Drawing rate: on ones, a new drawing every frame (30 per s;
+consecutive frames 213-218, 660-665 and 298-304 all differ). Skipped: the opening catalogue (1.0-6.9 on a flat dark navy
+background: the four elements below at about a third of the size in a 2x2 grid -- Instagram pink top left, Telegram blue
+top right, Twitch magenta bottom left, YouTube coral bottom right -- with the same lightning entrances; identical
+thumbnails, not redrawn), the same catalogue again at the end (25.4-32.3 on navy, ending on navy), and the footage:
+7.00-12.70 a bald bearded man in a white shirt on an armchair talking into a mic with a phone on a tripod (hard cut in at
+7.00, out at 12.70); 12.70-19.03 two-way split screen (left x 0-960 two young women in white tops and jeans, right x
+960-1920 a woman in a mint sweater taking a selfie by dried grasses), hard-edged with a thin pale divider at x 960, one
+element per pane; 19.07-24.97 two young men gaming on a sofa in a dark neon-lit room (hard cut in at ~19.07, out at
+~25.0). No real gradients: the pills are flat colours with a second, flat liquid tone swirled inside (E02 darker pink,
+E04 lighter magenta; E01 has faint lighter blotches; E03 plain sky blue) -- sampled by eye at left, centre and right of
+each hold. Glow: the electric strands have a white-hot core and a coloured glow (glow, not body); E04's side wings carry a
+white glowing crescent swoosh. All pills are capsule shapes (fully round ends); E01 adds a big circle at its left end.
+Entrances: thin electric lightning strands in the element's colour crackle and loop round a small icon plate that grows
+(~1.0-1.3 s), then a white-hot flash streak fills the pill area (1-2 frames) and the pill sets with white streak remnants.
+Exits: the words erase, the pill retracts into the icon plate/circle, which drifts and shrinks to a dot (~0.7 s).
+Brand logos / social icons (holes for the Flip logo, never drawn): the YouTube logo (white, in E01's circle), the
+Instagram glyph (E02), the Telegram plane in a white circle (E03), the Twitch glyph (E04). Text animation: words type on
+left to right (E01, E04) or wipe in from the right end leftwards (E02, E03), and erase left to right on exit; captions
+wipe in after the pill. Font: one bold rounded geometric sans (all caps except «Follow Me»), white throughout; two
+titles are Korean (Hangul) in the same face.
+Repeats: E03 is E02's design (capsule with the icon at its left end and a caption under it) in sky blue instead of pink,
+own lightning strands and timing -- own module; E01 and E04 share the entrance/exit idea (lightning round an icon, flash,
+retract to a circle) but not the shapes. Against ref_52059047_LIST, ref_52076951_LIST and ref_39880637_LIST: no shared
+shapes (52059047 E06-E08 are logo circles with a caption under them, but here the icon sits inside the pill; the
+electric glow of 52076951's entrances is like these strands, but those settle into rough marker bars).
+
+key  name                                                   window (s)      notes
+E01  Redes: YouTube «NEW VIDEO» coral (centro, abajo)       7.10 - 12.67    over the man: a thin coral-pink electric strand with a white-hot core crackles in at lower centre (first at 7.10, x ~1000-1150, y ~620-680), loops and branches round a small coral circle with the YouTube logo that appears at ~7.30 and grows (7.3-8.0); at 8.20 a white-hot horizontal flash streak fills the pill area (x ~530-1390, y ~610-840), at 8.30 the coral pill sets with white streaks and lightning bits; holds 8.7-11.95 as a coral capsule (x ~640-1380, y ~680-850) with a bigger deeper-coral circle at its left end (centre ~638,754, r ~150, thin white inner ring r ~120, YouTube logo inside = Flip logo hole), faint lighter blotches on the pill; short bursts of thin white crackles rise off the pill top now and then (e.g. 10.00-10.10, ~10.75); exit: words erase 11.95-12.15, the pill retracts into the circle with pink crackles (12.20-12.30), the circle drifts right to x ~960 and shrinks (12.40-12.67), gone at 12.70 (cut)
+E02  Redes: Instagram rosa (pantalla en dos, izq.)          12.93 - 18.97   left pane: hot-pink electric strands with white cores crackle and loop low over the jeans (12.93-13.9), a small pink plate with the Instagram glyph appears at ~13.75 (x ~200, y ~835); at 14.20 a pink-white flash streak shoots right, at 14.35 the hot-pink capsule is set (x ~113-863, y ~785-893) with the Instagram glyph at its left end (Flip logo hole) and a darker pink liquid swirl inside behind the words; caption under it from ~14.70 with a thin white electric strand that crawls round it all hold (flares 18.4-18.5); exit: caption goes ~18.6, words erase 18.70-18.90, pill shrinks to the plate, gone ~18.97
+E03  Redes: Telegram azul cielo (pantalla en dos, der.)     12.90 - 18.97   right pane: sky-blue electric strands with white cores crackle over the mint sweater (12.90-13.9), a small white circle with the Telegram plane appears at ~13.75; at 14.20 a cyan blob bursts with white streak lines, at 14.35 the sky-blue capsule is set (x ~1077-1760, y ~790-907) with the white Telegram circle at its left end (centre ~1193,847, Flip logo hole); caption «Follow Me» under it from ~14.95; exit: words erase 18.70-18.90 with blue crackles, pill shrinks to the circle, gone ~18.97
+E04  Redes: Twitch «GAME STREAM» magenta (centro, abajo)    19.10 - 24.97   over the gamers: big magenta electric strands with white-hot cores loop in at lower left-centre (19.10-19.9), a small magenta rounded plate with the Twitch glyph grows (19.4-20.0); at 20.10 a magenta pill bursts out in a white flash with lightning, at 20.20 the wide magenta capsule is set (x ~453-1472, y ~667-883) with the white Twitch glyph at its left end (x ~540-650, Flip logo hole) and a lighter magenta liquid swirl along its lower middle (x ~700-1250, y ~800-880); on each side a wing of jagged magenta electric strands (left x ~300-450, right x ~1470-1660, y ~680-860) with a white glowing crescent swoosh (y ~790) crackles on ones the whole hold (white-hot at 20.3-20.9 and in flickers, magenta wavy strands otherwise); exit: words erase 24.20-24.45, wings flare and go, the pill retracts into a magenta circle with the glyph (24.50-24.70) that shrinks to a dot (24.80-24.95), gone at ~24.97 (cut to navy)
+
+T01  Título: «NEW VIDEO»          8.40 - 12.15   E01 pill: white bold rounded caps, x ~876-1225, centre y ~763, cap height ~41 px; types on left to right 8.40-8.70, erases left to right 11.95-12.15
+T02  Título: «댄스 동영상 확인»   14.20 - 18.90  E02 pill: white bold rounded Hangul, x ~330-722, centre y ~840, glyph height ~45 px; wipes in from the right end leftwards 14.20-14.80, erases left to right 18.70-18.90
+T03  Título: «우리의 계정»        14.70 - 18.60  E02 caption under the pill: white bold Hangul, x ~380-580, centre y ~943, glyph height ~40 px; a thin white electric strand crawls round it
+T04  Título: «@MYACCOUNT»         14.20 - 18.90  E03 pill: white bold rounded caps, x ~1318-1685, centre y ~848, cap height ~30 px; wipes in from the right 14.20-14.80, erases left to right 18.70-18.90
+T05  Título: «Follow Me»          14.95 - 18.60  E03 caption under the pill: white bold, upper and lower case, centre x ~1435, y ~957, cap height ~32 px
+T06  Título: «GAME STREAM»        20.20 - 24.45  E04 pill: white bold rounded caps, x ~800-1273, centre y ~777, cap height ~45 px; types on left to right 20.20-20.70, erases left to right 24.20-24.45

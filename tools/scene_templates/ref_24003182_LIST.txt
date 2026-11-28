@@ -1,0 +1,53 @@
+24003182.mp4 (2D FX Pack «Liquid Transitions» promo, 1280x720 24 fps, 71.3 s) -- liquid transitions in order of first
+appearance, read off a 2 fps contact sheet and 8 fps sheets round every transition (windows about +-0.1 s; each
+start and end is checked frame by frame when the element is drawn). Skipped: the catalog grid (5.9-11.2: white
+diagonal sweeps lay out the «CARTOON ELEMENTS» grid and twenty small tiles play the pack's transitions, repeats),
+footage and flat illustrations (the thumbs-up, the monitor and the diamond of the presentation page are the shot's
+own animation), the 2D FX logo, the white bars that wipe the end card text in (text animation), and the closing teaser
+of other packs (66.4-68.1: fire, grey smoke, cyan lightning with white blobs, fire again). From 49.6 s the pack plays
+its transitions one after another over flat colour pages. Repeats: E26 is the swirl of E09 / E17 in blue and white
+over black (other colours: drawn as its own module).
+
+key  name                                                   window (s)      notes
+E01  Transición: estallido blanco en estrella               0.17 - 1.67     white star of curved arms bursts from the centre over black, arms fan out to the edges, cover and thin to specks onto the title page
+E02  Transición: franjas blancas y celestes                 4.42 - 5.63     white then sky-blue horizontal bands slide in from the left over the title, cover, leave onto the orange-pink gradient
+E03  Transición: goteo gris y blanco                        11.17 - 12.08   grey drips fall from the top over the catalog and cover, white drips follow and cover, white opens in holes onto the car
+E04  Transición: ondas blancas y grises en huella           15.50 - 16.67   white and grey curved stripes (fingerprint arcs) sweep in from the right over the car, cover, leave onto the city (SLIDESHOW)
+E05  Transición: lenguas blancas onduladas                  18.17 - 19.00   white wavy tongues stream in from the left over the city, cover, leave to the right onto the woman (SOCIAL MEDIA)
+E06  Transición: ola blanca con manchas                     21.58 - 22.50   white wave with ragged fingers comes from the right over the woman, covers, leaves to the left in blobs onto the orange presentation page
+E07  Transición: manchas crema, carmín y lima               25.21 - 26.38   cream blobs and white sweep in from the right, crimson spikes splash, lime covers and breaks into spikes onto the asparagus
+E08  Transición: manchas blancas y marrones                 29.38 - 30.83   white blobs swell over the asparagus with brown smudges, cover, break into white blobs that leave onto the galaxy
+E09  Transición: remolino blanco y turquesa                 32.88 - 34.58   white swirl arms spin out from the centre over the galaxy, teal arms follow, teal covers with white specks onto the teal globe
+E10  Transición: pinceladas violetas                        35.92 - 37.29   blue then purple diagonal brush strokes sweep across the globe scene and turn its colours purple
+E11  Transición: mancha blanca con dedos                    37.33 - 39.00   white splash with fingers rises from the bottom centre over the purple scene, covers, opens onto the skier
+E12  Transición: rayas blancas curvas                       40.38 - 41.79   white curved stripes sweep in from the right over the skier, cover, leave onto the snowy night street
+E13  Transición: barras blancas diagonales                  42.88 - 43.67   white diagonal bars shoot in from the bottom left, cover, leave as bars onto the drawing hand
+E14  Transición: mancha blanca y negra                      45.17 - 47.00   white blob rolls in from the right over the drawing hand, covers, black blobs come from the right, white breaks into blobs onto black (SOUND FX)
+E15  Transición: rayas blancas en abanico                   48.71 - 49.67   white curved stripes fan in from the left over the black page and cover to white
+E16  Transición: mancha violeta                             49.58 - 51.08   a dark violet splat grows from the centre over the white, reaches out in fingers and covers violet
+E17  Transición: remolino negro y blanco                    51.13 - 52.92   black swirl arms spin out from the centre over the violet, white swirl arms follow, white covers with black specks that fade
+E18  Transición: salpicaduras celeste, rosa y blanca        52.92 - 54.38   sky-blue splash from the left over white, pink splash from the right covers, white splash covers the pink and leaves white with pink specks
+E19  Transición: ola aguamarina diagonal                    54.50 - 55.25   aqua streaks sweep in diagonally from the bottom left over the white and cover in teal
+E20  Transición: ondas verde oscuro                         55.33 - 56.33   dark green wavy bands slide in from the right over the teal, cover, draw back to the left with teal holes
+E21  Transición: ondas grises y blancas                     56.38 - 57.42   grey then white wavy bands slide in from the right over the teal and cover in white
+E22  Transición: ondas azules, blancas y marino             57.54 - 58.88   blue curved stripes rise from the bottom right over the white, blue covers, white and navy curved bands follow, navy covers
+E23  Transición: remolino celeste y rojo                    59.08 - 60.50   sky-blue sweeps in from the left over the navy, red follows with navy and sky-blue curls, red covers, sky-blue pieces fly off
+E24  Transición: goteo blanco sobre rojo                    60.46 - 60.83   white drips fall from the top over the red and cover
+E25  Transición: manchas negras                             60.83 - 61.25   black blobs open in the white, grow and cover black onto the end card
+E26  Transición: remolino azul y blanco                     68.13 - 69.67   blue and white swirl arms spin out from the centre over black, cover white with blue specks that fade to white (E09/E17 swirl in other colours)
+
+titles (TITLE / TITLES clips, not drawn; windows from the sheets)
+T01  Título: «2D FX PACK / LIQUID TRANSITIONS»            0.60 - 4.60     white, bold, left aligned beside the 2D FX logo, centre about (200,147); revealed by E01
+T02  Título: «ONLY HAND DRAWN ANIMATION»                   3.30 - 4.50     small white, centre (320,305)
+T03  Título: «CARTOON ELEMENTS»                            5.90 - 11.20    white on a pink-red label at the top centre of the catalog
+T04  Título: «LIQUID / TRANSITIONS»                        11.80 - 13.60   yellow, big first line, small second line, lower centre over the car
+T05  Título: «FOR YOUR / PROJECT»                          13.80 - 16.00   yellow, two lines, centre over the car
+T06  Título: «SLIDESHOW»                                   16.20 - 18.60   white, big, centre-left over the city
+T07  Título: «SOCIAL / MEDIA»                              18.80 - 21.80   white, two lines, upper right of centre over the brick wall
+T08  Título: «PRESENTATIONS»                               22.90 - 25.40   white on the dark teal bar at the bottom of the orange page
+T09  Título: «COMMERCIALS»                                 26.10 - 29.60   white, centre over the asparagus
+T10  Título: «AND MUCH MORE»                               30.30 - 33.50   small white, centre over the galaxy
+T11  Título: «EASY TO USE»                                 34.80 - 37.70   teal on a white label, lower right of the globe
+T12  Título: «SOUND / FX / INCLUDED»                       46.40 - 49.40   white, three lines (FX big), centre over black
+T13  Título: «FIND MORE ELEMENTS / IN OUR PORTFOLIO»       61.20 - 66.40   white, two lines, beside the 2D FX logo, centre
+T14  Título: «THANKS FOR WATCHING»                         63.60 - 66.40   small white, centre under T13

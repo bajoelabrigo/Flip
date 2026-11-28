@@ -1,0 +1,67 @@
+"""32067681 (MFX Monster «Explosions Elements»: cartoon explosions, smoke and energy over footage and clean
+catalogue pieces): each element rebuilt drawing by drawing from positions read by eye off a grid
+(ref_32067681_eNN.py, DRAWING_BRIEF.md)."""
+
+from __future__ import annotations
+
+from ref_pack import register_pack
+
+ELEMENTS = (
+    ("e01", "Explosión: salpicadura amarilla que tapa y cae"),
+    ("e02", "Humo: nube blanca que envuelve el brazo"),
+    ("e03", "Explosión: estrella de cómic que deja un aro"),
+    ("e04", "Explosión: segunda estrella de cómic"),
+    ("e05", "Humo: calaveras blancas"),
+    ("e06", "Energía: aros de burbujas cian"),
+    ("e07", "Acción: remolino amarillo"),
+    ("e08", "Explosión: cortinilla amarilla"),
+    ("e09", "Humo: nube de píxeles"),
+    ("e10", "Energía: arcos de neón"),
+    ("e11", "Explosión: estallido de colores"),
+    ("e12", "Explosión: cortinilla naranja"),
+    ("e13", "Humo: humareda gris con fuego"),
+    ("e14", "Fuego: llamarada en la moto"),
+    ("e15", "Explosión: humo crema y cortinilla naranja"),
+    ("e16", "Acción: hojitas que caen"),
+    ("e17", "Explosión: mancha lima con título"),
+    ("e18", "Acción: salpicaduras celestes"),
+    ("e19", "Humo: nube celeste que tapa"),
+    ("e20", "Acción: rizos blancos"),
+    ("e21", "Energía: tajos magenta"),
+    ("e22", "Energía: bola violeta"),
+    ("e23", "Energía: torbellino magenta"),
+    ("e24", "Explosión: nube blanca con aura violeta"),
+    ("e25", "Acción: hojas amarillas"),
+    ("e26", "Humo: rizos amarillos"),
+    ("e27", "Humo: rizos grises"),
+    ("e28", "Acción: salpicadura naranja"),
+    ("e29", "Humo: nube blanca"),
+    ("e30", "Humo: anillo de humo"),
+    ("e31", "Fuego: gotas de fuego"),
+    ("e31b", "Explosión: pétalos amarillos"),
+    ("e31c", "Energía: burbujas azul violeta"),
+    ("e32", "Energía: aro violeta"),
+    ("e33", "Energía: esquirlas violeta"),
+    ("e34", "Explosión: humo naranja que sube"),
+    ("e35", "Explosión: salpicadura rosa"),
+    ("e36", "Acción: salpicadura cian y violeta"),
+    ("e37", "Humo: cortinilla de nubes blancas"),
+    ("e38", "Explosión: mancha que se rompe"),
+    ("e39", "Explosión: cúpula azul"),
+    ("e40", "Humo: bocanada blanca"),
+    ("e41", "Humo: anillo de bolitas"),
+    ("e42", "Humo: nube pequeña"),
+    ("e43", "Humo: anillo con contorno"),
+    ("e44", "Explosión: flor cian"),
+    ("e45", "Acción: salpicadura verde"),
+    ("e46", "Acción: gotas verdeazuladas en espiral"),
+    ("e47", "Explosión: chispas naranjas"),
+    ("e48", "Acción: mancha verdeazulada"),
+    ("e49", "Explosión: destello amarillo"),
+    ("e50", "Humo: nube gris"),
+    ("e51", "Explosión: estallido amarillo con título"),
+    ("e52", "Acción: esquirlas cian"),
+    ("e53", "Humo: nube blanca sobre el título"),
+)
+
+register_pack("32067681", "m32", ELEMENTS, style="flat", seed0=1900)

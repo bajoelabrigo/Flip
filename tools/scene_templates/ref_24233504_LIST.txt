@@ -1,0 +1,51 @@
+24233504.mp4 (mister FLASH «Transitions Pack Nº2» promo, 1920x1080 30 fps, 65.1 s) -- hand-drawn transitions in order
+of first appearance, read off a 0.5 s contact sheet and 10 fps sheets round every transition (windows about +-0.1 s;
+each start and end is checked frame by frame when the element is drawn; times = frame / 30). Skipped: the mister
+FLASH logo animation (0.5-4.9 s) and the logo shrinking into black boxes (4.9-5.9), the catalog grid (5.9-13.2:
+twenty-odd tiles play the pack's transitions, repeats), footage (coast, car, speedometer, sea, cotton, face,
+breakfast, shelves, colour rings) and the pink colour grade over the cotton (32.0-33.3, footage), the Hollywood
+illustration (14.1-16.3: its banner plane and letters are the shot's own animation), the mister FLASH logo page
+(45.0-46.0), the white streak and lightning that write the end card text in (57.8-58.7, text animation), and the
+closing teaser of other packs (61.7-63.3: red and yellow fire, red and white lightning, grey smoke) and the fire in the
+corners of the end card. From 46 s the pack plays its transitions one after another over flat colour pages.
+Repeats: none identical; E10/E11 are the same blue tint in and out (drawn as two elements).
+
+key  name                                                   window (s)      notes
+E01  Transición: vetas blancas sobre negro                   0.00 -  1.00   white sheet with black diagonal gaps over the black logo page at the first frame, purple-blue page opens inside the white, white thins to diagonal streaks and specks up to the top right
+E02  Transición: láminas blancas sobre el catálogo          13.17 - 13.50   white curved sheets with pink edges sweep in from the right over the catalog grid and cover onto the aqua page
+E03  Transición: láminas naranjas y blancas                 13.57 - 14.10   white and orange curved sheets sweep in over the aqua, white diagonal band between two orange wedges, opens onto the Hollywood illustration
+E04  Transición: ondas aguamarina y blancas                 16.17 - 16.67   teal and white curved strokes sweep in from the right over the Hollywood picture and cover onto the pale mint page, specks left
+E05  Transición: trazos aguamarina sobre menta              16.90 - 17.43   teal curved strokes sweep up from the bottom right over the mint page and open onto the coast footage
+E06  Transición: vetas aguamarina y blancas                 19.70 - 20.40   teal and white streaks shoot in diagonally from the bottom left over the coast, white covers, specks fade
+E07  Transición: vetas salmón y oscuras                     20.43 - 21.00   salmon streaks with dark cores and white sweep in from the left over the white and open onto the car, thin salmon lines leave
+E08  Transición: rizos blancos sobre gris                   24.20 - 24.93   white curls with thin dark rims swing in over the speedometer and leave the light grey page, last curl leaves at the right
+E09  Transición: rizos blancos que abren el mar             24.97 - 25.53   white curls with dark rims sweep in from the bottom left over the grey and open onto the sea footage
+E10  Transición: tinte azul que cae                         26.33 - 26.73   translucent blue drops and fingers fall from the top over the sea and tint it all blue (colour blend over footage)
+E11  Transición: tinte azul que gotea                       28.17 - 28.53   the blue tint melts away from the top in translucent drips and blobs, the sea shows again
+E12  Transición: ondas blancas y azul acero                 29.13 - 30.03   white and steel-blue waves sweep in from the right over the sea and cover in pale blue; steel-blue waves sweep again and open onto the cotton footage
+E13  Transición: picos rosas                                34.77 - 35.73   pink and light pink spikes point in from the right over the face, cover pink, the last dark spike leaves at the left
+E14  Transición: picos celeste, blanco y lila               35.83 - 36.83   sky-blue, white and lilac spikes point in from the right over the pink, cross and open onto the raspberry footage
+E15  Transición: estallido blanco y celeste                 39.80 - 40.20   white star rays burst from the centre over the breakfast, sky blue fills between them and covers
+E16  Transición: remolino aguamarina                        40.27 - 40.87   teal swirl arms spin from the edges over the sky blue and open onto the shelves
+E17  Transición: remolino salmón y blanco                   42.67 - 44.20   salmon and white swirl bands roll in from the right over the colour rings, mint covers, salmon tongue leaves at the left
+E18  Transición: llamas negras y blancas                    44.17 - 45.03   black and white flame tongues rise from the bottom over the mint and cover onto the black logo page
+E19  Transición: estallido en X blanco y salmón             45.90 - 46.40   white X-shaped burst with salmon cores from the logo, salmon covers, white bites leave at the edges
+E20  Transición: picos aguamarina y celestes                46.40 - 47.50   aqua then light-blue spikes point in from the right over the salmon and cover light blue
+E21  Transición: ola blanca que se enrosca                  47.47 - 48.83   white wave rises from the bottom right over the light blue, curls into a hook, covers white, light blue leaves at the top left
+E22  Transición: remolino azul con melocotón                48.80 - 49.60   blue splash swirls up from the bottom over the white, peach fills inside and covers, blue bits leave
+E23  Transición: vetas rojas y blancas                      49.60 - 50.27   red streaks shoot diagonally from the bottom left over the peach, white follows and covers, red specks fade
+E24  Transición: remolino azul marino                       50.27 - 51.40   a navy and blue curl grows from the centre over the white into a big swirl and covers navy
+E25  Transición: llamas blancas y salmón                    51.50 - 52.43   white flame tongues with salmon tips rise from the bottom over the navy, salmon covers, white wisps leave
+E26  Transición: ondas blancas y violetas                   52.43 - 53.10   white streaks and violet waves sweep in from the right over the salmon and cover violet
+E27  Transición: estrella beige y blanca                    53.13 - 54.00   a beige star splash grows from the centre over the violet with a white core, white covers
+E28  Transición: espuma magenta y menta                     53.90 - 54.73   magenta and mint foam bubbles rise from the bottom over the white and cover mint, specks fade
+E29  Transición: banda de espuma blanca y azul              54.90 - 55.83   a white foam band with teal streaks grows across the middle over the mint and covers teal
+E30  Transición: remolino blanco                            55.77 - 56.33   a white four-armed swirl spins out from the centre over the teal and covers white
+E31  Transición: remolino naranja                           56.27 - 57.00   an orange swirl spins out from the centre over the white and covers orange
+E32  Transición: manchas blancas y negras                   57.00 - 57.83   white blobs rise from the bottom over the orange, black blobs follow and cover onto the dark end card
+
+titles (TITLE / TITLES clips, not drawn; windows from the sheets)
+T01  Título: «TRANSITIONS PACK Nº2 / Easy to use / Hand-drawn / Sound FX Included»  5.70 - 13.10   white first line, magenta small lines, centre of the catalog on a dark navy tile
+T02  Título: «SOUND FX INCLUDED»                            26.40 - 28.60   white, bold, over the blue sea; moves from the top (y about 75) down to y about 180 and on
+T03  Título: «YOUR TAGLINE»                                 44.80 - 46.00   tiny white under the mister FLASH logo on the black page (logo page, not drawn)
+T04  Título: «YOU CAN ALWAYS FIND WHAT YOU WANT / IN OUR PORTFOLIO» 58.00 - 64.70   white small first line, yellow big second line, centre of the dark end card; fades out
