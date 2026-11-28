@@ -23631,6 +23631,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Kit Instagram</translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>Effetti VFX</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>Altro</translation>
     </message>

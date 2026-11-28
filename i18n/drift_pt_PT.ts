@@ -23631,6 +23631,10 @@ Se a reprodução falhar, experimente outra opção.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>Efeitos VFX</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>Outros</translation>
     </message>

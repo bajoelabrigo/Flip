@@ -71,6 +71,9 @@ QString labelForCategory(const QString &slug)
         return QCoreApplication::translate("SceneTemplateCatalog", "TikTok Kit");
     if (slug == QLatin1String("instagram"))
         return QCoreApplication::translate("SceneTemplateCatalog", "Instagram Kit");
+    // The hand-drawn «Videos de base» effects (0.32): smoke, fire, water, electricity, explosions.
+    if (slug == QLatin1String("vfx"))
+        return QCoreApplication::translate("SceneTemplateCatalog", "VFX effects");
     if (slug.isEmpty())
         return QCoreApplication::translate("SceneTemplateCatalog", "Other");
     QString label = slug;

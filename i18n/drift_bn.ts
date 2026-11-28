@@ -23627,6 +23627,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>VFX ইফেক্ট</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation type="unfinished">অন্যান্য</translation>
     </message>

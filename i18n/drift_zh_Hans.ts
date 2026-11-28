@@ -23538,6 +23538,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>VFX 特效</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>其他</translation>
     </message>

@@ -23631,6 +23631,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Kit de Instagram</translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>Efectos VFX</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>Otras</translation>
     </message>

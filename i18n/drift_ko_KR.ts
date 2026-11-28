@@ -23537,6 +23537,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>VFX effects</source>
+        <translation>VFX 효과</translation>
+    </message>
+    <message>
         <source>Other</source>
         <translation>기타</translation>
     </message>
