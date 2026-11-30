@@ -14960,10 +14960,6 @@ PROCHAINE</translation>
         <translation>Mettre à jour vers %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Rechercher des mises à jour dans le Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Recherche de mises à jour…</translation>
     </message>
@@ -15018,6 +15014,10 @@ PROCHAINE</translation>
     <message>
         <source>Update</source>
         <translation>Mettre à jour</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 est disponible : mettez-la à jour dans le Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34339,6 +34339,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Télécharge la mise à jour en arrière-plan</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Ouvre Flip Studio dans le Microsoft Store pour l’installer</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

@@ -14959,10 +14959,6 @@ LA PRÓXIMA</translation>
         <translation>Actualizar a %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Buscar actualizaciones en Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Buscando actualizaciones…</translation>
     </message>
@@ -15017,6 +15013,10 @@ LA PRÓXIMA</translation>
     <message>
         <source>Update</source>
         <translation>Actualizar</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 ya está disponible: actualízala en Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34335,6 +34335,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Descarga la actualización en segundo plano</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Abre Flip Studio en Microsoft Store para instalarla</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

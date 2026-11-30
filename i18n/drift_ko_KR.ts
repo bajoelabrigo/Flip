@@ -14896,10 +14896,6 @@ NEXT TIME</source>
         <translation>%1(으)로 업데이트</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Microsoft Store에서 업데이트 확인</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>업데이트 확인 중…</translation>
     </message>
@@ -14954,6 +14950,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>업데이트</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1을(를) 사용할 수 있습니다: Microsoft Store에서 업데이트하세요</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34216,6 +34216,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation>백그라운드에서 업데이트를 다운로드합니다</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Microsoft Store에서 Flip Studio를 열어 설치합니다</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

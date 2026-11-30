@@ -14959,10 +14959,6 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Flip Studio %1 is available</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15021,6 +15017,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>আপডেট</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 পাওয়া যাচ্ছে: Microsoft Store থেকে আপডেট করুন</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34363,6 +34363,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation type="unfinished">পটভূমিতে আপডেট ডাউনলোড করে</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>ইনস্টল করতে Microsoft Store-এ Flip Studio খোলে</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

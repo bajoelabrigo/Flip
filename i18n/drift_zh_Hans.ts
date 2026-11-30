@@ -14896,10 +14896,6 @@ NEXT TIME</source>
         <translation>更新到 %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>在 Microsoft Store 中检查更新</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>正在检查更新…</translation>
     </message>
@@ -14954,6 +14950,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>更新</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 已发布：请在 Microsoft Store 中更新</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34217,6 +34217,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation>在后台下载更新</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>在 Microsoft Store 中打开 Flip Studio 进行安装</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

@@ -134,9 +134,19 @@ UpdateChecker::~UpdateChecker()
         m_reply->abort();
 }
 
+// Flip Studio's page in the Microsoft Store (store-listing.md).
+const QString kStorePage = QStringLiteral("ms-windows-store://pdp/?productid=9NZZJ9MRGT0B");
+
+bool UpdateChecker::storeCopy() const
+{
+    return kDistribution == QLatin1String("windows-store");
+}
+
+// A Store copy has no release feed (it installs through the Store), but it still reads the version record so it can
+// say a new version is out and open the Store page: before 0.32.1 it never checked and showed no Update button.
 bool UpdateChecker::supported() const
 {
-    return !kFeedUrl.isEmpty() && !kVersionHost.isEmpty();
+    return !kVersionHost.isEmpty() && (!kFeedUrl.isEmpty() || storeCopy());
 }
 
 bool UpdateChecker::installSupported() const
@@ -496,6 +506,12 @@ void UpdateChecker::check(bool manual)
 
 void UpdateChecker::fetchRelease(const QString &version, bool manual)
 {
+    if (storeCopy()) {
+        // No installer for a Store copy: the «Update» button and the dialog open the Store page.
+        publishRelease(version, QString(), kStorePage, QString(), QString(), QString(), 0);
+        finishCheck(version, manual);
+        return;
+    }
     const QString api = drift::releaseTagApiUrl(kFeedUrl, version);
     if (api.isEmpty()) {
         publishFromVersion(version, manual);

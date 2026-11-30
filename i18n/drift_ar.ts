@@ -15211,10 +15211,6 @@ NEXT TIME</source>
         <translation>التحديث إلى %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>البحث عن تحديثات في Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>جارٍ البحث عن تحديثات…</translation>
     </message>
@@ -15269,6 +15265,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>يتوفر Flip Studio %1: حدّثه من Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34803,6 +34803,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation>ينزّل التحديث في الخلفية</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>يفتح Flip Studio في Microsoft Store لتثبيته</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

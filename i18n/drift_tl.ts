@@ -14955,10 +14955,6 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15013,6 +15009,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>I-update</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Available na ang Flip Studio %1: i-update ito sa Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -34323,6 +34323,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Binubuksan ang Flip Studio sa Microsoft Store para i-install ito</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

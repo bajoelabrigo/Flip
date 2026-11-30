@@ -163,6 +163,7 @@ ThemedDialog {
                              ? qsTr("Closes Flip Studio, installs the update and opens Flip Studio again")
                              : Updates.canInstall
                                ? qsTr("Downloads the update in the background")
+                               : Updates.storeCopy ? qsTr("Opens Flip Studio in Microsoft Store to install it")
                                : qsTr("Opens the release page in your browser")
                     onClicked: {
                         if (Updates.readyToInstall) {

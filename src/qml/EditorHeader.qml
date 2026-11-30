@@ -261,7 +261,7 @@ Rectangle {
 
     // A Store copy updates through the Store; the others check now (the Update button does the same).
     function checkUpdates() {
-        if (!Updates.supported && Qt.platform.os === "windows")
+        if (Updates.storeCopy && !Updates.updateAvailable)
             Qt.openUrlExternally("ms-windows-store://pdp/?productid=9NZZJ9MRGT0B")
         else
             root.Window.window.checkForUpdates()
@@ -832,7 +832,7 @@ Rectangle {
             // opens the install dialog (the dot is the notice); without one it checks right now. A
             // Store copy updates through the Store, so there it opens Flip Studio's Store page.
             Item {
-                readonly property bool storeCopy: !Updates.supported && Qt.platform.os === "windows"
+                readonly property bool storeCopy: Updates.storeCopy
                 implicitWidth: updateBtn.implicitWidth
                 implicitHeight: updateBtn.implicitHeight
                 width: implicitWidth
@@ -851,7 +851,7 @@ Rectangle {
                     text: Updates.updateAvailable ? qsTr("Update to %1").arg(Updates.latestVersion)
                                                   : qsTr("Update")
                     tooltip: parent.storeCopy
-                             ? qsTr("Look for updates in Microsoft Store")
+                             ? qsTr("Flip Studio %1 is available: update it in Microsoft Store").arg(Updates.latestVersion)
                              : Updates.updateAvailable
                                ? qsTr("Flip Studio %1 is available").arg(Updates.latestVersion)
                                : Updates.checking ? qsTr("Checking for updates…")
