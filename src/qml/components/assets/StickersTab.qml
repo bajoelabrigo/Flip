@@ -32,6 +32,11 @@ Item {
     // Stock › VFX sections (0.32, Jorge): «Animated» are the Lottie VFX of before; the others list the hand-drawn
     // effects of the Videos de base (scene templates tagged «vfx:<section>», also in their own template category).
     property string vfxSection: ""
+    // In the panel the sections hang under VFX in the side tree (like Stock › VFX); the chips row is only for the
+    // phone sheet, which has no tree (0.32.1, Jorge).
+    readonly property var subCategories: root.panelDriven && root.activeCategory === root.vfxId ? root.vfxSections : []
+    readonly property string activeSubCategory: root.vfxSection
+    function chooseSubCategory(id) { root.vfxSection = id }
     readonly property var vfxSections: [
         { "id": "", "label": qsTr("Animated") },
         { "id": "vfx:transiciones", "label": qsTr("Transitions") },
@@ -198,7 +203,7 @@ Item {
 
                 Flow {
                     id: vfxSectionChips
-                    visible: root.activeCategory === root.vfxId
+                    visible: root.activeCategory === root.vfxId && !root.panelDriven
                     x: Theme.pagePadding
                     y: Theme.pagePadding
                     width: stockView.width - Theme.pagePadding * 2
@@ -237,7 +242,7 @@ Item {
                 StockPanelCards {
                     id: vfxTemplateCards
                     visible: root.activeCategory === root.vfxId && root.vfxSection !== ""
-                    y: vfxSectionChips.y + vfxSectionChips.height + Theme.spacingSm
+                    y: vfxSectionChips.visible ? vfxSectionChips.y + vfxSectionChips.height + Theme.spacingSm : Theme.pagePadding
                     width: stockView.width
                     sidePadding: Theme.pagePadding
                     flickable: stockView
