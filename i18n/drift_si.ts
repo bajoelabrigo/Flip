@@ -27468,8 +27468,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>සජීවිකරණ</translation>
+        <source>All</source>
+        <translation>සියල්ල</translation>
     </message>
     <message>
         <source>Transitions</source>

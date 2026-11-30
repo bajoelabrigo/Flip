@@ -27569,8 +27569,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Анимации</translation>
+        <source>All</source>
+        <translation>Все</translation>
     </message>
     <message>
         <source>Transitions</source>

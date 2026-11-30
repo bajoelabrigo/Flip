@@ -2968,7 +2968,7 @@
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Todo</translation>
     </message>
     <message>
         <source>Favorites</source>
@@ -27056,7 +27056,7 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Todo</translation>
     </message>
     <message>
         <source>How hard it squashes, stretches and bends</source>
@@ -27468,8 +27468,8 @@ Si la reproducción se corta, prueba con otra opción.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animados</translation>
+        <source>All</source>
+        <translation>Todo</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -35462,7 +35462,7 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>Todo</translation>
     </message>
     <message>
         <source>Favorites</source>

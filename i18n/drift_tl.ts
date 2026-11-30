@@ -27460,8 +27460,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animated</translation>
+        <source>All</source>
+        <translation>Lahat</translation>
     </message>
     <message>
         <source>Transitions</source>

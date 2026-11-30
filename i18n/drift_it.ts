@@ -27472,8 +27472,8 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animati</translation>
+        <source>All</source>
+        <translation>Tutti</translation>
     </message>
     <message>
         <source>Transitions</source>

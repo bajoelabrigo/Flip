@@ -29,7 +29,7 @@ Item {
     readonly property string backgroundsId: "__stock_backgrounds__"
     // Stock › VFX (0.26, Jorge): the cartoon / anime effects, right after Trending.
     readonly property string vfxId: "__stock_vfx__"
-    // Stock › VFX sections (0.32, Jorge): «Animated» are the Lottie VFX of before; the others list the hand-drawn
+    // Stock › VFX sections (0.32, Jorge): «All» is every VFX (the animations and the drawn ones); the others list the hand-drawn
     // effects of the Videos de base (scene templates tagged «vfx:<section>», also in their own template category).
     property string vfxSection: ""
     // In the panel the sections hang under VFX in the side tree (like Stock › VFX); the chips row is only for the
@@ -38,7 +38,7 @@ Item {
     readonly property string activeSubCategory: root.vfxSection
     function chooseSubCategory(id) { root.vfxSection = id }
     readonly property var vfxSections: [
-        { "id": "", "label": qsTr("Animated") },
+        { "id": "", "label": qsTr("All") },
         { "id": "vfx:transiciones", "label": qsTr("Transitions") },
         { "id": "vfx:tercios", "label": qsTr("Lower thirds and social") },
         { "id": "vfx:humo", "label": qsTr("Smoke") },

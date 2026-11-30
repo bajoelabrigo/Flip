@@ -27374,8 +27374,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>动画</translation>
+        <source>All</source>
+        <translation>所有</translation>
     </message>
     <message>
         <source>Transitions</source>

@@ -27474,8 +27474,8 @@ Si la lecture saccade, essayez une autre option.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animés</translation>
+        <source>All</source>
+        <translation>Tous</translation>
     </message>
     <message>
         <source>Transitions</source>

@@ -27375,8 +27375,8 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Hoạt hình</translation>
+        <source>All</source>
+        <translation>Tất cả</translation>
     </message>
     <message>
         <source>Transitions</source>

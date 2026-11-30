@@ -27373,8 +27373,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>애니메이션</translation>
+        <source>All</source>
+        <translation>모두</translation>
     </message>
     <message>
         <source>Transitions</source>
