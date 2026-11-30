@@ -15022,10 +15022,6 @@ NEXT TIME</source>
         <translation>Обновить до %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Проверить обновления в Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Проверка обновлений…</translation>
     </message>
@@ -15080,6 +15076,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>Обновление</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Доступна Flip Studio %1: обновите её в Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -27569,8 +27569,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Анимации</translation>
+        <source>All</source>
+        <translation>Все</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -34452,6 +34452,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Загружает обновление в фоне</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Открывает Flip Studio в Microsoft Store для установки</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

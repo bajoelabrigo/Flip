@@ -35,6 +35,8 @@ class UpdateChecker : public QObject
     // True for the Windows installer, macOS disk-image and AppImage builds, which can apply an
     // update themselves. The dialog uses this to open on its own the first time a version is found.
     Q_PROPERTY(bool installSupported READ installSupported CONSTANT)
+    // A Microsoft Store copy: it checks the version like the others, but updates through the Store (0.32.1).
+    Q_PROPERTY(bool storeCopy READ storeCopy CONSTANT)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     Q_PROPERTY(bool checking READ checking NOTIFY activityChanged)
     Q_PROPERTY(bool downloading READ downloading NOTIFY activityChanged)
@@ -68,6 +70,7 @@ public:
 
     bool supported() const;
     bool installSupported() const;
+    bool storeCopy() const;
     bool enabled() const;
     void setEnabled(bool enabled);
     bool checking() const;

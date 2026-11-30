@@ -14896,10 +14896,6 @@ NEXT TIME</source>
         <translation>%1 にアップデート</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Microsoft Store でアップデートを確認</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>アップデートを確認しています…</translation>
     </message>
@@ -14954,6 +14950,10 @@ NEXT TIME</source>
     <message>
         <source>Update</source>
         <translation>アップデート</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 が利用可能です：Microsoft Store で更新してください</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -27375,8 +27375,8 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>アニメーション</translation>
+        <source>All</source>
+        <translation>すべて</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -34218,6 +34218,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Downloads the update in the background</source>
         <translation>バックグラウンドでアップデートをダウンロードします</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Microsoft Store で Flip Studio を開いてインストールします</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

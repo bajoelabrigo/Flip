@@ -14955,10 +14955,6 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15012,6 +15008,10 @@ NEXT TIME</source>
     </message>
     <message>
         <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -27460,7 +27460,7 @@ If playback stutters, try another.</source>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
+        <source>All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -34322,6 +34322,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Downloads the update in the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -110,6 +110,22 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.1)**. Lo nuevo desde la 0.32.0.
+
+> Novedades de la 0.32.1
+> - Stickers › VFX: las secciones de los efectos dibujados a mano (Transiciones, Tercios y redes, Humo, Fuego, Agua y
+>   líquidos, Electricidad, Explosiones, Acción) salen debajo de «VFX» en la lista de la izquierda.
+> - Los tercios y redes con ícono tienen un espacio para tu logo en el panel Plantilla.
+> - Arreglado: líneas finas arriba y abajo de las barras de los efectos.
+> - La copia de Microsoft Store avisa cuando hay una versión nueva y su botón «Actualizar» abre la Store.
+
+> What's new in 0.32.1
+> - Stickers › VFX: the hand-drawn effects' sections (Transitions, Lower thirds and social, Smoke, Fire, Water and
+>   liquids, Electricity, Explosions, Action) are listed under «VFX» in the side list.
+> - Lower thirds and social badges with an icon have a slot for your logo in the Template panel.
+> - Fixed: thin lines above and below the effects' bars.
+> - The Microsoft Store copy now tells you when a new version is out; its «Update» button opens the Store.
+
 **Notas para la Store (0.32.0)**. Lo nuevo desde la 0.31.0.
 
 > Novedades de la 0.32.0

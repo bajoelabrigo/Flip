@@ -15022,10 +15022,6 @@ ZOBACZENIA</translation>
         <translation>Zaktualizuj do %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Szukaj aktualizacji w Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Sprawdzanie aktualizacji…</translation>
     </message>
@@ -15080,6 +15076,10 @@ ZOBACZENIA</translation>
     <message>
         <source>Update</source>
         <translation>Aktualizuj</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 jest dostępne: zaktualizuj w Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -27569,8 +27569,8 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animowane</translation>
+        <source>All</source>
+        <translation>Wszystko</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -34452,6 +34452,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Pobiera aktualizację w tle</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Otwiera Flip Studio w Microsoft Store, aby je zainstalować</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

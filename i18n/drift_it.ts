@@ -14959,10 +14959,6 @@ LA PROSSIMA</translation>
         <translation>Aggiorna a %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Cerca aggiornamenti in Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Ricerca aggiornamenti…</translation>
     </message>
@@ -15017,6 +15013,10 @@ LA PROSSIMA</translation>
     <message>
         <source>Update</source>
         <translation>Aggiorna</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 è disponibile: aggiornala da Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -27472,8 +27472,8 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Animati</translation>
+        <source>All</source>
+        <translation>Tutti</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -34335,6 +34335,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Scarica l&apos;aggiornamento in background</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Apre Flip Studio in Microsoft Store per installarla</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>

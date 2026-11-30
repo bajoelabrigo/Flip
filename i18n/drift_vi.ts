@@ -14888,10 +14888,6 @@ LẦN SAU</translation>
         <translation>Cập nhật lên %1</translation>
     </message>
     <message>
-        <source>Look for updates in Microsoft Store</source>
-        <translation>Tìm bản cập nhật trong Microsoft Store</translation>
-    </message>
-    <message>
         <source>Checking for updates…</source>
         <translation>Đang kiểm tra cập nhật…</translation>
     </message>
@@ -14954,6 +14950,10 @@ LẦN SAU</translation>
     <message>
         <source>Update</source>
         <translation>Cập nhật</translation>
+    </message>
+    <message>
+        <source>Flip Studio %1 is available: update it in Microsoft Store</source>
+        <translation>Flip Studio %1 đã có: cập nhật trong Microsoft Store</translation>
     </message>
     <message>
         <source>Agent access</source>
@@ -27375,8 +27375,8 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
 <context>
     <name>StickersTab</name>
     <message>
-        <source>Animated</source>
-        <translation>Hoạt hình</translation>
+        <source>All</source>
+        <translation>Tất cả</translation>
     </message>
     <message>
         <source>Transitions</source>
@@ -34218,6 +34218,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Downloads the update in the background</source>
         <translation>Tải bản cập nhật ở chế độ nền</translation>
+    </message>
+    <message>
+        <source>Opens Flip Studio in Microsoft Store to install it</source>
+        <translation>Mở Flip Studio trong Microsoft Store để cài đặt</translation>
     </message>
     <message>
         <source>Opens the release page in your browser</source>
