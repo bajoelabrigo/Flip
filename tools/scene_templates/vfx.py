@@ -52,6 +52,17 @@ def turn_corners(pts, closed, angle):
     return out
 
 
+def _handle(p, dx, dy, a, b):
+    """A Catmull-Rom handle from p, no longer than a third of the segment a-b: next to a long straight side a short
+    step (a bar's small rounded corner) otherwise got a handle as long as the side, and the curve shot out past the
+    shape as a thin spike (the lines above and below the 39880637 bars, 2026-11-30)."""
+    seg = math.hypot(b[0] - a[0], b[1] - a[1]) / 3
+    ln = math.hypot(dx, dy)
+    if ln > seg > 0:
+        dx, dy = dx * seg / ln, dy * seg / ln
+    return (p[0] + dx, p[1] + dy)
+
+
 def smooth_path(contours, box, corner_angle=None):
     """contours: [(points, closed)] or [(points, closed, corner_indices)] in screen px → SVG on the 0..100 box
     (x0, y0, w, h). Catmull-Rom curves; at a corner the curve arrives and leaves straight at the point (no handle on
@@ -74,8 +85,8 @@ def smooth_path(contours, box, corner_angle=None):
             a, b = p[i], p[j]
             pa = p[(i - 1) % n] if closed else p[max(0, i - 1)]
             nb = p[(i + 2) % n] if closed else p[min(n - 1, i + 2)]
-            c1 = a if i in corners else (a[0] + (b[0] - pa[0]) / 6, a[1] + (b[1] - pa[1]) / 6)
-            c2 = b if j in corners else (b[0] - (nb[0] - a[0]) / 6, b[1] - (nb[1] - a[1]) / 6)
+            c1 = a if i in corners else _handle(a, (b[0] - pa[0]) / 6, (b[1] - pa[1]) / 6, a, b)
+            c2 = b if j in corners else _handle(b, -(nb[0] - a[0]) / 6, -(nb[1] - a[1]) / 6, a, b)
             if i in corners and j in corners:
                 seg.append(f"L {_n(b[0])} {_n(b[1])}")
             else:
