@@ -265,3 +265,6 @@ TITLES = [
     {"text": "NEW VIDEO", "cx": 350, "cy": 254, "size_px": 18, "colour": "#ffffff", "t_in": 8.3, "t_out": 11.95,
      "front": True},
 ]
+
+# The «Tu logo» slot over the YouTube hole during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 208, "cy": 253, "size": 70, "t_in": 8.4, "t_out": 12.07}]

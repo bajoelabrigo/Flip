@@ -82,12 +82,15 @@ def _make(video, key, seed, style, deco=None, post=None):
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
         d = deco
         tts = [x for x in ([getattr(mod, "TITLE", None)] + list(getattr(mod, "TITLES", []))) if x and "text" in x]
-        if d is None and tts:                    # titles noted in the module (TITLE, or TITLES for one per line)
+        lgs = list(getattr(mod, "LOGOS", []))
+        if d is None and (tts or lgs):           # titles (TITLE / TITLES) and logo slots (LOGOS) noted in the module
             t0 = list(mod.TIMES)[0]
             ds = [title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
                         t_in=max(0.0, tt.get("t_in", t0) - t0),
                         t_out=(tt["t_out"] - t0) if tt.get("t_out") else None, front=tt.get("front", False))
                   for tt in tts]
+            ds += [logo(lg["cx"], lg["cy"], lg["size"], t_in=max(0.0, lg.get("t_in", t0) - t0),
+                        t_out=(lg["t_out"] - t0) if lg.get("t_out") else None) for lg in lgs]
             d = ds[0] if len(ds) == 1 else (lambda *a, _ds=ds: [f(*a) for f in _ds])
         c = cols.get("DRAWINGS", "#ffffff")
         st = getattr(mod, "STYLE", style)
@@ -104,6 +107,22 @@ def register_pack(video, prefix, elements, style="flat", seed0=0, decorations=No
     for k, (key, es) in enumerate(elements):
         if importlib.util.find_spec(f"ref_{video}_{key}") is not None:
             register(f"{prefix}_{key}", _make(video, key, seed0 + k, style, (decorations or {}).get(key), post), es)
+
+
+def logo(cx, cy, size, t_in=0.0, t_out=None, sample="logo-10"):
+    """The «Tu logo» picture slot where the reference shows a brand or social icon (its hole in the drawing): centre
+    and size (the square's side) in sim px, from t_in to t_out (s, from the element's start), over the liquid. The
+    user puts their own logo in the Template panel; the sample is the app's flame, like the logo lower thirds."""
+    def deco(t, tr, W, H, dur):
+        from scene import centered, keys
+        from water_g import _track
+        k = W / 640.0
+        trk = _track(t, False, "Logo")
+        c = t.photo(trk, sample, 0.0, t.duration, centered(cx * k, cy * k, size * k, size * k), label="Tu logo",
+                    brandRole="logo")
+        ops = [(0, 0.0, "hold"), (t_in, 1.0, "hold")] + ([(t_out, 0.0, "hold")] if t_out else [])
+        c["opacity"] = keys(ops)
+    return deco
 
 
 def title(text, cx, cy, size, colour="#ffffff", t_in=0.0, t_out=None, font="Montserrat", weight=900, stroke=None,
