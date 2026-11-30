@@ -291,3 +291,6 @@ COLOURS = {"DRAWINGS_blue": "#4697e0", "DRAWINGS": "#ffffff"}
 STYLE = "flat"
 TITLES = [{"text": "JOHN HARRIS", "cx": 218.5, "cy": 236, "size_px": 12.5, "colour": "#ffffff", "t_in": 19.4,
            "t_out": 23.77, "front": True}]
+
+# The «Tu logo» slot over the Telegram plane hole in the white blob (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 111, "cy": 234, "size": 36, "t_in": 19.2667, "t_out": 23.4667}]

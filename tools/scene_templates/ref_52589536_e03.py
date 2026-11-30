@@ -398,3 +398,6 @@ TITLES = [
     {"text": "yoga teacher", "cx": 115, "cy": 297, "size_px": 12, "colour": "#9a8a80", "t_in": 10.125,
      "t_out": 12.708, "front": True},
 ]
+
+# The «Tu logo» slot over the Instagram glyph hole in the triangle during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 58, "cy": 292, "size": 25, "t_in": 10.3333, "t_out": 12.3333}]

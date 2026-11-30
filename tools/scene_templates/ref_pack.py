@@ -118,8 +118,10 @@ def logo(cx, cy, size, t_in=0.0, t_out=None, sample="logo-10"):
         from water_g import _track
         k = W / 640.0
         trk = _track(t, False, "Logo")
+        # A second place of the same element (an icon that moves) shows the same picture: one logo to fill.
+        first = next((sl.id for sl in t.slots if sl.label == "Tu logo"), None)
         c = t.photo(trk, sample, 0.0, t.duration, centered(cx * k, cy * k, size * k, size * k), label="Tu logo",
-                    brandRole="logo")
+                    reuse=first, brandRole="logo")
         ops = [(0, 0.0, "hold"), (t_in, 1.0, "hold")] + ([(t_out, 0.0, "hold")] if t_out else [])
         c["opacity"] = keys(ops)
     return deco

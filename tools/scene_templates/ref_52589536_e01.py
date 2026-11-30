@@ -231,3 +231,6 @@ TITLES = [
     {"text": "our vlog", "cx": 334, "cy": 273, "size_px": 18, "colour": "#4a4e6a", "t_in": 6.0, "t_out": 8.75,
      "front": True},
 ]
+
+# The «Tu logo» slot over the «your logo» drop + curl hole in the badge during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 237, "cy": 235.5, "size": 61, "t_in": 6.0417, "t_out": 8.4167}]

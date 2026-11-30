@@ -353,3 +353,6 @@ TITLES = [
     {"text": "@channelname", "cx": 495, "cy": 107.5, "size_px": 18, "colour": "#5558d8", "t_in": 10.533,
      "t_out": 12.133, "front": True},
 ]
+
+# The «Tu logo» slot over the Twitch glyph hole in the violet square during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 412, "cy": 96, "size": 28, "t_in": 11.2, "t_out": 12.2667}]

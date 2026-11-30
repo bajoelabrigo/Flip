@@ -369,3 +369,6 @@ TITLES = [
     {"text": "model", "cx": 551, "cy": 294, "size_px": 14, "colour": "#6a3aa0", "t_in": 10.542,
      "t_out": 12.75, "front": True},
 ]
+
+# The «Tu logo» slot over the Threads glyph hole in the circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 479, "cy": 286, "size": 21, "t_in": 10.4583, "t_out": 12.375}]

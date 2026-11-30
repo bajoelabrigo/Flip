@@ -400,3 +400,6 @@ TITLES = [
     {"text": "subscribe", "cx": 192, "cy": 280, "size_px": 15, "colour": "#7d8ba8", "t_in": 13.792,
      "t_out": 16.75, "front": True},
 ]
+
+# The «Tu logo» slot over the Facebook glyph hole in the blue square during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 98, "cy": 270, "size": 38, "t_in": 14.2083, "t_out": 16.2083}]

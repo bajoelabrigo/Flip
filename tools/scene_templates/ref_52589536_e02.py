@@ -261,3 +261,6 @@ TITLES = [
     {"text": "yourwebsite.com", "cx": 321, "cy": 105, "size_px": 12, "colour": "#3a2470", "t_in": 9.42,
      "t_out": 12.71, "front": True},
 ]
+
+# The «Tu logo» slot over the middle of the envato wordmark hole (x 289-353) on the band's top face during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 321, "cy": 54.5, "size": 34, "t_in": 9.375, "t_out": 12.1667}]

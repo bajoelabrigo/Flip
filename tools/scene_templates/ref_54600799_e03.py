@@ -205,3 +205,6 @@ TITLES = [
     {"text": "Follow Me", "cx": 478, "cy": 319, "size_px": 15, "colour": "#ffffff", "t_in": 14.9, "t_out": 18.5,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Telegram hole in the capsule during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 399, "cy": 283, "size": 26, "t_in": 14.3, "t_out": 18.4}]

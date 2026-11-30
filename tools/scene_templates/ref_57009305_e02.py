@@ -198,3 +198,6 @@ TITLES = [
     {"text": "Share My Song", "cx": 317, "cy": 122, "size_px": 17, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.433,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Spotify disc hole: in the low circle, then in the raised circle over the pill (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 321, "cy": 98.5, "size": 35, "t_in": 5.8667, "t_out": 7}, {"cx": 317, "cy": 82, "size": 30, "t_in": 7, "t_out": 8.4}]

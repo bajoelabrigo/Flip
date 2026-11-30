@@ -419,3 +419,6 @@ TITLES = [
     {"text": "T", "cx": 200, "cy": 237, "size_px": 11, "colour": "#ffffff", "t_in": 15.14, "t_out": 18.64,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Threads mark hole in the blue circle, until the white flood (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 161, "cy": 276.5, "size": 56, "t_in": 15.68, "t_out": 17.44}]

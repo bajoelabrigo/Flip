@@ -359,3 +359,6 @@ TITLES = [
     {"text": "new video", "cx": 491, "cy": 280, "size_px": 17, "colour": "#8a7f74", "t_in": 13.875,
      "t_out": 16.708, "front": True},
 ]
+
+# The «Tu logo» slot over the TikTok note hole (TK) in the orange circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 405.5, "cy": 268.5, "size": 40, "t_in": 14.2083, "t_out": 16.2083}]

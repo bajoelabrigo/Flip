@@ -236,3 +236,6 @@ TITLES = [
     {"text": "우리의 계정", "cx": 159, "cy": 315, "size_px": 15, "colour": "#ffffff", "t_in": 14.4, "t_out": 18.55,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Instagram hole in the capsule during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 69, "cy": 279.5, "size": 28, "t_in": 14.2, "t_out": 18.7667}]

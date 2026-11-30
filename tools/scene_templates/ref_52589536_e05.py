@@ -425,3 +425,6 @@ TITLES = [
     {"text": "blogger", "cx": 178, "cy": 105, "size_px": 14, "colour": "#6a2a98", "t_in": 14.25,
      "t_out": 16.75, "front": True},
 ]
+
+# The «Tu logo» slot over the Telegram glyph hole in the square during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 106, "cy": 83.5, "size": 36, "t_in": 14.4167, "t_out": 16.2083}]

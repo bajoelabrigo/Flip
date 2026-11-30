@@ -308,3 +308,6 @@ TITLES = [
     {"text": "Nice Dance", "cx": 558, "cy": 285, "size_px": 13.5, "colour": "#6d98f0", "t_in": 6.8,
      "t_out": 8.2667, "front": True},
 ]
+
+# The «Tu logo» slot over the TikTok glyph hole: one square over the slid circle and the hold (they differ ~5 px) (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 485, "cy": 275.5, "size": 35, "t_in": 6.3333, "t_out": 8.2667}]

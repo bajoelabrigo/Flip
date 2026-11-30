@@ -657,3 +657,6 @@ COLOURS = {"DRAWINGS_orange": "#f8c88c", "DRAWINGS_red": "#f0647a", "DRAWINGS": 
 STYLE = "flat"
 TITLES = [{"text": "@ACCOUNTNAME", "cx": 477, "cy": 134, "size_px": 11, "colour": "#ffffff", "t_in": 16.4,
            "t_out": 18.56, "front": True}]
+
+# The «Tu logo» slot over the «your logo» mark hole in the peach circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 479, "cy": 81, "size": 50, "t_in": 16.36, "t_out": 18.8}]

@@ -281,3 +281,6 @@ TITLES = [
     {"text": "GAME STREAM", "cx": 346, "cy": 259, "size_px": 21, "colour": "#ffffff", "t_in": 20.13, "t_out": 24.47,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Twitch hole in the capsule during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 200, "cy": 259, "size": 46, "t_in": 20.2, "t_out": 24.4}]

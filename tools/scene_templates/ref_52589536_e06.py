@@ -207,3 +207,6 @@ TITLES = [
     {"text": "나를 따르라", "cx": 500, "cy": 103, "size_px": 16, "colour": "#4e2490", "t_in": 13.458,
      "t_out": 16.708, "front": True},
 ]
+
+# The «Tu logo» slot over the Twitch glyph hole in the box during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 425.5, "cy": 86.5, "size": 42, "t_in": 14.375, "t_out": 16.2083}]

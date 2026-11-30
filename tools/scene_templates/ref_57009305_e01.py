@@ -239,3 +239,6 @@ TITLES = [
     {"text": "@account", "cx": 102.5, "cy": 283, "size_px": 17.5, "colour": "#ffffff", "t_in": 6.933, "t_out": 8.1,
      "front": True},
 ]
+
+# The «Tu logo» slot over the Instagram glyph hole in the circle phase (before it squashes into the pill) (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 102.5, "cy": 286, "size": 41, "t_in": 5.9667, "t_out": 6.8}]

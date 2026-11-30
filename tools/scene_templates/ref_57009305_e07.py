@@ -549,3 +549,6 @@ TITLES = [
     {"text": "@yourname", "cx": 490, "cy": 275.5, "size_px": 16, "colour": "#3f7fe0", "t_in": 9.4333,
      "t_out": 11.5, "front": True},
 ]
+
+# The «Tu logo» slot over the Telegram disc hole in the circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 413, "cy": 261.5, "size": 28, "t_in": 10.3333, "t_out": 11.4667}]

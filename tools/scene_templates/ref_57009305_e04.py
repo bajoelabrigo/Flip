@@ -520,3 +520,6 @@ TITLES = [
     {"text": "구독 및 참가", "cx": 174, "cy": 90.5, "size_px": 16, "colour": "#7aa4f0", "t_in": 10.1333,
      "t_out": 11.8333, "front": True},
 ]
+
+# The «Tu logo» slot over the Threads glyph hole in the circle, from 301 to the bar breaking (ref_pack.logo): centre and side in sim px, times in s.
+LOGOS = [{"cx": 79, "cy": 85, "size": 32, "t_in": 10.0333, "t_out": 11.8333}]
