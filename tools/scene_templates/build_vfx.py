@@ -48,6 +48,7 @@ FAMILY = {  # prefix letter -> (template category, Stock › VFX section tag, En
     # thirds in «Tercios inferiores», the rest in «Efectos VFX») AND in a section of Stock › VFX (tag vfx:<section>).
     "t": ("transition", "vfx:transiciones", "Liquid transition", 9100),
     "l": ("lowerthird", "vfx:tercios", "Liquid lower third", 9500),
+    "y": ("intro", "vfx:titulos", "Liquid title", 9400),
     "a": ("vfx", "vfx:agua", "Water", 9700), "b": ("vfx", "vfx:agua", "Flat liquid", 9700),
     "c": ("vfx", "vfx:agua", "Liquid", 9700),
     "h": ("vfx", "vfx:humo", "Smoke", 9800), "f": ("vfx", "vfx:fuego", "Fire", 9850),

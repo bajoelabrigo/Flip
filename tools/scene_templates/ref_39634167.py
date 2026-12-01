@@ -17,4 +17,4 @@ ELEMENTS = (
     ("e09", "Título: trazo que cruza y se afina (pared roja)"),
 )
 
-register_pack("39634167", "l63", ELEMENTS, style="flat", seed0=3500)
+register_pack("39634167", "y63", ELEMENTS, style="flat", seed0=3500)
