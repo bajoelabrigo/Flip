@@ -222,13 +222,35 @@ DRAWINGS = [
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS"]
-COLOURS = {"DRAWINGS": "#8c94f0"}
+ORDER = ["DRAWINGS", "DRAWINGS_rim"]   # back to front
+COLOURS = {"DRAWINGS": "#8c94f0", "DRAWINGS_rim": "#ffffff"}
 STYLE = "flat"
+GLOW_rim = ("#ffffff", 9, 0.55)
+
+
+def _rim(d):
+    """The white hand-drawn edge round the badge (the reference's glowing rim): a stroke along the badge's outline
+    (the rounded polygon right before its logo hole)."""
+    out = []
+    for k, it in enumerate(d):
+        if it[0] == "p" and k + 1 < len(d) and d[k + 1][0] == "hp":
+            pts = list(it[1]) + [it[1][0]]
+            out.append(("s", pts, [1.7] * len(pts)))
+    return out
+
+
+DRAWINGS_rim = [_rim(d) for d in DRAWINGS]
+# The white specks floating round the badge on the hold (read off the reference at 7.5 s).
+DRAWINGS_rim[FRAMES.index(147)] += [("d", x, y, 2.2, 2.2, 0.0) for x, y in
+                                    ((234, 202), (208, 224), (215, 267), (296, 246), (362, 249), (395, 286), (358, 292))]
+
 TITLES = [
-    {"text": "FRIENDS VISIT", "cx": 372, "cy": 224, "size_px": 25, "colour": "#ffffff", "t_in": 6.0, "t_out": 8.75,
-     "front": True},
-    {"text": "our vlog", "cx": 334, "cy": 273, "size_px": 18, "colour": "#4a4e6a", "t_in": 6.0, "t_out": 8.75,
+    # The reference's soft lavender shadow down-right, then the white marker-style letters (Chewy, the closest face).
+    {"text": "FRIENDS VISIT", "cx": 373.5, "cy": 225.5, "size_px": 26, "colour": "#c9ccfa", "t_in": 6.0, "t_out": 8.75,
+     "front": True, "font": "Chewy", "weight": 400},
+    {"text": "FRIENDS VISIT", "cx": 372, "cy": 224, "size_px": 26, "colour": "#ffffff", "t_in": 6.0, "t_out": 8.75,
+     "front": True, "font": "Chewy", "weight": 400},
+    {"text": "our vlog", "cx": 334, "cy": 273, "size_px": 19, "colour": "#4a4e6a", "font": "Fredoka", "weight": 700, "t_in": 6.0, "t_out": 8.75,
      "front": True},
 ]
 

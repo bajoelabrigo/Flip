@@ -87,7 +87,8 @@ def _make(video, key, seed, style, deco=None, post=None):
             t0 = list(mod.TIMES)[0]
             ds = [title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
                         t_in=max(0.0, tt.get("t_in", t0) - t0),
-                        t_out=(tt["t_out"] - t0) if tt.get("t_out") else None, front=tt.get("front", False))
+                        t_out=(tt["t_out"] - t0) if tt.get("t_out") else None, front=tt.get("front", False),
+                        font=tt.get("font", "Montserrat"), weight=tt.get("weight", 900))
                   for tt in tts]
             ds += [logo(lg["cx"], lg["cy"], lg["size"], t_in=max(0.0, lg.get("t_in", t0) - t0),
                         t_out=(lg["t_out"] - t0) if lg.get("t_out") else None) for lg in lgs]
