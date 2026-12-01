@@ -19,8 +19,13 @@ Text (TITLES, front): LIQUID LOWER (sky blue, on the white bar, x 242-395, caps 
 blue bar, x 282-359, caps y 201-216), cap height 15.5 px -> size_px 21.5, read at 3x on 290. The letters write on
 one by one (LIQUID LOWER 229-242, THIRDS 238-254): t_in is set about halfway (234, 246). They go with the squeeze
 (t_out 366).
-Not captured: the hold's soft pulse of the blue bar to pale cyan (about 290-345, a colour change, not a shape: the bar
-stays flat #6ec3f4); the text growing with the bars in the exit and its letter-by-letter write-on; in 228-232 a few
+Second pass (2026-12-01): every drawing checked again against its own frame with the red outline at 2x (the frames
+read with the current ref_grid reader); 228 re-read from scratch (its strip, holes and lower body were 5-12 px off),
+the white bar's right end at 232-234 moved out to x 417-420; the rest kept (within about +-6 px); 227, 232 and 234,
+noted "as" the frame before, checked on their own frames.
+Gloss (2026-12-01): DRAWINGS_gloss (#c4fcff, see-through), the blue bar's pale cyan light in the hold read frame by
+frame: in from the left 290-294, out to the right 304-309; again in 315-321, out 336-340. Soft edges drawn hard.
+Not captured: the text growing with the bars in the exit and its letter-by-letter write-on; in 228-232 a few
 blue holes in the white top strip are early text glyphs (L, U, D, W, R) read as liquid; the thin white lines at the
 phone edge in 217-218 are left out as footage; specks under ~1 px dropped (a speck at the left of the blue bar
 249-253, a small white tick on the blue bar's right end through the hold)."""
@@ -167,13 +172,13 @@ DRAWINGS = [
      HS([(262, 186), (280, 191), (300, 190), (322, 184)], [1.5, 1.5, 1.5, 1.2]), HD(250, 164, 1.5, 1.5)],
     # 14  (228) the white rises over the blue into a top strip (blue spots left in it); the blue band shows right
     [D(392, 130, 1.5, 3), D(205, 160, 2, 1, -30), D(193, 170, 2, 1, -40),
-     P([(225, 140), (235, 132), (260, 130), (290, 131), (325, 129), (360, 130), (380, 132), (390, 140), (380, 145),
-        (360, 144), (345, 147), (330, 145), (310, 157), (325, 165), (350, 167), (365, 170), (360, 177), (340, 182),
-        (315, 185), (310, 195), (310, 205), (325, 210), (320, 217), (340, 217), (360, 216), (357, 222), (370, 225),
-        (395, 225), (405, 230), (390, 234), (360, 232), (330, 230), (310, 232), (285, 232), (265, 230), (257, 217),
-        (257, 202), (252, 190), (242, 177), (230, 167), (222, 157), (220, 147)]),
-     HD(240, 149, 11, 4), HD(270, 148, 18, 3.5), HD(250, 163, 9, 5),
-     HS([(262, 186), (280, 191), (300, 190), (322, 184)], [1.2, 1.2, 1.2, 1])],
+     P([(222, 145), (227, 137), (245, 134), (280, 135), (310, 140), (330, 142), (345, 147), (365, 150), (370, 157),
+        (369, 167), (360, 172), (340, 175), (325, 177), (315, 182), (311, 195), (312, 207), (325, 210), (335, 215),
+        (355, 215), (370, 220), (390, 222), (405, 227), (400, 232), (370, 231), (355, 232), (330, 227), (300, 227),
+        (280, 225), (262, 228), (256, 238), (247, 242), (250, 228), (255, 215), (255, 205), (252, 190), (240, 180),
+        (227, 170), (222, 157)]),
+     HS([(228, 146), (245, 145), (265, 146), (288, 147)], [1.5, 3, 3, 1.5]), HD(250, 161, 9, 6), HD(287, 169, 1.2, 1.2),
+     HS([(262, 184), (280, 189), (300, 190)], [1.2, 1.2, 1])],
     # 15  (229) white top strip widens; white body with a tail to the right under a blue lobe
     [D(392, 130, 1.5, 3),
      P([(222, 147), (230, 135), (260, 132), (295, 134), (325, 131), (360, 131), (382, 135), (390, 142), (385, 147),
@@ -198,16 +203,16 @@ DRAWINGS = [
      HS([(352, 141), (365, 139), (378, 141)], [1.5, 2, 1.5]), HD(385, 155, 3, 6),
      HP([(272, 222), (285, 215), (300, 216), (316, 222), (310, 229), (290, 231), (276, 229)])],
     # 18  (232) the bar's right end squares off; the rest as 231
-    [P([(219, 147), (217, 132), (225, 127), (260, 128), (300, 128), (340, 127), (380, 126), (405, 126), (410, 135),
-        (408, 150), (406, 163), (395, 170), (370, 173), (350, 175), (330, 177), (315, 180), (305, 190), (300, 200),
+    [P([(219, 147), (217, 132), (225, 127), (260, 128), (300, 128), (340, 127), (380, 126), (410, 126), (416, 135),
+        (417, 150), (414, 163), (402, 171), (370, 173), (350, 175), (330, 177), (315, 180), (305, 190), (300, 200),
         (305, 212), (318, 222), (330, 228), (318, 232), (300, 237), (280, 236), (265, 232), (258, 222), (262, 205),
         (258, 190), (245, 180), (232, 170), (222, 163)]),
      S([(320, 182), (340, 195), (360, 208), (380, 220), (400, 230)], [3, 5, 6, 5, 2.5]), D(362, 188, 9, 8),
      HS([(352, 141), (365, 139), (378, 141)], [1.2, 1.5, 1.2]), HD(388, 156, 2.5, 5),
      HP([(272, 222), (285, 215), (300, 216), (316, 222), (310, 229), (290, 231), (276, 229)])],
     # 19  (233) a rounded white bar on top; under it a white neck and body, a white diagonal, a post at right
-    [P([(217, 147), (217, 133), (222, 127), (260, 127), (300, 127), (340, 126), (380, 125), (405, 125), (410, 132),
-        (410, 150), (408, 165), (400, 171), (380, 172), (340, 172), (300, 172), (260, 173), (225, 172), (218, 165)]),
+    [P([(217, 147), (217, 133), (222, 127), (260, 127), (300, 127), (340, 126), (380, 125), (410, 125), (418, 132),
+        (420, 150), (417, 165), (408, 171), (380, 172), (340, 172), (300, 172), (260, 173), (225, 172), (218, 165)]),
      P([(247, 172), (280, 172), (310, 175), (320, 185), (312, 197), (310, 210), (315, 222), (325, 230), (310, 232),
         (295, 230), (282, 227), (270, 222), (260, 215), (262, 200), (260, 185), (250, 180)]),
      HS([(265, 178), (272, 195), (280, 215)], [2, 2.5, 2]),
@@ -215,8 +220,8 @@ DRAWINGS = [
      S([(352, 172), (352, 185), (356, 195)], [2, 2, 1.5]), S([(395, 170), (397, 185), (396, 203)], [4, 4, 3]),
      D(297, 231, 6, 1.5)],
     # 20  (234) as 233, the diagonal thinner
-    [P([(215, 147), (215, 132), (220, 125), (260, 125), (300, 125), (340, 125), (380, 124), (405, 124), (410, 131),
-        (410, 150), (408, 166), (400, 172), (380, 172), (340, 172), (300, 172), (260, 173), (223, 172), (216, 165)]),
+    [P([(215, 147), (215, 132), (220, 125), (260, 125), (300, 125), (340, 125), (380, 124), (410, 124), (418, 131),
+        (420, 150), (417, 166), (408, 172), (380, 172), (340, 172), (300, 172), (260, 173), (223, 172), (216, 165)]),
      P([(245, 172), (280, 172), (310, 175), (320, 185), (312, 197), (310, 210), (315, 222), (325, 230), (310, 232),
         (295, 230), (282, 227), (270, 222), (262, 215), (264, 200), (262, 187), (252, 180)]),
      HS([(268, 180), (274, 195), (282, 215)], [2, 2.5, 2]),
@@ -487,10 +492,78 @@ DRAWINGS_blue = [
     [],
 ]
 
-ORDER = ["DRAWINGS_blue", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_blue": "#6ec3f4", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_blue", "DRAWINGS", "DRAWINGS_gloss"]   # back to front
+COLOURS = {"DRAWINGS_blue": "#6ec3f4", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#c4fcff"}
+OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
 TITLES = [{"text": "LIQUID LOWER", "cx": 318, "cy": 150.5, "size_px": 21.5, "colour": "#6ec3f4", "t_in": 7.8,
            "t_out": 12.2, "front": True},
           {"text": "THIRDS", "cx": 320.5, "cy": 208.5, "size_px": 21.5, "colour": "#ffffff", "t_in": 8.2,
            "t_out": 12.2, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+H = (215, 185, 420, 232, 10)   # the blue bar in the hold
+_gloss({"DRAWINGS_gloss": {
+    290: GB(H, None, 260), 291: GB(H, None, 280), 292: GB(H, None, 300), 293: GB(H, None, 350), 294: GB(H, None, None),
+    304: GB(H, 260, None), 305: GB(H, 300, None), 306: GB(H, 330, None), 307: GB(H, 370, None), 308: GB(H, 400, None),
+    309: [],
+    315: GB(H, None, 240), 316: GB(H, None, 260), 317: GB(H, None, 290), 318: GB(H, None, 310), 319: GB(H, None, 340),
+    320: GB(H, None, 370), 321: GB(H, None, None),
+    336: GB(H, 270, None), 337: GB(H, 300, None), 338: GB(H, 340, None), 339: GB(H, 380, None), 340: [],
+}})
