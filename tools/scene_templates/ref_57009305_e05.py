@@ -25,7 +25,9 @@ net), DRAWINGS_white (#ffffff, the white-rimmed bubbles and glints of the exit).
 Text (TITLES, front): «@channelname» indigo-violet bold rounded sans on the bar, x 442-548, ascender top 100.8,
 baseline 114 (ascender ~13.2 at 2.5x on 350), centre (495,107.5), from 316 (10.53 s, comes with the bar) to 364
 (12.13 s, covered by the exit blob).
-Not captured: the darker inner shade and the white highlights of the slime dome (the engine's job), the drift of the
+Inner streaks (second pass): DRAWINGS_vein (#5457b3, the darker violet lobes inside the slime dome, 282-313) and
+DRAWINGS_glint (#ffffff, its white glints along the top and on the right lump).
+Not captured: the soft lighter vertical bands of the dome, the drift of the
 blobs during the hold (only drawn at 326/330/336; skipped from 340 on: hold), the white text-sized splinters and
 small specks of 314-322, every blob under ~3 px, the ribs' finest lines and white glints on the net (378-384), the
 holes' thin strands inside 370-374, the 1-px dashes of 390.
@@ -345,9 +347,48 @@ DRAWINGS_slime = [e[2] for e in _E]
 DRAWINGS_light = [e[3] for e in _E]
 DRAWINGS_bar = [e[4] for e in _E]
 DRAWINGS_white = [e[5] for e in _E]
-ORDER = ["DRAWINGS_bar", "DRAWINGS_slime", "DRAWINGS_light", "DRAWINGS", "DRAWINGS_white"]   # back to front
+# ---- the inner streaks (vetas) of the slime dome, drawing by drawing (282-313): the darker violet lobes inside it and
+#      the white glints along its top ----
+_VEIN = {
+    282: [D(489, 94, 9, 6)],
+    284: [D(494, 95, 10, 7)],
+    286: [D(495, 95, 12, 10), D(468, 99, 7, 9)],
+    288: [D(489, 91, 11, 13), D(468, 97, 8, 9), D(507, 99, 5, 10)],
+    290: [D(488, 92, 13, 14), D(464, 96, 6, 10), D(507, 93, 6, 14)],
+    292: [D(488, 92, 13, 17), D(466, 97, 7, 12), D(512, 92, 7, 17)],
+    294: [D(476, 99, 10, 8), D(497, 99, 10, 8)],
+    297: [D(470, 99, 12, 8), D(500, 99, 14, 8)],
+    300: [D(462, 105, 15, 9), D(502, 105, 17, 9)],
+    303: [D(470, 108, 22, 9), D(520, 108, 22, 9)],
+    306: [D(450, 111, 20, 8), D(495, 113, 25, 8)],
+    309: [D(470, 112, 30, 8)],
+    311: [D(470, 114, 30, 5)],
+    313: [D(465, 114, 28, 5)],
+}
+_GLINT = {
+    282: [D(485, 90, 2, 0.8), D(466, 99, 1, 0.8)],
+    284: [D(483, 89, 2.5, 1)],
+    286: [D(484, 87, 3, 1.3), D(466, 93, 1.5, 1.2)],
+    288: [D(486, 82, 3, 1.5), D(470, 91, 2.5, 2)],
+    290: [D(487, 77, 4.5, 2), D(465, 87, 2.5, 2)],
+    292: [D(490, 72, 5.5, 2), S([(463, 85), (467, 80), (471, 77)], [1.5, 2, 1])],
+    294: [D(490, 63, 5, 2), S([(457, 80), (460, 74), (464, 70)], [1.5, 2, 1])],
+    297: [D(491, 54, 5, 2.5), D(477, 52, 2.5, 1.2), S([(457, 70), (462, 63), (468, 58)], [1.5, 2, 1])],
+    300: [D(490, 50, 7, 2.5), D(471, 51, 6, 2), D(457, 57, 2.5, 2)],
+    303: [D(487, 46, 8, 3), D(473, 48, 3, 1.5), D(457, 55, 1.5, 1.5)],
+    306: [S([(457, 70), (465, 58), (476, 50)], [1.5, 2.5, 1.5]), D(541, 105, 2.5, 1.5)],
+    309: [S([(433, 80), (440, 72), (450, 67)], [1.5, 2.5, 1.5]), D(543, 103, 4, 2)],
+    311: [S([(422, 80), (430, 73), (440, 68)], [1.5, 2.5, 1.5]), S([(411, 92), (414, 88)], [1.5, 1]), D(540, 101, 6, 2),
+          D(523, 99, 2, 1.5)],
+    313: [S([(411, 78), (418, 73), (426, 70)], [1.5, 2.5, 1.5]), D(543, 100, 6, 2), D(527, 98, 1.5, 1.5)],
+}
+DRAWINGS_vein = [_VEIN.get(e[0], []) for e in _E]
+DRAWINGS_glint = [_GLINT.get(e[0], []) for e in _E]
+ORDER = ["DRAWINGS_bar", "DRAWINGS_slime", "DRAWINGS_light", "DRAWINGS_vein", "DRAWINGS", "DRAWINGS_glint",
+         "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS": "#585be0", "DRAWINGS_slime": "#6467c4", "DRAWINGS_light": "#8084d6",
-           "DRAWINGS_bar": "#ffffff", "DRAWINGS_white": "#ffffff"}
+           "DRAWINGS_vein": "#5457b3", "DRAWINGS_glint": "#ffffff", "DRAWINGS_bar": "#ffffff",
+           "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
     {"text": "@channelname", "cx": 497, "cy": 107.5, "size_px": 13, "colour": "#5558d8", "t_in": 10.533,
