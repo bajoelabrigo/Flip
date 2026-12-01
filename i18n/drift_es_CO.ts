@@ -23529,10 +23529,6 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Delete every template of this list that came from Stock or that you made</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No scene templates yet</source>
         <translation>Todavía no hay plantillas de escena</translation>
     </message>

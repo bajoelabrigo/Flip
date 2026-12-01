@@ -23437,10 +23437,6 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Delete every template of this list that came from Stock or that you made</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No scene templates yet</source>
         <translation>Chưa có mẫu cảnh</translation>
     </message>

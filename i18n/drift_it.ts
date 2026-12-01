@@ -23533,10 +23533,6 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Delete every template of this list that came from Stock or that you made</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No scene templates yet</source>
         <translation>Ancora nessun modello di scena</translation>
     </message>

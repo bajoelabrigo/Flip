@@ -23535,10 +23535,6 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Delete every template of this list that came from Stock or that you made</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No scene templates yet</source>
         <translation>Aucun modèle de scène pour l&apos;instant</translation>
     </message>

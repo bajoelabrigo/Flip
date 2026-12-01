@@ -51,7 +51,31 @@ Item {
     property bool selecting: false
     property var selectedIds: []
     property var pendingDeleteIds: []
-    onMineTemplatesChanged: if (!root.mineTemplates) root.selecting = false
+    onMineTemplatesChanged: {
+        if (!root.mineTemplates)
+            root.selecting = false
+        root.showItems()
+    }
+    // The templates saved here with «Save as my template» are the user's too: first in My templates, as cards of
+    // the same shape as Stock's ("local:template:<id>"), used and deleted from here like them.
+    function localMine() {
+        return EditorState.sceneTemplates().filter(t => t.mine === true).map(t => ({
+            "id": "local:template:" + t.id, "local": true, "type": "template", "title": t.name,
+            "thumb_url": t.thumbnail || "", "preview_url": t.preview || "",
+            "width": t.width, "height": t.height, "duration_ms": Math.round((t.durationSec || 0) * 1000)
+        }))
+    }
+    function templateIdOf(itemId) {
+        const local = "local:template:"
+        return itemId.indexOf(local) === 0 ? itemId.substring(local.length) : Market.sceneTemplateIdForItem(itemId)
+    }
+    Connections {
+        target: EditorState
+        function onSceneTemplatesChanged() {
+            if (root.mineTemplates)
+                root.showItems()
+        }
+    }
     onSelectingChanged: if (!root.selecting) root.selectedIds = []
     function isSelected(itemId) { return root.selectedIds.indexOf(itemId) >= 0 }
     function toggleSelected(itemId) {
@@ -90,7 +114,7 @@ Item {
         }
 
         onAccepted: {
-            EditorState.deleteSceneTemplates(root.pendingDeleteIds.map(id => Market.sceneTemplateIdForItem(id)))
+            EditorState.deleteSceneTemplates(root.pendingDeleteIds.map(id => root.templateIdOf(id)))
             root.pendingDeleteIds = []
             root.selecting = false
         }
@@ -98,7 +122,7 @@ Item {
     }
     function showItems() {
         const before = root.shownItems
-        const next = Market.items
+        const next = root.mineTemplates ? root.localMine().concat(Market.items) : Market.items
         // A longer page of the same list, or the same list read again (a favourite, a use count): stay put.
         const appended = before.length > 0 && next.length >= before.length && next[0].id === before[0].id
         const view = !appended ? null
@@ -543,7 +567,7 @@ Item {
             x: root.sidePadding
             width: parent.width - root.sidePadding * 2
             spacing: Theme.spacingSm
-            visible: root.mineTemplates && Market.items.length > 0
+            visible: root.mineTemplates && root.shownItems.length > 0
 
             ThemedButton {
                 variant: "ghost"
@@ -566,7 +590,7 @@ Item {
                 glyph: Theme.icons.trash
                 text: qsTranslate("SceneTemplateBrowser", "Delete all")
                 tooltip: qsTr("Delete every template of My templates from this computer and from the list")
-                onClicked: root.askDelete(Market.items.map(item => item.id))
+                onClicked: root.askDelete(root.shownItems.map(item => item.id))
             }
         }
 
@@ -766,7 +790,7 @@ Item {
         EmptyState {
             anchors.centerIn: parent
             width: parent.width
-            visible: !Market.searching && Market.searchError.length === 0 && Market.items.length === 0
+            visible: !Market.searching && Market.searchError.length === 0 && root.shownItems.length === 0
                      && !root.queryIsLink && !root.showHome
             glyph: Market.canSearch ? Theme.icons.search : Theme.icons.linkTwo
             compact: true
@@ -786,7 +810,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: root.sidePadding
             anchors.rightMargin: root.sidePadding - Theme.assetCardGap
-            visible: Market.items.length > 0 && root.mediaKind !== "audio" && root.mediaKind !== "image" && !root.showHome
+            visible: root.shownItems.length > 0 && root.mediaKind !== "audio" && root.mediaKind !== "image" && !root.showHome
             cellWidth: Math.floor(width / columnCount)
             cellHeight: tileWidth * root.tileAspect + Theme.fontSizeXs * 4 + Theme.assetCardGap
             cacheBuffer: Math.max(0, Math.round(height))
@@ -820,9 +844,14 @@ Item {
                         item: modelData
                         compact: root.compact
                         current: grid.activeFocus && index === grid.currentIndex
+                        // One saved here is not Stock's: no star, and a click puts it on the timeline.
+                        showFavorite: modelData.local !== true
                         onOpenRequested: {
                             grid.currentIndex = index
-                            root.openDetail(modelData)
+                            if (modelData.local === true)
+                                EditorState.insertSceneTemplate(root.templateIdOf(modelData.id))
+                            else
+                                root.openDetail(modelData)
                         }
 
                         // My templates only: right-click, trash on hover, and the check of Select.
