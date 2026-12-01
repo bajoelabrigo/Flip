@@ -2,7 +2,7 @@
 
 **Pausa del 2026-11-24 (Jorge pasa a otro proyecto):** 25 de 40 videos terminados y comparados (comparaciones en `E:/FlipStudio/tienda/vfx-estudio/videos-base/estudio-<video>/comparacion-original-vs-flip.mp4`). Nada corriendo. Al volver: seguir las tres transiciones en curso desde donde dice su fila (24003182 e17 desde 1242, 24233504 e23 desde 1494, 32173824 e09); después títulos, tercios y redes; al final la electricidad. Ritmo: 2–3 agentes para que el saldo de 5 horas llegue justo al restablecimiento (ver memoria feedback-saldo-eficiente).
 
-**Al 2026-11-28: 34 de 40 videos terminados y SUBIDOS a Stock** (684 paquetes, piden 0.32; app 0.32.0 publicada). Siguen: títulos (23555189, 34240753, 39634167, 52923002); al final la electricidad (22809113 desde e05, 58324467). Para subir más: `build_vfx.py --only <prefijo>` (y `--best-thumb`), `publish.py`, `publish_delta.py`, delta al VPS (ver «Cómo se suben»).
+**Al 2026-12-01: 35 de 40 videos terminados y subidos** (39634167, títulos y9→y63, subido con categoría intro y sección vfx:titulos). En curso: títulos 34240753 (e01–e04 hechos), 23555189 (e02, e03 hechos), 52923002 (lista). Al final la electricidad (22809113 desde e05, 58324467). Tercios: revisados los 53 (textos dentro de la barra, logos ≤0.85 del hueco) y subidos.
 
 **Al cerrar el 2026-11-17 (Jorge: «dale descanso a la máquina»):** 18 de 40 videos terminados. En curso los dos
 mixtos (38264631: e01–e14 de 53; 32067681: e01–e08 de 53). Al retomar: seguir 38264631 desde e15 (notas en la fila)
