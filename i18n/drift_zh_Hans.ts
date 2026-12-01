@@ -6924,6 +6924,10 @@
         <translation>英文字幕</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>该模板未安装</translation>
     </message>
@@ -33691,6 +33695,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>请在时间线上选择两个片段中的第一个。</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

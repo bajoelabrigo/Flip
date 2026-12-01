@@ -6998,6 +6998,10 @@
         <translation>Английские субтитры</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Этот шаблон не установлен</translation>
     </message>
@@ -33918,6 +33922,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Выберите на временной шкале первый из двух клипов.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

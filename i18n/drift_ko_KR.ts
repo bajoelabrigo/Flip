@@ -6924,6 +6924,10 @@
         <translation>영어 자막</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>해당 템플릿이 설치되어 있지 않습니다</translation>
     </message>
@@ -33690,6 +33694,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>타임라인에서 두 클립 중 첫 번째 클립을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

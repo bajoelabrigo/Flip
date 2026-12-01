@@ -6961,6 +6961,10 @@
         <translation>Subtítulos en inglés</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Esa plantilla no está instalada</translation>
     </message>
@@ -33800,6 +33804,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

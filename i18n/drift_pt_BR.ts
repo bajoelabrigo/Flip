@@ -6961,6 +6961,10 @@
         <translation>Legendas em inglês</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Esse modelo não está instalado</translation>
     </message>
@@ -33805,6 +33809,10 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Selecione na linha do tempo o primeiro dos dois clipes.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

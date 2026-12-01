@@ -6962,6 +6962,10 @@
         <translation>Sous-titres en anglais</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Ce modèle n&apos;est pas installé</translation>
     </message>
@@ -33809,6 +33813,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Sélectionnez dans la ligne de temps le premier des deux clips.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

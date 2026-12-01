@@ -6961,6 +6961,10 @@
         <translation>Subtítulos en inglés</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation>Selecciona en la línea de tiempo el primero de los dos clips.</translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Esa plantilla no está instalada</translation>
     </message>
@@ -33805,6 +33809,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Selecciona en la línea de tiempo el primero de los dos clips.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation>Líquidas y VFX</translation>
     </message>
     <message>
         <source>Trending</source>

@@ -6998,6 +6998,10 @@
         <translation>Napisy angielskie</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Ten szablon nie jest zainstalowany</translation>
     </message>
@@ -33918,6 +33922,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Zaznacz na osi czasu pierwszy z dwóch klipów.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

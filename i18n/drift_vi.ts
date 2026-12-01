@@ -6924,6 +6924,10 @@
         <translation>Phụ đề tiếng Anh</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Mẫu đó chưa được cài đặt</translation>
     </message>
@@ -33692,6 +33696,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Chọn clip đầu tiên trong hai clip trên dòng thời gian.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

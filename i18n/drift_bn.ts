@@ -6961,6 +6961,10 @@
         <translation type="unfinished">ভিডিও আকার %1× %2 এ ক্রপ করা হয়েছে</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -33800,6 +33804,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
