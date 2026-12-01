@@ -83,6 +83,9 @@ def _make(video, key, seed, style, deco=None, post=None):
         d = deco
         tts = [x for x in ([getattr(mod, "TITLE", None)] + list(getattr(mod, "TITLES", []))) if x and "text" in x]
         lgs = list(getattr(mod, "LOGOS", []))
+        # Titles behind the liquid each go to a new BOTTOM track, so they are added last-first: the list stays
+        # back-to-front (a shadow listed before its letters ends up under them).
+        tts = [x for x in reversed(tts) if not x.get("front")] + [x for x in tts if x.get("front")]
         if d is None and (tts or lgs):           # titles (TITLE / TITLES) and logo slots (LOGOS) noted in the module
             t0 = list(mod.TIMES)[0]
             ds = [title(tt["text"], tt["cx"], tt["cy"], tt.get("size_px", tt.get("size", 40)), tt.get("colour", "#ffffff"),
