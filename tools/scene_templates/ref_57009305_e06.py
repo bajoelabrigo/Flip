@@ -25,7 +25,9 @@ DRAWINGS_pale (#a9c9f8, the lighter inner tongues of the exit wall).
 Text (TITLES, front): «yourwebsite.com» light cornflower bold rounded sans on the bar, x 90-223, ascender top 292,
 baseline 307.2 (ascender ~15.2 at 2.5x on 345), centre (156.5,300), from 276 (9.2 s, inside the crown) to 372
 (12.4 s, covered by the wall).
-Not captured: the white rims and highlights of the crown, its see-through look over the bar (the words show through
+Inner streaks (second pass): DRAWINGS_vein (#ffffff, the white highlight lines along the crown's fingers and inside
+its light body, 271-293).
+Not captured: the white rims along the crown's outer edge, its see-through look over the bar (the words show through
 it: the title is in front instead), the finest drops and specks under ~2 px, the exact finger shapes of 272-276
 (simplified to strokes), the drops of 290-296 that drift, the white bits of the bar showing through the wall at 373,
 the wall's thin dark slits beyond the four holes, the 1-px specks of 388.
@@ -289,9 +291,36 @@ DRAWINGS_dark = [e[3] for e in _E]
 DRAWINGS_icon = [e[4] for e in _E]
 DRAWINGS_bar = [e[5] for e in _E]
 DRAWINGS_pale = [e[6] for e in _E]
-ORDER = ["DRAWINGS_icon", "DRAWINGS_bar", "DRAWINGS_blue", "DRAWINGS", "DRAWINGS_dark", "DRAWINGS_pale"]   # back to front
+# ---- the inner streaks (vetas) of the crown, drawing by drawing (271-293): the white highlight lines along its
+#      fingers and inside the light body ----
+_VEIN = {
+    271: [S([(110, 302), (122, 299), (136, 303)], [0.6, 1.2, 0.6]), S([(150, 305), (165, 300), (178, 290)], [0.6, 1.2, 0.6])],
+    272: [S([(102, 296), (118, 290), (135, 292)], [0.6, 1.2, 0.6]), S([(150, 294), (168, 288), (186, 276)], [0.6, 1.5, 0.8]),
+          S([(108, 312), (130, 310), (155, 309)], [0.5, 1, 0.5])],
+    274: [S([(95, 300), (108, 292), (122, 290)], [0.6, 1.5, 0.8]), S([(158, 288), (166, 272), (172, 262)], [0.6, 1.5, 0.8]),
+          S([(95, 312), (105, 318), (118, 320)], [0.6, 1.2, 0.6])],
+    276: [S([(176, 262), (185, 248), (196, 236)], [0.6, 1.5, 0.8]), S([(75, 245), (82, 262), (90, 275)], [0.6, 1.2, 0.6]),
+          S([(180, 268), (178, 280), (181, 292)], [0.5, 1.2, 0.5]), S([(108, 318), (130, 320), (158, 319)], [0.6, 1.2, 0.6])],
+    278: [S([(163, 228), (162, 245), (166, 258)], [0.6, 1.5, 0.8]), S([(134, 248), (132, 262), (134, 276)], [0.5, 1.2, 0.6]),
+          S([(214, 218), (210, 245), (206, 270), (205, 295)], [0.6, 1.5, 1.5, 0.6]),
+          S([(70, 248), (80, 262), (90, 276)], [0.6, 1.2, 0.6]), S([(168, 292), (174, 286), (180, 283)], [0.5, 1.2, 0.5])],
+    281: [S([(166, 214), (162, 230), (162, 245)], [0.6, 1.5, 0.8]), S([(128, 236), (126, 248), (128, 258)], [0.5, 1.2, 0.5]),
+          S([(216, 216), (212, 245), (208, 275), (205, 300)], [0.6, 1.5, 1.5, 0.6]),
+          S([(70, 235), (80, 255), (94, 275)], [0.6, 1.2, 0.6]), S([(168, 290), (175, 285), (180, 283)], [0.5, 1.2, 0.5])],
+    284: [S([(165, 218), (162, 235), (162, 250)], [0.6, 1.5, 0.8]), S([(128, 245), (127, 256), (130, 266)], [0.5, 1.2, 0.5]),
+          S([(218, 222), (212, 250), (206, 280), (203, 305)], [0.6, 1.5, 1.5, 0.6]),
+          S([(70, 240), (80, 262), (95, 284)], [0.6, 1.2, 0.6]), S([(142, 245), (140, 258), (142, 270)], [0.5, 1.2, 0.5])],
+    287: [S([(160, 228), (156, 240), (158, 250)], [0.6, 1.5, 0.8]), S([(212, 218), (208, 232), (205, 246)], [0.6, 1.5, 0.8]),
+          S([(72, 245), (78, 262), (88, 276)], [0.6, 1.2, 0.6]), S([(131, 262), (133, 270), (138, 276)], [0.5, 1, 0.5])],
+    290: [S([(66, 266), (74, 278), (84, 286)], [0.6, 1.2, 0.6]), S([(214, 245), (210, 262), (206, 278)], [0.6, 1.5, 0.6]),
+          S([(158, 254), (160, 265), (165, 276)], [0.5, 1.2, 0.5])],
+    293: [S([(64, 280), (68, 288), (75, 294)], [0.5, 1.2, 0.5]), S([(222, 268), (230, 276), (234, 284)], [0.5, 1.2, 0.5]),
+          S([(163, 276), (170, 280), (178, 284)], [0.5, 1, 0.5])],
+}
+DRAWINGS_vein = [_VEIN.get(e[0], []) for e in _E]
+ORDER = ["DRAWINGS_icon", "DRAWINGS_bar", "DRAWINGS_blue", "DRAWINGS", "DRAWINGS_vein", "DRAWINGS_dark", "DRAWINGS_pale"]   # back to front
 COLOURS = {"DRAWINGS": "#93cff5", "DRAWINGS_blue": "#6a9ef0", "DRAWINGS_dark": "#3c5c9c", "DRAWINGS_icon": "#72a2f2",
-           "DRAWINGS_bar": "#ffffff", "DRAWINGS_pale": "#a9c9f8"}
+           "DRAWINGS_vein": "#ffffff", "DRAWINGS_bar": "#ffffff", "DRAWINGS_pale": "#a9c9f8"}
 STYLE = "flat"
 TITLES = [
     {"text": "yourwebsite.com", "cx": 157, "cy": 300, "size_px": 13.5, "colour": "#6fa0f0", "t_in": 9.2,
