@@ -32,6 +32,7 @@ ELEMENTS = (
     ("e25", "Explosión: media luna en remolino"),
     ("e26", "Explosión: bola cortada"),
     ("e27", "Explosión: humo a ras del suelo"),
+    ("e08", "Explosión: nave entre asteroides que estallan"),   # last, so the seeds of the published ones stay
 )
 
 register_pack("22815458", "x22", ELEMENTS, style="flat", seed0=1700)
