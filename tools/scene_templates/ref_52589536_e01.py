@@ -1,6 +1,6 @@
 """52589536 E01 (Redes: escudo lavanda con barra, over the sofa footage -- the footage is not drawn), drawing by drawing,
 read by eye off the grid and written by hand. Sim px. 24 fps, on ones. --box 140,160,520,360.
-STATUS: done -- 33 drawings: the flame entrance 121-127 on ones, the badge sliding left and swaying 128-134 on ones
+STATUS: done -- 37 drawings: the flame entrance 121-127 on ones, the badge sliding left and swaying 128-134 on ones
 then 137, 139, 141 (held between), the bar flipping out 141-145 on ones, the hold 147-201 (one body, read at 147, 160,
 200; the slight sway ignored; drawings at 162/174/186/198 only for the drifting specks), the swell 202-208 (205 held), the shrink 209-212 on ones, empty from 213.
 Read at 1.1-2.8x grid crops; checked with the red outline on the reference at least twice; accepted at about +-5 px
