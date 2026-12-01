@@ -65,13 +65,14 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
-- **Publicada:** 0.31.0 (2026-11-10), en la Store y en el TXT `version`. Stock en vivo con los kits de YouTube,
-  TikTok, Instagram y logos; yp8–yp17 publicados el 2026-11-16 (yp10/15/16 piden 0.32).
-- **0.32 en curso:** rama `flip/v0.32`, worktree `codigo\Flip-032` (`docs/plan-0.32.md`): Colores en el panel
-  Plantilla, «Instalar todo» en segundo plano, ventana de sesión de Stock, desenfoque del cristal y «Pasar a
-  través» de las composiciones (hecho y probado). Arreglo de etiquetas del Goteo `c9b8b` **sin compilar**.
+- **Publicada:** 0.32.2 (2026-12-01, PR #60, tag v0.32.2): transiciones al mejor corte como CapCut (las de la app, de
+  Stock y las líquidas `scene:<id>`, con `cutSec` en template.json), sección «Líquidas y VFX», borrar en Stock ›
+  Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (lleva la 0.32.1, que nunca se subió);
+  **Jorge:** subirlo a Partner Center y TXT `version` = 0.32.2. Worktree `codigo\Flip-0322`.
+- **CI de Linux roto:** el `.tgz` de ONNX Runtime 1.27.0 para Linux da 404 (el repo de Microsoft ya no responde) y el
+  espejo `deps-onnxruntime` solo tiene el de Windows: la prueba Tests no configura. Windows compila y prueba bien.
 - **VFX y Videos de base:** rama `flip/v0.32-vfx`, worktree `codigo\Flip-032-vfx`. **Los 40 videos de base, terminados
-  y en Stock (2026-12-02, 775 fx-*).** Quedan solo segundas pasadas anotadas en `docs/videos-base-estado.md` de ese
+  y en Stock (2026-12-02, 776 fx-*); segundas pasadas del 2026-12-01 subidas.** Quedan solo brillos de l58/l39 anotadas en `docs/videos-base-estado.md` de ese
   worktree (método: `tools/scene_templates/DRAWING_BRIEF.md`). Nada nuevo de VFX en Stock sin Jorge.
 - **Editor web:** congelado (solo arreglos; empuja a instalar la app). Rama viva `web/kits-escritorio`.
 - **Pendiente de Jorge:** pagos y tiendas de usuarios al final de todo; todo Stock gratis hasta entonces.
