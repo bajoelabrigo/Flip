@@ -28,7 +28,7 @@ ELEMENTS = (
     ("e19", "Transición: remolino blanco (variante)"),
     ("e20", "Título líquido: barras y salpicadura «SOUND FX INCLUDED»"),
     ("e21", "Transición: mancha blanca y celeste"),
-    ("e22", "Transición: remolino blanco y gris oscuro"),
+    ("e22", "Transición: remolino blanco sobre celeste"),
     ("e23", "Transición: remolino rosa, celeste y blanco (final)"),
 )
 
