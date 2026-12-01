@@ -97,6 +97,35 @@ def best_moment(preview: Path, duration: float) -> float | None:
     return None if at is None else min(max(at, 0.0), duration - 1 / 30)
 
 
+def cut_moment(video: str, key: str) -> float | None:
+    """For a transition: the moment its drawings cover the most of the frame (seconds from the first drawing), which
+    the app lands on the cut between the two clips (template.json cutSec). Read off the drawings themselves, not a
+    preview, so a black ink counts as much as a white one."""
+    import importlib
+    import numpy as np
+    import ref_draw
+    mod = importlib.import_module(f"ref_{video}_{key}")
+    times = list(mod.TIMES)
+    skip = set(getattr(mod, "IGNORE", ()))
+    lists = [n for n in dir(mod) if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in skip
+             and (getattr(mod, "OPACITY_" + n.split("_", 1)[-1], 1.0) if n != "DRAWINGS" else 1.0) >= 0.5]
+    covers = []
+    for i, t in enumerate(times):
+        m = None
+        for n in lists:
+            drawings = getattr(mod, n)
+            if i < len(drawings) and drawings[i]:
+                r = ref_draw.render(drawings[i])
+                m = r if m is None else (m | r)
+        covers.append(float(m.mean()) if m is not None else 0.0)
+    if not covers or max(covers) <= 0:
+        return None
+    top = max(covers)
+    # the first drawing within 2 % of the fullest: a sheet that fills and holds is cut as soon as it is full
+    i = next(j for j, c in enumerate(covers) if c >= top - 0.02)
+    return times[i] - times[0]
+
+
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
     category, section, family, base = FAMILY[prefix[0]]
@@ -114,6 +143,10 @@ def make_template(video, prefix, key, es, name, n):
     if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
+    if category == "transition":
+        at = cut_moment(video, key)
+        if at is not None:
+            t.cut_at = min(max(at, 0.0), t.duration)
     return t
 
 

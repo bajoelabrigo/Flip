@@ -426,7 +426,8 @@ class Template:
         return {"id": self.id, "displayName": self.names["en"], "names": self.names, "category": self.category,
                 "order": self.order, "width": self.w, "height": self.h, "durationSec": self.duration,
                 "slots": len(self.slots), "texts": self.texts, "premium": self.premium, "tags": self.tags,
-                "music": self.music[0] if self.music else None}
+                "music": self.music[0] if self.music else None,
+                **({"cutSec": round(self.cut_at, 3)} if getattr(self, "cut_at", None) is not None else {})}
 
 
 def cover(pw: float, ph: float, bw: float, bh: float) -> list[float]:
