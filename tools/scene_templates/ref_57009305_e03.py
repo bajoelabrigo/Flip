@@ -20,7 +20,8 @@ and wave; the glyph a hole for the Flip logo), DRAWINGS_white (#ffffff, highligh
 sheets, foam, the exit splat and its drops).
 Text (TITLES, front): «Nice Dance» cornflower #6d98f0 bold rounded sans on the bar, x ~521-596, cap top 280, baseline
 290 (cap height ~10 at 2.8x), centre (558,285); pops in at 204 (6.80 s) inside the wave, goes with the bar at 248.
-Not captured: the darker and lighter blues inside the ball and wave (no big clear shapes: body), the many white specks
+Inner streak (second pass): DRAWINGS_vein (#6492ec, the darker crescent band along the ball's bottom, 150-162).
+Not captured: the darker and lighter blues inside the see-through wave (no clear lines over the footage), the many white specks
 of the burst and the wave under ~2 px, the thin blue crescent under the circle at 168, the see-through edges of the
 wave, the slight wobble of the hold (one drawing); the specks at 259-260 (lost in the white background).
 """
@@ -301,8 +302,29 @@ for _k, _f in enumerate(FRAMES):
     if 212 <= _f <= 247:
         DRAWINGS_bar[_k] = _B[212]
 
-ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
-COLOURS = {"DRAWINGS_bar": "#ffffff", "DRAWINGS": "#78a6f7", "DRAWINGS_white": "#ffffff"}
+# ---- the inner streak (veta) of the ball, drawing by drawing: the darker blue crescent band along its bottom
+#      (150-162) ----
+_VEIN = {
+    150: [S([(512, 285), (516, 288), (520, 289), (524, 288), (528, 285)], [0.5, 1.2, 1.5, 1.2, 0.5])],
+    151: [S([(511, 284), (515, 288), (520, 290), (526, 288), (530, 284)], [0.5, 1.3, 1.6, 1.3, 0.5])],
+    152: [S([(510, 283), (514, 288), (521, 291), (528, 288), (532, 283)], [0.5, 1.5, 2, 1.5, 0.5])],
+    153: [S([(509, 283), (514, 289), (522, 292), (530, 289), (535, 283)], [0.5, 1.5, 2, 1.5, 0.5])],
+    154: [S([(507, 285), (513, 292), (522, 295), (531, 292), (537, 285)], [0.5, 1.8, 2.2, 1.8, 0.5])],
+    155: [S([(504, 285), (511, 293), (522, 297), (534, 293), (541, 285)], [0.5, 2, 2.5, 2, 0.5])],
+    156: [S([(502, 286), (510, 295), (524, 300), (538, 295), (546, 286)], [0.5, 2.2, 3, 2.2, 0.5])],
+    157: [S([(500, 287), (509, 297), (525, 303), (541, 297), (550, 287)], [0.5, 2.5, 3, 2.5, 0.5])],
+    158: [S([(499, 288), (510, 298), (527, 303), (544, 298), (555, 288)], [0.5, 2.5, 3, 2.5, 0.5])],
+    159: [S([(496, 290), (510, 302), (531, 308), (552, 302), (566, 290)], [0.5, 4, 5, 4, 0.5])],
+    160: [S([(492, 293), (508, 304), (530, 309), (552, 304), (568, 293)], [0.5, 4.5, 5.5, 4.5, 0.5])],
+    161: [S([(492, 291), (508, 304), (530, 310), (552, 304), (568, 291)], [0.5, 4, 5, 4, 0.5])],
+    162: [S([(487, 297), (500, 308), (520, 314), (545, 312), (565, 303)], [0.5, 2, 2.5, 2, 0.5]),
+          S([(507, 283), (515, 292), (527, 297)], [0.5, 1.5, 0.8])],
+}
+DRAWINGS_vein = [_VEIN.get(f, []) for f in FRAMES]
+
+ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_vein", "DRAWINGS_white"]   # back to front
+COLOURS = {"DRAWINGS_bar": "#ffffff", "DRAWINGS": "#78a6f7", "DRAWINGS_vein": "#6492ec",
+           "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
     {"text": "Nice Dance", "cx": 564, "cy": 285, "size_px": 11, "colour": "#6d98f0", "t_in": 6.8,
