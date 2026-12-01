@@ -1,8 +1,8 @@
 """52589536 E07 (Redes: cuadrado azul Facebook, black, BOTTOM LEFT quadrant), drawing by drawing, read by eye off the
 grid and written by hand. Sim px. --box 50,180,280,320. 24 fps, a new drawing every frame; video 12.96-16.83 s.
-STATUS: done -- 41 entries: the drip entrance and the square 311-332 on ones (332 held to 333), the bar growing with
+STATUS: done -- 44 entries: the drip entrance and the square 311-332 on ones (332 held to 333), the bar growing with
 splats 334-347 (on twos-threes: 334, 336, 338, 341, 344, 347; the drawings between held), the hold 350-388 (one
-drawing, read at 350 and checked at 352, 370 and 386), the swell 389-397 (389 held to 390, 394 held to 396), the
+square and bar, read at 350 and checked at 352, 370 and 386; the cycling splats read at 350, 360, 370, 380), the swell 389-397 (389 held to 390, 394 held to 396), the
 tilt and shrink 398-403, empty from 404.
 Read at 1.9-2.5x grid crops; checked with the red outline on the reference; accepted at about +-5 px.
 What happens: a small blue blob appears at the quadrant's top (x ~156-172, y ~185, 311), widens into a short top edge
@@ -109,7 +109,7 @@ def RT(c, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 334, 336, 338, 341, 344, 347, 350, 389, 391, 392, 394, 397, 398, 399, 400, 401, 402, 403, 404]
+FRAMES = [311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 334, 336, 338, 341, 344, 347, 350, 360, 370, 380, 389, 391, 392, 394, 397, 398, 399, 400, 401, 402, 403, 404]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
 DRAWINGS_bar = [
@@ -169,31 +169,35 @@ DRAWINGS_bar = [
     [RR(128, 244, 254.5, 296.8, 2)],
     # 27  (347)
     [RR(129, 245, 254.5, 297, 2)],
-    # 28  (350) the hold, to 388 (read at 350 and 352; the splats that cycle round the bar and the slight bob ignored)
+    # 28  (350) the hold, to 388 (read at 350 and 352; the slight bob ignored)
     [RR(129, 246.4, 254.5, 297.3, 2)],
-    # 29  (389) exit: the splats are gone (held to 390)
+    # 29-31  (360, 370, 380) the same bar (new drawings for the splats cycling round it, in DRAWINGS)
+    [RR(129, 246.4, 254.5, 297.3, 2)],
+    [RR(129, 246.4, 254.5, 297.3, 2)],
+    [RR(129, 246.4, 254.5, 297.3, 2)],
+    # 32  (389) exit: the splats are gone (held to 390)
     [RR(129, 244, 255, 297.5, 2)],
-    # 30  (391) it starts to swell
+    # 33  (391) it starts to swell
     [RR(128.5, 244, 256.5, 299, 2)],
-    # 31  (392)
+    # 34  (392)
     [RR(127.5, 242.5, 261, 298.5, 2)],
-    # 32  (394) biggest, held to 396
+    # 35  (394) biggest, held to 396
     [RR(126, 241, 267.5, 301, 2)],
-    # 33  (397)
+    # 36  (397)
     [RR(126, 241, 265, 301, 2)],
-    # 34  (398) it starts to tilt and shrink
+    # 37  (398) it starts to tilt and shrink
     [RQ([(127.5, 242), (260, 244.5), (259, 301), (127.5, 298)], 2)],
-    # 35  (399)
+    # 38  (399)
     [RQ([(132.5, 244.5), (249, 250.5), (246, 299.5), (130, 294.5)], 2)],
-    # 36  (400) a small tilted square and bar
+    # 39  (400) a small tilted square and bar
     [RQ([(143.6, 254.5), (205, 264), (203, 291), (141.4, 283)], 2)],
-    # 37  (401)
+    # 40  (401)
     [RQ([(154.5, 263.6), (181.8, 269.5), (179.5, 278.6), (153, 274)], 1.5)],
-    # 38  (402)
+    # 41  (402)
     [],
-    # 39  (403)
+    # 42  (403)
     [],
-    # 40  (404)
+    # 43  (404)
     [],
 ] # end DRAWINGS_bar
 
@@ -279,29 +283,41 @@ DRAWINGS = [
     [RR(66.8, 238, 129, 302, 5), RR(80.5, 252.3, 115.5, 288, 8, hole=True),
      D(160, 245, 9, 7), D(217, 240, 7, 6), D(227, 236, 6, 5), D(256, 234, 4, 4.5), D(258, 281, 3, 4), D(150, 303, 4.5, 4.5),
      D(181, 297, 6, 4.5)],
-    # 29  (389)
+    # 29  (360) the splats keep cycling round the bar: read drawing by drawing
+    [RR(66.8, 238, 129, 302, 5), RR(80.5, 252.3, 115.5, 288, 8, hole=True),
+     D(152, 240, 5, 4), D(163, 240, 6, 4.5), D(239.6, 230.4, 2.5, 2), D(259, 268, 5, 9), D(160.4, 297, 4, 3),
+     D(164.6, 307.5, 2.5, 2.5)],
+    # 30  (370)
+    [RR(66.8, 238, 129, 302, 5), RR(80.5, 252.3, 115.5, 288, 8, hole=True),
+     D(222, 242, 7, 6.5), D(232, 240, 5, 5), D(193.7, 245, 2.5, 2), D(141.7, 227.5, 1.5, 1.5), D(264.6, 245.8, 1.5, 1.5),
+     D(256, 274, 4, 6), D(161, 298, 6, 4)],
+    # 31  (380)
+    [RR(66.8, 238, 129, 302, 5), RR(80.5, 252.3, 115.5, 288, 8, hole=True),
+     D(168, 245, 6, 4), D(196, 246, 4, 3), D(233, 230, 4, 3.5), D(237.5, 243, 3, 2.5), D(263.7, 258, 2, 2.5),
+     D(171, 305, 4, 4)],
+    # 32  (389)
     [RR(66, 236, 129, 302.5, 5), RR(79, 251, 115, 289, 8, hole=True)],
-    # 30  (391)
+    # 33  (391)
     [RR(64, 235, 128.5, 304, 5), RR(77.5, 251, 114, 289, 8, hole=True)],
-    # 31  (392)
+    # 34  (392)
     [RR(59, 232.5, 127.5, 306, 5), RR(72.5, 249.5, 112.5, 291, 8, hole=True)],
-    # 32  (394)
+    # 35  (394)
     [RR(52.5, 231, 126, 308, 5), RR(69, 249.5, 110, 292, 8, hole=True)],
-    # 33  (397)
+    # 36  (397)
     [RR(55, 231, 126, 307.5, 5), RR(70, 248.5, 111, 291, 8, hole=True)],
-    # 34  (398)
+    # 37  (398)
     [RQ([(61, 232), (127.5, 233.5), (126, 304.5), (60, 302)], 5), RR(75, 249.5, 114, 291, 8, hole=True)],
-    # 35  (399)
+    # 38  (399)
     [RQ([(74, 234.5), (132.5, 236.5), (130, 299.5), (71, 298)], 5), RQ([(85, 250), (120, 252), (119, 287), (84, 285)], 7, hole=True)],
-    # 36  (400)
+    # 39  (400)
     [RQ([(109.5, 244.5), (143.6, 248), (138, 285.5), (105, 281)], 4), RQ([(114, 253), (134, 256), (132, 277), (112, 274)], 5, hole=True)],
-    # 37  (401)
+    # 40  (401)
     [RQ([(141, 260), (154.5, 262), (154, 275), (140.5, 273)], 2), RR(144, 264, 151, 271, 2, hole=True)],
-    # 38  (402) a sliver
+    # 41  (402) a sliver
     [S([(152, 266), (169, 271)], [2.5, 2])],
-    # 39  (403) a dash
+    # 42  (403) a dash
     [S([(156, 268), (163, 270.5)], [1.2, 1])],
-    # 40  (404) gone
+    # 43  (404) gone
     [],
 ] # end DRAWINGS
 
@@ -364,35 +380,57 @@ DRAWINGS_white = [
     [S([(183, 299.5), (201, 299.5)], [0.7, 0.7])],
     # 28  (350)
     [],
-    # 29  (389)
+    # 29  (360)
     [],
-    # 30  (391)
+    # 30  (370)
     [],
-    # 31  (392)
+    # 31  (380)
     [],
-    # 32  (394)
+    # 32  (389)
     [],
-    # 33  (397)
+    # 33  (391)
     [],
-    # 34  (398)
+    # 34  (392)
     [],
-    # 35  (399)
+    # 35  (394)
     [],
-    # 36  (400)
+    # 36  (397)
     [],
-    # 37  (401)
+    # 37  (398)
     [],
-    # 38  (402)
+    # 38  (399)
     [],
-    # 39  (403)
+    # 39  (400)
     [],
-    # 40  (404)
+    # 40  (401)
+    [],
+    # 41  (402)
+    [],
+    # 42  (403)
+    [],
+    # 43  (404)
     [],
 ] # end DRAWINGS_white
 
 
-ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
-COLOURS = {"DRAWINGS_bar": "#d4e2fc", "DRAWINGS": "#6898f2", "DRAWINGS_white": "#ffffff"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the blue halo as its glow) ----------------------
+# The drips of the entrance have dark blue edges, not white; once the square is set and blue (from 323) it has a
+# glowing white rim all round: a stroke along our own square (the shape right before the glyph hole).
+def _outline(d, hw=1.5):
+    out = []
+    for k, it in enumerate(d):
+        if it[0] == "p" and k + 1 < len(d) and d[k + 1][0] == "hp":
+            pts = list(it[1]) + [it[1][0]]
+            out.append(("s", pts, [hw] * len(pts)))
+    return out
+
+
+DRAWINGS_edge = [_outline(d) if FRAMES[i] >= 323 else [] for i, d in enumerate(DRAWINGS)]
+GLOW_edge = ("#9ec4ff", 9, 0.6)   # the soft blue glow round the square
+
+ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS_bar": "#d4e2fc", "DRAWINGS": "#6898f2", "DRAWINGS_white": "#ffffff", "DRAWINGS_edge": "#ffffff"}
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
     {"text": "@YOURNAME", "cx": 192.5, "cy": 262, "size_px": 15, "colour": "#5c8ff0", "t_in": 13.792,
