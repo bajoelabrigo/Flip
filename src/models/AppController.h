@@ -2635,6 +2635,8 @@ signals:
     void lutLibraryChanged();
     void userShapesChanged();
     void selectedTransitionDataChanged();
+    // A transition was added or replaced at this junction and is now selected: the inspector shows it.
+    void transitionApplied(int trackIndex, int leftClip);
     void selectedTracksChanged();
     // Delete was pressed with tracks picked: the headers ask before deleting them.
     void trackDeletionRequested();

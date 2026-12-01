@@ -24251,6 +24251,7 @@ void AppController::addTransition(int trackIndex, int clipIndex, const QString &
     pushProjectEdit(before, replaced ? tr("Replace transition") : tr("Add transition"));
     finishEdit(replaced ? tr("Transition updated") : tr("Transition added"));
     selectTransition(trackIndex, clipIndex);
+    emit transitionApplied(trackIndex, clipIndex);
 }
 
 void AppController::removeTransition(int trackIndex, const QString &transitionId)

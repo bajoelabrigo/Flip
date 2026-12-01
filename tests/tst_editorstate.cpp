@@ -2539,9 +2539,26 @@ void EditorStateTest::transitionPanelPicksTheBestCut()
         QCOMPARE(track.transitions.size(), 1);
         QCOMPARE(track.transitions.first().fromClipId, QStringLiteral("cut1"));
         QCOMPARE(track.transitions.first().toClipId, QStringLiteral("cut2"));
-        // The new transition is selected: another card replaces it instead of adding a second one.
-        QVERIFY(state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
-        QCOMPARE(state.project()->tracks().at(state.project()->trackIndexById(trackId)).transitions.size(), 1);
+        // The new transition is selected, so the inspector shows it at once.
+        const int cutTrack = state.project()->trackIndexById(trackId);
+        QCOMPARE(state.selectedTransitionTrack(), cutTrack);
+        QCOMPARE(state.selectedTransitionLeftClip(), 1);
+        QCOMPARE(state.selectedTransitionData().value(QStringLiteral("kind")).toString(), QStringLiteral("crossfade"));
+        // Another card replaces it instead of adding a second one, and the selection reads the new kind.
+        QString other = QStringLiteral("crossfade");
+        for (const QVariant &row : state.transitionKindsForTrack(cutTrack)) {
+            const QString kind = row.toMap().value(QStringLiteral("kind")).toString();
+            if (kind != QLatin1String("crossfade")) {
+                other = kind;
+                break;
+            }
+        }
+        QSignalSpy applied(&state, &AppController::transitionApplied);
+        QVERIFY(state.applyTransitionToBestCut(other, 0.5));
+        QCOMPARE(applied.count(), 1);
+        QCOMPARE(state.project()->tracks().at(cutTrack).transitions.size(), 1);
+        QCOMPARE(state.selectedTransitionData().value(QStringLiteral("kind")).toString(), other);
+        QCOMPARE(state.selectedTransitionLeftClip(), 1);
     }
     {
         AssetLibrary library;
