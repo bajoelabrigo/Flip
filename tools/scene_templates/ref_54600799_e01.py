@@ -267,4 +267,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the YouTube hole during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 208, "cy": 253, "size": 70, "t_in": 8.4, "t_out": 12.07}]
+LOGOS = [{"cx": 208.5, "cy": 253.5, "size": 60, "t_in": 8.4, "t_out": 12.07}]

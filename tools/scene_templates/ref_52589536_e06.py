@@ -209,4 +209,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the Twitch glyph hole in the box during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 425.5, "cy": 86.5, "size": 42, "t_in": 14.375, "t_out": 16.2083}]
+LOGOS = [{"cx": 426, "cy": 87.5, "size": 34, "t_in": 14.375, "t_out": 16.2083}]

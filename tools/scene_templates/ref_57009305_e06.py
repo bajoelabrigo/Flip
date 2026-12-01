@@ -294,9 +294,9 @@ COLOURS = {"DRAWINGS": "#93cff5", "DRAWINGS_blue": "#6a9ef0", "DRAWINGS_dark": "
            "DRAWINGS_bar": "#ffffff", "DRAWINGS_pale": "#a9c9f8"}
 STYLE = "flat"
 TITLES = [
-    {"text": "yourwebsite.com", "cx": 156.5, "cy": 300, "size_px": 21, "colour": "#6fa0f0", "t_in": 9.2,
+    {"text": "yourwebsite.com", "cx": 157, "cy": 300, "size_px": 13.5, "colour": "#6fa0f0", "t_in": 9.2,
      "t_out": 12.4, "front": True},
 ]
 
 # The «Tu logo» slot over the website scribble hole in the square, until the wall covers it (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 155, "cy": 258, "size": 36, "t_in": 10.3667, "t_out": 12.4333}]
+LOGOS = [{"cx": 156, "cy": 258.5, "size": 27, "t_in": 10.3667, "t_out": 12.4333}]

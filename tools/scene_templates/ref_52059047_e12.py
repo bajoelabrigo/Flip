@@ -486,6 +486,6 @@ STYLE = "flat"
 TITLES = [
     {"text": "FULL COLOR", "cx": 480, "cy": 252.5, "size_px": 13, "colour": "#ffffff", "t_in": 20.84, "t_out": 24.24,
      "front": True},
-    {"text": "CONTROL", "cx": 480, "cy": 294, "size_px": 25, "colour": "#9a55ee", "t_in": 20.88, "t_out": 24.1,
+    {"text": "CONTROL", "cx": 480, "cy": 294, "size_px": 22, "colour": "#9a55ee", "t_in": 20.88, "t_out": 24.1,
      "front": True},
 ]

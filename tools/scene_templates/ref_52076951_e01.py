@@ -164,6 +164,6 @@ ORDER = ["DRAWINGS"]
 COLOURS = {"DRAWINGS": "#eeeefc"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LOWER THIRDS", "cx": 320, "cy": 244, "size_px": 80, "colour": "#3ef2cf", "t_in": 4.83, "t_out": 6.97,
+    {"text": "LOWER THIRDS", "cx": 317.5, "cy": 244, "size_px": 36, "colour": "#3ef2cf", "t_in": 4.83, "t_out": 6.97,
      "front": True},
 ]

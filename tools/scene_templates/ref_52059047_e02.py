@@ -521,5 +521,5 @@ DRAWINGS_front = [
 ORDER = ["DRAWINGS_purple", "DRAWINGS", "DRAWINGS_front"]   # back to front
 COLOURS = {"DRAWINGS_purple": "#b45ee8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#b45ee8"}
 STYLE = "flat"
-TITLES = [{"text": "STYLISH LOOK", "cx": 107, "cy": 70, "size_px": 15, "colour": "#ffffff", "t_in": 10.72,
+TITLES = [{"text": "STYLISH LOOK", "cx": 106, "cy": 70, "size_px": 13.5, "colour": "#ffffff", "t_in": 10.72,
            "t_out": 14.5, "front": True}]

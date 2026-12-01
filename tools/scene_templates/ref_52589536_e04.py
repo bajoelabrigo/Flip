@@ -364,11 +364,11 @@ ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_bar": "#b46ef5", "DRAWINGS": "#a64cf2", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "JUDITH HARVEY", "cx": 554, "cy": 277, "size_px": 13, "colour": "#ffffff", "t_in": 10.5,
+    {"text": "JUDITH HARVEY", "cx": 555.5, "cy": 277, "size_px": 9, "colour": "#ffffff", "t_in": 10.5,
      "t_out": 12.75, "front": True},
-    {"text": "model", "cx": 551, "cy": 294, "size_px": 14, "colour": "#6a3aa0", "t_in": 10.542,
+    {"text": "model", "cx": 551, "cy": 294, "size_px": 10, "colour": "#6a3aa0", "t_in": 10.542,
      "t_out": 12.75, "front": True},
 ]
 
 # The «Tu logo» slot over the Threads glyph hole in the circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 479, "cy": 286, "size": 21, "t_in": 10.4583, "t_out": 12.375}]
+LOGOS = [{"cx": 479.5, "cy": 286.5, "size": 18, "t_in": 10.4583, "t_out": 12.375}]

@@ -697,4 +697,4 @@ TITLES = [{"text": "YOUR TAGNAME", "cx": 160, "cy": 76, "size_px": 11, "colour":
            "t_out": 19.56, "front": True}]
 
 # The «Tu logo» slot over the X mark hole in the pink circle, until the white floods it (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 161, "cy": 89.5, "size": 56, "t_in": 15.36, "t_out": 16.2}]
+LOGOS = [{"cx": 162, "cy": 90.5, "size": 43, "t_in": 15.36, "t_out": 16.2}]

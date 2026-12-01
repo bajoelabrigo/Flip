@@ -207,4 +207,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the Telegram hole in the capsule during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 399, "cy": 283, "size": 26, "t_in": 14.3, "t_out": 18.4}]
+LOGOS = [{"cx": 399.5, "cy": 283.5, "size": 22, "t_in": 14.3, "t_out": 18.4}]

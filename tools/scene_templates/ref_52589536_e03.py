@@ -393,11 +393,11 @@ ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_bar": "#fcd29a", "DRAWINGS": "#fabe6e", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "JANET WILLIAMS", "cx": 129, "cy": 285, "size_px": 13, "colour": "#e84a5f", "t_in": 10.125,
+    {"text": "JANET WILLIAMS", "cx": 129, "cy": 285, "size_px": 9.5, "colour": "#e84a5f", "t_in": 10.125,
      "t_out": 12.708, "front": True},
-    {"text": "yoga teacher", "cx": 115, "cy": 297, "size_px": 12, "colour": "#9a8a80", "t_in": 10.125,
+    {"text": "yoga teacher", "cx": 121.5, "cy": 297, "size_px": 9, "colour": "#9a8a80", "t_in": 10.125,
      "t_out": 12.708, "front": True},
 ]
 
 # The «Tu logo» slot over the Instagram glyph hole in the triangle during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 58, "cy": 292, "size": 25, "t_in": 10.3333, "t_out": 12.3333}]
+LOGOS = [{"cx": 58.5, "cy": 292.5, "size": 21, "t_in": 10.3333, "t_out": 12.3333}]

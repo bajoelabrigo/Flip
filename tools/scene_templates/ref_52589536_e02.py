@@ -256,11 +256,11 @@ ORDER = ["DRAWINGS_top", "DRAWINGS"]
 COLOURS = {"DRAWINGS_top": "#6a40e0", "DRAWINGS": "#7b52f0"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LINK TO", "cx": 318, "cy": 87, "size_px": 24, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
+    {"text": "LINK TO", "cx": 320, "cy": 80, "size_px": 18, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
      "front": True},
-    {"text": "yourwebsite.com", "cx": 321, "cy": 105, "size_px": 12, "colour": "#3a2470", "t_in": 9.42,
+    {"text": "yourwebsite.com", "cx": 321, "cy": 93, "size_px": 9, "colour": "#3a2470", "t_in": 9.42,
      "t_out": 12.71, "front": True},
 ]
 
 # The «Tu logo» slot over the middle of the envato wordmark hole (x 289-353) on the band's top face during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 321, "cy": 54.5, "size": 34, "t_in": 9.375, "t_out": 12.1667}]
+LOGOS = [{"cx": 322, "cy": 55, "size": 24, "t_in": 9.375, "t_out": 12.1667}]

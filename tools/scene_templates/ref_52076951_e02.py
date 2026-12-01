@@ -146,6 +146,6 @@ ORDER = ["DRAWINGS"]
 COLOURS = {"DRAWINGS": "#e5545f"}
 STYLE = "flat"
 TITLES = [
-    {"text": "HENRY REED", "cx": 100, "cy": 62, "size_px": 36, "colour": "#ffffff", "t_in": 9.1, "t_out": 10.97,
+    {"text": "HENRY REED", "cx": 100.5, "cy": 62, "size_px": 11.5, "colour": "#ffffff", "t_in": 9.1, "t_out": 10.97,
      "front": True},
 ]

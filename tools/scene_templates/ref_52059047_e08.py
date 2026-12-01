@@ -279,4 +279,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the «your logo» mark hole in the purple circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 481.5, "cy": 250.5, "size": 47, "t_in": 15.72, "t_out": 18.2}]
+LOGOS = [{"cx": 482, "cy": 251, "size": 37, "t_in": 15.72, "t_out": 18.2}]

@@ -395,11 +395,11 @@ ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_bar": "#d4e2fc", "DRAWINGS": "#6898f2", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "@YOURNAME", "cx": 193, "cy": 262, "size_px": 20, "colour": "#5c8ff0", "t_in": 13.792,
+    {"text": "@YOURNAME", "cx": 192.5, "cy": 262, "size_px": 15, "colour": "#5c8ff0", "t_in": 13.792,
      "t_out": 16.75, "front": True},
-    {"text": "subscribe", "cx": 192, "cy": 280, "size_px": 15, "colour": "#7d8ba8", "t_in": 13.792,
+    {"text": "subscribe", "cx": 192, "cy": 280, "size_px": 11, "colour": "#7d8ba8", "t_in": 13.792,
      "t_out": 16.75, "front": True},
 ]
 
 # The «Tu logo» slot over the Facebook glyph hole in the blue square during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 98, "cy": 270, "size": 38, "t_in": 14.2083, "t_out": 16.2083}]
+LOGOS = [{"cx": 98.5, "cy": 270.5, "size": 31, "t_in": 14.2083, "t_out": 16.2083}]

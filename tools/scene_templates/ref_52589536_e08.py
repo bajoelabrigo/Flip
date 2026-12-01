@@ -354,11 +354,11 @@ ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_bar": "#ecdcc8", "DRAWINGS": "#f9b46e", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "GORDON DUNN", "cx": 510, "cy": 258, "size_px": 22, "colour": "#e8508a", "t_in": 13.875,
+    {"text": "GORDON DUNN", "cx": 513, "cy": 258, "size_px": 14, "colour": "#e8508a", "t_in": 13.875,
      "t_out": 16.708, "front": True},
-    {"text": "new video", "cx": 491, "cy": 280, "size_px": 17, "colour": "#8a7f74", "t_in": 13.875,
+    {"text": "new video", "cx": 487, "cy": 280, "size_px": 11, "colour": "#8a7f74", "t_in": 13.875,
      "t_out": 16.708, "front": True},
 ]
 
 # The «Tu logo» slot over the TikTok note hole (TK) in the orange circle during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 405.5, "cy": 268.5, "size": 40, "t_in": 14.2083, "t_out": 16.2083}]
+LOGOS = [{"cx": 406.5, "cy": 268.5, "size": 28, "t_in": 14.2083, "t_out": 16.2083}]

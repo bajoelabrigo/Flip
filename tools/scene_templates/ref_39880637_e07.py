@@ -432,7 +432,7 @@ DRAWINGS_pfront = [
 ORDER = ["DRAWINGS_pink", "DRAWINGS_cyan", "DRAWINGS", "DRAWINGS_pfront"]   # back to front
 COLOURS = {"DRAWINGS_pink": "#dc5a90", "DRAWINGS_cyan": "#77d3fa", "DRAWINGS": "#ffffff", "DRAWINGS_pfront": "#dc5a90"}
 STYLE = "flat"
-TITLES = [{"text": "EDWARD JOHNSON", "cx": 479.5, "cy": 245, "size_px": 14, "colour": "#ffffff", "t_in": 25.23,
+TITLES = [{"text": "EDWARD JOHNSON", "cx": 483, "cy": 245, "size_px": 12.5, "colour": "#ffffff", "t_in": 25.23,
            "t_out": 29.47, "front": True},
           {"text": "PROFESSOR", "cx": 478.5, "cy": 277, "size_px": 14, "colour": "#ffffff", "t_in": 25.53,
            "t_out": 29.4, "front": True}]

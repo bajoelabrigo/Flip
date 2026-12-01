@@ -350,9 +350,9 @@ COLOURS = {"DRAWINGS": "#585be0", "DRAWINGS_slime": "#6467c4", "DRAWINGS_light":
            "DRAWINGS_bar": "#ffffff", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "@channelname", "cx": 495, "cy": 107.5, "size_px": 18, "colour": "#5558d8", "t_in": 10.533,
+    {"text": "@channelname", "cx": 497, "cy": 107.5, "size_px": 13, "colour": "#5558d8", "t_in": 10.533,
      "t_out": 12.133, "front": True},
 ]
 
 # The «Tu logo» slot over the Twitch glyph hole in the violet square during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 412, "cy": 96, "size": 28, "t_in": 11.2, "t_out": 12.2667}]
+LOGOS = [{"cx": 413.5, "cy": 96.5, "size": 25, "t_in": 11.2, "t_out": 12.2667}]

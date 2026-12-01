@@ -291,6 +291,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS": "#8a45e0", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "마케팅!", "cx": 535, "cy": 63, "size_px": 34, "colour": "#ffd84a", "t_in": 9.03, "t_out": 11.07,
+    {"text": "마케팅!", "cx": 535, "cy": 63, "size_px": 30, "colour": "#ffd84a", "t_in": 9.03, "t_out": 11.07,
      "front": True},
 ]

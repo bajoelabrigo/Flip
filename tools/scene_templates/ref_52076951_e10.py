@@ -210,6 +210,6 @@ COLOURS = {"DRAWINGS": "#f4f5a6"}
 STYLE = "flat"
 TITLES = [
     # one title: three separate words overlapped in our font (wider than the marker face)
-    {"text": "EASY TO USE", "cx": 480, "cy": 83, "size_px": 34, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
+    {"text": "EASY TO USE", "cx": 478, "cy": 83, "size_px": 17, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
      "front": True},
 ]

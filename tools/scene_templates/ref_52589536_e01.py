@@ -255,4 +255,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the «your logo» drop + curl hole in the badge during the hold (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 237, "cy": 235.5, "size": 61, "t_in": 6.0417, "t_out": 8.4167}]
+LOGOS = [{"cx": 240.5, "cy": 236, "size": 44, "t_in": 6.0417, "t_out": 8.4167}]

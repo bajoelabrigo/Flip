@@ -522,4 +522,4 @@ TITLES = [
 ]
 
 # The «Tu logo» slot over the Threads glyph hole in the circle, from 301 to the bar breaking (ref_pack.logo): centre and side in sim px, times in s.
-LOGOS = [{"cx": 79, "cy": 85, "size": 32, "t_in": 10.0333, "t_out": 11.8333}]
+LOGOS = [{"cx": 79.5, "cy": 85.5, "size": 27, "t_in": 10.0333, "t_out": 11.8333}]
