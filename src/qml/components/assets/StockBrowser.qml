@@ -856,10 +856,14 @@ Item {
 
                         // My templates only: right-click, trash on hover, and the check of Select.
                         HoverHandler { id: mineHover; enabled: root.mineTemplates }
-                        TapHandler {
+                        // A MouseArea for the right button only (above the card's own handlers): the left one
+                        // still reaches the card.
+                        MouseArea {
+                            anchors.fill: parent
+                            z: 3
                             enabled: root.mineTemplates
                             acceptedButtons: Qt.RightButton
-                            onTapped: mineMenu.popup()
+                            onClicked: mineMenu.popup()
                         }
                         ThemedContextMenu {
                             id: mineMenu
@@ -879,28 +883,28 @@ Item {
                         }
                         Rectangle {
                             anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.margins: 5
+                            anchors.bottom: parent.bottom
+                            anchors.margins: 6
                             z: 5
                             visible: root.mineTemplates && root.selecting
-                            width: 22
-                            height: 22
-                            radius: 11
-                            color: root.isSelected(modelData.id) ? Theme.primary : Qt.rgba(0, 0, 0, 0.55)
+                            width: 26
+                            height: 26
+                            radius: 13
+                            color: root.isSelected(modelData.id) ? Theme.primary : Qt.rgba(0, 0, 0, 0.6)
                             border.width: 2
                             border.color: "white"
                             IconGlyph {
                                 anchors.centerIn: parent
                                 visible: root.isSelected(modelData.id)
                                 glyph: Theme.icons.check
-                                iconSize: 13
+                                iconSize: 15
                                 iconColor: Theme.primaryForeground
                             }
                         }
                         Rectangle {
                             anchors.left: parent.left
-                            anchors.top: parent.top
-                            anchors.margins: 5
+                            anchors.bottom: parent.bottom
+                            anchors.margins: 6
                             z: 5
                             visible: root.mineTemplates && !root.selecting
                                      && (mineHover.hovered || mineDelete.containsMouse)
