@@ -38,3 +38,4 @@ E32  Electricidad: chispas blancas                    54.55 - 55.05   white crac
 E33  Electricidad: descarga vertical                  55.20 - 55.95   white tip falls, cyan vertical bolt, it frays and fades (white repeat at 55.9)
 E34  Electricidad: impacto en el suelo                56.35 - 57.00   white burst of arcs on the ground line
 E35  Electricidad: impacto bajo el texto              57.45 - 57.95   cyan burst of arcs under «UNIQUE SOUND FX INCLUDED»
+E36  Electricidad: crackle blanco (repetición de E20)        42.93 - 43.33   [added 2026-12-02] small white crackle between E20 and E21, not in the first reading; looks like E20 again in white (check by overlay, reuse as E19/E22 do)
