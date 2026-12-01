@@ -110,7 +110,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
-**Notas para la Store (0.32.2)**. Lo nuevo desde la 0.32.0 (la 0.32.1 no llegó a subirse: va junta).
+**Notas para la Store (0.32.2)**. Lo nuevo desde la 0.32.1.
 
 > Novedades de la 0.32.2
 > - Transiciones: al tocar cualquiera (de la app, de Stock o líquida) se pone sola en el corte elegido o en el más
@@ -118,9 +118,6 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Nueva sección «Líquidas y VFX» en Transiciones: el líquido tapa la pantalla justo en el corte.
 > - El panel derecho muestra al instante la transición nueva; en la línea de tiempo se ve con su ícono y nombre.
 > - Plantillas › Mis plantillas: borra de una en una, varias o todas.
-> - Stickers › VFX: las secciones de los efectos dibujados a mano salen en la lista de la izquierda.
-> - Los tercios y redes con ícono tienen espacio para tu logo.
-> - La copia de Microsoft Store avisa cuando hay una versión nueva.
 
 > What's new in 0.32.2
 > - Transitions: tap any one (built-in, Stock or liquid) and it lands on the chosen cut, or the one nearest the
@@ -128,9 +125,6 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - New «Liquid & VFX» section in Transitions: the liquid covers the screen right on the cut.
 > - The right panel shows a new transition at once; on the timeline it shows its icon and name.
 > - Templates › My templates: delete one, several or all.
-> - Stickers › VFX: the hand-drawn effects' sections are in the side list.
-> - Lower thirds and social badges with an icon have a slot for your logo.
-> - The Microsoft Store copy now tells you when a new version is out.
 
 **Notas para la Store (0.32.1)**. Lo nuevo desde la 0.32.0.
 
