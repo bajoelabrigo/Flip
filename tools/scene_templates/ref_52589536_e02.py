@@ -1,8 +1,8 @@
 """52589536 E02 (Redes: cinta morada envato, top of the CENTRE pane of the three-pane split screen -- the footage is
 not drawn), drawing by drawing, read by eye off the grid and written by hand. Sim px. 24 fps, on ones.
 --box 230,20,430,140.
-STATUS: done -- 26 drawings: the flame entrance 216-228 on ones, ONE hold drawing 230-291 (read at 230, 260, 290;
-the slight bob ignored), the swell and shrink 292-305 (every other frame to 302, then on ones), specks 306-307, empty
+STATUS: done -- 30 drawings: the flame entrance 216-228 on ones, the hold 230-291 (one body, read at 230, 260, 290;
+the slight bob ignored; drawings at 245/258/271/284 only for the drifting specks), the swell and shrink 292-305 (every other frame to 302, then on ones), specks 306-307, empty
 from 308. Read at 2.2-3x grid crops; checked twice with the red outline on the reference; accepted at about +-5 px.
 NOTE: the violet envato band is at the top of the CENTRE pane (x 213-427 sim), as the LIST says -- not the left pane
 (the left pane holds E03, the orange triangle).
@@ -85,7 +85,7 @@ def BFRONT(cx=319.5, cy=76.25, sx=1.0, sy=1.0, ang=0.0):
     return [P(_tf(_FRONT, cx, cy, sx, sy, ang))]
 
 
-FRAMES = [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 292, 294, 296, 298, 300, 302, 303,
+FRAMES = [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 230, 245, 258, 271, 284, 292, 294, 296, 298, 300, 302, 303,
           304, 305, 306, 307, 308]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
@@ -118,29 +118,31 @@ DRAWINGS_top = [
     BTOP(),
     # 13  (230) the hold (to 291)
     BTOP(),
-    # 14  (292) it starts to swell
+    # 14-17  (245, 258, 271, 284) the same hold: new drawings only for the drifting white specks (DRAWINGS_edge)
+    BTOP(), BTOP(), BTOP(), BTOP(),
+    # 18  (292) it starts to swell
     BTOP(320, 75, 1.07, 1.05),
-    # 15  (294)
+    # 19  (294)
     BTOP(320, 73.5, 1.145, 1.11),
-    # 16  (296)
+    # 20  (296)
     BTOP(319.5, 75.5, 1.22, 1.17),
-    # 17  (298)
+    # 21  (298)
     BTOP(318.5, 78, 1.24, 1.24),
-    # 18  (300)
+    # 22  (300)
     BTOP(319, 76, 1.23, 1.21),
-    # 19  (302)
+    # 23  (302)
     BTOP(318.5, 75.3, 1.17, 1.18),
-    # 20  (303) it shrinks back
+    # 24  (303) it shrinks back
     BTOP(321, 78, 1.0, 1.04),
-    # 21  (304) small and tilting
+    # 25  (304) small and tilting
     BTOP(323, 79, 0.62, 0.6, 12),
-    # 22  (305)
+    # 26  (305)
     BTOP(324, 80, 0.22, 0.24, 15),
-    # 23  (306)
+    # 27  (306)
     [],
-    # 24  (307)
+    # 28  (307)
     [],
-    # 25  (308)
+    # 29  (308)
     [],
 ] # end DRAWINGS_top
 
@@ -226,35 +228,125 @@ DRAWINGS = [
     BFRONT() + [S([(377, 66), (386, 64), (393, 60), (398, 58)], [3, 2.5, 1.5, 0.6])],
     # 13  (230) the hold (to 291)
     BFRONT(),
-    # 14  (292) it starts to swell
+    # 14-17  (245, 258, 271, 284) the same hold: new drawings only for the drifting white specks (DRAWINGS_edge)
+    BFRONT(), BFRONT(), BFRONT(), BFRONT(),
+    # 18  (292) it starts to swell
     BFRONT(320, 75, 1.07, 1.05),
-    # 15  (294)
+    # 19  (294)
     BFRONT(320, 73.5, 1.145, 1.11),
-    # 16  (296)
+    # 20  (296)
     BFRONT(319.5, 75.5, 1.22, 1.17),
-    # 17  (298)
+    # 21  (298)
     BFRONT(318.5, 78, 1.24, 1.24),
-    # 18  (300)
+    # 22  (300)
     BFRONT(319, 76, 1.23, 1.21),
-    # 19  (302)
+    # 23  (302)
     BFRONT(318.5, 75.3, 1.17, 1.18),
-    # 20  (303) it shrinks back
+    # 24  (303) it shrinks back
     BFRONT(321, 78, 1.0, 1.04),
-    # 21  (304) small and tilting
+    # 25  (304) small and tilting
     BFRONT(323, 79, 0.62, 0.6, 12),
-    # 22  (305)
+    # 26  (305)
     BFRONT(324, 80, 0.22, 0.24, 15),
-    # 23  (306) a speck
+    # 27  (306) a speck
     [D(323, 80.5, 5, 3, 15)],
-    # 24  (307)
+    # 28  (307)
     [D(322, 81, 1.5, 1)],
-    # 25  (308)
+    # 29  (308)
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS_top", "DRAWINGS"]
-COLOURS = {"DRAWINGS_top": "#6a40e0", "DRAWINGS": "#7b52f0"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the lilac halo as its glow) ---------------------
+# On the band: the white rims down its two sides, the pale inner curve where the top face meets the front face and the
+# thin white line along the bottom edge, read on the hold and moved with the band like its faces. In the entrance: the
+# lit left side and tip of each lick, read drawing by drawing.
+_EDGES = [([(263, 60), (263, 75), (264, 90)], [1.2, 1.8, 1.2]),
+          ([(377, 60), (377, 75), (377, 90)], [1.2, 1.8, 1.2]),
+          ([(264, 63), (280, 68), (300, 72), (320, 74), (340, 72), (360, 67), (375, 63)], [0.8, 1.5, 2, 2, 2, 1.5, 0.8]),
+          ([(266, 93), (280, 102), (300, 108), (320, 111), (340, 109), (360, 103), (375, 94)], [0.5, 1, 1, 1, 1, 1, 0.5])]
+
+
+def BEDGE(cx=319.5, cy=76.25, sx=1.0, sy=1.0, ang=0.0):
+    return [S(_tf(p, cx, cy, sx, sy, ang), [h * min(sx, sy) ** 0.5 for h in w]) for p, w in _EDGES]
+
+
+def _dots(pts, r=1.6):
+    return [D(x, y, r, r) for x, y in pts]
+
+
+DRAWINGS_edge = [
+    # 0  (216) the white tips of the three clusters
+    [S([(262, 118), (265, 124)], [1.2, 1.2]), S([(276, 119), (282, 122), (278, 126)], [1, 1.8, 1]),
+     S([(328, 124), (332, 129)], [1.2, 1.2]), S([(398, 116), (402, 122), (397, 128)], [0.8, 1.8, 1]),
+     S([(406, 117), (405, 125)], [0.8, 1.4])],
+    # 1  (217) the lit left sides of the wavy licks
+    [S([(259, 98), (258, 108), (260, 118)], [0.6, 1.6, 1.2]), S([(280, 95), (277, 106), (279, 118)], [0.6, 1.6, 1.2]),
+     S([(333, 104), (330, 115), (332, 126)], [0.6, 1.6, 1.2]), S([(393, 96), (390, 108), (392, 120)], [0.6, 1.6, 1.2]),
+     S([(407, 102), (405, 114), (407, 124)], [0.6, 1.4, 1])],
+    # 2  (218)
+    [S([(262, 82), (259, 95), (262, 108), (260, 120), (263, 128)], [0.6, 1.6, 2, 1.8, 1]),
+     S([(282, 78), (277, 92), (280, 105), (276, 118), (280, 128)], [0.6, 1.6, 2, 1.8, 1]),
+     S([(334, 88), (331, 100), (334, 112), (331, 124)], [0.6, 1.6, 1.8, 1]),
+     S([(325, 126), (330, 128), (335, 128)], [1, 1.4, 1]),
+     S([(380, 77), (388, 74), (393, 80)], [0.6, 1.4, 1.2]),
+     S([(392, 85), (389, 100), (393, 115), (390, 128)], [1, 1.8, 1.8, 1])],
+    # 3  (219) three flame columns
+    [S([(258, 64), (262, 80), (259, 95), (262, 110), (260, 122)], [0.6, 1.8, 2.2, 2, 1.2]),
+     S([(279, 72), (276, 88), (279, 104), (277, 120)], [0.6, 1.8, 2, 1.2]),
+     S([(336, 82), (332, 95), (334, 110), (331, 125)], [0.6, 1.8, 2, 1.2]),
+     S([(386, 73), (392, 78)], [0.6, 1.4]),
+     S([(392, 85), (389, 100), (392, 115), (390, 128)], [1, 2, 2, 1.2]),
+     S([(408, 85), (405, 100), (408, 115)], [0.6, 1.6, 1])],
+    # 4  (220) the tops slant into wedges
+    [S([(258, 62), (260, 80), (258, 98), (261, 115)], [0.6, 2, 2, 1.2]), S([(271, 75), (273, 88), (271, 100)], [0.6, 1.4, 1]),
+     S([(281, 100), (280, 115)], [1, 1]),
+     S([(346, 75), (338, 82), (334, 95), (337, 108), (333, 120)], [0.6, 1.4, 2, 2, 1.2]),
+     S([(377, 58), (383, 64), (387, 72)], [0.6, 1.6, 1.2]), S([(390, 100), (388, 112), (392, 124)], [1, 1.8, 1.2])],
+    # 5  (221) the wedges reach over: the white rim under them
+    [S([(257, 62), (256, 80), (258, 98), (256, 115)], [0.8, 2, 2, 1.2]),
+     S([(310, 78), (325, 77), (345, 72), (355, 68)], [0.6, 1.4, 1.4, 0.6]),
+     S([(340, 90), (338, 105), (341, 120)], [0.8, 1.6, 1]),
+     S([(410, 62), (412, 80), (408, 98), (410, 115)], [0.8, 2, 2, 1.2]), S([(395, 70), (398, 90)], [0.8, 1.4])],
+    # 6  (222) the flaming band: the white inner curve, the left leg's edge, specks off the right end
+    [S([(262, 62), (285, 70), (305, 74), (323, 75), (345, 70), (370, 63)], [0.6, 1.6, 1.8, 1.8, 1.6, 0.6]),
+     S([(258, 65), (259, 85), (262, 105), (264, 117)], [0.8, 2, 2, 1])] + _dots([(398, 58), (408, 66), (395, 74), (404, 88)]),
+    # 7  (223)
+    [S([(263, 61), (285, 72), (305, 78), (325, 79), (345, 76), (362, 70)], [0.6, 1.6, 1.8, 1.8, 1.6, 0.6]),
+     S([(258, 66), (257, 85), (258, 105), (260, 118)], [0.8, 2, 2, 1]),
+     S([(404, 60), (409, 75), (410, 95), (409, 115)], [0.8, 1.8, 1.8, 1])],
+    # 8  (224) the front face fills in: inner curve, left side and the bottom line
+    [S([(262, 60), (285, 68), (305, 72), (323, 73), (345, 69), (367, 62)], [0.6, 1.6, 1.8, 1.8, 1.6, 0.6]),
+     S([(258, 62), (258, 85), (260, 105)], [0.8, 2, 1.2]),
+     S([(290, 98), (320, 103), (345, 101), (368, 95)], [0.6, 1.2, 1.2, 0.6])],
+    # 9-12  (225-228) the band set, the tail's lit outer edge
+    BEDGE() + [S([(398, 62), (408, 70), (412, 82), (410, 92)], [1, 1.8, 1.6, 0.8])],
+    BEDGE(319.5, 74.5) + [S([(396, 62), (406, 68), (410, 78), (406, 86)], [1, 1.6, 1.4, 0.6])],
+    BEDGE() + [S([(394, 61), (402, 66), (405, 76)], [1, 1.4, 0.6])],
+    BEDGE(),
+    # 13-17  (230, 245, 258, 271, 284) the hold, with the white specks drifting round it read in each
+    BEDGE() + _dots([(273, 35), (306, 63), (340, 62), (365, 60), (253, 83), (346, 73), (382, 81), (365, 100),
+                     (295, 113), (315, 117)]),
+    BEDGE() + _dots([(282, 35), (308, 62), (343, 63), (363, 63), (305, 70), (258, 88), (380, 82), (363, 97),
+                     (317, 115), (327, 115)]),
+    BEDGE() + _dots([(273, 36), (335, 62), (363, 65), (340, 82), (350, 80), (317, 100), (362, 102), (260, 97),
+                     (307, 118)]),
+    BEDGE() + _dots([(283, 74), (307, 72), (340, 62), (383, 70), (258, 80), (360, 98)]),
+    BEDGE() + _dots([(273, 35), (340, 62), (365, 62), (343, 73), (253, 83), (387, 80), (360, 93), (313, 116),
+                     (293, 123)]),
+    # 18-24  (292-303) the swell and shrink: the edges ride with the band
+    BEDGE(320, 75, 1.07, 1.05), BEDGE(320, 73.5, 1.145, 1.11), BEDGE(319.5, 75.5, 1.22, 1.17),
+    BEDGE(318.5, 78, 1.24, 1.24), BEDGE(319, 76, 1.23, 1.21), BEDGE(318.5, 75.3, 1.17, 1.18), BEDGE(321, 78, 1.0, 1.04),
+    # 25  (304)
+    BEDGE(323, 79, 0.62, 0.6, 12),
+    # 26-29  (305-308)
+    [], [], [], [],
+]
+
+ORDER = ["DRAWINGS_top", "DRAWINGS", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS_top": "#6a40e0", "DRAWINGS": "#7b52f0", "DRAWINGS_edge": "#ffffff"}
+GLOW_edge = ("#b090ff", 9, 0.6)   # the soft lilac halo round the band and the licks
 STYLE = "flat"
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_top) == len(TIMES)
 TITLES = [
     {"text": "LINK TO", "cx": 320, "cy": 80, "size_px": 18, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
      "front": True},
