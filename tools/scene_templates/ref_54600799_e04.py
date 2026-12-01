@@ -284,3 +284,56 @@ TITLES = [
 
 # The «Tu logo» slot over the Twitch hole in the capsule during the hold (ref_pack.logo): centre and side in sim px, times in s.
 LOGOS = [{"cx": 200.5, "cy": 259.5, "size": 40, "t_in": 20.2, "t_out": 24.4}]
+
+
+# --- Second pass: the white-hot cores of the strands (DRAWINGS_core, white, in front of the coloured body) ---------
+# Each strand is a white-hot line with a coloured glow round it; the coloured body is the inner glow. The core runs
+# along the strand's own centre-line (the same points read for the body) at a fraction k of its half-width, tapered
+# to 0.4 at both ends; k (and where the white stops) read by eye on each drawing at 2-4x grid crops.
+
+
+def _core(st, k, a=0, b=None, cap=1.6):
+    pts, hws = st[1][a:b], st[2][a:b]
+    h = [round(min(cap, max(0.4, w * k)), 2) for w in hws]
+    h[0] = h[-1] = 0.4
+    return S(pts, h)
+
+
+def _cores(items, spec, cap=1.6):
+    """spec: one k for every strand of the drawing, or a list per strand (0 = no core, (k, a, b) = points a..b)."""
+    strands = [it for it in items if it[0] == "s" and max(it[2]) <= 4]
+    if not isinstance(spec, list):
+        spec = [spec] * len(strands)
+    out = []
+    for st, sp in zip(strands, spec):
+        k, a, b = sp if isinstance(sp, tuple) else (sp, 0, None)
+        if k and len(st[1][a:b]) >= 2:
+            out.append(_core(st, k, a, b, cap))
+    return out
+
+# The entrance strands: k 0.6. The wings (read at 4x on 606-609 and 610-615): the growing streaks (603-605, 656-658,
+# 709-711) k 0.5; in each burst the first two frames are magenta with only a thin white crescent across each wing
+# (CRESC), the next two get a white line (k 0.5), and from the 5th frame on the wings are white-hot (k 0.75).
+CRESC = [S([(108, 262), (118, 266), (128, 268), (138, 267), (148, 264)], [0.4, 1.5, 2.0, 1.6, 0.5]),
+         S([(490, 259), (502, 264), (514, 267), (526, 266), (539, 263)], [0.5, 1.8, 2.2, 1.6, 0.4])]
+
+
+def _wing(f):
+    """(k, crescents) for a drawing of frame f."""
+    for a, b in ((606, 629), (659, 681), (712, 733)):
+        if a <= f <= b:
+            n = f - a
+            return (0, True) if n < 2 else (0.5, True) if n < 4 else (0.75, False)
+    return 0.5, False
+
+
+DRAWINGS_core = []
+for _i, (_f, _d) in enumerate(zip(FRAMES, DRAWINGS)):
+    if _i < 26:
+        DRAWINGS_core.append(_cores(_d, 0.6))
+        continue
+    _k, _c = _wing(_f)
+    DRAWINGS_core.append(_cores(_d, _k, cap=2.6) + (list(CRESC) if _c else []))
+ORDER = ["DRAWINGS", "DRAWINGS_core"]
+COLOURS["DRAWINGS_core"] = "#fff4fd"
+GLOW_core = ("#e83cc8", 22, 0.8)     # the magenta glow round the strands and wings (the capsule has none)

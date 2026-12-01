@@ -268,3 +268,37 @@ TITLES = [
 
 # The «Tu logo» slot over the YouTube hole during the hold (ref_pack.logo): centre and side in sim px, times in s.
 LOGOS = [{"cx": 208.5, "cy": 253.5, "size": 60, "t_in": 8.4, "t_out": 12.07}]
+
+
+# --- Second pass: the white-hot cores of the strands (DRAWINGS_core, white, in front of the coloured body) ---------
+# Each strand is a white-hot line with a coloured glow round it; the coloured body is the inner glow. The core runs
+# along the strand's own centre-line (the same points read for the body) at a fraction k of its half-width, tapered
+# to 0.4 at both ends; k (and where the white stops) read by eye on each drawing at 2-4x grid crops.
+
+
+def _core(st, k, a=0, b=None, cap=1.6):
+    pts, hws = st[1][a:b], st[2][a:b]
+    h = [round(min(cap, max(0.4, w * k)), 2) for w in hws]
+    h[0] = h[-1] = 0.4
+    return S(pts, h)
+
+
+def _cores(items, spec, cap=1.6):
+    """spec: one k for every strand of the drawing, or a list per strand (0 = no core, (k, a, b) = points a..b)."""
+    strands = [it for it in items if it[0] == "s" and max(it[2]) <= 4]
+    if not isinstance(spec, list):
+        spec = [spec] * len(strands)
+    out = []
+    for st, sp in zip(strands, spec):
+        k, a, b = sp if isinstance(sp, tuple) else (sp, 0, None)
+        if k and len(st[1][a:b]) >= 2:
+            out.append(_core(st, k, a, b, cap))
+    return out
+
+# k per drawing (default 0.6): 0 the white fades out past 418,270; 1 the lower strand is pinker; 6 the diagonal
+# streak is white-hot almost to its edge; 14 the small loop is pink with a thin white line; 22-24 thin legs.
+CORE_K = {0: [(0.6, 0, 9)], 1: [0.6, 0.45], 6: [0.8, 0.5], 14: 0.45, 22: 0.55, 23: 0.55, 24: 0.55}
+DRAWINGS_core = [_cores(d, CORE_K.get(i, 0.6)) for i, d in enumerate(DRAWINGS)]
+ORDER = ["DRAWINGS", "DRAWINGS_core", "DRAWINGS_flash"]
+COLOURS["DRAWINGS_core"] = "#fff6f8"
+GLOW_core = ("#ff5c78", 18, 0.8)     # the coral-pink glow round the strands (only the strands: the pill has none)
