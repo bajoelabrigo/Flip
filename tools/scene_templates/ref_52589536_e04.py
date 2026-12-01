@@ -1,8 +1,8 @@
 """52589536 E04 (Redes: círculo violeta Threads, split screen RIGHT pane, bottom), drawing by drawing, read by eye off
 the grid and written by hand. Sim px. --box 430,240,640,340. 24 fps, a new drawing every frame; video 9.04-12.88 s.
-STATUS: done -- 38 entries: the flame entrance and the drift 217-233 on ones, the settled circle 235-245 (one drawing,
+STATUS: done -- 40 entries: the flame entrance and the drift 217-233 on ones, the settled circle 235-245 (one drawing,
 234 and the slight sway ignored), the swell as the bar gets ready 246-249 on ones, the bar wiping out 250-254 on ones
-(255 held), the hold 256-296 (one drawing, read at 256, 270, 275 and 290), the exit 297-308 (298, 300, 302 between,
+(255 held), the hold 256-296 (one circle; the bar's creeping blobs read at 256, 270 and 285), the exit 297-308 (298, 300, 302 between,
 held), empty from 309 (the pane cuts to black at 310).
 Read at 1.7-2.5x grid crops; checked with the red outline on the reference; accepted at about +-5 px.
 What happens: violet flame licks rise at x ~495-545 from y ~342 (217-220, the middle one curling over at its top),
@@ -25,6 +25,8 @@ Not captured: the white rim of the circle and the white inner edges of the flame
 halo round the circle (light), the slight see-through of the bar, the white side wisps at 221, the faint white
 frame corners at 251-252 (drawn only as the thin line), the slight bob of the hold (one drawing) and the last specks
 of 309."""
+
+import math
 
 
 def S(pts, hws):
@@ -105,7 +107,7 @@ def RT(c, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 297, 299, 301, 303, 304, 305, 306, 307, 308, 309]
+FRAMES = [217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 235, 246, 247, 248, 249, 250, 251, 252, 253, 254, 256, 270, 285, 297, 299, 301, 303, 304, 305, 306, 307, 308, 309]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
 DRAWINGS_bar = [
@@ -165,25 +167,30 @@ DRAWINGS_bar = [
     [RR(500, 267, 590, 308, 3), D(538, 264, 9, 7)],
     # 27  (256) the hold: the bar with two round blobs on its top edge
     [RR(500, 262, 602, 307, 3), D(541, 262, 7, 5), D(591, 262, 6, 5), D(611, 280, 7, 6), D(575, 307, 10, 4)],
-    # 28  (297) the bar stretches, its blobs swell
+    # 28  (270) the blobs on the bar's edges creep and bubble during the hold
+    [RR(500, 262, 600, 307, 3), D(531, 262, 8, 6), D(579, 258, 6, 5), D(609, 276, 8, 7), D(528, 305, 12, 3)],
+    # 29  (285)
+    [RR(500, 262, 600, 307, 3), D(533, 262, 7, 5), D(562, 261, 11, 6), D(577, 257, 5, 4), D(606, 277, 8, 8),
+     D(522, 305, 11, 4)],
+    # 30  (297) the bar stretches, its blobs swell
     [RR(500, 261, 612, 308, 3), D(555, 258, 6, 4), D(574, 257, 8, 4), D(619, 284, 8, 8)],
-    # 29  (299)
+    # 31  (299)
     [RR(500, 262, 615, 309, 3), D(568, 258, 8, 5), D(582, 256, 7, 5), D(622, 287, 9, 10), D(580, 309, 10, 4)],
-    # 30  (301)
+    # 32  (301)
     [RR(500, 262, 612, 305, 3), D(577, 258, 5, 4), D(614, 282, 5, 6)],
-    # 31  (303)
+    # 33  (303)
     [RR(500, 264, 602, 308, 3), D(580, 260, 5, 4), D(615, 276, 4, 4)],
-    # 32  (304)
+    # 34  (304)
     [RR(505, 269, 588, 307, 3), D(614, 279, 4, 3)],
-    # 33  (305)
+    # 35  (305)
     [RR(512, 280, 555, 294, 2)],
-    # 34  (306)
+    # 36  (306)
     [RR(522, 284, 540, 290, 2)],
-    # 35  (307)
+    # 37  (307)
     [],
-    # 36  (308)
+    # 38  (308)
     [],
-    # 37  (309)
+    # 39  (309)
     [],
 ] # end DRAWINGS_bar
 
@@ -258,25 +265,28 @@ DRAWINGS = [
     [D(480, 286, 29, 28.5), HD(479, 285.5, 10, 10)],
     # 27  (256) the hold, to the exit (the slight bob ignored)
     [D(480, 287, 29, 28), HD(479, 286, 10, 10)],
-    # 28  (297) exit: the circle swells (296 still the hold)
+    # 28-29  (270, 285) the same circle (new drawings for the bar's moving blobs)
+    [D(480, 287, 29, 28), HD(479, 286, 10, 10)],
+    [D(480, 287, 29, 28), HD(479, 286, 10, 10)],
+    # 30  (297) exit: the circle swells (296 still the hold)
     [D(474, 283.5, 34, 37), HD(472, 282, 13, 14)],
-    # 29  (299) biggest (298 between)
+    # 31  (299) biggest (298 between)
     [D(474, 285, 37, 37.5), HD(470, 283, 13, 14)],
-    # 30  (301) (300 held)
+    # 32  (301) (300 held)
     [D(472, 285, 35, 34), HD(472, 285, 13, 13)],
-    # 31  (303) shrinking (302 between)
+    # 33  (303) shrinking (302 between)
     [D(481, 288.5, 29, 32), HD(477, 284, 11, 12)],
-    # 32  (304)
+    # 34  (304)
     [D(489, 287.5, 24, 24.5), HD(489, 285, 9, 11)],
-    # 33  (305) a small circle and a short bar
+    # 35  (305) a small circle and a short bar
     [D(510, 287.5, 10, 10), HD(510, 287, 4, 4)],
-    # 34  (306)
+    # 36  (306)
     [D(520, 287, 5, 4.5)],
-    # 35  (307) a violet dash
+    # 37  (307) a violet dash
     [D(527, 287, 5, 2)],
-    # 36  (308) a speck; gone at 309, the pane cuts to black at 310
+    # 38  (308) a speck; gone at 309, the pane cuts to black at 310
     [D(526, 286, 2, 1)],
-    # 37  (309)
+    # 39  (309)
     [],
 ] # end DRAWINGS
 
@@ -337,31 +347,86 @@ DRAWINGS_white = [
     [S([(517, 308), (538, 308)], [0.9, 0.9])],
     # 27  (256)
     [],
-    # 28  (297)
+    # 28  (270)
     [],
-    # 29  (299)
+    # 29  (285)
     [],
-    # 30  (301)
+    # 30  (297)
     [],
-    # 31  (303)
+    # 31  (299)
     [],
-    # 32  (304)
+    # 32  (301)
     [],
-    # 33  (305)
+    # 33  (303)
     [],
-    # 34  (306)
+    # 34  (304)
     [],
-    # 35  (307)
+    # 35  (305)
     [],
-    # 36  (308)
+    # 36  (306)
     [],
-    # 37  (309)
+    # 37  (307)
+    [],
+    # 38  (308)
+    [],
+    # 39  (309)
     [],
 ] # end DRAWINGS_white
 
 
-ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
-COLOURS = {"DRAWINGS_bar": "#b46ef5", "DRAWINGS": "#a64cf2", "DRAWINGS_white": "#ffffff"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the lilac halo as its glow) ---------------------
+# The circle's white ring sits just inside its edge all round (the violet past it is the halo), so it is a ring on our
+# own circle (the disc right before the glyph hole), drawing by drawing. The flame licks have white cores, read one
+# by one; the drips under the disc keep a white line down their middle.
+def _ring(d, k=0.95, hw=1.3):
+    out = []
+    for j, it in enumerate(d):
+        if it[0] == "d" and j + 1 < len(d) and d[j + 1][0] == "hd" and it[3] > 8:
+            cx, cy, rx, ry = it[1], it[2], it[3] * k, it[4] * k
+            pts = [(round(cx + rx * math.cos(a * 0.2618), 1), round(cy + ry * math.sin(a * 0.2618), 1))
+                   for a in range(25)]
+            out.append(S(pts, [hw] * len(pts)))
+    return out
+
+
+_LICKS = [
+    # 0  (217)
+    [S([(515, 306), (513, 320), (515, 338)], [0.5, 1.2, 1]), S([(529, 308), (528, 322), (529, 338)], [0.5, 1.2, 1]),
+     S([(540, 314), (539, 326), (540, 338)], [0.5, 1.1, 1]), S([(497, 328), (496, 338)], [0.5, 1])],
+    # 1  (218)
+    [S([(515, 290), (513, 305), (516, 318), (513, 332)], [0.5, 1.4, 1.4, 1]),
+     S([(531, 292), (529, 308), (531, 322), (529, 334)], [0.5, 1.4, 1.4, 1]),
+     S([(540, 295), (538, 310), (541, 325)], [0.5, 1.2, 1]), S([(499, 315), (497, 326), (498, 334)], [0.5, 1.2, 1])],
+    # 2  (219)
+    [S([(498, 294), (496, 310), (498, 324), (497, 336)], [0.5, 1.4, 1.4, 1]),
+     S([(515, 277), (512, 295), (515, 312), (512, 328), (514, 338)], [0.5, 1.4, 1.6, 1.4, 1]),
+     S([(531, 281), (529, 298), (532, 314), (529, 330)], [0.5, 1.4, 1.6, 1]),
+     S([(541, 285), (539, 300), (542, 316), (540, 332)], [0.5, 1.4, 1.4, 1])],
+    # 3  (220) the middle lick curls over
+    [S([(500, 280), (497, 295), (500, 310), (497, 325), (499, 334)], [0.5, 1.4, 1.6, 1.4, 1]),
+     S([(515, 268), (518, 262), (524, 262)], [1, 1.2, 0.6]),
+     S([(515, 272), (511, 290), (514, 305), (511, 320), (513, 334)], [0.5, 1.6, 1.6, 1.4, 1]),
+     S([(542, 275), (537, 292), (540, 308), (535, 325), (538, 336)], [0.5, 1.6, 1.6, 1.4, 1])],
+    # 4  (221) the ring: the white inner arch and four strands down the licks
+    [S([(497, 295), (498, 280), (505, 268), (518, 262), (532, 265), (542, 275), (545, 290)], [0.6, 1.4, 1.6, 1.6, 1.6, 1.4, 0.6]),
+     S([(501, 298), (500, 316), (502, 334)], [0.6, 1.4, 1]), S([(517, 300), (516, 318), (518, 334)], [0.6, 1.4, 1]),
+     S([(532, 298), (531, 316), (533, 334)], [0.6, 1.4, 1]), S([(542, 300), (543, 316), (541, 332)], [0.6, 1.2, 0.8])],
+    # 5  (222) the disc's rim arch and the hanging licks
+    [S([(496, 296), (497, 280), (505, 266), (520, 260), (534, 263), (543, 274), (545, 292)], [0.6, 1.4, 1.6, 1.6, 1.6, 1.4, 0.6]),
+     S([(500, 300), (499, 318), (501, 334)], [0.6, 1.4, 1]), S([(520, 304), (520, 320), (521, 334)], [0.6, 1.4, 1]),
+     S([(540, 302), (542, 318), (541, 332)], [0.6, 1.2, 0.8])],
+    # 6  (223) the drips' white lines (the ring comes from the disc)
+    [S([(498, 304), (497, 316), (498, 326)], [1, 1, 0.6]), S([(512, 310), (512, 322)], [1, 0.6]),
+     S([(530, 310), (531, 320)], [1, 0.6]), S([(542, 302), (543, 314)], [1, 0.6])],
+    # 7  (224)
+    [S([(500, 306), (501, 318), (502, 326)], [1, 0.8, 0.5]), S([(518, 310), (519, 322)], [1, 0.5]), S([(534, 306), (535, 318)], [1, 0.5])],
+]
+DRAWINGS_edge = [(_LICKS[i] if i < len(_LICKS) else []) + _ring(d) for i, d in enumerate(DRAWINGS)]
+GLOW_edge = ("#c890ff", 9, 0.6)   # the lilac halo round the circle and the licks
+
+ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS_bar": "#b46ef5", "DRAWINGS": "#a64cf2", "DRAWINGS_white": "#ffffff", "DRAWINGS_edge": "#ffffff"}
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
     {"text": "JUDITH HARVEY", "cx": 555.5, "cy": 277, "size_px": 9, "colour": "#ffffff", "t_in": 10.5,
