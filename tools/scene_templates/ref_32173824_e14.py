@@ -5,9 +5,10 @@ STATUS: done, 2914-2988 drawn (read at 1-2.4x crops, one overlay check each plus
 accepted at about +-6 px). Second pass (2026-12): 2928 redrawn from 2.2-2.6x crops, then its narrow slit near x 440
 and the hanging tongue at x 400-440 (y 160-210) cut, and its left edge kept at x 313; 2920-2926 and 2930-2932
 redrawn in all lists from 3-5x crops with filled overlays (each arm, slit and band read point by point), about
-+-3-5 px. Full overlay pass over all 38: still off are 2934-2952, where several magenta bands between the swirl's
-bands are not cut (e.g. 2940: a crescent along x 100-125 and a band x 100-330, y 200-330, both filled; 10-25 px),
-and thin magenta edges along the crescents in 2954-2958: resume there.
++-3-5 px. Third pass (2026-12): 2934-2958 re-read from 2-5x crops with filled overlays: the magenta regions,
+bands, stripes and crescents between the swirl's bands, which were filled, are now cut in all lists (HP/HS), the
+arcs' outer edges and the right-hand bands of 2934-2936 redrawn; about +-3-6 px. Final filled check sheet over all
+38 drawings: no gaps off by more than about 6 px; magenta rims of 1-3 px along some band edges remain.
 What happens: mint blobs bud out of a vertical edge at x 313 (2914), grow white rims, cyan cores and long teal
 tails to the right (2916-2926) while cyan fills the top right (x > 313); the swirl turns down and to the left
 (2928-2938): a cyan curl with a magenta eye and white-and-teal fingers and bands sweep round the bottom left; the
