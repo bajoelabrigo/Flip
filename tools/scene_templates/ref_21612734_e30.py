@@ -7,9 +7,12 @@ the black star (12-18), reaches the edges (13-20) and sweeps off: white bands at
 the band at the right edge from 28 (the black cover ends there, the fire scene shows underneath from ~60.53), down
 to a sliver at the top right in 38 (gone at frame 1827).
 DRAWINGS white, DRAWINGS_black #0d0d0d in front (it covers the E29 text; not a hole). Not captured: the white text
-under the early spikes makes their thin edges hard to read (0-8 approximate to ~3 px); the black star tips are
-rounded by the outline smoothing; the text grows slowly under the star (text clip, not drawn). Sim px; --box
+under the early spikes makes their thin edges hard to read (0-8 approximate to ~3 px); since 2026-12-01 every P
+corner sharper than 50 degrees is doubled (_sharp) so the star points and notches stay sharp; the text grows slowly under the star (text clip, not drawn). Sim px; --box
 200,50,420,290 for 0-8, 0,0,640,360 from 12."""
+
+
+import math
 
 
 def S(pts, hws):
@@ -28,8 +31,21 @@ def HD(cx, cy, rx, ry, ang=0.0):
     return ("hd", cx, cy, rx, ry, ang)
 
 
+def _sharp(outline, turn=50.0):
+    """Our own outline with every corner that turns by more than `turn` degrees doubled: the closed Catmull-Rom of
+    ref_draw then meets it as a sharp corner (the star points and the notches between them) instead of rounding it."""
+    out, n = [], len(outline)
+    for i, (x, y) in enumerate(outline):
+        ax, ay = outline[i - 1]
+        cx, cy = outline[(i + 1) % n]
+        a1, a2 = math.atan2(y - ay, x - ax), math.atan2(cy - y, cx - x)
+        d = abs(math.degrees((a2 - a1 + math.pi) % (2 * math.pi) - math.pi))
+        out += [(x, y), (x, y)] if d > turn else [(x, y)]
+    return out
+
+
 def P(outline):
-    return ("p", outline)
+    return ("p", _sharp(outline))
 
 
 def HP(outline):
