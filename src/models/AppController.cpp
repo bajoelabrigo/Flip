@@ -24091,6 +24091,92 @@ drift::TimeUs AppController::transitionCutUs(int trackIndex, int leftClip) const
     return (track.clips.at(leftClip).timelineEnd() + track.clips.at(partner).timelineStart) / 2;
 }
 
+bool AppController::applyTransitionToBestCut(const QString &kind, double durationSeconds)
+{
+    if (kind.isEmpty())
+        return false;
+    const bool scene = kind.startsWith(QLatin1String("scene:"));
+    const QList<drift::Track> &tracks = m_project.tracks();
+    const auto takes = [&](int t) {
+        return t >= 0 && t < tracks.size() && trackAllowsTransitions(tracks.at(t).type)
+               && !(scene && tracks.at(t).type == drift::TrackType::Audio);
+    };
+    const auto locate = [&](const QString &clipId, int *track, int *clip) {
+        for (int t = 0; t < tracks.size(); ++t) {
+            for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
+                if (tracks.at(t).clips.at(c).id == clipId) {
+                    *track = t;
+                    *clip = c;
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    // The cut nearest the playhead on one track.
+    const auto nearestOn = [&](int t, int *clip) {
+        drift::TimeUs best = std::numeric_limits<drift::TimeUs>::max();
+        for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
+            const drift::TimeUs cut = transitionCutUs(t, c);
+            if (cut >= 0 && qAbs(cut - m_playheadUs) < best) {
+                best = qAbs(cut - m_playheadUs);
+                *clip = c;
+            }
+        }
+        return best != std::numeric_limits<drift::TimeUs>::max();
+    };
+
+    int track = -1;
+    int left = -1;
+    if (takes(m_selectedTransitionTrack) && transitionCutUs(m_selectedTransitionTrack, m_selectedTransitionLeftClip) >= 0) {
+        track = m_selectedTransitionTrack;
+        left = m_selectedTransitionLeftClip;
+    }
+    // The liquid this panel just placed, still selected: its cut again.
+    if (track < 0 && m_selectedTrack >= 0 && m_selectedClip >= 0 && !m_lastSceneTransitionClipId.isEmpty()
+        && isValidClipIndex(m_selectedTrack, m_selectedClip)
+        && tracks.at(m_selectedTrack).clips.at(m_selectedClip).id == m_lastSceneTransitionClipId) {
+        int t = -1;
+        int c = -1;
+        if (locate(m_lastSceneTransitionCutClipId, &t, &c) && takes(t) && transitionCutUs(t, c) >= 0) {
+            track = t;
+            left = c;
+        }
+    }
+    if (track < 0 && takes(m_selectedTrack) && isValidClipIndex(m_selectedTrack, m_selectedClip)) {
+        if (transitionCutUs(m_selectedTrack, m_selectedClip) >= 0) {
+            track = m_selectedTrack;
+            left = m_selectedClip;
+        } else {
+            // The last clip: the cut before it.
+            for (int c = 0; c < tracks.at(m_selectedTrack).clips.size(); ++c) {
+                if (c != m_selectedClip
+                    && findTransitionPartnerIndex(tracks.at(m_selectedTrack), c) == m_selectedClip) {
+                    track = m_selectedTrack;
+                    left = c;
+                    break;
+                }
+            }
+        }
+    }
+    if (track < 0 && takes(m_selectedTrack) && !isTrackLocked(m_selectedTrack) && nearestOn(m_selectedTrack, &left))
+        track = m_selectedTrack;
+    // The lowest video track with a cut (the main story, V1), nearest the playhead.
+    for (int t = int(tracks.size()) - 1; track < 0 && t >= 0; --t) {
+        if (tracks.at(t).type == drift::TrackType::Video && !tracks.at(t).isAdjustmentLane() && !isTrackLocked(t)
+            && nearestOn(t, &left))
+            track = t;
+    }
+    if (track < 0) {
+        setLastMessage(tr("Put two clips in a row on the timeline to add a transition."), QStringLiteral("info"));
+        return false;
+    }
+    if (scene)
+        return !placeTransitionTemplate(kind.mid(6), track, left).isEmpty() || !m_pendingTransitionTemplateId.isEmpty();
+    addTransition(track, left, kind, durationSeconds);
+    return true;
+}
+
 void AppController::addTransition(int trackIndex, int clipIndex, const QString &kind, double durationSeconds,
                                   bool linkedAudio)
 {
@@ -24121,6 +24207,14 @@ void AppController::addTransition(int trackIndex, int clipIndex, const QString &
     const drift::TimeUs overlapUs = drift::physicalOverlapDurationUs(fromClip, toClip);
     const drift::TimeUs requestedUs = qMax<drift::TimeUs>(drift::secondsToUs(0.1), drift::secondsToUs(durationSeconds));
     const drift::TimeUs durationUs = overlapUs > 0 ? overlapUs : requestedUs;
+    // A Stock transition installed a moment ago and not read yet: read the catalogue again rather than put a
+    // crossfade in its place.
+    if (!transitionDefForId(kind) && kind.startsWith(QLatin1String("stock.")))
+        reloadTransitionCatalog();
+    if (!transitionDefForId(kind) && kind.startsWith(QLatin1String("stock."))) {
+        setLastMessage(tr("That transition is not installed yet"), QStringLiteral("warning"));
+        return;
+    }
     const QString kindId = transitionDefForId(kind) ? kind : QStringLiteral("crossfade");
 
     const drift::Project before = m_project;

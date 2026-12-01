@@ -5862,6 +5862,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>Chọn một văn bản để tách thành chữ cái</translation>
     </message>
@@ -7294,10 +7302,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>“%1” ở trong Chuyển cảnh.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>“%1” ở trong Chuyển cảnh. Để dùng, cần hai clip liền nhau trên một track.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>

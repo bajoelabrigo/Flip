@@ -366,6 +366,7 @@ private slots:
     void sceneTemplateSwapKeepsTheFill();
     void sceneTemplateTransitionGoesOnTheCut();
     void sceneTemplatesDeleteOnlyInstalledOnes();
+    void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
     void trackRowHeightsForAdjustmentsAndLanes();
     void overlappingAdjustmentsGetASecondLane();
@@ -2507,6 +2508,50 @@ void EditorStateTest::sceneTemplatesDeleteOnlyInstalledOnes()
     QVERIFY(QFileInfo::exists(QDir(bundledDir).filePath(QStringLiteral("template.json"))));
     QVERIFY(!sceneTemplateForId(QStringLiteral("del-stocky")));
     QCOMPARE(state.deleteSceneTemplates({QStringLiteral("del-stocky")}), 0);
+}
+
+// Transitions panel (0.32.2): with nothing selected a card goes on the cut nearest the playhead (the second of two
+// here); a timeline with no cut is left as it was.
+void EditorStateTest::transitionPanelPicksTheBestCut()
+{
+    const auto footageTrack = [](int clips) {
+        drift::Track track{.type = drift::TrackType::Video};
+        for (int i = 0; i < clips; ++i) {
+            drift::Clip clip;
+            clip.id = QStringLiteral("cut%1").arg(i);
+            clip.type = drift::ClipType::Image;
+            clip.timelineStart = drift::secondsToUs(5.0 * i);
+            clip.timelineDuration = drift::secondsToUs(5.0);
+            clip.srcOut = clip.timelineDuration;
+            track.clips.append(clip);
+        }
+        return track;
+    };
+    {
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->tracks().append(footageTrack(3));
+        state.project()->ensureTrackIds();
+        const QString trackId = state.project()->tracks().last().id;
+        state.setPlayheadSeconds(9.4);
+        QVERIFY(state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
+        const drift::Track &track = state.project()->tracks().at(state.project()->trackIndexById(trackId));
+        QCOMPARE(track.transitions.size(), 1);
+        QCOMPARE(track.transitions.first().fromClipId, QStringLiteral("cut1"));
+        QCOMPARE(track.transitions.first().toClipId, QStringLiteral("cut2"));
+        // The new transition is selected: another card replaces it instead of adding a second one.
+        QVERIFY(state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
+        QCOMPARE(state.project()->tracks().at(state.project()->trackIndexById(trackId)).transitions.size(), 1);
+    }
+    {
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->tracks().append(footageTrack(1));
+        state.project()->ensureTrackIds();
+        const QString trackId = state.project()->tracks().last().id;
+        QVERIFY(!state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
+        QVERIFY(state.project()->tracks().at(state.project()->trackIndexById(trackId)).transitions.isEmpty());
+    }
 }
 
 void EditorStateTest::userTemplateSavesFromComposition()

@@ -5978,6 +5978,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>অক্ষরে ভাগ করার জন্য একটি টেক্সট বাছুন</translation>
     </message>
@@ -7342,10 +7350,6 @@
     </message>
     <message>
         <source>“%1” is in Transitions.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

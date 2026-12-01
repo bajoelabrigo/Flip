@@ -83,14 +83,10 @@ Item {
         const kind = root.stockKind(item)
         return root.catalog.some(t => t.kind === kind)
     }
+    // Every card goes through this one (built-in, Stock, Liquid & VFX): EditorState picks the cut as CapCut does
+    // (the selected one, the selected clip's, else the one nearest the playhead) and says so when there is none.
     function applyKind(kind) {
-        if (EditorState.selectedTransitionTrack >= 0)
-            EditorState.addTransition(EditorState.selectedTransitionTrack,
-                                      EditorState.selectedTransitionLeftClip, kind, 0.5)
-        else if (EditorState.selectedClip >= 0)
-            EditorState.addTransition(EditorState.selectedTrack, EditorState.selectedClip, kind, 0.5)
-        else
-            Toasts.info(qsTr("Select the first of the two clips on the timeline."))
+        EditorState.applyTransitionToBestCut(kind, 0.5)
     }
     function applyStock(item) {
         root.catalogTick++
@@ -376,17 +372,7 @@ Item {
                     GridView.onPooled: transitionCard.scrub = 0.45
 
                     function applyToSelection() {
-                        const kind = transitionCard.modelData.kind
-                        // A liquid one says so when there is no cut to put it on.
-                        if (transitionCard.modelData.scene === true) {
-                            root.applyKind(kind)
-                            return
-                        }
-                        if (EditorState.selectedTransitionTrack >= 0)
-                            EditorState.addTransition(EditorState.selectedTransitionTrack,
-                                                      EditorState.selectedTransitionLeftClip, kind, 0.5)
-                        else if (EditorState.selectedClip >= 0)
-                            EditorState.addTransition(EditorState.selectedTrack, EditorState.selectedClip, kind, 0.5)
+                        root.applyKind(transitionCard.modelData.kind)
                     }
 
                     Behavior on opacity {
@@ -508,7 +494,6 @@ Item {
                                       ? qsTr("Replace the selected transition")
                                       : qsTr("Add after the selected clip")
                                 icon.name: Theme.icons.chevronsRight
-                                enabled: EditorState.selectedTransitionTrack >= 0 || EditorState.selectedClip >= 0
                                 onTriggered: transitionCard.applyToSelection()
                             }
 

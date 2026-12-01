@@ -5902,6 +5902,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>Zaznacz tekst, aby podzielić go na litery</translation>
     </message>
@@ -7392,10 +7400,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>„%1” jest w Przejściach.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>„%1” jest w Przejściach. Aby go użyć, potrzebne są dwa klipy obok siebie na jednej ścieżce.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>

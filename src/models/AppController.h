@@ -1739,6 +1739,12 @@ public:
     // next to each other on one audio track.
     Q_INVOKABLE void addTransition(int trackIndex, int clipIndex, const QString &kind, double durationSeconds,
                                    bool linkedAudio = true);
+    // The Transitions panel's one way in (0.32.2, as CapCut): built-in, Stock and Liquid & VFX ("scene:<id>") kinds
+    // go on the selected transition's cut; else the cut after the selected clip (before it, for the last one); else
+    // the cut nearest the playhead on the selected track, else on the lowest unlocked video track with a cut. A liquid
+    // placed by the previous click, still selected, gives its cut again. Says so and returns false when the timeline
+    // has no cut at all.
+    Q_INVOKABLE bool applyTransitionToBestCut(const QString &kind, double durationSeconds = 0.5);
     Q_INVOKABLE void removeTransition(int trackIndex, const QString &transitionId);
     Q_INVOKABLE void setTransitionDuration(int trackIndex, const QString &transitionId, double durationSeconds);
     Q_INVOKABLE void setTransitionKind(int trackIndex, const QString &transitionId, const QString &kind);
@@ -3078,6 +3084,9 @@ protected:
     // A Stock liquid transition dropped on a cut before it was installed: it goes after this clip once it lands.
     QString m_pendingTransitionTemplateId;
     QString m_pendingTransitionClipId;
+    // The last liquid transition placed on a cut, and the clip before that cut (applyTransitionToBestCut).
+    QString m_lastSceneTransitionClipId;
+    QString m_lastSceneTransitionCutClipId;
     // Mi cuenta › Stock downloads asked to put these in the edit once downloaded: item id -> name.
     QHash<QString, QString> m_pendingStockPlace;
     void placeStockItem(const QString &itemId, const QString &delivery, const QString &name,

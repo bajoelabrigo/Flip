@@ -501,7 +501,14 @@ QString AppController::placeTransitionTemplate(const QString &templateId, int tr
         return {};
     }
     // Its fullest moment on the cut; on top of the stack, so it covers both clips.
-    return placeSceneTemplate(templateId, true, true, qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)));
+    const QString cutClipId = m_project.tracks().at(trackIndex).clips.at(leftClip).id;
+    const QString placed =
+        placeSceneTemplate(templateId, true, true, qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)));
+    if (!placed.isEmpty()) {
+        m_lastSceneTransitionClipId = placed;
+        m_lastSceneTransitionCutClipId = cutClipId;
+    }
+    return placed;
 }
 
 QString AppController::insertSceneTemplateAs(const QString &templateId, const QString &format)
@@ -2624,59 +2631,17 @@ void AppController::placeStockItem(const QString &itemId, const QString &deliver
             setLastMessage(tr("“%1” is in Transitions.").arg(name), QStringLiteral("info"));
             return;
         }
-        // The clip that follows `from` on its track, as addTransition pairs them.
-        const auto partnerOf = [&tracks](int t, int from) {
-            const drift::Track &track = tracks.at(t);
-            const drift::Clip &fromClip = track.clips.at(from);
-            int best = -1;
-            drift::TimeUs bestStart = std::numeric_limits<drift::TimeUs>::min();
-            for (int i = 0; i < track.clips.size(); ++i) {
-                if (i == from || !drift::clipsEligibleForTransition(fromClip, track.clips.at(i)))
-                    continue;
-                if (track.clips.at(i).timelineStart > bestStart) {
-                    bestStart = track.clips.at(i).timelineStart;
-                    best = i;
-                }
-            }
-            return best;
-        };
-        const auto takesPictureTransitions = [this, &tracks](int t) {
-            const drift::TrackType type = tracks.at(t).type;
-            return !isTrackLocked(t) && !tracks.at(t).isAdjustmentLane()
-                   && (type == drift::TrackType::Video || type == drift::TrackType::Shape
-                       || type == drift::TrackType::Text);
-        };
-        int cutTrack = -1;
-        int cutClip = -1;
-        // The selected clip's own cut first, else the cut nearest the playhead.
-        if (selected && takesPictureTransitions(m_selectedTrack) && partnerOf(m_selectedTrack, m_selectedClip) >= 0) {
-            cutTrack = m_selectedTrack;
-            cutClip = m_selectedClip;
-        } else {
-            drift::TimeUs bestDistance = std::numeric_limits<drift::TimeUs>::max();
-            for (int t = 0; t < tracks.size(); ++t) {
-                if (!takesPictureTransitions(t))
-                    continue;
-                for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
-                    if (partnerOf(t, c) < 0)
-                        continue;
-                    const drift::TimeUs distance = qAbs(tracks.at(t).clips.at(c).timelineEnd() - m_playheadUs);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        cutTrack = t;
-                        cutClip = c;
-                    }
-                }
-            }
-        }
-        if (cutTrack < 0) {
-            setLastMessage(tr("“%1” is in Transitions. To use it, two clips in a row on one track are needed.").arg(name),
-                           QStringLiteral("info"));
+        // On the best cut, as the Transitions panel puts it (applyTransitionToBestCut says so when there is none).
+        if (!applyTransitionToBestCut(kind, 0.5))
             return;
-        }
-        const QString leftName = clipDisplayName(tracks.at(cutTrack).clips.at(cutClip));
-        addTransition(cutTrack, cutClip, kind, 0.5);
-        setLastMessage(tr("Transition “%1” is on the cut after “%2”.").arg(name, leftName), QStringLiteral("success"));
+        const QList<drift::Track> &placedTracks = m_project.tracks();
+        const QString leftName = m_selectedTransitionTrack >= 0 && m_selectedTransitionTrack < placedTracks.size()
+                && m_selectedTransitionLeftClip >= 0
+                && m_selectedTransitionLeftClip < placedTracks.at(m_selectedTransitionTrack).clips.size()
+            ? clipDisplayName(placedTracks.at(m_selectedTransitionTrack).clips.at(m_selectedTransitionLeftClip))
+            : QString();
+        if (!leftName.isEmpty())
+            setLastMessage(tr("Transition “%1” is on the cut after “%2”.").arg(name, leftName), QStringLiteral("success"));
         return;
     }
 

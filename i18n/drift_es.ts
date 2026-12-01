@@ -5878,6 +5878,14 @@
         <translation>Elige material para hacer una composición (una composición no puede ir dentro de otra)</translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation>Pon dos clips seguidos en la línea de tiempo para agregar una transición.</translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation>Esa transición todavía no está instalada</translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>Elige un texto para dividirlo en letras</translation>
     </message>
@@ -7343,10 +7351,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>«%1» está en Transiciones.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>«%1» quedó en Transiciones. Para ponerla hacen falta dos clips seguidos en una pista.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>
