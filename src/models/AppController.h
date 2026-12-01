@@ -1981,8 +1981,14 @@ public:
     Q_INVOKABLE QVariantList sceneTemplateCategoryList() const;
     Q_INVOKABLE QString sceneTemplateCategoryLabelFor(const QString &categoryId) const;
     // At the playhead, on top of the stack. An empty project takes the template's size first.
-    // Returns the composition clip's id, or empty.
+    // Returns the composition clip's id, or empty. A liquid / VFX transition (sceneTemplateIsTransition) goes on a
+    // cut instead when there is one to take: the selected transition's, the selected clip's, or one of a video track
+    // within 2 s of the playhead (placeTransitionTemplate).
     Q_INVOKABLE QString insertSceneTemplate(const QString &templateId);
+    // A liquid / VFX transition on the cut after `leftClip` (addTransition with kind "scene:<id>", 0.32.2): placed so
+    // its cutSec lands on the cut, on top of the stack, one undo step. A Stock one not installed yet is downloaded
+    // first and goes on that cut when it lands. Returns the composition clip's id (empty while it downloads).
+    QString placeTransitionTemplate(const QString &templateId, int trackIndex, int leftClip);
     // A lower third into an empty timeline (0.30, Jorge): "short" makes the project vertical (1080×1920),
     // "video" wide (1920×1080), and the lower third is fitted to it. insertSceneTemplate asks first
     // (templateFormatRequested) when a window is listening.
@@ -2779,7 +2785,14 @@ protected:
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template
     // records one for the whole swap); allowResize lets an empty project take the template's size.
-    QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize);
+    // startUs: where it starts on the timeline (the playhead when negative).
+    QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
+                               drift::TimeUs startUs = -1);
+    // The cut between `leftClip` and the clip addTransition would pair it with (the middle of their overlap or gap),
+    // or -1 when it has no partner.
+    drift::TimeUs transitionCutUs(int trackIndex, int leftClip) const;
+    // The cut insertSceneTemplate puts a transition template on (see there); false when there is none.
+    bool transitionTemplateCut(int *trackIndex, int *leftClip) const;
     // The shape insertSceneTemplateAs asked for ("short", "video"), read once by placeSceneTemplate.
     QString m_templateFormat;
     static QString templateTextKindLabel(const QString &kind);
@@ -3058,6 +3071,9 @@ protected:
     QString m_pendingTemplateId;
     QList<QUrl> m_pendingTemplateUrls;
     QString m_pendingTemplateSwap;
+    // A Stock liquid transition dropped on a cut before it was installed: it goes after this clip once it lands.
+    QString m_pendingTransitionTemplateId;
+    QString m_pendingTransitionClipId;
     // Mi cuenta › Stock downloads asked to put these in the edit once downloaded: item id -> name.
     QHash<QString, QString> m_pendingStockPlace;
     void placeStockItem(const QString &itemId, const QString &delivery, const QString &name,

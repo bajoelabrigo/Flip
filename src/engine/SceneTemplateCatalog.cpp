@@ -128,6 +128,8 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.width = qMax(16, root.value(QStringLiteral("width")).toInt(1080));
     entry.height = qMax(16, root.value(QStringLiteral("height")).toInt(1920));
     entry.durationUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("durationSec")).toDouble()));
+    if (root.contains(QStringLiteral("cutSec")))
+        entry.cutUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("cutSec")).toDouble()));
     entry.slotCount = qMax(0, root.value(QStringLiteral("slots")).toInt());
     entry.textCount = qMax(0, root.value(QStringLiteral("texts")).toInt());
     entry.premium = root.value(QStringLiteral("premium")).toBool(false);
@@ -308,6 +310,17 @@ const SceneTemplateEntry *sceneTemplateForId(const QString &id)
             return &entry;
     }
     return nullptr;
+}
+
+bool sceneTemplateIsTransition(const SceneTemplateEntry &entry)
+{
+    return entry.category == QLatin1String("transition") || entry.tags.contains(QStringLiteral("vfx:transiciones"));
+}
+
+drift::TimeUs sceneTemplateCutUs(const SceneTemplateEntry &entry)
+{
+    const drift::TimeUs cut = entry.cutUs >= 0 ? entry.cutUs : entry.durationUs / 2;
+    return entry.durationUs > 0 ? qBound<drift::TimeUs>(0, cut, entry.durationUs) : qMax<drift::TimeUs>(0, cut);
 }
 
 QList<QPair<QString, QString>> sceneTemplateCategories()

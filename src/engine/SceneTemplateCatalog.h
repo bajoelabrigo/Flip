@@ -17,7 +17,7 @@
 //   media/…         pictures, music and anything else the project refers to
 //
 // template.json: {id, displayName, names{<locale>: name}, category, order, width, height,
-// durationSec, slots, texts, premium, tags[]}. `slots` and `texts` are counts for the card; the
+// durationSec, cutSec, slots, texts, premium, tags[]}. `slots` and `texts` are counts for the card; the
 // slots themselves are the clips in project.json that carry a placeholderId.
 struct SceneTemplateEntry
 {
@@ -28,6 +28,9 @@ struct SceneTemplateEntry
     int width = 1080;
     int height = 1920;
     drift::TimeUs durationUs = 0;
+    // "cutSec" (0.32.2): for a transition template, the moment (from its start) when it covers the most of the frame,
+    // where the cut between the two clips goes. -1 when the package does not say (sceneTemplateCutUs: the middle).
+    drift::TimeUs cutUs = -1;
     int slotCount = 0;
     int textCount = 0;
     bool premium = false;
@@ -44,6 +47,13 @@ struct SceneTemplateEntry
 };
 
 const QList<SceneTemplateEntry> &sceneTemplateCatalog();
+
+// A liquid / VFX transition (category "transition", or Stock › VFX › Transitions' tag "vfx:transiciones"): drawn over
+// transparent and placed on a cut, like a transition (0.32.2). The kits' "kit:transiciones" are whole scenes and are
+// not (their category is "transiciones").
+bool sceneTemplateIsTransition(const SceneTemplateEntry &entry);
+// Where the cut goes, from the template's start: cutSec, or half its length.
+drift::TimeUs sceneTemplateCutUs(const SceneTemplateEntry &entry);
 const SceneTemplateEntry *sceneTemplateForId(const QString &id);
 
 // {id, label} in catalog order, for the category chips.

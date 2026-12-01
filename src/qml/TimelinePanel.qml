@@ -586,7 +586,10 @@ PanelFrame {
     }
 
     // A visual-only transition dropped on an audio track becomes the crossfade it can actually be.
+    // A liquid / VFX one ("scene:<template id>") is a template placed on the cut: it stays as it is.
     function transitionKindForTrack(trackIndex, kind) {
+        if (String(kind).indexOf("scene:") === 0)
+            return kind
         const kinds = EditorState.transitionKindsForTrack(trackIndex)
         for (let i = 0; i < kinds.length; ++i) {
             if (kinds[i].kind === kind)

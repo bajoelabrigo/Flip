@@ -24079,11 +24079,29 @@ drift::TransformParent AppController::transformParentFor(int trackIndex) const
     return parents.at(trackIndex);
 }
 
+drift::TimeUs AppController::transitionCutUs(int trackIndex, int leftClip) const
+{
+    if (trackIndex < 0 || trackIndex >= m_project.tracks().size())
+        return -1;
+    const drift::Track &track = m_project.tracks().at(trackIndex);
+    const int partner = findTransitionPartnerIndex(track, leftClip);
+    if (partner < 0)
+        return -1;
+    // Touching clips: the left one's end. Overlapping (or a hair apart): the middle between its end and the next start.
+    return (track.clips.at(leftClip).timelineEnd() + track.clips.at(partner).timelineStart) / 2;
+}
+
 void AppController::addTransition(int trackIndex, int clipIndex, const QString &kind, double durationSeconds,
                                   bool linkedAudio)
 {
     if (trackIndex < 0 || trackIndex >= m_project.tracks().size())
         return;
+    // A liquid / VFX transition from the Transitions panel (0.32.2): a scene template placed on the cut, not a
+    // transition of Drift's.
+    if (kind.startsWith(QLatin1String("scene:"))) {
+        placeTransitionTemplate(kind.mid(6), trackIndex, clipIndex);
+        return;
+    }
 
     drift::Track &track = m_project.tracks()[trackIndex];
     if (!trackAllowsTransitions(track.type))
