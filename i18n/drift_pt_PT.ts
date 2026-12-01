@@ -27703,6 +27703,10 @@ Se a reprodução falhar, experimente outra opção.</translation>
         <translation>Escolher fotos e vídeos</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>Verificando esse link…</translation>
     </message>

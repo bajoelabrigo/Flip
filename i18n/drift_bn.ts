@@ -27699,6 +27699,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation type="unfinished">সেই লিঙ্কটি খুঁজছি…</translation>
     </message>

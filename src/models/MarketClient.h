@@ -269,6 +269,8 @@ public:
     // Templates deleted from this computer (AppController::deleteSceneTemplates): their finished downloads and
     // history rows go, so their Stock cards offer the download again.
     void forgetSceneTemplates(const QStringList &templateIds);
+    // Whether this template is on the account's list or the open Stock page (My templates), installed here or not.
+    bool knowsTemplate(const QString &templateId) const;
     // Forgets finished, failed and cancelled jobs. Running ones are left alone.
     Q_INVOKABLE void clearFinishedDownloads();
     Q_INVOKABLE void retryDownload(const QString &itemId);

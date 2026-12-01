@@ -28107,6 +28107,10 @@ If playback stutters, try another.</source>
         <translation>اختر الصور ومقاطع الفيديو</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>جارٍ البحث عن هذا الرابط…</translation>
     </message>

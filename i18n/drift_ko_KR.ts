@@ -27600,6 +27600,10 @@ If playback stutters, try another.</source>
         <translation>사진 및 동영상 선택</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>해당 링크를 확인하는 중…</translation>
     </message>

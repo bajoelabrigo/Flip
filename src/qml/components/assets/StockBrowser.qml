@@ -43,6 +43,59 @@ Item {
     // view jumping back to the top (a bound model is reset on every change, and loading more at
     // the bottom of the list then threw the user back to its start).
     property var shownItems: []
+
+    // Stock › Templates › My templates (0.32.2, Jorge): the templates this account used can be deleted, one by one
+    // (trash on hover, right-click), several (Select) or all, after a confirmation. Only in this list, nowhere else
+    // in Stock. EditorState.deleteSceneTemplates deletes them from this computer and takes them off the list.
+    readonly property bool mineTemplates: root.templates && (root.filterValues.category || "") === "mine"
+    property bool selecting: false
+    property var selectedIds: []
+    property var pendingDeleteIds: []
+    onMineTemplatesChanged: if (!root.mineTemplates) root.selecting = false
+    onSelectingChanged: if (!root.selecting) root.selectedIds = []
+    function isSelected(itemId) { return root.selectedIds.indexOf(itemId) >= 0 }
+    function toggleSelected(itemId) {
+        const next = root.selectedIds.slice()
+        const at = next.indexOf(itemId)
+        if (at >= 0)
+            next.splice(at, 1)
+        else
+            next.push(itemId)
+        root.selectedIds = next
+    }
+    function askDelete(itemIds) {
+        if (itemIds.length === 0)
+            return
+        root.pendingDeleteIds = itemIds
+        confirmDelete.open()
+    }
+
+    ThemedDialog {
+        id: confirmDelete
+        title: root.pendingDeleteIds.length === 1 ? qsTranslate("SceneTemplateBrowser", "Delete this template?")
+                                                  : qsTranslate("SceneTemplateBrowser", "Delete %n templates?", "",
+                                                                root.pendingDeleteIds.length)
+        acceptText: qsTranslate("SceneTemplateBrowser", "Delete")
+        acceptVariant: "destructive"
+        preferredWidth: Theme.dialogWidthSm
+        // Enter must not commit a destructive action.
+        acceptOnReturn: false
+
+        contentItem: ThemedLabel {
+            width: parent ? parent.width : Theme.dialogWidthSm
+            wrapMode: Text.WordWrap
+            size: "sm"
+            text: qsTranslate("SceneTemplateBrowser", "%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.",
+                              "", root.pendingDeleteIds.length)
+        }
+
+        onAccepted: {
+            EditorState.deleteSceneTemplates(root.pendingDeleteIds.map(id => Market.sceneTemplateIdForItem(id)))
+            root.pendingDeleteIds = []
+            root.selecting = false
+        }
+        onRejected: root.pendingDeleteIds = []
+    }
     function showItems() {
         const before = root.shownItems
         const next = Market.items
@@ -485,6 +538,38 @@ Item {
             }
         }
 
+        // My templates: Select, Delete selected (N), Delete all.
+        Flow {
+            x: root.sidePadding
+            width: parent.width - root.sidePadding * 2
+            spacing: Theme.spacingSm
+            visible: root.mineTemplates && Market.items.length > 0
+
+            ThemedButton {
+                variant: "ghost"
+                glyph: root.selecting ? Theme.icons.x : Theme.icons.check
+                text: root.selecting ? qsTranslate("SceneTemplateBrowser", "Cancel")
+                                     : qsTranslate("SceneTemplateBrowser", "Select")
+                tooltip: qsTranslate("SceneTemplateBrowser", "Pick several templates to delete them")
+                onClicked: root.selecting = !root.selecting
+            }
+            ThemedButton {
+                visible: root.selecting
+                enabled: root.selectedIds.length > 0
+                variant: "destructive"
+                glyph: Theme.icons.trash
+                text: qsTranslate("SceneTemplateBrowser", "Delete selected (%1)").arg(root.selectedIds.length)
+                onClicked: root.askDelete(root.selectedIds)
+            }
+            ThemedButton {
+                variant: "ghost"
+                glyph: Theme.icons.trash
+                text: qsTranslate("SceneTemplateBrowser", "Delete all")
+                tooltip: qsTr("Delete every template of My templates from this computer and from the list")
+                onClicked: root.askDelete(Market.items.map(item => item.id))
+            }
+        }
+
         Flow {
             x: root.sidePadding
             width: parent.width - root.sidePadding * 2
@@ -738,6 +823,79 @@ Item {
                         onOpenRequested: {
                             grid.currentIndex = index
                             root.openDetail(modelData)
+                        }
+
+                        // My templates only: right-click, trash on hover, and the check of Select.
+                        HoverHandler { id: mineHover; enabled: root.mineTemplates }
+                        TapHandler {
+                            enabled: root.mineTemplates
+                            acceptedButtons: Qt.RightButton
+                            onTapped: mineMenu.popup()
+                        }
+                        ThemedContextMenu {
+                            id: mineMenu
+                            ThemedMenuItem {
+                                text: qsTranslate("SceneTemplateBrowser", "Delete template")
+                                icon.name: Theme.icons.trash
+                                onTriggered: root.askDelete([modelData.id])
+                            }
+                        }
+                        // Select mode: a tap anywhere on the card picks it.
+                        MouseArea {
+                            anchors.fill: parent
+                            z: 4
+                            visible: root.mineTemplates && root.selecting
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.toggleSelected(modelData.id)
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.margins: 5
+                            z: 5
+                            visible: root.mineTemplates && root.selecting
+                            width: 22
+                            height: 22
+                            radius: 11
+                            color: root.isSelected(modelData.id) ? Theme.primary : Qt.rgba(0, 0, 0, 0.55)
+                            border.width: 2
+                            border.color: "white"
+                            IconGlyph {
+                                anchors.centerIn: parent
+                                visible: root.isSelected(modelData.id)
+                                glyph: Theme.icons.check
+                                iconSize: 13
+                                iconColor: Theme.primaryForeground
+                            }
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.margins: 5
+                            z: 5
+                            visible: root.mineTemplates && !root.selecting
+                                     && (mineHover.hovered || mineDelete.containsMouse)
+                            width: 24
+                            height: 24
+                            radius: 12
+                            color: mineDelete.containsMouse ? Theme.destructive : Qt.rgba(0, 0, 0, 0.62)
+                            IconGlyph {
+                                anchors.centerIn: parent
+                                glyph: Theme.icons.trash
+                                iconSize: 13
+                                iconColor: "white"
+                            }
+                            ThemedToolTip {
+                                visible: mineDelete.containsMouse
+                                text: qsTranslate("SceneTemplateBrowser", "Delete template")
+                            }
+                            MouseArea {
+                                id: mineDelete
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.askDelete([modelData.id])
+                            }
                         }
                     }
                 }

@@ -27602,6 +27602,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Chọn ảnh và video</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>Đang tìm liên kết đó…</translation>
     </message>

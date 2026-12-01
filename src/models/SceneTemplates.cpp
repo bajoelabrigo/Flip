@@ -1414,16 +1414,26 @@ bool AppController::deleteUserSceneTemplate(const QString &templateId)
 int AppController::deleteSceneTemplates(const QStringList &templateIds)
 {
     QStringList deleted;
+    QStringList listedOnly; // on the account's My templates but not on this computer: only off the list
     for (const QString &id : templateIds) {
+        if (id.isEmpty() || deleted.contains(id) || listedOnly.contains(id))
+            continue;
         const SceneTemplateEntry *entry = sceneTemplateForId(id);
-        if (!entry || deleted.contains(id) || !sceneTemplateDeletable(*entry))
+        if (!entry) {
+            if (m_marketClient && m_marketClient->knowsTemplate(id))
+                listedOnly.append(id);
+            continue;
+        }
+        if (!sceneTemplateDeletable(*entry))
             continue;
         if (QDir(entry->packageDir).removeRecursively())
             deleted.append(id);
     }
-    if (deleted.isEmpty())
+    if (deleted.isEmpty() && listedOnly.isEmpty())
         return 0;
-    reloadSceneTemplateCatalog();
+    if (!deleted.isEmpty())
+        reloadSceneTemplateCatalog();
+    deleted += listedOnly;
     if (m_marketClient)
         m_marketClient->forgetSceneTemplates(deleted);
     emit sceneTemplatesChanged();

@@ -27705,6 +27705,10 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Choisir des photos et des vidéos</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>Vérification de ce lien…</translation>
     </message>

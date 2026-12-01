@@ -27602,6 +27602,10 @@ If playback stutters, try another.</source>
         <translation>写真と動画を選択</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>リンクを参照中…</translation>
     </message>

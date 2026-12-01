@@ -27703,6 +27703,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Elige fotos y videos</translation>
     </message>
     <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation>Borra de este equipo y de la lista todas las plantillas de Mis plantillas</translation>
+    </message>
+    <message>
         <source>Looking up that link…</source>
         <translation>Consultando ese enlace…</translation>
     </message>
