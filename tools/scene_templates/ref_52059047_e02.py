@@ -20,7 +20,11 @@ Text (TITLES, front): STYLISH LOOK (white with a darker shadow, caps y 64-76, x 
 pop in at random 264-272 (t_in 10.72 s, about halfway); they swell and shrink with the bar at the exit (a title
 cannot: t_out 14.5 s when the bar shrinks to a tag). The white flourish passes behind the letters in the reference.
 Not captured: the soft gloss sweeps (265-268, 336-349); the hold drawing leaves out the last few purple specks of
-277-279; specks under ~1.5 px left out; the white strokes of the flourish are about ±3-5 px."""
+277-279; specks under ~1.5 px left out; the white strokes of the flourish are about ±3-5 px.
+Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
+shape read off the grid frame by frame (hold frames put in by _gloss): the pink light on the left end as the bar
+squares off (264-269) and the one that runs along with the white flourish (339-347). Their soft edges are drawn hard.
+"""
 
 
 def S(pts, hws):
@@ -518,8 +522,77 @@ DRAWINGS_front = [
     [],
 ] # end DRAWINGS_front
 
-ORDER = ["DRAWINGS_purple", "DRAWINGS", "DRAWINGS_front"]   # back to front
-COLOURS = {"DRAWINGS_purple": "#b45ee8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#b45ee8"}
+ORDER = ["DRAWINGS_purple", "DRAWINGS_gloss", "DRAWINGS", "DRAWINGS_front"]   # back to front
+COLOURS = {"DRAWINGS_purple": "#b45ee8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#b45ee8", "DRAWINGS_gloss": "#f2a6fb"}
+OPACITY_gloss = 0.65   # the pink light is see-through
 STYLE = "flat"
 TITLES = [{"text": "STYLISH LOOK", "cx": 106, "cy": 70, "size_px": 13.5, "colour": "#ffffff", "t_in": 10.72,
            "t_out": 14.5, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bar, read by eye off the grid: the soft pale sweeps that cross it and any shine that sits on it.
+# DRAWINGS_gloss is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the hold: every other list
+# repeats the drawing showing then, the bar does not change), so a sweep moves drawing by drawing.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across the bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or the shapes of a
+    drawing) between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and
+    between y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _at(lst, f):
+    """The drawing of list `lst` showing at frame f (before any gloss frame is put in)."""
+    return lst[max(k for k, v in enumerate(FRAMES) if v <= f)]
+
+
+def _gloss(frames):
+    g = globals()
+    names = [n for n in g if n == "DRAWINGS" or (n.startswith("DRAWINGS_") and n != "DRAWINGS_gloss")]
+    gl = [[] for _ in FRAMES]
+    for f in sorted(frames):
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+            gl.insert(i + 1, [])
+        gl[FRAMES.index(f)] = frames[f]
+    TIMES[:] = [round(f / 25.0, 4) for f in FRAMES]
+    return gl
+
+_P = DRAWINGS_purple
+DRAWINGS_gloss = _gloss({
+    # the pink light on the bar's left end as it squares off (264-269)
+    264: GB(_at(_P, 264), None, 50), 265: GB(_at(_P, 265), None, 65), 266: GB(_at(_P, 266), None, 95),
+    267: GB(_at(_P, 267), None, 95), 268: GB(_at(_P, 268), None, 95), 269: GB(_at(_P, 269), None, 120),
+    270: [],
+    # the pink light that runs along the bar with the white flourish (339-347), left to right
+    339: GB(_at(_P, 339), None, 60), 340: GB(_at(_P, 340), None, 72), 341: GB(_at(_P, 341), None, 78),
+    342: GB(_at(_P, 342), None, 110), 343: GB(_at(_P, 343), None, 130), 344: GB(_at(_P, 344), None, 150),
+    345: GB(_at(_P, 345), 110, None), 346: GB(_at(_P, 346), 135, None), 347: GB(_at(_P, 347), 150, None),
+})

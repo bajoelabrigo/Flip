@@ -20,7 +20,11 @@ they go with the shrink.
 Not captured: the bar's slow drift during the hold (about 3 px, see above); the gloss that brightens the bar's right
 end at 356-357; the darker orange shading and inner swirls of the liquid in the entry (drawn flat); the white
 flourishes are simplified to a few thin strokes per drawing (their curls and the finest hairs are not drawn); the
-letters tilting with the bar in the exit; the footage (the «GAME OVER» neon) is never drawn."""
+letters tilting with the bar in the exit; the footage (the «GAME OVER» neon) is never drawn.
+Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
+shape read off the grid frame by frame (hold frames put in by _gloss): the pale light as the bar sinks in (270-274),
+two sweeps in the hold (322-328, 342-349) and the right end in the exit (356-357). Their soft edges are drawn hard.
+"""
 
 
 def S(pts, hws):
@@ -317,8 +321,80 @@ DRAWINGS = [
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS_orange", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_orange": "#fbc46c", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_orange", "DRAWINGS_gloss", "DRAWINGS"]   # back to front
+COLOURS = {"DRAWINGS_orange": "#fbc46c", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#fff6b4"}
+OPACITY_gloss = 0.7   # the pale yellow light is see-through
 STYLE = "flat"
 TITLES = [{"text": "EASY TO USE", "cx": 535.5, "cy": 72, "size_px": 15, "colour": "#ffffff", "t_in": 10.88,
            "t_out": 14.52, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bar, read by eye off the grid: the soft pale sweeps that cross it and any shine that sits on it.
+# DRAWINGS_gloss is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the hold: every other list
+# repeats the drawing showing then, the bar does not change), so a sweep moves drawing by drawing.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across the bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or the shapes of a
+    drawing) between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and
+    between y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _at(lst, f):
+    """The drawing of list `lst` showing at frame f (before any gloss frame is put in)."""
+    return lst[max(k for k, v in enumerate(FRAMES) if v <= f)]
+
+
+def _gloss(frames):
+    g = globals()
+    names = [n for n in g if n == "DRAWINGS" or (n.startswith("DRAWINGS_") and n != "DRAWINGS_gloss")]
+    gl = [[] for _ in FRAMES]
+    for f in sorted(frames):
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+            gl.insert(i + 1, [])
+        gl[FRAMES.index(f)] = frames[f]
+    TIMES[:] = [round(f / 25.0, 4) for f in FRAMES]
+    return gl
+
+_O = DRAWINGS_orange
+H = _at(_O, 290)   # the hold bar
+DRAWINGS_gloss = _gloss({
+    # the pale light on the bar's left part as it sinks into place (270-274)
+    270: GB(_at(_O, 270), None, 560), 271: GB(_at(_O, 271), None, 545), 272: GB(_at(_O, 272), None, 540),
+    273: GB(_at(_O, 273), None, 540), 274: GB(_at(_O, 274), None, 520),
+    # two soft sweeps across the bar in the hold, left to right
+    322: GB(H, None, 500), 323: GB(H, None, 510), 324: GB(H, None, 545), 325: GB(H, None, 585),
+    326: GB(H, 520, None), 327: GB(H, 550, None), 328: GB(H, 570, None), 329: [],
+    342: GB(H, None, 490), 343: GB(H, None, 515), 344: GB(H, None, 590), 345: GB(H, 505, None),
+    346: GB(H, 540, None), 347: GB(H, 555, None), 348: GB(H, 575, None), 349: GB(H, 580, None), 350: [],
+    # the light on the right end as the bar swells in the exit (356-357)
+    356: GB(_at(_O, 356), 600, None), 357: GB(_at(_O, 357), 605, None),
+})

@@ -24,7 +24,11 @@ D 509, DE I 512, PE F T 512-514, the rest by about 520): t_in about halfway. DES
 PERFECT shrinks with the purple bar (604-607); the scaling of the letters is not captured.
 Not captured: the pale pink-white wash that sweeps over both bars at 514-523 (gloss, drawn flat) and the lighter
 shading streaks inside the purple during the entry (505-506); the white bar's thin purple drop shadow; specks under
-~1 px; the letters' scale in the exit; the smoke background is never drawn."""
+~1 px; the letters' scale in the exit; the smoke background is never drawn.
+Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
+shape read off the grid frame by frame (hold frames put in by _gloss): the pale lavender light over the purple bar
+(516-523); the lavender tint over the white bar (514-519) is not drawn. Their soft edges are drawn hard.
+"""
 
 
 def S(pts, hws):
@@ -376,8 +380,9 @@ DRAWINGS_front = [
     [],
 ] # end DRAWINGS_front
 
-ORDER = ["DRAWINGS", "DRAWINGS_purple", "DRAWINGS_front"]   # back to front
-COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#8a4ff5", "DRAWINGS_front": "#ffffff"}
+ORDER = ["DRAWINGS", "DRAWINGS_purple", "DRAWINGS_gloss", "DRAWINGS_front"]   # back to front
+COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#8a4ff5", "DRAWINGS_front": "#ffffff", "DRAWINGS_gloss": "#dcc4ff"}
+OPACITY_gloss = 0.6   # the pale lavender light is see-through
 STYLE = "flat"
 TITLES = [
     {"text": "PERFECT", "cx": 481, "cy": 70, "size_px": 14, "colour": "#ffffff", "t_in": 20.6, "t_out": 24.28,
@@ -385,3 +390,73 @@ TITLES = [
     {"text": "DESIGN", "cx": 479.5, "cy": 111, "size_px": 27, "colour": "#9466f5", "t_in": 20.64, "t_out": 24.04,
      "front": True},
 ]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bar, read by eye off the grid: the soft pale sweeps that cross it and any shine that sits on it.
+# DRAWINGS_gloss is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the hold: every other list
+# repeats the drawing showing then, the bar does not change), so a sweep moves drawing by drawing.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across the bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or the shapes of a
+    drawing) between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and
+    between y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _at(lst, f):
+    """The drawing of list `lst` showing at frame f (before any gloss frame is put in)."""
+    return lst[max(k for k, v in enumerate(FRAMES) if v <= f)]
+
+
+def _gloss(frames):
+    g = globals()
+    names = [n for n in g if n == "DRAWINGS" or (n.startswith("DRAWINGS_") and n != "DRAWINGS_gloss")]
+    gl = [[] for _ in FRAMES]
+    for f in sorted(frames):
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+            gl.insert(i + 1, [])
+        gl[FRAMES.index(f)] = frames[f]
+    TIMES[:] = [round(f / 25.0, 4) for f in FRAMES]
+    return gl
+
+
+def GD(body, ua, ub):
+    """A band of light crossing on the diagonal (from the top left to the bottom right): the part of `body` where
+    ua <= x + y <= ub (either None for no edge)."""
+    return GB(body, None if ua is None else (ua + 10, ua - 370), None if ub is None else (ub + 10, ub - 370))
+
+_P = DRAWINGS_purple
+DRAWINGS_gloss = _gloss({
+    # the pale light over the purple bar as it settles (516-523): in at the right, across, out at the left
+    516: GB(_at(_P, 516), 470, None), 517: GB(_at(_P, 517), 480, None), 518: GB(_at(_P, 518), 490, None),
+    519: GB(_at(_P, 519), 440, None), 520: GB(_at(_P, 520), None, 480), 521: GB(_at(_P, 521), None, 470),
+    522: GB(_at(_P, 522), None, 470), 523: GB(_at(_P, 523), None, 455), 524: [],
+})

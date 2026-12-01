@@ -24,7 +24,12 @@ Not captured: the soft gloss sweeps over the circle (about 395, 410, 434 and 448
 448-452 (the hole just ends at 448), the blue curl's darker shading, the finest white specks on the rim (384-392) and
 the last specks at 476-477; 381, 383, 385, 387-388, 390-391, 393, 467, 469 are held from the drawing before; the
 white swirl inside the blob 376-382 and at 444-446 is simplified to a few strokes; the smoke background is never
-drawn."""
+drawn.
+Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
+shape read off the grid frame by frame (hold frames put in by _gloss): pale cyan light as the circle settles
+(392-396), a diagonal sweep (409-413), the light before the white flood (432-435) and over the light-blue circle
+(448-451). Their soft edges are drawn hard.
+"""
 
 
 def S(pts, hws):
@@ -404,8 +409,9 @@ DRAWINGS_lblue = [
     [],
 ] # end DRAWINGS_lblue
 
-ORDER = ["DRAWINGS_blue", "DRAWINGS_lblue", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_blue": "#5598f0", "DRAWINGS_lblue": "#8db9f7", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_blue", "DRAWINGS_lblue", "DRAWINGS_gloss", "DRAWINGS"]   # back to front
+COLOURS = {"DRAWINGS_blue": "#5598f0", "DRAWINGS_lblue": "#8db9f7", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#c8f2ff"}
+OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
 TITLES = [
     {"text": "@Y", "cx": 118.5, "cy": 241.5, "size_px": 11, "colour": "#ffffff", "t_in": 14.88, "t_out": 18.48,
@@ -422,3 +428,81 @@ TITLES = [
 
 # The «Tu logo» slot over the Threads mark hole in the blue circle, until the white flood (ref_pack.logo): centre and side in sim px, times in s.
 LOGOS = [{"cx": 162, "cy": 277, "size": 41, "t_in": 15.68, "t_out": 17.44}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bar, read by eye off the grid: the soft pale sweeps that cross it and any shine that sits on it.
+# DRAWINGS_gloss is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the hold: every other list
+# repeats the drawing showing then, the bar does not change), so a sweep moves drawing by drawing.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across the bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or the shapes of a
+    drawing) between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and
+    between y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _at(lst, f):
+    """The drawing of list `lst` showing at frame f (before any gloss frame is put in)."""
+    return lst[max(k for k, v in enumerate(FRAMES) if v <= f)]
+
+
+def _gloss(frames):
+    g = globals()
+    names = [n for n in g if n == "DRAWINGS" or (n.startswith("DRAWINGS_") and n != "DRAWINGS_gloss")]
+    gl = [[] for _ in FRAMES]
+    for f in sorted(frames):
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+            gl.insert(i + 1, [])
+        gl[FRAMES.index(f)] = frames[f]
+    TIMES[:] = [round(f / 25.0, 4) for f in FRAMES]
+    return gl
+
+
+def GD(body, ua, ub):
+    """A band of light crossing on the diagonal (from the top left to the bottom right): the part of `body` where
+    ua <= x + y <= ub (either None for no edge)."""
+    return GB(body, None if ua is None else (ua + 10, ua - 370), None if ub is None else (ub + 10, ub - 370))
+
+_B = DRAWINGS_blue
+H = _at(_B, 394)                      # the hold circle (with the mark's hole)
+L = _at(DRAWINGS_lblue, 448)          # the light-blue circle
+DRAWINGS_gloss = _gloss({
+    # pale light floods the circle as it settles, then draws back to the bottom left (392-396)
+    392: GB(_at(_B, 392), None, 130), 393: GB(_at(_B, 393), None, None), 394: GB(H, None, None),
+    395: GD(H, None, 470), 396: GB(H, None, 145), 397: [],
+    # a sweep on the diagonal from the top left (409-413)
+    409: GD(H, None, 410), 410: GD(H, None, 470), 411: GD(H, None, None), 412: GD(H, 430, None),
+    413: GD(H, 470, None), 414: [],
+    # the light that comes in from the left before the white flood (432-435)
+    432: GB(H, None, 150), 433: GB(H, None, None), 434: GB(H, None, None), 435: GB(H, None, None),
+    # the pale light over the light-blue circle as it fades in (448-451)
+    448: GD(L, None, 420), 449: GD(L, None, 480), 450: GD(L, None, None), 451: GB(L, None, 140), 452: [],
+})

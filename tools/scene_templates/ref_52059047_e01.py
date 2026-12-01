@@ -22,7 +22,11 @@ starts to shrink).
 Not captured: the two soft white gloss sweeps across the bar during the hold (176-182, 7.0-7.3 s, and 233-237,
 9.3-9.5 s) are a soft light, not liquid -- skipped; the bar's pale gloss at 156-162 is shading, not drawn. The white
 swirl over the bar at 149-154 is simplified to a few bands and blots (its many thin strands and the blue windows in
-it are approximate, about ±6 px); specks under ~1.5 px left out."""
+it are approximate, about ±6 px); specks under ~1.5 px left out.
+Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
+shape read off the grid frame by frame (hold frames put in by _gloss): the pale cyan light as the bar settles
+(156-161) and the two sweeps in the hold (175-182) and into the exit (233-241). Their soft edges are drawn hard.
+"""
 
 
 def S(pts, hws):
@@ -583,10 +587,89 @@ DRAWINGS_front = [
     [],
 ] # end DRAWINGS_front
 
-ORDER = ["DRAWINGS_blue", "DRAWINGS", "DRAWINGS_front"]   # back to front
-COLOURS = {"DRAWINGS_blue": "#8fb4f6", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#8fb4f6"}
+ORDER = ["DRAWINGS_blue", "DRAWINGS", "DRAWINGS_front", "DRAWINGS_gloss"]   # back to front
+COLOURS = {"DRAWINGS_blue": "#8fb4f6", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#8fb4f6", "DRAWINGS_gloss": "#d6fbff"}
+OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
 TITLES = [{"text": "LIQUID LOWER", "cx": 324, "cy": 157, "size_px": 28, "colour": "#ffffff", "t_in": 6.2,
            "t_out": 9.78, "front": True},
           {"text": "THIRDS", "cx": 324, "cy": 202, "size_px": 50, "colour": "#ffffff", "t_in": 6.2,
            "t_out": 9.78, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bar, read by eye off the grid: the soft pale sweeps that cross it and any shine that sits on it.
+# DRAWINGS_gloss is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the hold: every other list
+# repeats the drawing showing then, the bar does not change), so a sweep moves drawing by drawing.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across the bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or the shapes of a
+    drawing) between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and
+    between y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _at(lst, f):
+    """The drawing of list `lst` showing at frame f (before any gloss frame is put in)."""
+    return lst[max(k for k, v in enumerate(FRAMES) if v <= f)]
+
+
+def _gloss(frames):
+    g = globals()
+    names = [n for n in g if n == "DRAWINGS" or (n.startswith("DRAWINGS_") and n != "DRAWINGS_gloss")]
+    gl = [[] for _ in FRAMES]
+    for f in sorted(frames):
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+            gl.insert(i + 1, [])
+        gl[FRAMES.index(f)] = frames[f]
+    TIMES[:] = [round(f / 25.0, 4) for f in FRAMES]
+    return gl
+
+H = (191, 114, 456, 237, 21)   # the hold bar
+DRAWINGS_gloss = _gloss({
+    # the bar's first sweep as it settles (156-161), left to right
+    156: GB((202, 108, 482, 233, 20), None, 325),
+    157: GB((197, 108, 464, 230, 20), None, 305),
+    158: GB((193, 112, 460, 230, 20), 210, None),
+    159: GB((193, 113, 456, 232, 20), 330, None),
+    160: GB((193, 112, 456, 231, 20), 350, None),
+    161: GB((191, 114, 456, 237, 21), 400, None),
+    # the sweep in the hold (175-182): from the left end over the whole bar and off the lower right corner
+    175: GB(H, None, 262), 176: GB(H, None, 335), 177: GB(H, None, None), 178: GB(H, 290, None),
+    179: GB(H, 395, None), 180: GB(H, 443, None, ya=160), 181: GB(H, 428, None, ya=192),
+    182: GB(H, 440, None, ya=208), 183: [],
+    # the second sweep (233-241): in at the top left corner, over the whole bar, out at the right as it swells
+    233: GB(H, None, 225, yb=172), 234: GB(H, None, 265), 235: GB(H, None, 305), 236: GB(H, None, None),
+    237: GB((188, 104, 472, 234, 22), 310, None),
+    238: GB((184, 102, 482, 238, 23), 370, None),
+    239: GB((182, 101, 485, 239, 24), 395, None),
+    240: GB((180, 100, 488, 240, 24), 450, None, ya=170),
+    241: GB((180, 98, 490, 240, 24), 465, None, ya=190),
+})
