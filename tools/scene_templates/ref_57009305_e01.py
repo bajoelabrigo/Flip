@@ -21,7 +21,9 @@ the Flip logo), DRAWINGS_white (#ffffff, clear bubbles as white rings), DRAWINGS
 see-through exit wave).
 Text (TITLES, front): «@account» white bold rounded sans, x 64-141, ascender top 275, baseline 290 (ascender ~12.7 at
 3x), centre (102.5,283), from 208 (6.93 s, pops in with the pill inside the bubbles) to 243 (8.1 s, covered by the wave).
-Not captured: the lighter blotches and the dark slit inside the mound (149, 169), the clear look of the mound round the
+Inner streaks (second pass): DRAWINGS_vein (#7e9ff7, the cornflower bands along the mound's inside left and
+bottom, its inner curve and the slit at 169, 148-169) and DRAWINGS_vlight (#c9d6fc, the pale streak, 154-158).
+Not captured: the lighter blotches of the mound's top, the clear look of the mound round the
 hand beyond one hole (170-171), the white glints and small blue drops of the bursts, bubbles under ~3 px, the drifting
 bubbles of the holds (181-184, 214-220: skipped), the darker blue edges and white rims of the exit wave, its holes
 where the footage shows through (246-250) and the faint left part of the sheet at 250.
@@ -230,9 +232,42 @@ _PALE = {
     256: [S([(173, 233), (178, 250), (181, 268)], [1, 2, 1]), D(118, 293, 2, 2), D(88, 303, 1.5, 1.5)],
 }
 DRAWINGS_pale = [_PALE.get(e[0], []) for e in _E]
-ORDER = ["DRAWINGS", "DRAWINGS_blue", "DRAWINGS_white", "DRAWINGS_pale"]   # back to front
+# ---- the inner streaks (vetas) of the mound, drawing by drawing (148-169): the cornflower bands along its inside
+#      left and bottom and the inner curve and slit, and the pale streak between them ----
+_VEIN = {
+    148: [S([(90, 318), (100, 316), (112, 316), (122, 318)], [1.5, 2.5, 2.5, 1.5])],
+    149: [S([(88, 316), (100, 318), (115, 318), (126, 315)], [2, 3, 3, 2])],
+    150: [S([(84, 310), (95, 312), (108, 313), (120, 311), (126, 307)], [2, 3.5, 4, 3.5, 2])],
+    151: [S([(76, 300), (82, 310), (95, 316), (110, 317), (125, 315), (133, 310)], [2, 3, 3.5, 3.5, 3, 2])],
+    152: [S([(72, 300), (78, 310), (90, 316), (105, 318), (120, 318)], [2, 3, 3.5, 3, 2])],
+    153: [S([(70, 280), (68, 298), (72, 312), (82, 320)], [1.5, 3, 3, 2]),
+          S([(85, 322), (100, 322), (120, 322), (135, 320)], [2, 3, 3, 2])],
+    154: [S([(70, 285), (68, 300), (72, 315), (82, 322)], [1.5, 3, 3, 2]),
+          S([(85, 320), (100, 318), (115, 318), (130, 320), (140, 318)], [2, 3, 3, 3, 2])],
+    156: [S([(66, 282), (63, 298), (66, 312), (75, 322)], [1.5, 3, 3, 2]),
+          S([(75, 322), (95, 321), (115, 322), (135, 321), (145, 318)], [2, 3, 3, 3, 2])],
+    158: [S([(68, 318), (85, 323), (105, 324), (125, 324), (145, 320)], [2, 3, 3, 3, 2]),
+          S([(64, 285), (62, 300), (66, 314)], [1, 2, 1.5])],
+    160: [S([(58, 292), (56, 305), (60, 318)], [1.5, 2.5, 1.5]),
+          S([(62, 318), (80, 322), (105, 323), (130, 322), (148, 318)], [1.5, 2.5, 2.5, 2.5, 1.5]),
+          S([(62, 293), (80, 302), (100, 307), (125, 306), (145, 300)], [0.8, 1.5, 1.5, 1.5, 0.8])],
+    163: [S([(52, 315), (75, 322), (105, 324), (130, 323), (150, 318)], [1, 2.5, 2.5, 2.5, 1]),
+          S([(55, 282), (53, 298), (56, 312)], [1, 2, 1]), S([(55, 300), (70, 310), (85, 316), (100, 318)], [0.8, 1.5, 1.5, 0.8])],
+    166: [S([(45, 315), (70, 320), (100, 322), (130, 321), (155, 316)], [1, 2, 2.5, 2, 1]),
+          S([(50, 290), (48, 305), (50, 315)], [1, 1.5, 1])],
+    169: [D(98, 297, 18, 3.5, -5), S([(72, 258), (85, 262), (100, 265), (115, 270)], [1, 3, 3, 1]),
+          S([(45, 318), (70, 324), (100, 326), (130, 326), (160, 320)], [1, 2, 2.5, 2, 1])],
+}
+_VLIGHT = {
+    154: [S([(92, 312), (110, 310), (130, 311)], [1, 2, 1])],
+    156: [S([(90, 313), (110, 312), (130, 314)], [1, 2, 1])],
+    158: [S([(80, 314), (100, 312), (120, 312), (140, 314)], [1, 2, 2, 1])],
+}
+DRAWINGS_vein = [_VEIN.get(e[0], []) for e in _E]
+DRAWINGS_vlight = [_VLIGHT.get(e[0], []) for e in _E]
+ORDER = ["DRAWINGS", "DRAWINGS_blue", "DRAWINGS_vein", "DRAWINGS_vlight", "DRAWINGS_white", "DRAWINGS_pale"]   # back to front
 COLOURS = {"DRAWINGS": "#b3c5fb", "DRAWINGS_blue": "#7e9ff7", "DRAWINGS_white": "#ffffff",
-           "DRAWINGS_pale": "#c6d9fb"}
+           "DRAWINGS_vein": "#7e9ff7", "DRAWINGS_vlight": "#c9d6fc", "DRAWINGS_pale": "#c6d9fb"}
 OPACITY_pale = 0.75
 STYLE = "flat"
 TITLES = [
