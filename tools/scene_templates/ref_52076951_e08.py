@@ -352,5 +352,5 @@ COLOURS = {"DRAWINGS": "#14b89a", "DRAWINGS_mint": "#7af0d2"}
 STYLE = "flat"
 TITLES = [
     {"text": "액체 오타", "cx": 476, "cy": 272, "size_px": 40, "colour": "#fff4dc", "t_in": 12.57, "t_out": 15.03,
-     "front": True},
+     "front": True, "stroke": (12.0, "#b5652a"), "shadow": ("#3a2414", 2.8, 3.6)},
 ]

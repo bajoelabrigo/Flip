@@ -292,5 +292,5 @@ COLOURS = {"DRAWINGS": "#8a45e0", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
     {"text": "마케팅!", "cx": 535, "cy": 63, "size_px": 30, "colour": "#ffd84a", "t_in": 9.03, "t_out": 11.07,
-     "front": True},
+     "front": True, "stroke": (9.0, "#c04fa0"), "shadow": ("#4a2060", 2.1, 2.7)},
 ]

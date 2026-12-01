@@ -361,6 +361,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_peach"]
 COLOURS = {"DRAWINGS": "#f2632e", "DRAWINGS_peach": "#efb382"}
 STYLE = "flat"
 TITLES = [
-    {"text": "PERFECTLY", "cx": 153, "cy": 95, "size_px": 27, "colour": "#ece8e4", "t_in": 16.8, "t_out": 19.1,
-     "front": True},
+    {"text": "PERFECTLY", "cx": 153, "cy": 95, "size_px": 44.5, "colour": "#ece8e4", "t_in": 16.8, "t_out": 19.1,
+     "front": True, "stroke": (13.3, "#5a4a40"), "shadow": ("#f5b896", 3.1, 4.0), "font": "Bangers", "weight": 400},
 ]

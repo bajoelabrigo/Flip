@@ -480,6 +480,6 @@ ORDER = ["DRAWINGS_wback", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_wback": "#fbe0ec", "DRAWINGS": "#ee82b8", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "FRIENDS", "cx": 311.5, "cy": 298, "size_px": 19, "colour": "#ffffff", "t_in": 9.03, "t_out": 11.0,
-     "front": True},
+    {"text": "FRIENDS", "cx": 311.5, "cy": 298, "size_px": 39.3, "colour": "#f06aa0", "t_in": 9.03, "t_out": 11.0,
+     "front": True, "stroke": (11.8, "#ffffff"), "shadow": ("#f6dbe4", 2.8, 3.5), "font": "Bangers", "weight": 400},
 ]

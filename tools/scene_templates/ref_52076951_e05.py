@@ -624,6 +624,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_lilac", "DRAWINGS_pink"]   # back to front
 COLOURS = {"DRAWINGS": "#ffe45a", "DRAWINGS_lilac": "#f490ee", "DRAWINGS_pink": "#ee1d82"}
 STYLE = "flat"
 TITLES = [
-    {"text": "SUBSCRIBE US", "cx": 155, "cy": 91, "size_px": 22, "colour": "#ffffff", "t_in": 13.2, "t_out": 15.03,
-     "front": True},
+    {"text": "SUBSCRIBE US", "cx": 155, "cy": 91, "size_px": 51.3, "colour": "#ffffff", "t_in": 13.2, "t_out": 15.03,
+     "front": True, "stroke": (15.4, "#f28a1e"), "shadow": ("#e0441e", 3.6, 4.6), "font": "Bangers", "weight": 400},
 ]
