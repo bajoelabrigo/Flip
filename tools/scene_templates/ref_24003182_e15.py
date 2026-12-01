@@ -11,8 +11,9 @@ drops that drift right and shrink to specks (last speck 1204; 1205 clean). E16's
 On ones at 24 fps (one drawing per frame). 1167 is the clean black page; 1168 is the first drawing.
 Lists: DRAWINGS = the white (#ffffff, flat); the black page and its text are footage (from ~1176 on: P(FULL) with the
 black bands and drops as holes).
-Text: the SOUND / FX / INCLUDED title of E14 (TITLES in ref_24003182_e14.py) stays on the black page and is covered
-by the white stripes (under the white); not repeated here.
+Text (TITLES below): the SOUND / FX / INCLUDED title of E14 (same words, place, size and colour as E14's TITLES) stays
+on the black page and is covered by the white stripes (under the white, not front); it shows in the black bands until
+1190 (a last bit of INCLUDED) and is gone from 1191.
 Read by eye off 2.5-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
 
 
@@ -460,4 +461,8 @@ DRAWINGS = [
 FRAMES = list(range(1168, 1168 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 COLOURS = {"DRAWINGS": "#ffffff"}
+TITLES = [{"text": "SOUND", "cx": 315, "cy": 130, "size_px": 25, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
+          {"text": "FX", "cx": 320, "cy": 180, "size_px": 78, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
+          {"text": "INCLUDED", "cx": 317, "cy": 235, "size_px": 25, "colour": "#ffffff", "t_in": 48.6667,
+           "t_out": 49.625}]
 ORDER = ["DRAWINGS"]
