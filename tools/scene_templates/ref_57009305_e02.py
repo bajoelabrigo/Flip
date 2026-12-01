@@ -24,9 +24,11 @@ HOLE for the Flip logo, also in 172-173 when it shows through the torn ball; the
 bubble rings at 211/213), DRAWINGS (#5b8ef5, cornflower: the ball, arms, drip, blob, pill, splat, specks; in front).
 Text (TITLES, front): «Share My Song» white bold rounded sans on the pill, x 260-374, cap top 116, baseline 128
 (cap ~12.3 at 3x on 225), centre (317,122), from 210 (7.0 s, behind the burst) to 253 (8.43 s).
-Not captured: the lighter blotches on the ball (152-169), the white streaks inside the tear (171) and the exact arm
+Inner streaks (second pass): DRAWINGS_vein (#4a79dd, the darker blot and ring inside the splat, 251-252) and
+DRAWINGS_glint (#ffffff, its white glints).
+Not captured: the lighter blotches on the ball (152-169: faint, the footage shows through), the white streaks inside the tear (171) and the exact arm
 shapes of 173-174 (simplified to a ring and three strokes), the white circle partly hidden by the blue arms, the
-spray specks after 178 and round the pill 214-218 (drifting specks: skipped), the white glints in the 252 splat,
+spray specks after 178 and round the pill 214-218 (drifting specks: skipped),
 the small blue piece of the disc left at 258-260 (part of the logo: a hole), specks under ~2 px.
 """
 import math
@@ -191,8 +193,25 @@ FRAMES = [e[0] for e in _E]
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 DRAWINGS = [e[1] for e in _E]
 DRAWINGS_white = [e[2] for e in _E]
-ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS": "#5b8ef5", "DRAWINGS_white": "#ffffff"}
+# ---- the inner streaks (vetas) of the splat, drawing by drawing: darker blue lines and white glints inside it ----
+_VEIN = {
+    # 251  a darker blot and a darker band at the blob's right
+    251: [D(323, 90, 11, 3.5), S([(337, 92), (339, 99), (338, 106)], [1, 2, 1])],
+    # 252  a darker ring round the white middle of the splat
+    252: [S([(292, 108), (286, 96), (288, 84), (296, 78), (310, 75), (325, 75), (338, 78), (348, 86), (352, 96),
+             (348, 106), (338, 113), (322, 116), (306, 114), (296, 110)],
+            [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2])],
+}
+_GLINT = {
+    251: [S([(307, 88), (305, 95), (306, 102)], [0.8, 1.2, 0.8]), S([(323, 98), (327, 96)], [0.8, 1]),
+          S([(318, 77), (326, 76)], [0.8, 1])],
+    252: [S([(290, 57), (300, 53), (312, 52), (320, 54)], [0.8, 1.5, 1.5, 0.8]),
+          S([(337, 82), (342, 85), (346, 90)], [0.8, 1.5, 0.8])],
+}
+DRAWINGS_vein = [_VEIN.get(e[0], []) for e in _E]
+DRAWINGS_glint = [_GLINT.get(e[0], []) for e in _E]
+ORDER = ["DRAWINGS_white", "DRAWINGS", "DRAWINGS_vein", "DRAWINGS_glint"]   # back to front
+COLOURS = {"DRAWINGS": "#5b8ef5", "DRAWINGS_white": "#ffffff", "DRAWINGS_vein": "#4a79dd", "DRAWINGS_glint": "#ffffff"}
 STYLE = "flat"
 TITLES = [
     {"text": "Share My Song", "cx": 317, "cy": 122, "size_px": 13.5, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.433,
