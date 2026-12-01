@@ -20,6 +20,9 @@ outline (HP, a rounded triangle about 94-128 x 221-247), where the Flip logo goe
 Text (TITLES, front): JOHN HARRIS (white on the blue bar, x 176-261, caps y 231.5-240.5, cap height 9 px, read at
 3.5x on 650). The letters write on one by one (about 574-590): t_in about halfway (19.4). It goes with the pull-in
 (t_out 23.77).
+Gloss (2026-12-01): DRAWINGS_gloss (#9ad8ff, see-through, behind the white blob), the bar's lighter sky-blue
+light read frame by frame: it comes in from the right end (610-615), covers the bar, and goes back out at the right
+(623-629); again 642-644 in and 654-659 out. Its soft edges are drawn hard.
 Not captured: the bar's colour lifts from a deep blue in the entry to a lighter sky blue in the hold (a colour
 change, kept flat); the blue flecks round the icon are one dash; a thin white streak on the bar at 588 is dropped;
 the slab below the frame in 552-558 is guessed off the bottom; specks under ~1 px dropped."""
@@ -286,11 +289,79 @@ DRAWINGS = [
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS_blue", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_blue": "#4697e0", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_blue", "DRAWINGS_gloss", "DRAWINGS"]   # back to front (the blob covers the gloss's left end)
+COLOURS = {"DRAWINGS_blue": "#4697e0", "DRAWINGS_gloss": "#9ad8ff", "DRAWINGS": "#ffffff"}
+OPACITY_gloss = 0.7   # the sky-blue light is see-through
 STYLE = "flat"
 TITLES = [{"text": "JOHN HARRIS", "cx": 218.5, "cy": 236, "size_px": 12.5, "colour": "#ffffff", "t_in": 19.4,
            "t_out": 23.77, "front": True}]
 
 # The «Tu logo» slot over the Telegram plane hole in the white blob (ref_pack.logo): centre and side in sim px, times in s.
 LOGOS = [{"cx": 111.5, "cy": 234.5, "size": 25, "t_in": 19.2667, "t_out": 23.4667}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+H = (140, 221, 286, 246, 8)   # the blue bar in the hold (its left end is under the white blob)
+_gloss({"DRAWINGS_gloss": {
+    610: GB(H, 255, None), 612: GB(H, 248, None), 613: GB(H, 235, None), 614: GB(H, 190, None),
+    615: GB(H, None, None),
+    623: GB(H, 215, None), 625: GB(H, 225, None), 626: GB(H, 235, None), 627: GB(H, 250, None),
+    628: GB(H, 262, None), 629: [],
+    642: GB(H, 240, None), 643: GB(H, 215, None), 644: GB(H, None, None),
+    655: GB(H, 200, None), 656: GB(H, 215, None), 657: GB(H, 240, None), 658: GB(H, 262, None), 659: [],
+}})
