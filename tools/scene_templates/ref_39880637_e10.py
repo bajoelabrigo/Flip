@@ -23,9 +23,11 @@ RR() is a rounded bar from its corners (x0, y0, x1, y1) and radius as read.
 Text (TITLES, front): THANKS FOR (white on the orange bar, x 253-387, caps y 143-158) and WATCHING (white on the blue
 bar, x 263-377, caps y 201-217), cap height about 16 px, read at 3x on 1340. The letters write on one by one (THANKS
 FOR about 1252-1270, WATCHING about 1264-1282): t_in about halfway. They go with the squeeze.
-Not captured: the bars carry a soft light sweep that comes and goes during the hold (the left half of the orange
-lightens at about 1282-1290 and 1326, the blue at about 1300-1320; flat the rest of the time, checked by eye at
-1294-1376) -- drawn flat in their base colours, no _bands(); the bar edges wobble slightly in the exit; the C's
+Gloss (2026-12-01): the bars' soft light in the hold, read frame by frame, as see-through lists in front:
+DRAWINGS_glosso (#ffc8a0, on the orange bar: in from the right 1283-1286, recedes to the left 1291-1295; again in
+1315-1316, out to the left 1326-1328) and DRAWINGS_glossb (#c8f4f4, on the blue bar: in from the right 1295-1298, it
+stays (dimming a little at 1306-1311) and goes out to the left 1322-1325). Their soft edges are drawn hard.
+Not captured: no _bands() on the bars (flat base colours under the gloss); the bar edges wobble slightly in the exit; the C's
 broken dashes and the white splash are simplified to a few short strokes; white specks under ~1 px and the letters
 already showing in the liquid at 1252-1282 are not drawn; footage (the surfer's wave and rock) is never drawn."""
 
@@ -560,10 +562,84 @@ DRAWINGS = [
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS_orange", "DRAWINGS_blue", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_orange": "#f2643c", "DRAWINGS_blue": "#6394ee", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_orange", "DRAWINGS_blue", "DRAWINGS", "DRAWINGS_glosso", "DRAWINGS_glossb"]   # back to front
+COLOURS = {"DRAWINGS_orange": "#f2643c", "DRAWINGS_blue": "#6394ee", "DRAWINGS": "#ffffff", "DRAWINGS_glosso": "#ffc8a0",
+           "DRAWINGS_glossb": "#c8f4f4"}
+OPACITY_glosso = 0.7   # the light on the orange bar is see-through
+OPACITY_glossb = 0.7   # the light on the blue bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "THANKS FOR", "cx": 320, "cy": 150.5, "size_px": 22, "colour": "#ffffff", "t_in": 42.03,
            "t_out": 46.57, "front": True},
           {"text": "WATCHING", "cx": 320, "cy": 209, "size_px": 23, "colour": "#ffffff", "t_in": 42.43,
            "t_out": 46.53, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+O = (213, 125, 425, 175, 8)   # the orange bar in the hold
+B = (212, 182, 424, 233, 8)   # the blue bar in the hold
+_gloss({
+    "DRAWINGS_glosso": {
+        1283: GB(O, 346, None), 1284: GB(O, 311, None), 1285: GB(O, 280, None), 1286: GB(O, None, None),
+        1291: GB(O, None, 370), 1292: GB(O, None, 334), 1293: GB(O, None, 300), 1294: GB(O, None, 270), 1295: [],
+        1315: GB(O, 330, None), 1316: GB(O, None, None), 1326: GB(O, None, 330), 1327: GB(O, None, 280), 1328: [],
+    },
+    "DRAWINGS_glossb": {
+        1295: GB(B, 370, None), 1296: GB(B, 300, None), 1297: GB(B, 240, None), 1298: GB(B, None, None),
+        1322: GB(B, None, 340), 1323: GB(B, None, 335), 1324: GB(B, None, 275), 1325: [],
+    },
+})
