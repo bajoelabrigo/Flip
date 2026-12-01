@@ -240,6 +240,21 @@ void AppController::setMarketClient(MarketClient *client)
             m_pendingTemplateUrls.clear();
             m_pendingTemplateSwap.clear();
         }
+        // A liquid transition dropped on a cut before it was here: onto that cut, if its clip is still there.
+        if (m_pendingTransitionTemplateId == templateId && !m_pendingTransitionClipId.isEmpty()) {
+            const QString clipId = m_pendingTransitionClipId;
+            m_pendingTransitionTemplateId.clear();
+            m_pendingTransitionClipId.clear();
+            for (int t = 0; t < m_project.tracks().size(); ++t) {
+                const QList<drift::Clip> &clips = m_project.tracks().at(t).clips;
+                for (int c = 0; c < clips.size(); ++c) {
+                    if (clips.at(c).id == clipId && transitionCutUs(t, c) >= 0) {
+                        placeTransitionTemplate(templateId, t, c);
+                        return;
+                    }
+                }
+            }
+        }
         if (!swap.isEmpty())
             swapSceneTemplate(swap, templateId);
         else if (!urls.isEmpty())
@@ -357,6 +372,7 @@ QVariantList AppController::sceneTemplates() const
             {QStringLiteral("premium"), entry.premium},
             {QStringLiteral("tags"), entry.tags},
             {QStringLiteral("mine"), entry.origin == QLatin1String("user")},
+            {QStringLiteral("deletable"), sceneTemplateDeletable(entry)},
         });
     }
     return out;
@@ -411,7 +427,88 @@ QString AppController::insertSceneTemplate(const QString &templateId)
             return {};
         }
     }
+    // A liquid / VFX transition goes on a cut when there is one to take (0.32.2), as the Transitions panel puts it.
+    if (const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
+        entry && sceneTemplateIsTransition(*entry) && m_project.activeSequenceId().isEmpty()) {
+        int track = -1;
+        int clip = -1;
+        if (transitionTemplateCut(&track, &clip))
+            return placeTransitionTemplate(templateId, track, clip);
+    }
     return placeSceneTemplate(templateId, true, true);
+}
+
+bool AppController::transitionTemplateCut(int *trackIndex, int *leftClip) const
+{
+    const QList<drift::Track> &tracks = m_project.tracks();
+    const auto pictureTrack = [&](int t) {
+        return t >= 0 && t < tracks.size() && tracks.at(t).type != drift::TrackType::Audio;
+    };
+    // The selected transition's cut, then the cut after the selected clip.
+    if (pictureTrack(m_selectedTransitionTrack) && transitionCutUs(m_selectedTransitionTrack,
+                                                                   m_selectedTransitionLeftClip) >= 0) {
+        *trackIndex = m_selectedTransitionTrack;
+        *leftClip = m_selectedTransitionLeftClip;
+        return true;
+    }
+    if (pictureTrack(m_selectedTrack) && transitionCutUs(m_selectedTrack, m_selectedClip) >= 0) {
+        *trackIndex = m_selectedTrack;
+        *leftClip = m_selectedClip;
+        return true;
+    }
+    // Else the cut of a video track nearest the playhead, within 2 s of it.
+    drift::TimeUs best = drift::secondsToUs(2.0) + 1;
+    bool found = false;
+    for (int t = 0; t < tracks.size(); ++t) {
+        if (tracks.at(t).type != drift::TrackType::Video || tracks.at(t).isAdjustmentLane() || isTrackLocked(t))
+            continue;
+        for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
+            const drift::TimeUs cut = transitionCutUs(t, c);
+            if (cut < 0 || qAbs(cut - m_playheadUs) >= best)
+                continue;
+            best = qAbs(cut - m_playheadUs);
+            *trackIndex = t;
+            *leftClip = c;
+            found = true;
+        }
+    }
+    return found;
+}
+
+QString AppController::placeTransitionTemplate(const QString &templateId, int trackIndex, int leftClip)
+{
+    if (trackIndex >= 0 && trackIndex < m_project.tracks().size()
+        && m_project.tracks().at(trackIndex).type == drift::TrackType::Audio) {
+        setLastMessage(tr("That transition has no sound; audio tracks take crossfade or dip"),
+                       QStringLiteral("warning"));
+        return {};
+    }
+    const drift::TimeUs cut = transitionCutUs(trackIndex, leftClip);
+    if (cut < 0) {
+        setLastMessage(tr("Select the first of the two clips on the timeline."), QStringLiteral("info"));
+        return {};
+    }
+    const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
+    if (!entry) {
+        // From Stock and not here yet: downloaded first, then onto this cut (sceneTemplateReady).
+        if (!m_marketClient) {
+            setLastMessage(tr("That template is not installed"), QStringLiteral("warning"));
+            return {};
+        }
+        m_pendingTransitionTemplateId = templateId;
+        m_pendingTransitionClipId = m_project.tracks().at(trackIndex).clips.at(leftClip).id;
+        m_marketClient->useSceneTemplate(QStringLiteral("flip:template:") + templateId);
+        return {};
+    }
+    // Its fullest moment on the cut; on top of the stack, so it covers both clips.
+    const QString cutClipId = m_project.tracks().at(trackIndex).clips.at(leftClip).id;
+    const QString placed =
+        placeSceneTemplate(templateId, true, true, qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)));
+    if (!placed.isEmpty()) {
+        m_lastSceneTransitionClipId = placed;
+        m_lastSceneTransitionCutClipId = cutClipId;
+    }
+    return placed;
 }
 
 QString AppController::insertSceneTemplateAs(const QString &templateId, const QString &format)
@@ -422,7 +519,8 @@ QString AppController::insertSceneTemplateAs(const QString &templateId, const QS
     return placed;
 }
 
-QString AppController::placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize)
+QString AppController::placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
+                                          drift::TimeUs startAt)
 {
     const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
     if (!entry) {
@@ -513,7 +611,7 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     for (const drift::Track &track : tracks)
         hasMusic = hasMusic || (track.type == drift::TrackType::Audio && !track.clips.isEmpty());
 
-    const drift::TimeUs startUs = m_playheadUs;
+    const drift::TimeUs startUs = startAt >= 0 ? startAt : m_playheadUs;
     QSet<QString> ids;
     // Slots are numbered in the order they appear, as the Fill template panel lists them (by time,
     // then bottom track first), so the stand-in showing "3" is the panel's slot 3.
@@ -1311,6 +1409,36 @@ bool AppController::deleteUserSceneTemplate(const QString &templateId)
     emit sceneTemplatesChanged();
     setLastMessage(tr("Template deleted"), QStringLiteral("info"));
     return true;
+}
+
+int AppController::deleteSceneTemplates(const QStringList &templateIds)
+{
+    QStringList deleted;
+    QStringList listedOnly; // on the account's My templates but not on this computer: only off the list
+    for (const QString &id : templateIds) {
+        if (id.isEmpty() || deleted.contains(id) || listedOnly.contains(id))
+            continue;
+        const SceneTemplateEntry *entry = sceneTemplateForId(id);
+        if (!entry) {
+            if (m_marketClient && m_marketClient->knowsTemplate(id))
+                listedOnly.append(id);
+            continue;
+        }
+        if (!sceneTemplateDeletable(*entry))
+            continue;
+        if (QDir(entry->packageDir).removeRecursively())
+            deleted.append(id);
+    }
+    if (deleted.isEmpty() && listedOnly.isEmpty())
+        return 0;
+    if (!deleted.isEmpty())
+        reloadSceneTemplateCatalog();
+    deleted += listedOnly;
+    if (m_marketClient)
+        m_marketClient->forgetSceneTemplates(deleted);
+    emit sceneTemplatesChanged();
+    setLastMessage(tr("%n template(s) deleted", "", int(deleted.size())), QStringLiteral("info"));
+    return int(deleted.size());
 }
 
 QStringList AppController::missingTemplateFonts(const QList<drift::Track> &tracks)
@@ -2513,59 +2641,17 @@ void AppController::placeStockItem(const QString &itemId, const QString &deliver
             setLastMessage(tr("“%1” is in Transitions.").arg(name), QStringLiteral("info"));
             return;
         }
-        // The clip that follows `from` on its track, as addTransition pairs them.
-        const auto partnerOf = [&tracks](int t, int from) {
-            const drift::Track &track = tracks.at(t);
-            const drift::Clip &fromClip = track.clips.at(from);
-            int best = -1;
-            drift::TimeUs bestStart = std::numeric_limits<drift::TimeUs>::min();
-            for (int i = 0; i < track.clips.size(); ++i) {
-                if (i == from || !drift::clipsEligibleForTransition(fromClip, track.clips.at(i)))
-                    continue;
-                if (track.clips.at(i).timelineStart > bestStart) {
-                    bestStart = track.clips.at(i).timelineStart;
-                    best = i;
-                }
-            }
-            return best;
-        };
-        const auto takesPictureTransitions = [this, &tracks](int t) {
-            const drift::TrackType type = tracks.at(t).type;
-            return !isTrackLocked(t) && !tracks.at(t).isAdjustmentLane()
-                   && (type == drift::TrackType::Video || type == drift::TrackType::Shape
-                       || type == drift::TrackType::Text);
-        };
-        int cutTrack = -1;
-        int cutClip = -1;
-        // The selected clip's own cut first, else the cut nearest the playhead.
-        if (selected && takesPictureTransitions(m_selectedTrack) && partnerOf(m_selectedTrack, m_selectedClip) >= 0) {
-            cutTrack = m_selectedTrack;
-            cutClip = m_selectedClip;
-        } else {
-            drift::TimeUs bestDistance = std::numeric_limits<drift::TimeUs>::max();
-            for (int t = 0; t < tracks.size(); ++t) {
-                if (!takesPictureTransitions(t))
-                    continue;
-                for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
-                    if (partnerOf(t, c) < 0)
-                        continue;
-                    const drift::TimeUs distance = qAbs(tracks.at(t).clips.at(c).timelineEnd() - m_playheadUs);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        cutTrack = t;
-                        cutClip = c;
-                    }
-                }
-            }
-        }
-        if (cutTrack < 0) {
-            setLastMessage(tr("“%1” is in Transitions. To use it, two clips in a row on one track are needed.").arg(name),
-                           QStringLiteral("info"));
+        // On the best cut, as the Transitions panel puts it (applyTransitionToBestCut says so when there is none).
+        if (!applyTransitionToBestCut(kind, 0.5))
             return;
-        }
-        const QString leftName = clipDisplayName(tracks.at(cutTrack).clips.at(cutClip));
-        addTransition(cutTrack, cutClip, kind, 0.5);
-        setLastMessage(tr("Transition “%1” is on the cut after “%2”.").arg(name, leftName), QStringLiteral("success"));
+        const QList<drift::Track> &placedTracks = m_project.tracks();
+        const QString leftName = m_selectedTransitionTrack >= 0 && m_selectedTransitionTrack < placedTracks.size()
+                && m_selectedTransitionLeftClip >= 0
+                && m_selectedTransitionLeftClip < placedTracks.at(m_selectedTransitionTrack).clips.size()
+            ? clipDisplayName(placedTracks.at(m_selectedTransitionTrack).clips.at(m_selectedTransitionLeftClip))
+            : QString();
+        if (!leftName.isEmpty())
+            setLastMessage(tr("Transition “%1” is on the cut after “%2”.").arg(name, leftName), QStringLiteral("success"));
         return;
     }
 

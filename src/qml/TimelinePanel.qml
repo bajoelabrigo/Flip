@@ -586,7 +586,10 @@ PanelFrame {
     }
 
     // A visual-only transition dropped on an audio track becomes the crossfade it can actually be.
+    // A liquid / VFX one ("scene:<template id>") is a template placed on the cut: it stays as it is.
     function transitionKindForTrack(trackIndex, kind) {
+        if (String(kind).indexOf("scene:") === 0)
+            return kind
         const kinds = EditorState.transitionKindsForTrack(trackIndex)
         for (let i = 0; i < kinds.length; ++i) {
             if (kinds[i].kind === kind)
@@ -2822,16 +2825,33 @@ PanelFrame {
                                                 onHeightChanged: requestPaint()
                                             }
 
-                                            Text {
+                                            // The transition's icon, and its name when the junction is wide enough (CapCut / Filmora); the
+                                            // full name is in the tooltip. Never a lone letter.
+                                            Row {
+                                                id: transitionMarkerLabel
                                                 anchors.centerIn: parent
-                                                visible: parent.width >= 28
-                                                text: transitionRegion.hasTransition && transitionRegion.modelData.label
-                                                      ? transitionRegion.modelData.label.charAt(0)
-                                                      : "≫"
-                                                color: Theme.onMedia
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fontSizeTiny
-                                                font.weight: Font.Bold
+                                                visible: parent.width >= 14
+                                                readonly property string name: transitionRegion.hasTransition
+                                                                               ? (transitionRegion.modelData.label || transitionRegion.modelData.kind || "") : ""
+                                                readonly property bool showName: name.length > 0 && parent.width >= 52
+                                                spacing: 2
+                                                IconGlyph {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    glyph: Theme.icons.chevronsRight
+                                                    iconSize: Math.min(14, Math.max(9, transitionRegion.height - 6))
+                                                    iconColor: Theme.onMedia
+                                                }
+                                                Text {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    visible: transitionMarkerLabel.showName
+                                                    width: Math.min(implicitWidth, transitionRegion.width - 24)
+                                                    text: transitionMarkerLabel.name
+                                                    elide: Text.ElideRight
+                                                    color: Theme.onMedia
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fontSizeTiny
+                                                    font.weight: Font.DemiBold
+                                                }
                                             }
 
                                             Loader {

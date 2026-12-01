@@ -5878,6 +5878,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>Seleziona un testo da dividere in lettere</translation>
     </message>
@@ -6961,6 +6969,10 @@
         <translation>Sottotitoli in inglese</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Questo modello non è installato</translation>
     </message>
@@ -7061,6 +7073,13 @@
     <message>
         <source>Template deleted</source>
         <translation>Modello eliminato</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Business name</source>
@@ -7332,10 +7351,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>«%1» è in Transizioni.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>«%1» è in Transizioni. Per usarla servono due clip consecutive su una traccia.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>
@@ -23452,6 +23467,28 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Di tendenza</translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation>Cerca modelli</translation>
     </message>
@@ -23474,6 +23511,26 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Your logo, colours and font for Business templates</source>
         <translation>Il tuo logo, i tuoi colori e il tuo font per i modelli Attività</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No scene templates yet</source>
@@ -27640,6 +27697,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Choose photos and videos</source>
         <translation>Scegli foto e video</translation>
+    </message>
+    <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Looking up that link…</source>
@@ -33805,6 +33866,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Seleziona nella timeline la prima delle due clip.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

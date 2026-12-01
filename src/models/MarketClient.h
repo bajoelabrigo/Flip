@@ -266,6 +266,11 @@ public:
     // The scene template id a Stock item stands for ("flip:template:<id>"), or empty.
     Q_INVOKABLE QString sceneTemplateIdForItem(const QString &itemId) const;
     Q_INVOKABLE bool sceneTemplateInstalled(const QString &itemId) const;
+    // Templates deleted from this computer (AppController::deleteSceneTemplates): their finished downloads and
+    // history rows go, so their Stock cards offer the download again.
+    void forgetSceneTemplates(const QStringList &templateIds);
+    // Whether this template is on the account's list or the open Stock page (My templates), installed here or not.
+    bool knowsTemplate(const QString &templateId) const;
     // Forgets finished, failed and cancelled jobs. Running ones are left alone.
     Q_INVOKABLE void clearFinishedDownloads();
     Q_INVOKABLE void retryDownload(const QString &itemId);

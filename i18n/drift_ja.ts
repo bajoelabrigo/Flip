@@ -5854,6 +5854,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>文字に分割するテキストを選んでください</translation>
     </message>
@@ -6924,6 +6932,10 @@
         <translation>英語字幕</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>そのテンプレートはインストールされていません</translation>
     </message>
@@ -7022,6 +7034,12 @@
     <message>
         <source>Template deleted</source>
         <translation>テンプレートを削除しました</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Business name</source>
@@ -7284,10 +7302,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>「%1」はトランジションにあります。</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>「%1」はトランジションにあります。使うには、1 つのトラックに連続した 2 つのクリップが必要です。</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>
@@ -23359,6 +23373,26 @@ If playback stutters, try another.</source>
         <translation>トレンド</translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation>テンプレートを検索</translation>
     </message>
@@ -23381,6 +23415,26 @@ If playback stutters, try another.</source>
     <message>
         <source>Your logo, colours and font for Business templates</source>
         <translation>ビジネステンプレート用のロゴ、カラー、フォント</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No scene templates yet</source>
@@ -27542,6 +27596,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Choose photos and videos</source>
         <translation>写真と動画を選択</translation>
+    </message>
+    <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Looking up that link…</source>
@@ -33692,6 +33750,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>タイムラインで 2 つのクリップのうち最初のクリップを選択してください。</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

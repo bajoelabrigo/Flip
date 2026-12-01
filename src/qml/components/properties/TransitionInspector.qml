@@ -10,6 +10,9 @@ Item {
     property int clipDataRevision: 0
     property int transitionDataRevision: 0
     property bool suppressTransitionKindUpdate: false
+    // The kinds list is read again when transitions are installed (a Stock one just downloaded) or one is applied,
+    // so the box can show the new kind and not fall back to the first.
+    property int kindsRevision: 0
 
     readonly property var clipData: {
         void clipDataRevision
@@ -71,7 +74,7 @@ Item {
         if (transitionKindBox) {
             const kinds = EditorState.transitionKindsForTrack(root.transitionEditTrack)
             const active = root.activeTransition.kind || "crossfade"
-            let idx = 0
+            let idx = kinds.length > 0 && kinds.some(k => k.kind === active) ? 0 : -1
             for (let i = 0; i < kinds.length; ++i) {
                 if (kinds[i].kind === active) {
                     idx = i
@@ -122,6 +125,19 @@ Item {
             root.transitionDataRevision++
             root.refreshFields()
         }
+        function onTransitionApplied(trackIndex, leftClip) {
+            root.kindsRevision++
+            root.transitionDataRevision++
+            Qt.callLater(root.refreshFields)
+        }
+    }
+
+    Connections {
+        target: Addons
+        function onKindChanged(kind) {
+            if (kind === "transitions")
+                root.kindsRevision++
+        }
     }
 
     Component.onCompleted: refreshFields()
@@ -171,6 +187,28 @@ Item {
             spacing: 12
             visible: root.hasActiveTransition
 
+            // Its name first, as the card it came from calls it.
+            Row {
+                width: parent.width
+                spacing: Theme.spacingSm
+                IconGlyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: Theme.icons.chevronsRight
+                    iconSize: Theme.iconSizeMd
+                    iconColor: Theme.transitionOverlap
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - Theme.iconSizeMd - Theme.spacingSm
+                    text: root.activeTransition.label || root.activeTransition.kind || ""
+                    elide: Text.ElideRight
+                    color: Theme.foreground
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeBase
+                    font.weight: Font.DemiBold
+                }
+            }
+
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
@@ -203,7 +241,10 @@ Item {
                     width: parent.width
                     textRole: "label"
                     valueRole: "kind"
-                    model: EditorState.transitionKindsForTrack(root.transitionEditTrack)
+                    model: {
+                        void root.kindsRevision
+                        return EditorState.transitionKindsForTrack(root.transitionEditTrack)
+                    }
                     // Only a pick by the user changes the kind. The index also moves on its own
                     // (the box starts at 0, which is the crossfade, and resets when the list is
                     // rebuilt), and saving on those moves turned every new transition back into

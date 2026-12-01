@@ -5854,6 +5854,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>글자로 나눌 텍스트를 선택하세요</translation>
     </message>
@@ -6924,6 +6932,10 @@
         <translation>영어 자막</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>해당 템플릿이 설치되어 있지 않습니다</translation>
     </message>
@@ -7022,6 +7034,12 @@
     <message>
         <source>Template deleted</source>
         <translation>템플릿 삭제됨</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Business name</source>
@@ -7284,10 +7302,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>“%1”은(는) 전환에 있습니다.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>“%1”은(는) 전환에 있습니다. 쓰려면 한 트랙에 이어진 클립 두 개가 필요합니다.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>
@@ -23358,6 +23372,26 @@ If playback stutters, try another.</source>
         <translation>트렌드</translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation>템플릿 검색</translation>
     </message>
@@ -23380,6 +23414,26 @@ If playback stutters, try another.</source>
     <message>
         <source>Your logo, colours and font for Business templates</source>
         <translation>비즈니스 템플릿용 로고, 색상, 글꼴</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No scene templates yet</source>
@@ -27540,6 +27594,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Choose photos and videos</source>
         <translation>사진 및 동영상 선택</translation>
+    </message>
+    <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Looking up that link…</source>
@@ -33690,6 +33748,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>타임라인에서 두 클립 중 첫 번째 클립을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending</source>

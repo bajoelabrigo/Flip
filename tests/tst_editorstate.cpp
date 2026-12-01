@@ -364,6 +364,9 @@ private slots:
     void sceneTemplateLayoutScalesAndCovers();
     void sceneTemplateLayoutMovesLooseAdjustmentMasks();
     void sceneTemplateSwapKeepsTheFill();
+    void sceneTemplateTransitionGoesOnTheCut();
+    void sceneTemplatesDeleteOnlyInstalledOnes();
+    void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
     void trackRowHeightsForAdjustmentsAndLanes();
     void overlappingAdjustmentsGetASecondLane();
@@ -2347,6 +2350,227 @@ void EditorStateTest::sceneTemplateLayoutMovesLooseAdjustmentMasks()
 // A template of one's own: inside a composition a photo becomes a slot and a text an editable text;
 // saved, the composition becomes a package under AppData/scene-templates with the other media
 // copied in and the slot left empty; another project inserts it with that one slot; it can be deleted.
+// A liquid / VFX transition template (category "transition", cutSec 0.8) dropped on a cut as a transition kind
+// "scene:<id>" (0.32.2): no Drift transition, the template goes on top with its cutSec on the cut (5 s), in one undo
+// step; Templates' insert with the first clip selected puts it on the same cut.
+void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const QString packageDir = QDir(root.path()).filePath(QStringLiteral("liq"));
+    QVERIFY(QDir().mkpath(packageDir));
+    {
+        drift::Project content;
+        content.setResolution(1920, 1080);
+        content.tracks().clear();
+        drift::Clip wipe;
+        wipe.id = QStringLiteral("wipe");
+        wipe.type = drift::ClipType::Text;
+        wipe.textContent = QStringLiteral("~");
+        wipe.timelineDuration = drift::secondsToUs(2.0);
+        content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {wipe}});
+        content.ensureTrackIds();
+        QFile project(QDir(packageDir).filePath(QStringLiteral("project.json")));
+        QVERIFY(project.open(QIODevice::WriteOnly));
+        project.write(QJsonDocument(content.toJson(false)).toJson());
+        QFile manifest(QDir(packageDir).filePath(QStringLiteral("template.json")));
+        QVERIFY(manifest.open(QIODevice::WriteOnly));
+        manifest.write(QJsonDocument(QJsonObject{
+                                         {QStringLiteral("id"), QStringLiteral("liq")},
+                                         {QStringLiteral("displayName"), QStringLiteral("Liquid")},
+                                         {QStringLiteral("category"), QStringLiteral("transition")},
+                                         {QStringLiteral("width"), 1920},
+                                         {QStringLiteral("height"), 1080},
+                                         {QStringLiteral("durationSec"), 2.0},
+                                         {QStringLiteral("cutSec"), 0.8},
+                                         {QStringLiteral("tags"), QJsonArray{QStringLiteral("vfx:transiciones")}},
+                                     })
+                           .toJson());
+    }
+    reloadSceneTemplateCatalog({root.path()});
+    const SceneTemplateEntry *entry = sceneTemplateForId(QStringLiteral("liq"));
+    QVERIFY(entry);
+    QVERIFY(sceneTemplateIsTransition(*entry));
+    QCOMPARE(sceneTemplateCutUs(*entry), drift::secondsToUs(0.8));
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.project()->setResolution(1920, 1080);
+    drift::Track footage{.type = drift::TrackType::Video};
+    for (int i = 0; i < 2; ++i) {
+        drift::Clip clip;
+        clip.id = QStringLiteral("shot%1").arg(i);
+        clip.type = drift::ClipType::Image;
+        clip.timelineStart = drift::secondsToUs(5.0 * i);
+        clip.timelineDuration = drift::secondsToUs(5.0);
+        clip.srcOut = clip.timelineDuration;
+        footage.clips.append(clip);
+    }
+    state.project()->tracks().append(footage);
+    state.project()->ensureTrackIds();
+    const QString footageId = state.project()->tracks().last().id;
+    const int trackCount = int(state.project()->tracks().size());
+
+    const auto checkPlaced = [&](const QString &compositeId) {
+        QVERIFY(!compositeId.isEmpty());
+        const int cutTrack = state.project()->trackIndexById(footageId);
+        QVERIFY(cutTrack >= 0);
+        QVERIFY(state.project()->tracks().at(cutTrack).transitions.isEmpty());
+        int placedTrack = -1;
+        drift::TimeUs placedStart = -1;
+        for (int t = 0; t < state.project()->tracks().size(); ++t) {
+            for (const drift::Clip &clip : state.project()->tracks().at(t).clips) {
+                if (clip.id == compositeId) {
+                    placedTrack = t;
+                    placedStart = clip.timelineStart;
+                }
+            }
+        }
+        QVERIFY(placedTrack >= 0);
+        QVERIFY(placedTrack < cutTrack); // above the footage, so it covers both clips
+        QCOMPARE(placedStart, drift::secondsToUs(5.0 - 0.8));
+        QCOMPARE(state.selectedTrack(), placedTrack);
+    };
+
+    state.setPlayheadSeconds(0.0);
+    state.addTransition(state.project()->trackIndexById(footageId), 0, QStringLiteral("scene:liq"), 0.5);
+    QVERIFY(state.selectedTrack() >= 0 && state.selectedClip() >= 0);
+    checkPlaced(state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip()).id);
+
+    state.undo();
+    QCOMPARE(int(state.project()->tracks().size()), trackCount);
+
+    // Templates › insert with the first clip selected: the same cut, not the playhead.
+    state.selectClip(state.project()->trackIndexById(footageId), 0);
+    checkPlaced(state.insertSceneTemplate(QStringLiteral("liq")));
+}
+
+// Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)
+// stays on disk and in the count, and an unknown id is skipped.
+void EditorStateTest::sceneTemplatesDeleteOnlyInstalledOnes()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    const QString userRoot = userSceneTemplatesDir();
+    QVERIFY(!userRoot.isEmpty());
+    QTemporaryDir bundledRoot;
+    QVERIFY(bundledRoot.isValid());
+    const auto writePackage = [](const QString &dir, const QString &id) {
+        QVERIFY(QDir().mkpath(dir));
+        drift::Project content;
+        content.tracks().clear();
+        drift::Clip text;
+        text.id = QStringLiteral("t");
+        text.type = drift::ClipType::Text;
+        text.textContent = id;
+        text.timelineDuration = drift::secondsToUs(1.0);
+        content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {text}});
+        content.ensureTrackIds();
+        QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+        QVERIFY(project.open(QIODevice::WriteOnly));
+        project.write(QJsonDocument(content.toJson(false)).toJson());
+        QFile manifest(QDir(dir).filePath(QStringLiteral("template.json")));
+        QVERIFY(manifest.open(QIODevice::WriteOnly));
+        manifest.write(QJsonDocument(QJsonObject{{QStringLiteral("id"), id},
+                                                 {QStringLiteral("category"), QStringLiteral("reels")},
+                                                 {QStringLiteral("durationSec"), 1.0}})
+                           .toJson());
+    };
+    const QString stockDir = QDir(userRoot).filePath(QStringLiteral("del-stocky"));
+    const QString bundledDir = QDir(bundledRoot.path()).filePath(QStringLiteral("del-bundled"));
+    writePackage(stockDir, QStringLiteral("del-stocky"));
+    writePackage(bundledDir, QStringLiteral("del-bundled"));
+    const auto cleanup = qScopeGuard([stockDir] { QDir(stockDir).removeRecursively(); });
+    reloadSceneTemplateCatalog({userRoot, bundledRoot.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QHash<QString, bool> deletable;
+    for (const QVariant &row : state.sceneTemplates())
+        deletable.insert(row.toMap().value(QStringLiteral("id")).toString(),
+                         row.toMap().value(QStringLiteral("deletable")).toBool());
+    QVERIFY(deletable.value(QStringLiteral("del-stocky")));
+    QVERIFY(deletable.contains(QStringLiteral("del-bundled")));
+    QVERIFY(!deletable.value(QStringLiteral("del-bundled")));
+
+    QCOMPARE(state.deleteSceneTemplates({QStringLiteral("del-stocky"), QStringLiteral("del-bundled"),
+                                         QStringLiteral("nope")}),
+             1);
+    QVERIFY(!QFileInfo::exists(stockDir));
+    QVERIFY(QFileInfo::exists(QDir(bundledDir).filePath(QStringLiteral("template.json"))));
+    QVERIFY(!sceneTemplateForId(QStringLiteral("del-stocky")));
+    QCOMPARE(state.deleteSceneTemplates({QStringLiteral("del-stocky")}), 0);
+}
+
+// Transitions panel (0.32.2): with nothing selected a card goes on the cut nearest the playhead (the second of two
+// here); a timeline with no cut is left as it was.
+void EditorStateTest::transitionPanelPicksTheBestCut()
+{
+    const auto footageTrack = [](int clips) {
+        drift::Track track{.type = drift::TrackType::Video};
+        for (int i = 0; i < clips; ++i) {
+            drift::Clip clip;
+            clip.id = QStringLiteral("cut%1").arg(i);
+            clip.type = drift::ClipType::Image;
+            clip.timelineStart = drift::secondsToUs(5.0 * i);
+            clip.timelineDuration = drift::secondsToUs(5.0);
+            clip.srcOut = clip.timelineDuration;
+            track.clips.append(clip);
+        }
+        return track;
+    };
+    {
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->tracks().append(footageTrack(3));
+        state.project()->ensureTrackIds();
+        const QString trackId = state.project()->tracks().last().id;
+        state.setPlayheadSeconds(9.4);
+        QVERIFY(state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
+        const drift::Track &track = state.project()->tracks().at(state.project()->trackIndexById(trackId));
+        QCOMPARE(track.transitions.size(), 1);
+        QCOMPARE(track.transitions.first().fromClipId, QStringLiteral("cut1"));
+        QCOMPARE(track.transitions.first().toClipId, QStringLiteral("cut2"));
+        // The new transition is selected, so the inspector shows it at once.
+        const int cutTrack = state.project()->trackIndexById(trackId);
+        QCOMPARE(state.selectedTransitionTrack(), cutTrack);
+        QCOMPARE(state.selectedTransitionLeftClip(), 1);
+        QCOMPARE(state.selectedTransitionData().value(QStringLiteral("kind")).toString(), QStringLiteral("crossfade"));
+        // Another card replaces it instead of adding a second one, and the selection reads the new kind.
+        QString other = QStringLiteral("crossfade");
+        for (const QVariant &row : state.transitionKindsForTrack(cutTrack)) {
+            const QString kind = row.toMap().value(QStringLiteral("kind")).toString();
+            if (kind != QLatin1String("crossfade")) {
+                other = kind;
+                break;
+            }
+        }
+        QSignalSpy applied(&state, &AppController::transitionApplied);
+        QVERIFY(state.applyTransitionToBestCut(other, 0.5));
+        QCOMPARE(applied.count(), 1);
+        QCOMPARE(state.project()->tracks().at(cutTrack).transitions.size(), 1);
+        QCOMPARE(state.selectedTransitionData().value(QStringLiteral("kind")).toString(), other);
+        QCOMPARE(state.selectedTransitionLeftClip(), 1);
+    }
+    {
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->tracks().append(footageTrack(1));
+        state.project()->ensureTrackIds();
+        const QString trackId = state.project()->tracks().last().id;
+        QVERIFY(!state.applyTransitionToBestCut(QStringLiteral("crossfade"), 0.5));
+        QVERIFY(state.project()->tracks().at(state.project()->trackIndexById(trackId)).transitions.isEmpty());
+    }
+}
+
 void EditorStateTest::userTemplateSavesFromComposition()
 {
     QStandardPaths::setTestModeEnabled(true);

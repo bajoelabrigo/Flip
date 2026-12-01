@@ -5878,6 +5878,14 @@
         <translation>Elige material para hacer una composición (una composición no puede ir dentro de otra)</translation>
     </message>
     <message>
+        <source>Put two clips in a row on the timeline to add a transition.</source>
+        <translation>Pon dos clips seguidos en la línea de tiempo para agregar una transición.</translation>
+    </message>
+    <message>
+        <source>That transition is not installed yet</source>
+        <translation>Esa transición todavía no está instalada</translation>
+    </message>
+    <message>
         <source>Select a text to split into letters</source>
         <translation>Elige un texto para dividirlo en letras</translation>
     </message>
@@ -6961,6 +6969,10 @@
         <translation>Subtítulos en inglés</translation>
     </message>
     <message>
+        <source>Select the first of the two clips on the timeline.</source>
+        <translation>Selecciona en la línea de tiempo el primero de los dos clips.</translation>
+    </message>
+    <message>
         <source>That template is not installed</source>
         <translation>Esa plantilla no está instalada</translation>
     </message>
@@ -7061,6 +7073,13 @@
     <message>
         <source>Template deleted</source>
         <translation>Plantilla eliminada</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation>
+            <numerusform>%n plantilla borrada</numerusform>
+            <numerusform>%n plantillas borradas</numerusform>
+        </translation>
     </message>
     <message>
         <source>Business name</source>
@@ -7332,10 +7351,6 @@
     <message>
         <source>“%1” is in Transitions.</source>
         <translation>«%1» está en Transiciones.</translation>
-    </message>
-    <message>
-        <source>“%1” is in Transitions. To use it, two clips in a row on one track are needed.</source>
-        <translation>«%1» quedó en Transiciones. Para ponerla hacen falta dos clips seguidos en una pista.</translation>
     </message>
     <message>
         <source>Transition “%1” is on the cut after “%2”.</source>
@@ -23452,6 +23467,28 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Tendencias</translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation>¿Borrar esta plantilla?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation>
+            <numerusform>¿Borrar %n plantilla?</numerusform>
+            <numerusform>¿Borrar %n plantillas?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Borrar</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation>
+            <numerusform>Se borrará %n plantilla de este equipo. No se puede deshacer. Las de Stock se pueden volver a descargar desde Stock.</numerusform>
+            <numerusform>Se borrarán %n plantillas de este equipo. No se puede deshacer. Las de Stock se pueden volver a descargar desde Stock.</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation>Buscar plantillas</translation>
     </message>
@@ -23474,6 +23511,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Your logo, colours and font for Business templates</source>
         <translation>Tu logo, tus colores y tu tipografía para las plantillas de Negocios</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Seleccionar</translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation>Elige varias plantillas para borrarlas</translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation>Borrar seleccionadas (%1)</translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation>Borrar todas</translation>
     </message>
     <message>
         <source>No scene templates yet</source>
@@ -27640,6 +27697,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Choose photos and videos</source>
         <translation>Elige fotos y videos</translation>
+    </message>
+    <message>
+        <source>Delete every template of My templates from this computer and from the list</source>
+        <translation>Borra de este equipo y de la lista todas las plantillas de Mis plantillas</translation>
     </message>
     <message>
         <source>Looking up that link…</source>
@@ -33805,6 +33866,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Select the first of the two clips on the timeline.</source>
         <translation>Selecciona en la línea de tiempo el primero de los dos clips.</translation>
+    </message>
+    <message>
+        <source>Liquid &amp; VFX</source>
+        <translation>Líquidas y VFX</translation>
     </message>
     <message>
         <source>Trending</source>

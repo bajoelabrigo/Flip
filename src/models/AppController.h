@@ -1739,6 +1739,12 @@ public:
     // next to each other on one audio track.
     Q_INVOKABLE void addTransition(int trackIndex, int clipIndex, const QString &kind, double durationSeconds,
                                    bool linkedAudio = true);
+    // The Transitions panel's one way in (0.32.2, as CapCut): built-in, Stock and Liquid & VFX ("scene:<id>") kinds
+    // go on the selected transition's cut; else the cut after the selected clip (before it, for the last one); else
+    // the cut nearest the playhead on the selected track, else on the lowest unlocked video track with a cut. A liquid
+    // placed by the previous click, still selected, gives its cut again. Says so and returns false when the timeline
+    // has no cut at all.
+    Q_INVOKABLE bool applyTransitionToBestCut(const QString &kind, double durationSeconds = 0.5);
     Q_INVOKABLE void removeTransition(int trackIndex, const QString &transitionId);
     Q_INVOKABLE void setTransitionDuration(int trackIndex, const QString &transitionId, double durationSeconds);
     Q_INVOKABLE void setTransitionKind(int trackIndex, const QString &transitionId, const QString &kind);
@@ -1981,8 +1987,14 @@ public:
     Q_INVOKABLE QVariantList sceneTemplateCategoryList() const;
     Q_INVOKABLE QString sceneTemplateCategoryLabelFor(const QString &categoryId) const;
     // At the playhead, on top of the stack. An empty project takes the template's size first.
-    // Returns the composition clip's id, or empty.
+    // Returns the composition clip's id, or empty. A liquid / VFX transition (sceneTemplateIsTransition) goes on a
+    // cut instead when there is one to take: the selected transition's, the selected clip's, or one of a video track
+    // within 2 s of the playhead (placeTransitionTemplate).
     Q_INVOKABLE QString insertSceneTemplate(const QString &templateId);
+    // A liquid / VFX transition on the cut after `leftClip` (addTransition with kind "scene:<id>", 0.32.2): placed so
+    // its cutSec lands on the cut, on top of the stack, one undo step. A Stock one not installed yet is downloaded
+    // first and goes on that cut when it lands. Returns the composition clip's id (empty while it downloads).
+    QString placeTransitionTemplate(const QString &templateId, int trackIndex, int leftClip);
     // A lower third into an empty timeline (0.30, Jorge): "short" makes the project vertical (1080×1920),
     // "video" wide (1920×1080), and the lower third is fitted to it. insertSceneTemplate asks first
     // (templateFormatRequested) when a window is listening.
@@ -2013,6 +2025,10 @@ public:
                                                 const QString &category = QString());
     // Only templates of one's own can be deleted.
     Q_INVOKABLE bool deleteUserSceneTemplate(const QString &templateId);
+    // Deletes these installed templates (0.32.2: Templates › Delete, Delete selected, Delete all): only those inside
+    // the user / Stock install folder (sceneTemplates() rows say "deletable"); the bundled ones are skipped. Reloads the
+    // catalog once, lets Stock offer the download again, and says how many went. Returns that count.
+    Q_INVOKABLE int deleteSceneTemplates(const QStringList &templateIds);
     // Faster use (0.14.0). Use with my photos: the installed templates that fit these files best
     // (slot count, the shape most of them have, the project's shape) as sceneTemplates() rows plus
     // {score, shape}, and what to ask Stock for: {count, shape, stockShape, bucket, nextBucket,
@@ -2619,6 +2635,8 @@ signals:
     void lutLibraryChanged();
     void userShapesChanged();
     void selectedTransitionDataChanged();
+    // A transition was added or replaced at this junction and is now selected: the inspector shows it.
+    void transitionApplied(int trackIndex, int leftClip);
     void selectedTracksChanged();
     // Delete was pressed with tracks picked: the headers ask before deleting them.
     void trackDeletionRequested();
@@ -2779,7 +2797,14 @@ protected:
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template
     // records one for the whole swap); allowResize lets an empty project take the template's size.
-    QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize);
+    // startUs: where it starts on the timeline (the playhead when negative).
+    QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
+                               drift::TimeUs startUs = -1);
+    // The cut between `leftClip` and the clip addTransition would pair it with (the middle of their overlap or gap),
+    // or -1 when it has no partner.
+    drift::TimeUs transitionCutUs(int trackIndex, int leftClip) const;
+    // The cut insertSceneTemplate puts a transition template on (see there); false when there is none.
+    bool transitionTemplateCut(int *trackIndex, int *leftClip) const;
     // The shape insertSceneTemplateAs asked for ("short", "video"), read once by placeSceneTemplate.
     QString m_templateFormat;
     static QString templateTextKindLabel(const QString &kind);
@@ -3058,6 +3083,12 @@ protected:
     QString m_pendingTemplateId;
     QList<QUrl> m_pendingTemplateUrls;
     QString m_pendingTemplateSwap;
+    // A Stock liquid transition dropped on a cut before it was installed: it goes after this clip once it lands.
+    QString m_pendingTransitionTemplateId;
+    QString m_pendingTransitionClipId;
+    // The last liquid transition placed on a cut, and the clip before that cut (applyTransitionToBestCut).
+    QString m_lastSceneTransitionClipId;
+    QString m_lastSceneTransitionCutClipId;
     // Mi cuenta › Stock downloads asked to put these in the edit once downloaded: item id -> name.
     QHash<QString, QString> m_pendingStockPlace;
     void placeStockItem(const QString &itemId, const QString &delivery, const QString &name,

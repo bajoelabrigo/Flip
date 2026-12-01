@@ -5,6 +5,7 @@
 
 #include "core/TextStyle.h"
 #include "core/Time.h"
+#include "engine/SceneTemplateCatalog.h"
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
 
@@ -1687,6 +1688,15 @@ QJsonObject McpDispatcher::opAddTransition(const QJsonObject &args)
     if (!ref.valid())
         return clipRefError(args);
     const QString raw = args.value(QStringLiteral("kind")).toString().trimmed();
+    // "scene:<template id>": a liquid / VFX transition template, placed on the cut as its own clip (0.32.2).
+    if (raw.startsWith(QLatin1String("scene:"))) {
+        if (!sceneTemplateForId(raw.mid(6)))
+            return err("bad_args", QStringLiteral("Template %1 is not installed").arg(raw.mid(6)));
+        const QString clipId = m_controller->placeTransitionTemplate(raw.mid(6), ref.track, ref.clip);
+        if (clipId.isEmpty())
+            return err("bad_args", QStringLiteral("No neighbour clip for a transition"));
+        return ok({{QStringLiteral("clip_id"), clipId}, {QStringLiteral("kind"), raw}});
+    }
     QString kind = QStringLiteral("crossfade");
     if (!raw.isEmpty()) {
         QStringList nearest;

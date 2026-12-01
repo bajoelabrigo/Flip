@@ -97,6 +97,14 @@ PanelFrame {
             if (root.hasTransitionSelection)
                 root.activeTab = root.transitionTabIndex
         }
+        // A transition just applied (panel, Stock, a drop on a junction): its pane opens, after the rest of the
+        // selection change has settled, as a click on it does.
+        function onTransitionApplied(trackIndex, leftClip) {
+            Qt.callLater(() => {
+                if (root.hasTransitionSelection)
+                    root.activeTab = root.transitionTabIndex
+            })
+        }
         function onTracksChanged() {
             root.clipDataRevision++
         }

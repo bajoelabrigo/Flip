@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Window
+import QtMultimedia
 import Drift
 import ".."
 import "."
@@ -20,16 +21,29 @@ Item {
     // Stock's transitions here too (0.22): Trending first (the most used), the rest spread over the
     // chips by category after the local cards, or in chips of their own («stock:<category>»).
     readonly property string trendsId: "__trends__"
+    // Liquid & VFX (0.32.2): the scene templates drawn as transitions (Stock › VFX › Transitions), put on a cut like
+    // the others, so the moment they cover the frame lands on it (EditorState.addTransition with "scene:<id>").
+    readonly property string liquidId: "__liquid__"
+    property int sceneTick: 0
+    readonly property var liquidTransitions: {
+        void root.sceneTick
+        return EditorState.sceneTemplates().filter(t => t.category === "transition"
+                                                        || (t.tags || []).indexOf("vfx:transiciones") >= 0)
+            .map(t => ({ "kind": "scene:" + t.id, "label": t.name, "thumbnail": t.thumbnail || "",
+                         "preview": t.preview || "", "scene": true }))
+    }
+    readonly property bool showLiquid: Market.configured || root.liquidTransitions.length > 0
     property int stockTick: 0
     readonly property var stockChips: {
         void root.stockTick
         return Market.authenticated ? Market.stockChips("transition", root.ownCategories.map(c => ({ "id": c.id, "label": c.label })))
                                     : ({ extra: [], categoriesOf: {} })
     }
+    readonly property var liquidChip: root.showLiquid ? [{ "id": root.liquidId, "label": qsTr("Liquid & VFX") }] : []
     readonly property var categories: Market.configured
-                                      ? [{ "id": root.trendsId, "label": qsTr("Trending") }].concat(root.ownCategories)
-                                            .concat(root.stockChips.extra || [])
-                                      : root.ownCategories
+                                      ? [{ "id": root.trendsId, "label": qsTr("Trending") }].concat(root.liquidChip)
+                                            .concat(root.ownCategories).concat(root.stockChips.extra || [])
+                                      : root.liquidChip.concat(root.ownCategories)
     readonly property var stockCategoriesHere: (root.stockChips.categoriesOf || {})[root.activeCategory] || []
     readonly property bool showingStockOnly: root.query.length === 0
                                              && (root.activeCategory === root.trendsId
@@ -42,7 +56,13 @@ Item {
                : []
     }
     readonly property bool stockFooter: root.query.length === 0 && !root.showingStockOnly
-                                        && (root.stockFavorites.length > 0 || root.stockCategoriesHere.length > 0)
+                                        && (root.stockFavorites.length > 0 || root.stockCategoriesHere.length > 0
+                                            || (root.activeCategory === root.liquidId && Market.configured))
+
+    Connections {
+        target: EditorState
+        function onSceneTemplatesChanged() { root.sceneTick++ }
+    }
 
     Connections {
         target: Market
@@ -63,18 +83,22 @@ Item {
         const kind = root.stockKind(item)
         return root.catalog.some(t => t.kind === kind)
     }
+    // Every card goes through this one (built-in, Stock, Liquid & VFX): EditorState picks the cut as CapCut does
+    // (the selected one, the selected clip's, else the one nearest the playhead) and says so when there is none.
     function applyKind(kind) {
-        if (EditorState.selectedTransitionTrack >= 0)
-            EditorState.addTransition(EditorState.selectedTransitionTrack,
-                                      EditorState.selectedTransitionLeftClip, kind, 0.5)
-        else if (EditorState.selectedClip >= 0)
-            EditorState.addTransition(EditorState.selectedTrack, EditorState.selectedClip, kind, 0.5)
-        else
-            Toasts.info(qsTr("Select the first of the two clips on the timeline."))
+        EditorState.applyTransitionToBestCut(kind, 0.5)
     }
     function applyStock(item) {
         root.catalogTick++
         root.applyKind(root.stockKind(item))
+    }
+    // A Stock liquid transition: one not here yet is downloaded by addTransition and goes on that cut when it lands.
+    function liquidInstalled(item) {
+        void root.sceneTick
+        return Market.sceneTemplateInstalled(item.id)
+    }
+    function applyLiquid(item) {
+        root.applyKind("scene:" + Market.sceneTemplateIdForItem(item.id))
     }
     property string activeCategory: categories.length > 0 ? categories[0].id : ""
     property alias searchText: transitionSearch.text
@@ -100,18 +124,21 @@ Item {
     readonly property var visibleTransitions: {
         void root.favoritesTick
         const q = root.query
+        const all = root.catalog.concat(root.liquidTransitions)
         if (q.length > 0) {
-            return root.catalog.filter(function(item) {
+            return all.filter(function(item) {
                 const label = (item.label || "").toLowerCase()
                 const kind = (item.kind || "").toLowerCase()
                 return label.indexOf(q) >= 0 || kind.indexOf(q) >= 0
             })
         }
         if (root.activeCategory === root.favoritesId) {
-            return root.catalog.filter(function(item) {
+            return all.filter(function(item) {
                 return EditorState.isAssetFavorite("transitions", item.kind)
             })
         }
+        if (root.activeCategory === root.liquidId)
+            return root.liquidTransitions
         if (root.activeCategory === root.mineId)
             return root.catalog.filter(function(item) { return item.user === true })
         if (root.activeCategory === root.trendsId || root.activeCategory.indexOf("stock:") === 0)
@@ -308,17 +335,29 @@ Item {
                 model: root.visibleTransitions
 
                 // The chip's Stock cards after its own (and the starred ones in Favorites).
+                // In Liquid & VFX: Stock's liquid transitions not on this computer yet (Stock › VFX › Transitions).
                 footer: StockPanelCards {
+                    id: footerCards
+                    readonly property bool liquid: root.activeCategory === root.liquidId
                     width: transitionGrid.width - Theme.assetCardGap
                     visible: root.stockFooter
                     height: visible ? implicitHeight : 0
                     bare: true
                     flickable: transitionGrid
-                    type: "transition"
-                    categories: root.stockCategoriesHere
+                    type: footerCards.liquid ? "template" : "transition"
+                    categories: footerCards.liquid ? ["vfx:transiciones"] : root.stockCategoriesHere
                     items: root.activeCategory === root.favoritesId ? root.stockFavorites : null
-                    isInstalled: function(item) { return root.stockInstalled(item) }
-                    apply: function(item) { root.applyStock(item) }
+                    applyInstalls: footerCards.liquid
+                    skipInstalled: footerCards.liquid
+                    isInstalled: function(item) {
+                        return footerCards.liquid ? root.liquidInstalled(item) : root.stockInstalled(item)
+                    }
+                    apply: function(item) {
+                        if (footerCards.liquid)
+                            root.applyLiquid(item)
+                        else
+                            root.applyStock(item)
+                    }
                 }
 
                 delegate: Column {
@@ -333,12 +372,7 @@ Item {
                     GridView.onPooled: transitionCard.scrub = 0.45
 
                     function applyToSelection() {
-                        const kind = transitionCard.modelData.kind
-                        if (EditorState.selectedTransitionTrack >= 0)
-                            EditorState.addTransition(EditorState.selectedTransitionTrack,
-                                                      EditorState.selectedTransitionLeftClip, kind, 0.5)
-                        else if (EditorState.selectedClip >= 0)
-                            EditorState.addTransition(EditorState.selectedTrack, EditorState.selectedClip, kind, 0.5)
+                        root.applyKind(transitionCard.modelData.kind)
                     }
 
                     Behavior on opacity {
@@ -460,7 +494,6 @@ Item {
                                       ? qsTr("Replace the selected transition")
                                       : qsTr("Add after the selected clip")
                                 icon.name: Theme.icons.chevronsRight
-                                enabled: EditorState.selectedTransitionTrack >= 0 || EditorState.selectedClip >= 0
                                 onTriggered: transitionCard.applyToSelection()
                             }
 
@@ -472,6 +505,7 @@ Item {
                         }
 
                         AssetFavoriteButton {
+                            z: 1 // over the strip and a liquid one's picture
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.margins: 3
@@ -504,9 +538,39 @@ Item {
                             smooth: true
                         }
 
+                        // A liquid / VFX one: its card picture, and its preview while the pointer rests on it.
+                        Image {
+                            id: liquidThumb
+                            anchors.fill: parent
+                            visible: transitionCard.modelData.scene === true && status === Image.Ready
+                            source: transitionCard.modelData.scene === true ? (transitionCard.modelData.thumbnail || "") : ""
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize.height: Math.ceil(parent.height * Screen.devicePixelRatio)
+                            smooth: true
+                        }
+                        Loader {
+                            anchors.fill: parent
+                            active: transitionCard.modelData.scene === true && transitionHover.hovered
+                                    && !transitionDrag.active && (transitionCard.modelData.preview || "").length > 0
+                            sourceComponent: Item {
+                                VideoOutput {
+                                    id: liquidPreviewOut
+                                    anchors.fill: parent
+                                    fillMode: VideoOutput.PreserveAspectCrop
+                                }
+                                MediaPlayer {
+                                    source: transitionCard.modelData.preview
+                                    videoOutput: liquidPreviewOut
+                                    loops: MediaPlayer.Infinite
+                                    Component.onCompleted: play()
+                                }
+                            }
+                        }
+
                         IconGlyph {
                             anchors.centerIn: parent
-                            visible: transitionCard.strip.length === 0
+                            visible: (transitionCard.strip.length === 0 && !liquidThumb.visible)
                                      || transitionStrip.status === Image.Error
                             glyph: Theme.icons.chevronsRight
                             iconSize: Theme.iconSizeXl

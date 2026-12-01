@@ -856,7 +856,9 @@ const QList<Op> &ops()
           "there too, and later duration/kind/curve changes and removal carry across. Duration is "
           "forced to the physical overlap when the clips already overlap, and is floored at 0.1s "
           "otherwise. Replacing an existing transition clears its parameter overrides. Returns {id, "
-          "kind, dur, track} — keep id for remove_transition and set_transition_*.",
+          "kind, dur, track} — keep id for remove_transition and set_transition_*. kind \"scene:<template id>\" "
+          "(an installed liquid / VFX transition template) instead puts that template on the cut as its own "
+          "clip on top, its fullest moment on the cut, and returns {clip_id, kind}.",
           objectSchema(mergeProps(
               {{QStringLiteral("kind"),
                 propWithDefault(stringProp(QStringLiteral("Transition id from list_transitions; an unknown id fails not_found with the nearest ids")),

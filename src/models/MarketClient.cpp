@@ -2577,6 +2577,77 @@ bool MarketClient::sceneTemplateInstalled(const QString &itemId) const
     return !id.isEmpty() && sceneTemplateForId(id) != nullptr;
 }
 
+void MarketClient::forgetSceneTemplates(const QStringList &templateIds)
+{
+    if (templateIds.isEmpty())
+        return;
+    QSet<QString> itemIds;
+    for (const QString &id : templateIds)
+        itemIds.insert(QStringLiteral("flip:template:") + id);
+    bool jobsChanged = false;
+    for (const QString &itemId : std::as_const(itemIds)) {
+        const auto job = m_jobs.value(itemId);
+        if (job && jobIsFinished(*job)) {
+            m_jobs.remove(itemId);
+            m_jobOrder.removeAll(itemId);
+            jobsChanged = true;
+        }
+    }
+    if (jobsChanged)
+        bumpDownloads();
+    QSettings settings;
+    QVariantList history = settings.value(settingsKey("history")).toList();
+    const qsizetype before = history.size();
+    for (qsizetype i = history.size() - 1; i >= 0; --i) {
+        if (itemIds.contains(history.at(i).toMap().value(QStringLiteral("itemId")).toString()))
+            history.removeAt(i);
+    }
+    if (history.size() != before) {
+        settings.setValue(settingsKey("history"), history);
+        emit downloadHistoryChanged();
+    }
+    QVariantMap placed = settings.value(settingsKey("placed")).toMap();
+    bool placedChanged = false;
+    for (const QString &itemId : std::as_const(itemIds))
+        placedChanged = placed.remove(itemId) > 0 || placedChanged;
+    if (placedChanged)
+        settings.setValue(settingsKey("placed"), placed);
+    // Off Stock › Templates › My templates too (the account's list, and the open page of it), or they come back as
+    // templates to download.
+    for (const QString &itemId : std::as_const(itemIds)) {
+        bool listed = false;
+        for (const QVariant &row : std::as_const(m_accountLibrary))
+            listed = listed || row.toMap().value(QStringLiteral("id")).toString() == itemId;
+        if (listed || m_itemIndex.contains(itemId))
+            removeFromLibrary(itemId);
+    }
+    bool dropped = false;
+    for (qsizetype i = m_items.size() - 1; i >= 0; --i) {
+        if (itemIds.contains(m_items.at(i).toMap().value(QStringLiteral("id")).toString())) {
+            m_items.removeAt(i);
+            dropped = true;
+        }
+    }
+    if (dropped) {
+        m_itemIndex.clear();
+        for (qsizetype i = 0; i < m_items.size(); ++i)
+            m_itemIndex.insert(m_items.at(i).toMap().value(QStringLiteral("id")).toString(), int(i));
+        emit itemsChanged();
+    }
+}
+
+bool MarketClient::knowsTemplate(const QString &templateId) const
+{
+    const QString itemId = QStringLiteral("flip:template:") + templateId;
+    if (m_itemIndex.contains(itemId))
+        return true;
+    for (const QVariant &row : m_accountLibrary) {
+        if (row.toMap().value(QStringLiteral("id")).toString() == itemId)
+            return true;
+    }
+    return false;
+}
+
 void MarketClient::useSceneTemplate(const QString &itemId, const QString &title)
 {
     const QString id = sceneTemplateIdForItem(itemId);
@@ -2645,7 +2716,12 @@ void MarketClient::importReadyFile(const QString &itemId, const QString &path,
         rememberDownload(itemId, QDir(userSceneTemplatesDir()).filePath(templateId), displayName);
         pumpDownloadQueue();
         emit sceneTemplateReady(templateId, use);
-        emit downloadImported(itemId, displayName);
+        // Not "added to Media" under its file name: it is in Templates, by its title. One that goes straight on the
+        // timeline says so itself ("Template added").
+        if (!use) {
+            const QString title = job && !job->title.isEmpty() ? job->title : displayName;
+            emit downloadInstalled(itemId, title, tr("In Templates"));
+        }
         refreshLibrary();
         return;
     }

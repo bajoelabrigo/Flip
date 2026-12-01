@@ -31,6 +31,11 @@ Column {
     // Whether the panel already has this item (no download needed), and what it does with it.
     property var isInstalled: function(item) { return Market.placedId(item.id).length > 0 }
     property var apply: function(item) {}
+    // `apply` takes items that are not here yet too and installs them itself (Transitions › Liquid & VFX, 0.32.2:
+    // the template goes on the selected cut once downloaded, not at the playhead).
+    property bool applyInstalls: false
+    // Leaves out what is already here (the panel shows those as its own cards).
+    property bool skipInstalled: false
 
     // Bumped when something lands, so `installed` is read again.
     property int installTick: 0
@@ -94,6 +99,10 @@ Column {
         const job = Market.downloadInfo(item.id)
         if (["waiting", "queued", "processing", "downloading", "importing"].indexOf(job.status) >= 0)
             return
+        if (root.applyInstalls) {
+            root.apply(item)
+            return
+        }
         if (Market.deliveryForItem(item) === "scene-template") {
             // Templates install and go on the timeline by themselves.
             Market.useSceneTemplate(item.id, item.title || "")
@@ -133,6 +142,12 @@ Column {
             delete next[itemId]
             root.pending = next
         }
+    }
+
+    // A template installed or deleted elsewhere (Templates › Delete): read `installed` again.
+    Connections {
+        target: EditorState
+        function onSceneTemplatesChanged() { root.installTick++ }
     }
 
     Loader {
@@ -186,7 +201,8 @@ Column {
         readonly property real aspect: root.layout === "wide" ? 9 / 16 : root.layout === "tall" ? 16 / 9 : 1
 
         Repeater {
-            model: cards.visible ? root.shown : []
+            model: !cards.visible ? []
+                   : root.skipInstalled ? root.shown.filter(i => !root.installed(i)) : root.shown
             delegate: Item {
                 id: card
                 required property var modelData
