@@ -1,7 +1,7 @@
 """39880637 E09 (Tercio inferior: mancha roja con anillos blancos, lower left over the older woman), drawing by drawing,
 read by eye off the grid and written by hand. Sim px. 30 fps. --box 40,110,340,360.
-STATUS: done -- 62 drawings: 1069-1073 on twos, 1075-1112 on ones (the liquid), the hold 1113 (to 1209), the exit
-1210-1228 on ones, empty from 1229.
+STATUS: done -- 62 drawings: 1069-1073 on twos, 1075-1112 on ones (the liquid), the hold 1113 (to 1210), the exit
+1211-1229 on ones, empty from 1230 (moved one frame later, see Exit timing).
 The story: a slanted red drop falls in over the vase (1069), balls up into a hooked head (1075-1080) while a white bracket
 and a white disc appear in it; the disc opens into a white ring round a red eye (1081-1084) as the head stretches right;
 the red squares off into the rounded bar (1085, x 85-306, y 201-251) with white curls swirling over it; the white bar
@@ -15,6 +15,13 @@ Text (TITLES, front): SYLVIA GARCIA (white on the red bar, x 122-268, caps y 220
 white bar, x 122-268, caps y 274-287), cap height 12-13 px, read at 3x on 1150. SYLVIA writes on 1076-1092,
 PSYCHOLOGIST 1093-1110 (t_in about halfway); both shrink with the bars at the exit (a title cannot scale: t_out when
 their bar collapses).
+Exit timing (2026-12-01): side by side with the original (comp-e09.mp4) the exit ran ahead -- the drawings, read
+off ref_grid frames f, show the picture of frame f+1, and the titles went out 2-4 frames before the original's
+letters. The exit drawings are moved one frame later (1211-1229, empty from 1230) and t_out of the titles set to when
+the letters vanish in the original (PSYCHOLOGIST 40.87, SYLVIA GARCIA 40.93).
+Gloss (2026-12-01): DRAWINGS_gloss (#ff9aa8, see-through, under the white), the red bar's light pink read frame by
+frame: in from the right 1124-1129, covers the bar, recedes to the left 1145-1148; again in 1165-1169, out to the
+left 1180-1184. Its soft edges are drawn hard.
 Not captured: the white curls over the red bar at 1085-1095 and the red X/C on the white bar at 1095-1100 are simplified
 to a few strokes; specks under ~1.5 px left out; the red eye inside the white ring at 1081-1086 is approximate."""
 
@@ -60,7 +67,9 @@ def RR(x0, y0, x1, y1, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [1069, 1071, 1073, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093, 1094, 1095, 1096, 1097, 1098, 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1210, 1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224, 1225, 1226, 1227, 1228, 1229]
+FRAMES = [1069, 1071, 1073, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1082, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093, 1094, 1095, 1096, 1097, 1098, 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113,
+          1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220, 1221, 1222, 1223, 1224, 1225, 1226, 1227, 1228, 1229,
+          1230]   # the exit one frame later than read (2026-12-01, see STATUS)
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 
 DRAWINGS_red = [
@@ -647,10 +656,78 @@ def _bands(lst, a, b, first=12):
 
 
 
-ORDER = ["DRAWINGS_red", "DRAWINGS", "DRAWINGS_front"]   # back to front
-COLOURS = {"DRAWINGS_red": "#d41f33", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#d41f33"}
+ORDER = ["DRAWINGS_red", "DRAWINGS_gloss", "DRAWINGS", "DRAWINGS_front"]   # back to front
+COLOURS = {"DRAWINGS_red": "#d41f33", "DRAWINGS_gloss": "#ff9aa8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#d41f33"}
+OPACITY_gloss = 0.65   # the light pink on the red bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "SYLVIA GARCIA", "cx": 195, "cy": 226, "size_px": 17.5, "colour": "#ffffff", "t_in": 36.13,
-           "t_out": 40.83, "front": True},
+           "t_out": 40.93, "front": True},
           {"text": "PSYCHOLOGIST", "cx": 195, "cy": 281, "size_px": 18, "colour": "#a52032", "t_in": 36.7,
-           "t_out": 40.73, "front": True}]
+           "t_out": 40.87, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+H = (85, 201, 306, 251, 8)   # the red bar in the hold
+_gloss({"DRAWINGS_gloss": {
+    1124: GB(H, 247, None), 1125: GB(H, 200, None), 1126: GB(H, 170, None), 1127: GB(H, 140, None),
+    1128: GB(H, 110, None), 1129: GB(H, None, None),
+    1145: GB(H, None, 213), 1146: GB(H, None, 180), 1147: GB(H, None, 150), 1148: [],
+    1165: GB(H, 235, None), 1166: GB(H, 200, None), 1167: GB(H, 170, None), 1168: GB(H, 130, None),
+    1169: GB(H, None, None),
+    1180: GB(H, None, 247), 1181: GB(H, None, 215), 1182: GB(H, None, 190), 1183: GB(H, None, 160), 1184: [],
+}})
