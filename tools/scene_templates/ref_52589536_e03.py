@@ -1,8 +1,8 @@
 """52589536 E03 (Redes: triángulo naranja Instagram, split screen LEFT pane, bottom left), drawing by drawing, read by
 eye off the grid and written by hand. Sim px. --box 0,230,220,350. 24 fps, a new drawing every frame; video 9.0-12.83 s.
-STATUS: done -- 42 entries: the flame entrance 216-230 on ones, 232 and 234 (231, 233 held), the set triangle held
-234-240 (one drawing, the slight sway ignored), the bar coming out 241-254 on ones, the hold 255-295 (one drawing,
-checked at 260 and 290), the exit 296-307 (297, 299, 301 held), empty from 308.
+STATUS: done -- 44 entries: the flame entrance 216-230 on ones, 232 and 234 (231, 233 held), the set triangle held
+234-240 (one drawing, the slight sway ignored), the bar coming out 241-254 on ones, the hold 255-295 (one body,
+checked at 260 and 290; 262 and 272 only for the drifting white dash), the exit 296-307 (297, 299, 301 held), empty from 308.
 Read at 1.9-2.5x grid crops; checked with the red outline on the reference; accepted at about +-5 px.
 What happens: one orange flame lick rises at x ~100, y ~345 (216), a second and a third join (217-219) and grow tall
 (220-221), lean together into a flaming pointed cluster (222) that sets into a rounded TRIANGLE with drips under its
@@ -105,7 +105,7 @@ def RT(c, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 232, 234, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 296, 298, 300, 302, 303, 304, 305, 306, 307, 308]
+FRAMES = [216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 232, 234, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 262, 272, 296, 298, 300, 302, 303, 304, 305, 306, 307, 308]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
 DRAWINGS_bar = [
@@ -173,25 +173,28 @@ DRAWINGS_bar = [
     [RR(68, 271, 180, 303, 3)],
     # 31  (255) the hold
     [RR(68, 271, 180, 303, 3)],
-    # 32  (296)
+    # 32-33  (262, 272) the same hold: new drawings only for the drifting white dash and specks (DRAWINGS_edge)
+    [RR(68, 271, 180, 303, 3)],
+    [RR(68, 271, 180, 303, 3)],
+    # 34  (296)
     [RR(64, 268, 190, 310, 3)],
-    # 33  (298)
+    # 35  (298)
     [RR(60, 264, 191, 309, 3)],
-    # 34  (300) it reaches the pane edge
+    # 36  (300) it reaches the pane edge
     [RR(55, 265, 210, 307, 3)],
-    # 35  (302)
+    # 37  (302)
     [RQ([(62, 273), (195, 267), (198, 300), (64, 315)], 3)],
-    # 36  (303)
+    # 38  (303)
     [RQ([(62, 279), (185, 266), (188, 289), (70, 316)], 3)],
-    # 37  (304)
+    # 39  (304)
     [RQ([(85, 280), (155, 269), (160, 283), (92, 307)], 3)],
-    # 38  (305)
+    # 40  (305)
     [],
-    # 39  (306)
+    # 41  (306)
     [],
-    # 40  (307)
+    # 42  (307)
     [],
-    # 41  (308)
+    # 43  (308)
     [],
 ] # end DRAWINGS_bar
 
@@ -276,25 +279,28 @@ DRAWINGS = [
     [RT([(58, 252), (89, 311), (28, 311)], 4), RR(46, 280, 70, 304, 6, True)],
     # 31  (255) the hold, 255-295 (the slight bob ignored)
     [RT([(58, 252), (89, 311), (28, 311)], 4), RR(46, 280, 70, 304, 6, True)],
-    # 32  (296) exit: the triangle swells and leans left (297 held)
+    # 32-33  (262, 272) the same hold (new drawings only for the drifting white specks)
+    [RT([(58, 252), (89, 311), (28, 311)], 4), RR(46, 280, 70, 304, 6, True)],
+    [RT([(58, 252), (89, 311), (28, 311)], 4), RR(46, 280, 70, 304, 6, True)],
+    # 34  (296) exit: the triangle swells and leans left (297 held)
     [RT([(50, 244), (86, 316), (14, 316)], 4), RR(34, 280, 62, 308, 7, True)],
-    # 33  (298) (299 held)
+    # 35  (298) (299 held)
     [RT([(43, 240), (82, 317), (2, 317)], 4), RR(28, 283, 57, 311, 7, True)],
-    # 34  (300) biggest (301 held)
+    # 36  (300) biggest (301 held)
     [RT([(39, 240), (81, 318), (-2, 318)], 4), RR(22, 281, 51, 310, 7, True)],
-    # 35  (302) shrinking back
+    # 37  (302) shrinking back
     [RT([(45, 245), (85, 318), (10, 319)], 4), RR(31, 279, 59, 307, 7, True)],
-    # 36  (303) smaller, the bar tilts up to the right
+    # 38  (303) smaller, the bar tilts up to the right
     [RT([(50, 255), (80, 321), (25, 321)], 3), RR(40, 288, 60, 309, 5, True)],
-    # 37  (304) small and tipped right
+    # 39  (304) small and tipped right
     [RT([(74, 276), (103, 317), (63, 320)], 3), RR(70, 293, 85, 307, 4, True)],
-    # 38  (305) all of it squeezed into a tilted sliver
+    # 40  (305) all of it squeezed into a tilted sliver
     [S([(98, 297), (110, 291), (120, 285), (129, 280)], [5, 4, 3, 2])],
-    # 39  (306) a short dash
+    # 41  (306) a short dash
     [S([(109, 291), (115, 288), (121, 284)], [2, 1.8, 1.2])],
-    # 40  (307) a speck; gone at 308
+    # 42  (307) a speck; gone at 308
     [D(115, 287, 2, 1, -30)],
-    # 41  (308)
+    # 43  (308)
     [],
 ] # end DRAWINGS
 
@@ -366,31 +372,80 @@ DRAWINGS_white = [
     [D(166, 260, 2.5, 2), D(173, 262, 1.5, 2), S([(115, 267), (125, 267)], [0.8, 0.8]), D(140, 311, 2.5, 2)],
     # 31  (255)
     [],
-    # 32  (296)
+    # 32  (262)
     [],
-    # 33  (298)
+    # 33  (272)
     [],
-    # 34  (300)
+    # 34  (296)
     [],
-    # 35  (302)
+    # 35  (298)
     [],
-    # 36  (303)
+    # 36  (300)
     [],
-    # 37  (304)
+    # 37  (302)
     [],
-    # 38  (305)
+    # 38  (303)
     [],
-    # 39  (306)
+    # 39  (304)
     [],
-    # 40  (307)
+    # 40  (305)
     [],
-    # 41  (308)
+    # 41  (306)
+    [],
+    # 42  (307)
+    [],
+    # 43  (308)
     [],
 ] # end DRAWINGS_white
 
 
-ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
-COLOURS = {"DRAWINGS_bar": "#fcd29a", "DRAWINGS": "#fabe6e", "DRAWINGS_white": "#ffffff"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the warm halo as its glow) ----------------------
+# The triangle's thin white rim runs all round it (drips included while it sets), so it is a stroke along our own
+# triangle outline (the shape right before the glyph hole). The flame licks of the entrance have white cores and lit
+# sides, read drawing by drawing; the hold's leftover white dash and specks drift, read at 255, 262 and 272.
+def _outline(d, hw=1.1):
+    out = []
+    for k, it in enumerate(d):
+        if it[0] == "p" and k + 1 < len(d) and d[k + 1][0] == "hp":
+            pts = list(it[1]) + [it[1][0]]
+            out.append(("s", pts, [hw] * len(pts)))
+    return out
+
+
+_LICKS = [
+    # 0  (216)
+    [S([(100, 326), (98, 335), (100, 344)], [0.5, 1.2, 1])],
+    # 1  (217)
+    [S([(100, 314), (98, 325), (101, 336), (99, 344)], [0.5, 1.5, 1.8, 1.2]), S([(127, 337), (126, 344)], [0.8, 1.2])],
+    # 2  (218)
+    [S([(98, 300), (96, 315), (97, 330), (99, 344)], [0.5, 1.5, 1.8, 1.2]), S([(106, 318), (107, 332)], [1, 1.2]),
+     S([(125, 322), (124, 335), (126, 344)], [0.6, 1.5, 1.2])],
+    # 3  (219)
+    [S([(83, 326), (78, 335), (77, 343)], [0.5, 1.4, 1.2]),
+     S([(102, 284), (100, 300), (96, 315), (98, 330), (101, 340)], [0.5, 1.5, 2, 2, 1.2]),
+     S([(106, 300), (108, 315), (105, 330)], [0.6, 1.4, 1]), S([(130, 309), (126, 322), (127, 335)], [0.5, 1.5, 1.2])],
+    # 4  (220)
+    [S([(81, 308), (79, 320), (80, 333), (82, 342)], [0.5, 1.4, 1.6, 1]),
+     S([(100, 272), (102, 285), (99, 298), (103, 312), (100, 328), (104, 342)], [0.5, 1.5, 2, 2.2, 2.2, 1.2]),
+     S([(124, 298), (126, 312), (124, 326), (128, 340)], [0.5, 1.5, 1.8, 1.2]), S([(133, 305), (134, 320), (132, 335)], [0.5, 1.2, 1])],
+    # 5  (221)
+    [S([(84, 290), (80, 305), (77, 320), (78, 335)], [0.5, 1.6, 1.8, 1.2]),
+     S([(104, 258), (100, 275), (98, 295), (95, 315), (98, 332)], [0.5, 1.6, 2, 2, 1.2]),
+     S([(107, 275), (108, 295), (105, 315)], [0.5, 1.4, 1]),
+     S([(122, 285), (125, 300), (128, 315), (133, 330)], [0.5, 1.6, 1.8, 1.2]), S([(131, 298), (134, 315)], [0.6, 1.2])],
+    # 6  (222) the pointed cluster: both outer sides lit, two inner strands
+    [S([(103, 252), (95, 270), (86, 290), (80, 310), (77, 330), (78, 342)], [0.5, 1.6, 2, 2, 1.8, 1]),
+     S([(106, 252), (115, 275), (125, 295), (133, 315), (136, 335)], [0.5, 1.2, 1.4, 1.4, 1]),
+     S([(98, 280), (96, 300), (98, 320)], [0.5, 1.4, 1]), S([(112, 290), (114, 310), (112, 330)], [0.5, 1.4, 1])],
+]
+_SPECKS = {31: [S([(122, 268), (131, 268)], [0.8, 0.8]), D(173, 261, 1.6, 1.6), D(141, 311, 1.6, 1.6)],   # 255
+           32: [S([(110, 308), (123, 308)], [0.8, 0.8])]}                                                   # 262
+DRAWINGS_edge = [(_LICKS[i] if i < len(_LICKS) else []) + _outline(d) + _SPECKS.get(i, []) for i, d in enumerate(DRAWINGS)]
+GLOW_edge = ("#ffd9a0", 8, 0.55)   # the warm glow round the flames and the triangle
+
+ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS_bar": "#fcd29a", "DRAWINGS": "#fabe6e", "DRAWINGS_white": "#ffffff", "DRAWINGS_edge": "#ffffff"}
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
     {"text": "JANET WILLIAMS", "cx": 129, "cy": 285, "size_px": 9.5, "colour": "#e84a5f", "t_in": 10.125,
