@@ -155,6 +155,6 @@ _T = [("BUBBLE", 325, 156, 70, 17.40), ("BURST", 325, 208, 64, 17.4667)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#201c14", "t_in": _tin,
-                   "t_out": 19.40, "font": "Amatic SC", "weight": 700})
+                   "t_out": 19.40, "font": "Amatic SC", "weight": 700, "front": True})
     TITLES.append({"text": _txt, "cx": _cx, "cy": _cy, "size_px": _sz, "colour": "#fbe79a", "t_in": _tin,
-                   "t_out": 19.40, "font": "Amatic SC", "weight": 700})
+                   "t_out": 19.40, "font": "Amatic SC", "weight": 700, "front": True})
