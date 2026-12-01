@@ -67,7 +67,7 @@ en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su
 
 - **Publicada:** 0.32.2 (2026-12-01, PR #60, tag v0.32.2): transiciones al mejor corte como CapCut (las de la app, de
   Stock y las líquidas `scene:<id>`, con `cutSec` en template.json), sección «Líquidas y VFX», borrar en Stock ›
-  Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (lleva la 0.32.1, que nunca se subió);
+  Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (la 0.32.1 ya estaba en Partner Center);
   **Jorge:** subirlo a Partner Center y TXT `version` = 0.32.2. Worktree `codigo\Flip-0322`.
 - **CI de Linux roto:** el `.tgz` de ONNX Runtime 1.27.0 para Linux da 404 (el repo de Microsoft ya no responde) y el
   espejo `deps-onnxruntime` solo tiene el de Windows: la prueba Tests no configura. Windows compila y prueba bien.
