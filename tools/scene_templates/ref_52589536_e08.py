@@ -1,9 +1,9 @@
 """52589536 E08 (Redes: circulo naranja TikTok con mecha, black, BOTTOM RIGHT quadrant), drawing by drawing, read by
 eye off the grid and written by hand. Sim px. --box 340,180,600,320. 24 fps, a new drawing every frame; video
 13.04-16.83 s.
-STATUS: done -- 33 entries: the spark and the flying circle 313-323 on ones (323 held to 329, checked at 325 and 327),
+STATUS: done -- 37 entries: the spark and the flying circle 313-323 on ones (323 held to 329, checked at 325 and 327),
 the bar sliding out with splashes 330-336 on ones, 338 (held to 340), 341 (held to 344), the hold 345-388 (one
-drawing, read at 345 and checked at 360 and 386), the exit 389-404 (389 held to 391, 392 to 394, 395 to 396; 397-404
+circle and bar, read at 345 and checked at 360 and 386; the flickering fuse read at 345, 355, 365, 375, 385), the exit 389-404 (389 held to 391, 392 to 394, 395 to 396; 397-404
 on ones), empty from 405.
 Read at 1.8-2.5x grid crops; checked with the red outline on the reference; accepted at about +-5 px.
 What happens: an orange spark at the quadrant's right (563,270) (313) flies left, growing into a ball (314-316) and an
@@ -29,6 +29,8 @@ Not captured: the white rim and soft orange glow round the circle and the bar's 
 cream inside the circle with orange streaks at 334-338 (one flat orange); the fuse blob's flicker and the drops that
 come and go above it all through the hold (one drawing, the 345 fuse); the small specks drifting off; the slight
 bob of the hold."""
+
+import math
 
 
 def S(pts, hws):
@@ -117,7 +119,7 @@ def TK(x0, y0, x1, y1):
     return ("hp", [(round(x0 + u * (x1 - x0), 1), round(y0 + v * (y1 - y0), 1)) for u, v in rel])
 
 
-FRAMES = [313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 330, 331, 332, 333, 334, 335, 336, 338, 341, 345, 389, 392, 395, 397, 398, 399, 400, 401, 402, 403, 404, 405]
+FRAMES = [313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 330, 331, 332, 333, 334, 335, 336, 338, 341, 345, 355, 365, 375, 385, 389, 392, 395, 397, 398, 399, 400, 401, 402, 403, 404, 405]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
 DRAWINGS_bar = [
@@ -161,31 +163,36 @@ DRAWINGS_bar = [
     [RR(420, 243, 575, 293, 2)],
     # 19  (341) (held to 344)
     [RR(420, 242.8, 580, 292.8, 2)],
-    # 20  (345) the hold, to 388 (read at 345, checked at 360 and 386; the flickering fuse and drops ignored)
+    # 20  (345) the hold, to 388 (read at 345, checked at 360 and 386)
     [RR(420, 242.2, 580, 292.2, 2)],
-    # 21  (389) exit (held to 391)
+    # 21-24  (355, 365, 375, 385) the same bar (new drawings for the flickering fuse, in DRAWINGS)
+    [RR(420, 242.2, 580, 292.2, 2)],
+    [RR(420, 242.2, 580, 292.2, 2)],
+    [RR(420, 242.2, 580, 292.2, 2)],
+    [RR(420, 242.2, 580, 292.2, 2)],
+    # 25  (389) exit (held to 391)
     [RR(420, 242.8, 581.7, 293.9, 2)],
-    # 22  (392) the swell (held to 394)
+    # 26  (392) the swell (held to 394)
     [RR(420, 241, 587, 295, 2)],
-    # 23  (395) biggest (held to 396)
+    # 27  (395) biggest (held to 396)
     [RR(420, 241.7, 590, 296, 2)],
-    # 24  (397)
+    # 28  (397)
     [RR(420, 241, 587, 295, 2)],
-    # 25  (398) the fuse stretches up as it starts to shrink
+    # 29  (398) the fuse stretches up as it starts to shrink
     [RR(420, 242.8, 581.7, 291.7, 2)],
-    # 26  (399) it shrinks toward the right
+    # 30  (399) it shrinks toward the right
     [RR(430, 246, 569, 289.4, 2)],
-    # 27  (400)
+    # 31  (400)
     [RR(445, 255, 534.4, 281.7, 2)],
-    # 28  (401) a small dot and a thin bar
+    # 32  (401) a small dot and a thin bar
     [RR(466, 265.5, 500, 273, 1.5)],
-    # 29  (402)
+    # 33  (402)
     [],
-    # 30  (403)
+    # 34  (403)
     [],
-    # 31  (404)
+    # 35  (404)
     [],
-    # 32  (405)
+    # 36  (405)
     [],
 ] # end DRAWINGS_bar
 
@@ -247,36 +254,56 @@ DRAWINGS = [
     [D(409.4, 268.9, 36, 36), TK(393, 249.4, 418, 288),
      P([(402, 235), (404, 228), (410, 222), (412, 215), (416, 211), (419, 216), (418, 224), (421, 231), (420, 236)]),
      D(408, 199, 2, 2), D(420.6, 211.7, 2, 2), D(496, 237, 3.5, 3), D(537, 239, 4, 3.5), D(512, 303, 4, 3)],
-    # 21  (389)
+    # 21  (355) the fuse blob flickers and drops come and go above it: read drawing by drawing
+    [D(409.4, 268.9, 36, 36), TK(393, 249.4, 418, 288),
+     P([(399, 234), (398, 226), (401, 221), (404, 217), (408, 215), (412, 216), (414, 220), (413, 224), (417, 226), (420, 231),
+        (418, 236)]),
+     D(413.6, 203.6, 2.5, 2.5)],
+    # 22  (365) a tall flame-like fuse
+    [D(409.4, 268.9, 36, 36), TK(393, 249.4, 418, 288),
+     P([(402, 235), (404, 228), (406, 220), (407, 213), (410, 207), (413, 207), (414, 213), (416, 220), (419, 226), (420, 232),
+        (417, 236)]),
+     D(413.6, 198, 1.5, 1.5)],
+    # 23  (375) it leans right to a point, a drop above
+    [D(409.4, 268.9, 36, 36), TK(393, 249.4, 418, 288),
+     P([(399, 234), (400, 228), (404, 221), (407, 217), (411, 216), (414, 219), (419, 220), (425, 222), (419, 226), (421, 232),
+        (418, 236)]),
+     D(409, 206, 3.5, 4)],
+    # 24  (385) a curled blob
+    [D(409.4, 268.9, 36, 36), TK(393, 249.4, 418, 288),
+     P([(403, 234), (404, 228), (406, 222), (402, 217), (404, 211), (409, 207), (412, 210), (411, 216), (415, 222), (420, 224),
+        (424, 228), (421, 234)]),
+     D(412.7, 200, 2, 2)],
+    # 25  (389)
     [D(407.8, 268.9, 36.7, 36.7), TK(391, 247.8, 418, 285.6),
      P([(405, 232), (410, 226), (418, 222), (422, 216), (424, 222), (421, 228), (418, 233)]), D(408, 205, 3, 3), D(412, 195.6, 2, 2)],
-    # 22  (392)
+    # 26  (392)
     [D(404, 268.9, 40, 40), TK(387, 248, 415, 287),
      P([(398, 236), (402, 230), (408, 228), (412, 222), (416, 219), (420, 223), (418, 229), (422, 234), (415, 236)]),
      D(401, 196.7, 3, 3), D(397, 205, 2, 2), D(415, 212, 3, 3)],
-    # 23  (395)
+    # 27  (395)
     [D(402, 268.9, 40.5, 40.5), TK(384.4, 247.8, 415, 286.7),
      P([(393, 240), (395, 232), (400, 227), (406, 224), (412, 226), (415, 231), (414, 238)]), D(400, 195, 2.5, 3), D(415, 206.7, 2.5, 2.5)],
-    # 24  (397)
+    # 28  (397)
     [D(404, 268.9, 39.5, 39.5), TK(387, 246.7, 415, 285.6),
      P([(395, 240), (398, 232), (402, 228), (408, 225), (412, 230), (415, 235), (413, 240)]), D(402, 195.6, 2.5, 2.5), D(417, 207.8, 2, 2)],
-    # 25  (398)
+    # 29  (398)
     [D(407.8, 267.8, 36.7, 36.7), TK(391, 252.8, 418, 286),
      P([(405, 234), (407, 226), (403, 218), (404, 211), (410, 209), (414, 214), (412, 222), (416, 228), (418, 234)]), D(420.6, 210, 2, 2)],
-    # 26  (399)
+    # 30  (399)
     [D(416.7, 268.3, 32, 32), TK(402, 250.5, 429, 283.9),
      P([(414, 240), (416, 232), (413, 225), (416, 216), (420, 218), (422, 226), (424, 234), (424, 240)]), D(415, 205, 2, 2), D(427, 217.8, 1.5, 1.5)],
-    # 27  (400)
+    # 31  (400)
     [D(441, 268.9, 19.4, 19.4), TK(433, 259, 448, 280), P([(437, 251), (439, 246), (441, 241), (444, 243), (445, 249), (446, 252)])],
-    # 28  (401)
+    # 32  (401)
     [D(464.8, 268.8, 6.8, 6.8), D(466, 256.8, 1.5, 1.5)],
-    # 29  (402) a dash
+    # 33  (402) a dash
     [D(474, 270, 3.6, 3.6), S([(474, 270), (488, 270)], [2, 1.5])],
-    # 30  (403) a speck
+    # 34  (403) a speck
     [D(478, 270, 2, 1)],
-    # 31  (404)
+    # 35  (404)
     [D(480, 270, 1.2, 0.8)],
-    # 32  (405) gone
+    # 36  (405) gone
     [],
 ] # end DRAWINGS
 
@@ -323,35 +350,64 @@ DRAWINGS_white = [
     [],
     # 20  (345)
     [],
-    # 21  (389)
+    # 21  (355)
     [],
-    # 22  (392)
+    # 22  (365)
     [],
-    # 23  (395)
+    # 23  (375)
     [],
-    # 24  (397)
+    # 24  (385)
     [],
-    # 25  (398)
+    # 25  (389)
     [],
-    # 26  (399)
+    # 26  (392)
     [],
-    # 27  (400)
+    # 27  (395)
     [],
-    # 28  (401)
+    # 28  (397)
     [],
-    # 29  (402)
+    # 29  (398)
     [],
-    # 30  (403)
+    # 30  (399)
     [],
-    # 31  (404)
+    # 31  (400)
     [],
-    # 32  (405)
+    # 32  (401)
+    [],
+    # 33  (402)
+    [],
+    # 34  (403)
+    [],
+    # 35  (404)
+    [],
+    # 36  (405)
     [],
 ] # end DRAWINGS_white
 
 
-ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white"]   # back to front
-COLOURS = {"DRAWINGS_bar": "#ecdcc8", "DRAWINGS": "#f9b46e", "DRAWINGS_white": "#ffffff"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the warm halo as its glow) ----------------------
+# The orange circle has a white rim just inside its edge (a ring on our own circle, the disc right before the glyph
+# hole) and the cream bar a soft white edge (a thin stroke along our own bar), drawing by drawing.
+def _ring(d, k=0.97, hw=1.2):
+    out = []
+    for j, it in enumerate(d):
+        if it[0] == "d" and j + 1 < len(d) and d[j + 1][0] == "hp" and it[3] > 6:
+            cx, cy, rx, ry = it[1], it[2], it[3] * k, it[4] * k
+            pts = [(round(cx + rx * math.cos(a * 0.2618), 1), round(cy + ry * math.sin(a * 0.2618), 1)) for a in range(25)]
+            out.append(S(pts, [hw] * len(pts)))
+    return out
+
+
+def _bar_edge(d, hw=0.7):
+    return [("s", list(it[1]) + [it[1][0]], [hw] * (len(it[1]) + 1)) for it in d if it[0] == "p"]
+
+
+DRAWINGS_edge = [_ring(d) + _bar_edge(b) for d, b in zip(DRAWINGS, DRAWINGS_bar)]
+GLOW_edge = ("#ffe0b8", 10, 0.6)   # the soft warm glow round the circle and the bar
+
+ORDER = ["DRAWINGS_bar", "DRAWINGS", "DRAWINGS_white", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS_bar": "#ecdcc8", "DRAWINGS": "#f9b46e", "DRAWINGS_white": "#ffffff", "DRAWINGS_edge": "#ffffff"}
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
     {"text": "GORDON DUNN", "cx": 513, "cy": 258, "size_px": 14, "colour": "#e8508a", "t_in": 13.875,
