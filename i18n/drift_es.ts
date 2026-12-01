@@ -7066,6 +7066,13 @@
         <source>Template deleted</source>
         <translation>Plantilla eliminada</translation>
     </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation>
+            <numerusform>%n plantilla borrada</numerusform>
+            <numerusform>%n plantillas borradas</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Business name</source>
         <translation>Nombre del negocio</translation>
@@ -23456,6 +23463,28 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Tendencias</translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation>¿Borrar esta plantilla?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation>
+            <numerusform>¿Borrar %n plantilla?</numerusform>
+            <numerusform>¿Borrar %n plantillas?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Borrar</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation>
+            <numerusform>Se borrará %n plantilla de este equipo. No se puede deshacer. Las de Stock se pueden volver a descargar desde Stock.</numerusform>
+            <numerusform>Se borrarán %n plantillas de este equipo. No se puede deshacer. Las de Stock se pueden volver a descargar desde Stock.</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation>Buscar plantillas</translation>
     </message>
@@ -23478,6 +23507,30 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Your logo, colours and font for Business templates</source>
         <translation>Tu logo, tus colores y tu tipografía para las plantillas de Negocios</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Seleccionar</translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation>Elige varias plantillas para borrarlas</translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation>Borrar seleccionadas (%1)</translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation>Borrar todas</translation>
+    </message>
+    <message>
+        <source>Delete every template of this list that came from Stock or that you made</source>
+        <translation>Borra todas las plantillas de esta lista que vinieron de Stock o que hiciste tú</translation>
     </message>
     <message>
         <source>No scene templates yet</source>

@@ -52,6 +52,9 @@ const QList<SceneTemplateEntry> &sceneTemplateCatalog();
 // transparent and placed on a cut, like a transition (0.32.2). The kits' "kit:transiciones" are whole scenes and are
 // not (their category is "transiciones").
 bool sceneTemplateIsTransition(const SceneTemplateEntry &entry);
+// Whether it can be deleted (0.32.2): one installed from Stock or made here, i.e. inside userSceneTemplatesDir(); the
+// ones bundled with the app cannot.
+bool sceneTemplateDeletable(const SceneTemplateEntry &entry);
 // Where the cut goes, from the template's start: cutSec, or half its length.
 drift::TimeUs sceneTemplateCutUs(const SceneTemplateEntry &entry);
 const SceneTemplateEntry *sceneTemplateForId(const QString &id);

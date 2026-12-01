@@ -2577,6 +2577,43 @@ bool MarketClient::sceneTemplateInstalled(const QString &itemId) const
     return !id.isEmpty() && sceneTemplateForId(id) != nullptr;
 }
 
+void MarketClient::forgetSceneTemplates(const QStringList &templateIds)
+{
+    if (templateIds.isEmpty())
+        return;
+    QSet<QString> itemIds;
+    for (const QString &id : templateIds)
+        itemIds.insert(QStringLiteral("flip:template:") + id);
+    bool jobsChanged = false;
+    for (const QString &itemId : std::as_const(itemIds)) {
+        const auto job = m_jobs.value(itemId);
+        if (job && jobIsFinished(*job)) {
+            m_jobs.remove(itemId);
+            m_jobOrder.removeAll(itemId);
+            jobsChanged = true;
+        }
+    }
+    if (jobsChanged)
+        bumpDownloads();
+    QSettings settings;
+    QVariantList history = settings.value(settingsKey("history")).toList();
+    const qsizetype before = history.size();
+    for (qsizetype i = history.size() - 1; i >= 0; --i) {
+        if (itemIds.contains(history.at(i).toMap().value(QStringLiteral("itemId")).toString()))
+            history.removeAt(i);
+    }
+    if (history.size() != before) {
+        settings.setValue(settingsKey("history"), history);
+        emit downloadHistoryChanged();
+    }
+    QVariantMap placed = settings.value(settingsKey("placed")).toMap();
+    bool placedChanged = false;
+    for (const QString &itemId : std::as_const(itemIds))
+        placedChanged = placed.remove(itemId) > 0 || placedChanged;
+    if (placedChanged)
+        settings.setValue(settingsKey("placed"), placed);
+}
+
 void MarketClient::useSceneTemplate(const QString &itemId, const QString &title)
 {
     const QString id = sceneTemplateIdForItem(itemId);

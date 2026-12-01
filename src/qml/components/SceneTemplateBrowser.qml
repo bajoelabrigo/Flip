@@ -78,6 +78,56 @@ Column {
         function onSceneTemplatesChanged() { root.reload() }
     }
 
+    // Deleting (0.32.2, Jorge): what came from Stock or was made here («deletable»; the app's own cannot go). One by
+    // one from the card, several in selection mode, or all of the list shown, after a confirmation.
+    property bool selecting: false
+    property var selectedIds: []
+    property var pendingDeleteIds: []
+    readonly property var deletableShown: root.visibleTemplates.filter(t => t.deletable === true)
+    onSelectingChanged: if (!root.selecting) root.selectedIds = []
+    function isSelected(id) { return root.selectedIds.indexOf(id) >= 0 }
+    function toggleSelected(id) {
+        const next = root.selectedIds.slice()
+        const at = next.indexOf(id)
+        if (at >= 0)
+            next.splice(at, 1)
+        else
+            next.push(id)
+        root.selectedIds = next
+    }
+    function askDelete(ids) {
+        if (ids.length === 0)
+            return
+        root.pendingDeleteIds = ids
+        confirmDelete.open()
+    }
+
+    ThemedDialog {
+        id: confirmDelete
+        title: root.pendingDeleteIds.length === 1 ? qsTr("Delete this template?")
+                                                  : qsTr("Delete %n templates?", "", root.pendingDeleteIds.length)
+        acceptText: qsTr("Delete")
+        acceptVariant: "destructive"
+        preferredWidth: Theme.dialogWidthSm
+        // Enter must not commit a destructive action.
+        acceptOnReturn: false
+
+        contentItem: ThemedLabel {
+            width: parent ? parent.width : Theme.dialogWidthSm
+            wrapMode: Text.WordWrap
+            size: "sm"
+            text: qsTr("%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.",
+                       "", root.pendingDeleteIds.length)
+        }
+
+        onAccepted: {
+            EditorState.deleteSceneTemplates(root.pendingDeleteIds)
+            root.pendingDeleteIds = []
+            root.selecting = false
+        }
+        onRejected: root.pendingDeleteIds = []
+    }
+
     function use(t) {
         if (t.cloud)
             Market.useSceneTemplate(t.itemId, t.name)
@@ -137,6 +187,30 @@ Column {
             text: qsTr("My brand")
             tooltip: qsTr("Your logo, colours and font for Business templates")
             onClicked: EditorState.requestBrandKitDialog()
+        }
+        ThemedButton {
+            visible: root.selecting || root.deletableShown.length > 0
+            variant: "ghost"
+            glyph: root.selecting ? Theme.icons.x : Theme.icons.check
+            text: root.selecting ? qsTr("Cancel") : qsTr("Select")
+            tooltip: qsTr("Pick several templates to delete them")
+            onClicked: root.selecting = !root.selecting
+        }
+        ThemedButton {
+            visible: root.selecting
+            enabled: root.selectedIds.length > 0
+            variant: "destructive"
+            glyph: Theme.icons.trash
+            text: qsTr("Delete selected (%1)").arg(root.selectedIds.length)
+            onClicked: root.askDelete(root.selectedIds)
+        }
+        ThemedButton {
+            visible: root.deletableShown.length > 0
+            variant: "ghost"
+            glyph: Theme.icons.trash
+            text: qsTr("Delete all")
+            tooltip: qsTr("Delete every template of this list that came from Stock or that you made")
+            onClicked: root.askDelete(root.deletableShown.map(t => t.id))
         }
     }
 
@@ -334,7 +408,69 @@ Column {
                         payload: card.modelData.id
                         label: card.modelData.name
                         glyph: Theme.icons.layers
-                        onTapped: root.use(card.modelData)
+                        onTapped: {
+                            if (root.selecting) {
+                                if (card.modelData.deletable === true)
+                                    root.toggleSelected(card.modelData.id)
+                            } else {
+                                root.use(card.modelData)
+                            }
+                        }
+                    }
+
+                    // Selection mode: a check on what can be deleted.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: 5
+                        z: 3
+                        visible: root.selecting && card.modelData.deletable === true
+                        width: 22
+                        height: 22
+                        radius: 11
+                        color: root.isSelected(card.modelData.id) ? Theme.primary : Qt.rgba(0, 0, 0, 0.55)
+                        border.width: 2
+                        border.color: "white"
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            visible: root.isSelected(card.modelData.id)
+                            glyph: Theme.icons.check
+                            iconSize: 13
+                            iconColor: Theme.primaryForeground
+                        }
+                    }
+
+                    // Delete, on hover, for one from Stock or made here.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: 5
+                        z: 3
+                        visible: !root.selecting && card.modelData.deletable === true
+                                 && (cardHover.hovered || deleteMouse.containsMouse)
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: deleteMouse.containsMouse ? Theme.destructive : Qt.rgba(0, 0, 0, 0.62)
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            glyph: Theme.icons.trash
+                            iconSize: 13
+                            iconColor: "white"
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Delete template")
+                        ThemedToolTip {
+                            visible: deleteMouse.containsMouse
+                            text: qsTr("Delete template")
+                        }
+                        MouseArea {
+                            id: deleteMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.askDelete([card.modelData.id])
+                        }
                     }
 
                     ThemedContextMenu {
@@ -353,11 +489,11 @@ Column {
                             onTriggered: EditorState.toggleAssetFavorite("sceneTemplates", card.modelData.id)
                         }
                         ThemedMenuItem {
-                            // Only one's own: ours come back from Stock, these would not.
-                            visible: card.modelData.mine === true
+                            // From Stock or made here; the app's own cannot be deleted.
+                            visible: card.modelData.deletable === true
                             text: qsTr("Delete template")
                             icon.name: Theme.icons.trash
-                            onTriggered: EditorState.deleteUserSceneTemplate(card.modelData.id)
+                            onTriggered: root.askDelete([card.modelData.id])
                         }
                     }
 

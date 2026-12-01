@@ -2019,6 +2019,10 @@ public:
                                                 const QString &category = QString());
     // Only templates of one's own can be deleted.
     Q_INVOKABLE bool deleteUserSceneTemplate(const QString &templateId);
+    // Deletes these installed templates (0.32.2: Templates › Delete, Delete selected, Delete all): only those inside
+    // the user / Stock install folder (sceneTemplates() rows say "deletable"); the bundled ones are skipped. Reloads the
+    // catalog once, lets Stock offer the download again, and says how many went. Returns that count.
+    Q_INVOKABLE int deleteSceneTemplates(const QStringList &templateIds);
     // Faster use (0.14.0). Use with my photos: the installed templates that fit these files best
     // (slot count, the shape most of them have, the project's shape) as sceneTemplates() rows plus
     // {score, shape}, and what to ask Stock for: {count, shape, stockShape, bucket, nextBucket,

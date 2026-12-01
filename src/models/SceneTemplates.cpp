@@ -372,6 +372,7 @@ QVariantList AppController::sceneTemplates() const
             {QStringLiteral("premium"), entry.premium},
             {QStringLiteral("tags"), entry.tags},
             {QStringLiteral("mine"), entry.origin == QLatin1String("user")},
+            {QStringLiteral("deletable"), sceneTemplateDeletable(entry)},
         });
     }
     return out;
@@ -1401,6 +1402,26 @@ bool AppController::deleteUserSceneTemplate(const QString &templateId)
     emit sceneTemplatesChanged();
     setLastMessage(tr("Template deleted"), QStringLiteral("info"));
     return true;
+}
+
+int AppController::deleteSceneTemplates(const QStringList &templateIds)
+{
+    QStringList deleted;
+    for (const QString &id : templateIds) {
+        const SceneTemplateEntry *entry = sceneTemplateForId(id);
+        if (!entry || deleted.contains(id) || !sceneTemplateDeletable(*entry))
+            continue;
+        if (QDir(entry->packageDir).removeRecursively())
+            deleted.append(id);
+    }
+    if (deleted.isEmpty())
+        return 0;
+    reloadSceneTemplateCatalog();
+    if (m_marketClient)
+        m_marketClient->forgetSceneTemplates(deleted);
+    emit sceneTemplatesChanged();
+    setLastMessage(tr("%n template(s) deleted", "", int(deleted.size())), QStringLiteral("info"));
+    return int(deleted.size());
 }
 
 QStringList AppController::missingTemplateFonts(const QList<drift::Track> &tracks)

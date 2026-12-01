@@ -317,6 +317,13 @@ bool sceneTemplateIsTransition(const SceneTemplateEntry &entry)
     return entry.category == QLatin1String("transition") || entry.tags.contains(QStringLiteral("vfx:transiciones"));
 }
 
+bool sceneTemplateDeletable(const SceneTemplateEntry &entry)
+{
+    const QString root = userSceneTemplatesDir();
+    return !root.isEmpty() && !entry.packageDir.isEmpty()
+           && QDir::cleanPath(entry.packageDir).startsWith(QDir::cleanPath(root) + QLatin1Char('/'));
+}
+
 drift::TimeUs sceneTemplateCutUs(const SceneTemplateEntry &entry)
 {
     const drift::TimeUs cut = entry.cutUs >= 0 ? entry.cutUs : entry.durationUs / 2;

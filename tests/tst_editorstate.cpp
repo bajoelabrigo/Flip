@@ -365,6 +365,7 @@ private slots:
     void sceneTemplateLayoutMovesLooseAdjustmentMasks();
     void sceneTemplateSwapKeepsTheFill();
     void sceneTemplateTransitionGoesOnTheCut();
+    void sceneTemplatesDeleteOnlyInstalledOnes();
     void userTemplateSavesFromComposition();
     void trackRowHeightsForAdjustmentsAndLanes();
     void overlappingAdjustmentsGetASecondLane();
@@ -2446,6 +2447,66 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
     // Templates › insert with the first clip selected: the same cut, not the playhead.
     state.selectClip(state.project()->trackIndexById(footageId), 0);
     checkPlaced(state.insertSceneTemplate(QStringLiteral("liq")));
+}
+
+// Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)
+// stays on disk and in the count, and an unknown id is skipped.
+void EditorStateTest::sceneTemplatesDeleteOnlyInstalledOnes()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    const QString userRoot = userSceneTemplatesDir();
+    QVERIFY(!userRoot.isEmpty());
+    QTemporaryDir bundledRoot;
+    QVERIFY(bundledRoot.isValid());
+    const auto writePackage = [](const QString &dir, const QString &id) {
+        QVERIFY(QDir().mkpath(dir));
+        drift::Project content;
+        content.tracks().clear();
+        drift::Clip text;
+        text.id = QStringLiteral("t");
+        text.type = drift::ClipType::Text;
+        text.textContent = id;
+        text.timelineDuration = drift::secondsToUs(1.0);
+        content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {text}});
+        content.ensureTrackIds();
+        QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+        QVERIFY(project.open(QIODevice::WriteOnly));
+        project.write(QJsonDocument(content.toJson(false)).toJson());
+        QFile manifest(QDir(dir).filePath(QStringLiteral("template.json")));
+        QVERIFY(manifest.open(QIODevice::WriteOnly));
+        manifest.write(QJsonDocument(QJsonObject{{QStringLiteral("id"), id},
+                                                 {QStringLiteral("category"), QStringLiteral("reels")},
+                                                 {QStringLiteral("durationSec"), 1.0}})
+                           .toJson());
+    };
+    const QString stockDir = QDir(userRoot).filePath(QStringLiteral("del-stocky"));
+    const QString bundledDir = QDir(bundledRoot.path()).filePath(QStringLiteral("del-bundled"));
+    writePackage(stockDir, QStringLiteral("del-stocky"));
+    writePackage(bundledDir, QStringLiteral("del-bundled"));
+    const auto cleanup = qScopeGuard([stockDir] { QDir(stockDir).removeRecursively(); });
+    reloadSceneTemplateCatalog({userRoot, bundledRoot.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QHash<QString, bool> deletable;
+    for (const QVariant &row : state.sceneTemplates())
+        deletable.insert(row.toMap().value(QStringLiteral("id")).toString(),
+                         row.toMap().value(QStringLiteral("deletable")).toBool());
+    QVERIFY(deletable.value(QStringLiteral("del-stocky")));
+    QVERIFY(deletable.contains(QStringLiteral("del-bundled")));
+    QVERIFY(!deletable.value(QStringLiteral("del-bundled")));
+
+    QCOMPARE(state.deleteSceneTemplates({QStringLiteral("del-stocky"), QStringLiteral("del-bundled"),
+                                         QStringLiteral("nope")}),
+             1);
+    QVERIFY(!QFileInfo::exists(stockDir));
+    QVERIFY(QFileInfo::exists(QDir(bundledDir).filePath(QStringLiteral("template.json"))));
+    QVERIFY(!sceneTemplateForId(QStringLiteral("del-stocky")));
+    QCOMPARE(state.deleteSceneTemplates({QStringLiteral("del-stocky")}), 0);
 }
 
 void EditorStateTest::userTemplateSavesFromComposition()

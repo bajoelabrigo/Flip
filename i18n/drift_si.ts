@@ -7066,6 +7066,13 @@
         <source>Template deleted</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>%n template(s) deleted</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
         <source>Business name</source>
         <translation type="unfinished"></translation>
@@ -23452,6 +23459,28 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Delete this template?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n templates?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Search templates</source>
         <translation type="unfinished">ආකෘති සොයන්න</translation>
     </message>
@@ -23473,6 +23502,30 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Your logo, colours and font for Business templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick several templates to delete them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete selected (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete every template of this list that came from Stock or that you made</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

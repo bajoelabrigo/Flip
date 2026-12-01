@@ -144,6 +144,12 @@ Column {
         }
     }
 
+    // A template installed or deleted elsewhere (Templates › Delete): read `installed` again.
+    Connections {
+        target: EditorState
+        function onSceneTemplatesChanged() { root.installTick++ }
+    }
+
     Loader {
         id: signInLoader
         active: false
