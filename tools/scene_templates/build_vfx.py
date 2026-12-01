@@ -100,6 +100,9 @@ def best_moment(preview: Path, duration: float) -> float | None:
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
     category, section, family, base = FAMILY[prefix[0]]
+    if prefix[0] == "y" and es.startswith("Transici"):
+        # a title pack's own transitions (23555189: swirls and blobs between the titles) go with the transitions
+        category, section, family, _ = FAMILY["t"]
     num = re.sub(r"\D", "", key) or str(n)
     t.id = f"fx-{prefix}-{key}".replace("_", "-").lower()
     es_name = es.split(":", 1)[-1].strip() if ":" in es else es
