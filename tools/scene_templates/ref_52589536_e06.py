@@ -1,7 +1,8 @@
 """52589536 E06 (Redes: caja violeta Twitch, black, TOP RIGHT quadrant), drawing by drawing, read by eye off the grid
 and written by hand. Sim px. --box 370,20,600,160. 24 fps, a new drawing every frame; video 12.96-16.79 s.
-STATUS: done -- 37 entries: the flame entrance 311-327 on ones, the small box 328 (held to 337), the box growing and
-sinking 338-345 on ones, the hold 345-388 (one drawing, read at 345 and checked at 346, 352, 370 and 388), the swell
+STATUS: done -- 40 entries: the flame entrance 311-327 on ones, the small box 328 (held to 337), the box growing and
+sinking 338-345 on ones, the hold 345-388 (one box, read at 345 and checked at 346, 352, 370 and 388; 356, 366 and 376 only for
+the flickering spark lines), the swell
 389-392 (392 held to 396), the shrink 397-402, empty from 403.
 Read at 1.1-1.7x grid crops; checked with the red outline on the reference; accepted at about +-5 px.
 What happens: one violet flame lick rises at x ~463 from y ~150 (311-312), grows tall with a second lick at its right
@@ -107,7 +108,7 @@ def RT(c, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 338, 339, 340, 341, 342, 343, 344, 345, 389, 390, 391, 392, 397, 398, 399, 400, 401, 402, 403]
+FRAMES = [311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 338, 339, 340, 341, 342, 343, 344, 345, 356, 366, 376, 389, 390, 391, 392, 397, 398, 399, 400, 401, 402, 403]
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 
 DRAWINGS = [
@@ -172,34 +173,86 @@ DRAWINGS = [
     [RR(391, 54, 570, 117, 3), RR(400, 62.5, 439, 101.5, 2, hole=True)],
     # 24  (344)
     [RR(390, 55, 570, 121.5, 3), RR(405, 65, 442.5, 106.5, 2, hole=True)],
-    # 25  (345) the box at its full size: the hold, to 388 (the flickering spark lines and the slight bob ignored)
+    # 25  (345) the box at its full size: the hold, to 388 (the slight bob ignored)
     [RR(390.5, 57, 570.5, 120.5, 3), RR(406, 66.5, 445, 106.5, 2, hole=True)],
-    # 26  (389) exit: the box swells and skews a little
+    # 26-28  (356, 366, 376) the same box: new drawings for the flickering spark lines (DRAWINGS_edge)
+    [RR(390.5, 57, 570.5, 120.5, 3), RR(406, 66.5, 445, 106.5, 2, hole=True)],
+    [RR(390.5, 57, 570.5, 120.5, 3), RR(406, 66.5, 445, 106.5, 2, hole=True)],
+    [RR(390.5, 57, 570.5, 120.5, 3), RR(406, 66.5, 445, 106.5, 2, hole=True)],
+    # 29  (389) exit: the box swells and skews a little
     [RQ([(388, 59), (572, 57), (575, 119), (386, 118)], 3), RR(402, 68, 438, 110, 2, hole=True)],
-    # 27  (390)
+    # 30  (390)
     [RQ([(383, 57), (578, 55.5), (581, 124.5), (381, 119)], 3), RR(399, 71, 433, 112, 2, hole=True)],
-    # 28  (391)
+    # 31  (391)
     [RQ([(377, 55.5), (581, 53.5), (584, 124.5), (374.5, 122)], 3), RR(394, 67, 434, 112, 2, hole=True)],
-    # 29  (392) biggest, held to 396
+    # 32  (392) biggest, held to 396
     [RR(375, 53.5, 587, 127, 3), RR(394, 68, 433, 113, 2, hole=True)],
-    # 30  (397)
+    # 33  (397)
     [RR(374.5, 55.5, 584, 123.5, 3), RR(394, 68, 433, 112, 2, hole=True)],
-    # 31  (398)
+    # 34  (398)
     [RR(381, 55.5, 581, 126, 3), RR(398, 69, 435, 113, 2, hole=True)],
-    # 32  (399) it shrinks, tipping down to the right
+    # 35  (399) it shrinks, tipping down to the right
     [RQ([(393, 59), (568, 72.5), (563, 122.5), (388, 110)], 3), RQ([(402, 65), (441, 68), (440, 106), (401, 103)], 2, hole=True)],
-    # 33  (400)
+    # 36  (400)
     [RQ([(428, 65.5), (535, 82), (530, 115.5), (424.5, 99)], 2), RQ([(433, 72.5), (455, 75.5), (453, 97), (432, 94)], 1.5, hole=True)],
-    # 34  (401) a tilted sliver
+    # 37  (401) a tilted sliver
     [RQ([(463, 72), (500, 79), (497, 91), (459, 82)], 2)],
-    # 35  (402) a dash
+    # 38  (402) a dash
     [S([(473, 88), (488, 91)], [2.5, 1.5])],
-    # 36  (403)
+    # 39  (403)
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS"]
-COLOURS = {"DRAWINGS": "#9a58f2"}
+# --- The bright white edges (DRAWINGS_edge, white, in front, with the purple halo as its glow) --------------------
+# Everything here is outlined in glowing white: the box's thick frame and a thin white line round every flame lick
+# and drip, so the edges are strokes along our own outlines (the box a little thicker), plus the thin white spark
+# lines that zigzag round the box at the entrance and flicker through the hold, read drawing by drawing.
+def _outline(d):
+    out = []
+    for it in d:
+        if it[0] == "p":
+            pts = list(it[1]) + [it[1][0]]
+            xs = [x for x, _ in it[1]]
+            hw = 1.8 if max(xs) - min(xs) > 120 else 1.0
+            out.append(("s", pts, [hw] * len(pts)))
+        elif it[0] == "s":
+            out.append(("s", it[1], [max(0.5, h * 0.35) for h in it[2]]))
+    return out
+
+
+_SPARKS = {
+    # 5  (316) a zigzag spark right of the licks
+    5: [S([(487, 107), (490, 95), (500, 92), (507, 88), (511, 86), (515, 99), (519, 110), (516, 117)], [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4])],
+    # 9  (320) sparks flicking off the top
+    9: [S([(416, 25), (420, 33), (418, 42)], [0.4, 0.6, 0.4]), S([(468, 40), (478, 34), (489, 30), (493, 38)], [0.4, 0.6, 0.6, 0.4])],
+    # 11  (322)
+    11: [S([(404, 20), (410, 26), (417, 32)], [0.4, 0.6, 0.4]), S([(556, 38), (560, 55), (555, 70), (560, 90)], [0.4, 0.6, 0.6, 0.4])],
+    # 13  (324) a spark across the box's top
+    13: [S([(458, 28), (467, 35), (483, 39), (508, 41), (525, 51), (537, 60), (537, 66)], [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4]),
+         S([(552, 45), (557, 49), (562, 53)], [0.4, 0.6, 0.4])],
+    # 25  (345) the hold: a spark down the left of the box, one down its middle, white lines under it
+    25: [S([(434, 52), (440, 60), (445, 71), (443, 85), (444, 98), (442, 109)], [0.4, 0.6, 0.6, 0.6, 0.6, 0.4]),
+         S([(492, 40), (497, 55), (503, 70), (508, 85), (512, 100), (515, 112), (517, 123)], [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4]),
+         S([(388, 124.6), (420, 124.6), (453, 124.6)], [0.5, 0.8, 0.5]), S([(507, 124.6), (540, 124.6), (574, 124.6)], [0.5, 0.8, 0.5]),
+         S([(567, 44), (575, 50), (584, 59)], [0.4, 0.6, 0.4])],
+    # 26  (356)
+    26: [S([(501, 40), (510, 46), (520, 48), (526, 52)], [0.4, 0.6, 0.6, 0.4]), S([(536, 52), (540, 57)], [0.5, 0.4]),
+         S([(545, 63), (555, 70), (562, 74), (570, 80)], [0.4, 0.6, 0.6, 0.4]),
+         S([(428, 63), (440, 70), (436, 82), (445, 92), (440, 102)], [0.4, 0.6, 0.6, 0.6, 0.4]),
+         S([(403, 102), (408, 115), (411, 130)], [0.4, 0.6, 0.4]), S([(422, 140), (430, 136), (436, 134)], [0.4, 0.6, 0.4]),
+         S([(515, 109), (520, 125), (522, 140)], [0.4, 0.6, 0.4]), S([(486, 134), (490, 140)], [0.5, 0.4])],
+    # 27  (366) a long spark from the top down round the left, another down the right of the words
+    27: [S([(507, 40), (513, 52), (490, 55), (467, 57), (449, 71), (434, 90), (432, 107), (442, 113)],
+           [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4]),
+         S([(505, 102), (509, 119), (513, 132), (528, 138)], [0.4, 0.6, 0.6, 0.4]),
+         S([(505, 45), (520, 40), (540, 40), (559, 41), (568, 48), (572, 57), (568, 65)], [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.4])],
+}
+DRAWINGS_edge = [_outline(d) + _SPARKS.get(i, []) for i, d in enumerate(DRAWINGS)]
+GLOW_edge = ("#b070ff", 10, 0.65)   # the purple halo outside the box and round the licks
+
+ORDER = ["DRAWINGS", "DRAWINGS_edge"]   # back to front
+COLOURS = {"DRAWINGS": "#9a58f2", "DRAWINGS_edge": "#ffffff"}
+assert len(DRAWINGS_edge) == len(DRAWINGS) == len(TIMES)
 STYLE = "flat"
 TITLES = [
     {"text": "넬리 로페스", "cx": 502, "cy": 79, "size_px": 19, "colour": "#ffffff", "t_in": 13.208,
