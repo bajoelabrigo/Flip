@@ -70,11 +70,9 @@ en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su
 - **0.32 en curso:** rama `flip/v0.32`, worktree `codigo\Flip-032` (`docs/plan-0.32.md`): Colores en el panel
   Plantilla, «Instalar todo» en segundo plano, ventana de sesión de Stock, desenfoque del cristal y «Pasar a
   través» de las composiciones (hecho y probado). Arreglo de etiquetas del Goteo `c9b8b` **sin compilar**.
-- **VFX y Videos de base:** rama `flip/v0.32-vfx`, worktree `codigo\Flip-032-vfx`. Líquidos propios aprobados
-  (`docs/plan-vfx.md`). Videos de base: rehacer los 40 videos de `OneDrive\FlipStudio\Videos de base` dibujo por
-  dibujo (método aprobado por Jorge: `tools/scene_templates/DRAWING_BRIEF.md`). **Qué falta y cómo retomar:
-  `docs/videos-base-estado.md` en ese worktree.** Jorge: «hazme todos y al final me mandas». Nada de VFX en Stock
-  sin Jorge.
+- **VFX y Videos de base:** rama `flip/v0.32-vfx`, worktree `codigo\Flip-032-vfx`. **Los 40 videos de base, terminados
+  y en Stock (2026-12-02, 775 fx-*).** Quedan solo segundas pasadas anotadas en `docs/videos-base-estado.md` de ese
+  worktree (método: `tools/scene_templates/DRAWING_BRIEF.md`). Nada nuevo de VFX en Stock sin Jorge.
 - **Editor web:** congelado (solo arreglos; empuja a instalar la app). Rama viva `web/kits-escritorio`.
 - **Pendiente de Jorge:** pagos y tiendas de usuarios al final de todo; todo Stock gratis hasta entonces.
 
