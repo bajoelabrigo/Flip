@@ -65,6 +65,9 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **0.32.1 publicada en GitHub** (2026-11-30, PR #59: VFX en la lista lateral de Stickers, la copia de la Store ve las
+  actualizaciones; MSIX en `tienda\FlipStudio-Store\paquete-0.32.1` y OneDrive; **falta Jorge: Partner Center y TXT
+  `version` = 0.32.1**). Paquetes fx-* rehechos sin las líneas de los bordes y con «Tu logo» (24).
 - **Publicada en GitHub: 0.32.0** (2026-11-28, PR #58, tag v0.32.0; MSIX en `tienda\FlipStudio-Store\paquete-0.32.0` y en
   OneDrive; MSIX subido a Partner Center y TXT `version` = 0.32.0 (Jorge, 2026-11-28); `docs/plan-0.32.md` § 9): Colores en el panel Plantilla, «Instalar
   todo», motor de dibujo animado, «Pasar a través», y **684 efectos de los Videos de base en Stock** (subidos el
