@@ -10,6 +10,8 @@ y 32067681 desde la revisión de e05–e08; después transiciones, títulos, ter
 (22809113 desde e05, 58324467) y el e08 de 22815458. Para cada mixto falta crear su `ref_<video>.py` de sección
 (como `ref_28720706.py`), renderizar y comparar.
 
+**Segundas pasadas del 2026-12-01 (subidas a Stock, 776 fx-*):** x22 e08 dibujado (nave entre asteroides, 92 dibujos; al final de ELEMENTS para no mover semillas); h11 e11 releído dibujo por dibujo; t53 e11 con burbujas redondas y contornos suaves; l50 títulos en Bangers con contorno y sombra al ancho del original (ref_pack: TITLES aceptan "stroke" y "shadow"); l54 con núcleos blancos y brillo en los rayos; t45 e09 con bordes magenta en todos los huecos (`_RIMS` generado por script, regenerar si cambia DRAWINGS); t32 e08 1521–1527, e14 2928 y e22 con las hebras 3369–3381. Queda: t32 e14 2920–2926/2930–2932, l54 e04 alas, brillos/gloss de tercios (l52, l58, l39).
+
 Rama `flip/v0.32-vfx` (worktree `codigo\Flip-032-vfx`). Método: `tools/scene_templates/DRAWING_BRIEF.md`.
 Jorge: «hazme todos los videos y al final me mandas» — nada se manda ni se publica hasta terminar.
 
