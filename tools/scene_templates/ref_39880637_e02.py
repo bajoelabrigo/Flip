@@ -18,8 +18,9 @@ through gaps in the white bar (399-405) are holes. RR() is a rounded bar from it
 Text (TITLES, front): KAREN BROWN (white, on the pink bar, x 60-143, caps y 271-279) and DESIGNER (pink, on the white
 bar, x 73-130, caps y 297-305), cap height ~8.7 px -> size_px 12.5, read at 3x on 430. They write on letter by letter
 (KAREN BROWN 397-410, DESIGNER 405-418): t_in is set about halfway; they go with the squeeze.
-Not captured: the pink bar's soft lighter pulse during the hold (about 435-445, a colour change, not a shape: the bar
-stays flat); the text growing with the bars in the exit and its letter-by-letter write-on; the exact leg outline in
+Gloss (2026-12-01): DRAWINGS_gloss (#fcc6e8, see-through), the pink bar's light read frame by frame: it washes in
+from the left (434-452), covers the bar (452-463) and leaves to the right (464-476); its soft edge is drawn hard.
+Not captured: the text growing with the bars in the exit and its letter-by-letter write-on; the exact leg outline in
 front of the pink (one tapered stroke per drawing); the 1-2 px white specks over the pink in 410-416; between the
 drawn exit frames 505-515 the bars hold one frame each."""
 
@@ -370,10 +371,82 @@ DRAWINGS = [
     [],
 ]
 
-ORDER = ["DRAWINGS_pink", "DRAWINGS"]   # back to front
-COLOURS = {"DRAWINGS_pink": "#e870b8", "DRAWINGS": "#ffffff"}
+ORDER = ["DRAWINGS_pink", "DRAWINGS", "DRAWINGS_gloss"]   # back to front
+COLOURS = {"DRAWINGS_pink": "#e870b8", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#fcc6e8"}
+OPACITY_gloss = 0.7   # the pale pink light is see-through
 STYLE = "flat"
 TITLES = [{"text": "KAREN BROWN", "cx": 101.5, "cy": 275, "size_px": 12.5, "colour": "#ffffff", "t_in": 13.43,
            "t_out": 17.4, "front": True},
           {"text": "DESIGNER", "cx": 101.5, "cy": 301, "size_px": 12.5, "colour": "#e870b8", "t_in": 13.73,
            "t_out": 17.33, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+H = (32, 262, 173, 286, 3)   # the pink bar in the hold
+_gloss({"DRAWINGS_gloss": {
+    # the light washes in from the left (434-452)
+    434: GB(H, None, 40), 435: GB(H, None, 45), 436: GB(H, None, 50), 437: GB(H, None, 55), 438: GB(H, None, 62),
+    439: GB(H, None, 70), 440: GB(H, None, 75), 441: GB(H, None, 80), 442: GB(H, None, 85), 443: GB(H, None, 95),
+    444: GB(H, None, 100), 445: GB(H, None, 105), 446: GB(H, None, 110), 447: GB(H, None, 120),
+    448: GB(H, None, 130), 449: GB(H, None, 140), 450: GB(H, None, 150), 451: GB(H, None, 160),
+    452: GB(H, None, None),
+    # and leaves to the right (464-476)
+    464: GB(H, 45, None), 465: GB(H, 55, None), 466: GB(H, 65, None), 467: GB(H, 75, None), 468: GB(H, 85, None),
+    469: GB(H, 95, None), 470: GB(H, 105, None), 471: GB(H, 115, None), 472: GB(H, 130, None),
+    473: GB(H, 140, None), 474: GB(H, 150, None), 475: GB(H, 160, None), 476: [],
+}})
