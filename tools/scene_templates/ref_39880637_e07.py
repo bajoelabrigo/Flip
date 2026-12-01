@@ -1,10 +1,11 @@
 """39880637 E07 (Tercio inferior: hebras cian y rosa, right half of the two-pane split, over the man's hands), drawing
 by drawing, read by eye off the grid and written by hand. Sim px. --box 400,190,640,310. 30 fps, video 24.07-29.53 s.
-STATUS: done -- 35 drawings between the empty start and end: the shot cuts in at 722 (empty), the entry 724-774 read on even frames
-(each held two), the hold 776-869 (one drawing), the exit 870-879 (872 held to 879), 880-885 on ones, empty from 886.
-The entry is mostly on twos but a few drawings are held three frames (24 a second inside 30: 736-738 is one drawing,
-739 a new one), so on even frames a drawing can show one frame early or late. Read at 2-3x crops; side-by-side checks
-of 728-752, 754, 760, 764, 850; accepted at about +-6 px.
+STATUS: done -- 46 drawings between the empty start and end: the shot cuts in at 722 (empty), the entry 724-736 on
+twos (even frames), 737-759 on ones (2026-12-01: the white changes on the odd frames and the cyan and pink on the even
+ones, each held two frames -- the odd frames are put in by _odd()), the colours held three frames 758-760, then
+everything on twos on the odd frames 761-773, the hold 775-869 (one drawing), the exit 870-879 (872 held to 879),
+880-885 on ones, empty from 886. Read at 2-3x crops; side-by-side checks of 728-752, 754, 760, 764, 850, and of every
+frame 737-761 with the red outline (2026-12-01); accepted at about +-6 px.
 What happens: a cyan sliver rises over the forearm (724-726), swells into a flame with a pink ball (728), a broad
 column with pink blobs top and bottom (730-732), a round head with a pink ring hanging under it (734), leans over to
 the right into a long tongue (736) and flattens into a long blob and then a bar (738-748) while pink strands stream
@@ -22,6 +23,11 @@ Text (TITLES, front): EDWARD JOHNSON (white on the cyan bar, x 422-537, caps y 2
 pink bar, x 442-515, caps y 272-282), read on 870; the list's "dark navy" is only the letters' thin shadow. They
 write on letter by letter (EDWARD JOHNSON about 748-766, PROFESSOR about 758-774): t_in about halfway. They squeeze
 out with the bars (t_out 29.47 / 29.4).
+Gloss (2026-12-01): the bars' soft light in the hold, read frame by frame, as see-through lists in front:
+DRAWINGS_glossc (#d0fff8, pale mint on the cyan bar: in from the left 786-793, draws back to the right end 802-804 and
+comes back 805-807, recedes to the left 819-822) and DRAWINGS_glossp (#ffa8d8, light pink on the pink bar: opens from
+the middle 782-784, leaves to the right 796-804; in from the left 821-823, leaves to the right 834-838). Their soft, blotchy edges are
+drawn as straight hard edges.
 Not captured: the cyan's soft see-through edge where the thumb crosses it at 738-740 is drawn solid; the pink strand
 lumps at the right edge are a few drops; the white letters showing through at 750-756 are not holes; specks under
 ~1 px dropped."""
@@ -68,7 +74,8 @@ def RR(x0, y0, x1, y1, r, hole=False):
     return ("hp" if hole else "p", [(round(x, 1), round(y, 1)) for x, y in pts])
 
 
-FRAMES = [722, 724, 726, 728, 730, 732, 734, 736, 738, 740, 742, 744, 746, 748, 750, 752, 754, 756, 758, 760, 762, 764, 766, 768, 770, 772, 774, 776, 870, 872, 880, 881, 882, 883, 884, 885, 886]
+FRAMES = [722, 724, 726, 728, 730, 732, 734, 736, 738, 740, 742, 744, 746, 748, 750, 752, 754, 756, 758, 759, 761, 763, 765,
+          767, 769, 771, 773, 775, 870, 872, 880, 881, 882, 883, 884, 885, 886]   # the odd frames 737-757 are put in by _odd()
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 
 DRAWINGS_pink = [
@@ -112,23 +119,23 @@ DRAWINGS_pink = [
     [RR(407, 264, 560, 300, 8), D(525, 302, 4, 3)],
     # 18  (758-759) the pink bottom bar, a drip at its right end
     [RR(407, 263, 560, 292, 8), S([(552, 290), (553, 300), (554, 306)], [3, 2.5, 2])],
-    # 19  (760-761) the pink bottom bar
+    # 19  (759-760) the pink bottom bar
     [RR(407, 264, 560, 293, 8)],
-    # 20  (762-763) the pink bottom bar
+    # 20  (761-762) the pink bottom bar
     [RR(407, 263, 560, 293, 8)],
-    # 21  (764-765) the pink bottom bar
+    # 21  (763-764) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 22  (766-767) the pink bottom bar
+    # 22  (765-766) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 23  (768-769) the pink bottom bar
+    # 23  (767-768) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 24  (770-771) the pink bottom bar
+    # 24  (769-770) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 25  (772-773) the pink bottom bar
+    # 25  (771-772) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 26  (774-775) the pink bottom bar
+    # 26  (773-774) the pink bottom bar
     [RR(407, 263, 560, 292, 8)],
-    # 27  (776-) the hold: a pink bar under a cyan bar
+    # 27  (775-) the hold: a pink bar under a cyan bar
     [RR(407, 263, 560, 292, 8)],
     # (870) the exit: the bars stretch a little
     [RR(406, 264, 560, 290, 8)],
@@ -203,23 +210,23 @@ DRAWINGS_cyan = [
     [RR(407, 230, 559, 257, 8)],
     # 18  (758-759) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 19  (760-761) the cyan top bar
+    # 19  (759-760) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 20  (762-763) the cyan top bar
+    # 20  (761-762) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 21  (764-765) the cyan top bar
+    # 21  (763-764) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 22  (766-767) the cyan top bar
+    # 22  (765-766) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 23  (768-769) the cyan top bar
+    # 23  (767-768) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 24  (770-771) the cyan top bar
+    # 24  (769-770) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 25  (772-773) the cyan top bar
+    # 25  (771-772) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 26  (774-775) the cyan top bar
+    # 26  (773-774) the cyan top bar
     [RR(407, 230, 559, 257, 8)],
-    # 27  (776-) the hold
+    # 27  (775-) the hold
     [RR(407, 230, 559, 257, 8)],
     # (870)
     [RR(406, 231, 560, 257, 8)],
@@ -286,27 +293,27 @@ DRAWINGS = [
     # 18  (758-759) the white arc curls down over the cyan bar's right; a small arc on the pink
     [S([(505, 222), (518, 225), (528, 233), (532, 245), (527, 256), (518, 262), (510, 262)], [1, 2, 3, 3, 3, 2, 1]),
      S([(420, 292), (430, 285), (445, 282), (455, 283)], [1, 2, 2, 1])],
-    # 19  (760-761) white threads cross the bars: a cup and a slash
+    # 19  (759-760) white threads cross the bars: a cup and a slash
     [S([(480, 245), (490, 253), (505, 257), (520, 254), (527, 246)], [1, 2, 2.5, 2, 1]),
      S([(443, 250), (460, 258), (480, 266), (500, 274), (515, 281)], [1, 1.5, 2, 1.5, 1]),
      S([(440, 292), (448, 285), (457, 284)], [1, 1.5, 1])],
-    # 20  (762-763) the white threads: a stalk, a cup and a slash between the bars
+    # 20  (761-762) the white threads: a stalk, a cup and a slash between the bars
     [S([(474, 231), (477, 240), (480, 250)], [1, 2, 1]), S([(470, 258), (485, 268), (505, 271), (520, 265)], [1, 2, 2, 1]),
      S([(455, 250), (470, 262), (487, 278)], [1, 1.5, 1])],
-    # 21  (764-765) a white smile and a slash on the pink bar, a drop at the top
+    # 21  (763-764) a white smile and a slash on the pink bar, a drop at the top
     [S([(470, 270), (478, 282), (490, 288), (503, 288), (512, 282)], [1, 2, 2.5, 2, 1]),
      S([(500, 265), (506, 270), (512, 275)], [1, 1.5, 1]), D(477, 220, 2, 4)],
-    # 22  (766-767) the smile slides right and thins; the slash
+    # 22  (765-766) the smile slides right and thins; the slash
     [S([(480, 288), (490, 292), (505, 291), (515, 285)], [1, 2, 2, 1]), S([(502, 268), (510, 275), (516, 281)], [1, 1.5, 1])],
-    # 23  (768-769) a last white slash
+    # 23  (767-768) a last white slash
     [S([(508, 282), (515, 275), (522, 266)], [1, 1.5, 1])],
-    # 24  (770-771) a small white arc and dots at the pink bar's right
+    # 24  (769-770) a small white arc and dots at the pink bar's right
     [S([(530, 267), (537, 264), (545, 266)], [1, 1.5, 1]), D(515, 282, 1.5, 2), D(523, 277, 1.5, 1.5)],
-    # 25  (772-773) the arc turns down; dots
+    # 25  (771-772) the arc turns down; dots
     [S([(540, 258), (545, 263), (547, 270)], [1, 1.5, 1]), D(528, 269, 1.5, 2), D(523, 288, 1, 1)],
-    # 26  (774-775) white specks fading
+    # 26  (773-774) white specks fading
     [D(537, 262, 1.5, 1), D(522, 272, 1, 1), D(545, 272, 1, 1)],
-    # 27  (776)
+    # 27  (775)
     [],
     # 28  (870)
     [],
@@ -391,23 +398,23 @@ DRAWINGS_pfront = [
     [],
     # 18  (758)
     [],
-    # 19  (760)
+    # 19  (759)
     [],
-    # 20  (762)
+    # 20  (761)
     [],
-    # 21  (764)
+    # 21  (763)
     [],
-    # 22  (766)
+    # 22  (765)
     [],
-    # 23  (768)
+    # 23  (767)
     [],
-    # 24  (770)
+    # 24  (769)
     [],
-    # 25  (772)
+    # 25  (771)
     [],
-    # 26  (774)
+    # 26  (773)
     [],
-    # 27  (776)
+    # 27  (775)
     [],
     # 28  (870)
     [],
@@ -429,10 +436,105 @@ DRAWINGS_pfront = [
     [],
 ] # end DRAWINGS_pfront
 
-ORDER = ["DRAWINGS_pink", "DRAWINGS_cyan", "DRAWINGS", "DRAWINGS_pfront"]   # back to front
-COLOURS = {"DRAWINGS_pink": "#dc5a90", "DRAWINGS_cyan": "#77d3fa", "DRAWINGS": "#ffffff", "DRAWINGS_pfront": "#dc5a90"}
+
+# 24 drawings a second (2026-12-01, checked frame by frame): from 737 to 759 the white changes on the odd frames and
+# the cyan and pink on the even ones, each held two frames, so the picture changes every frame; the colours then hold
+# three frames (758-760) and everything changes on the odd frames, on twos, to the hold (761-775). Each even entry above
+# (738-758) was read on its even frame: its colours appeared on that frame, its white one frame before. So the odd frame
+# before it shows the same white over the colours of the entry before; _odd() puts those frames in.
+def _odd():
+    for k in range(18, 7, -1):   # entries 8-18 (738-758): the frame before each
+        FRAMES.insert(k, FRAMES[k] - 1)
+        for n in ("DRAWINGS_pink", "DRAWINGS_cyan", "DRAWINGS_pfront"):
+            globals()[n].insert(k, globals()[n][k - 1])
+        DRAWINGS.insert(k, DRAWINGS[k])
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+_odd()
+
+ORDER = ["DRAWINGS_pink", "DRAWINGS_cyan", "DRAWINGS", "DRAWINGS_pfront", "DRAWINGS_glossp", "DRAWINGS_glossc"]   # back to front
+COLOURS = {"DRAWINGS_pink": "#dc5a90", "DRAWINGS_cyan": "#77d3fa", "DRAWINGS": "#ffffff", "DRAWINGS_pfront": "#dc5a90",
+           "DRAWINGS_glossp": "#ffa8d8", "DRAWINGS_glossc": "#d0fff8"}
+OPACITY_glossp = 0.7   # the light pink on the pink bar is see-through
+OPACITY_glossc = 0.7   # the pale mint on the cyan bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "EDWARD JOHNSON", "cx": 483, "cy": 245, "size_px": 12.5, "colour": "#ffffff", "t_in": 25.23,
            "t_out": 29.47, "front": True},
           {"text": "PROFESSOR", "cx": 478.5, "cy": 277, "size_px": 14, "colour": "#ffffff", "t_in": 25.53,
            "t_out": 29.4, "front": True}]
+
+
+# ------------------------------------------------------------------------------------------------------- the gloss
+# The light on the bars during the hold, read by eye off the grid: soft pale sweeps that cross a bar and any shine
+# that sits on it. Each gloss list is written as {frame: [shapes]}; a frame that is not in FRAMES is put in (the
+# hold: every other list repeats the drawing showing then, the bars do not change), so a sweep moves drawing by
+# drawing. A gloss drawing stays until the next one given for that list ([] ends it). Their soft edges are drawn hard.
+
+def _dense(pts, step=3.0):
+    """Points every `step` px along a closed outline, so the smoothing keeps straight edges straight."""
+    import math
+    out = []
+    for i, (ax, ay) in enumerate(pts):
+        bx, by = pts[(i + 1) % len(pts)]
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        out += [(round(ax + (bx - ax) * j / n, 1), round(ay + (by - ay) * j / n, 1)) for j in range(n)]
+    return out
+
+
+def GB(body, xa, xb, ya=None, yb=None):
+    """A band of light across a bar: the part of `body` (a rounded bar (x0, y0, x1, y1, r), or a list of shapes)
+    between x = xa and xb (each a number or None, or (x at y = -10, x at y = 370) for a slanted edge), and between
+    y = ya and yb if given."""
+    out = [RR(*body)] if isinstance(body, tuple) else list(body)
+    t, b = -10, 370
+    if xa is not None:
+        at, ab = xa if isinstance(xa, tuple) else (xa, xa)
+        out.append(HP(_dense([(-40, t), (at, t), (ab, b), (-40, b)], 6.0)))
+    if xb is not None:
+        bt, bb = xb if isinstance(xb, tuple) else (xb, xb)
+        out.append(HP(_dense([(bt, t), (680, t), (680, b), (bb, b)], 6.0)))
+    if ya is not None:
+        out.append(HP(_dense([(-40, -40), (680, -40), (680, ya), (-40, ya)], 6.0)))
+    if yb is not None:
+        out.append(HP(_dense([(-40, yb), (680, yb), (680, 400), (-40, 400)], 6.0)))
+    return out
+
+
+def _gloss(lists):
+    """lists: {gloss list name: {frame: shapes}}. Puts in the frames not yet in FRAMES and sets each gloss list."""
+    g = globals()
+    names = [n for n in g if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in lists]
+    keys = sorted({f for d in lists.values() for f in d})
+    for f in keys:
+        if f not in FRAMES:
+            i = max(k for k, v in enumerate(FRAMES) if v < f)
+            FRAMES.insert(i + 1, f)
+            for n in names:
+                g[n].insert(i + 1, g[n][i])
+    for n, d in lists.items():
+        cur, out = [], []
+        for f in FRAMES:
+            cur = d.get(f, cur) if f >= keys[0] else []
+            out.append(cur)
+        g[n] = out
+    TIMES[:] = [round(f / 30.0, 4) for f in FRAMES]
+
+
+C = (407, 230, 559, 257, 8)   # the cyan bar in the hold
+P_ = (407, 263, 560, 292, 8)  # the pink bar in the hold
+_gloss({
+    "DRAWINGS_glossc": {
+        786: GB(C, None, 440), 787: GB(C, None, 450), 788: GB(C, None, 460), 789: GB(C, None, 470),
+        790: GB(C, None, 480), 791: GB(C, None, 495), 792: GB(C, None, 520), 793: GB(C, None, None),
+        802: GB(C, 460, None), 803: GB(C, 480, None), 804: GB(C, 500, None), 805: GB(C, 470, None),
+        806: GB(C, 440, None), 807: GB(C, None, None),
+        819: GB(C, None, 510), 820: GB(C, None, 480), 821: GB(C, None, 440), 822: [],
+    },
+    "DRAWINGS_glossp": {
+        782: GB(P_, 480, 520), 783: GB(P_, 470, 545), 784: GB(P_, None, None),
+        796: GB(P_, 470, None), 798: GB(P_, 500, None), 801: GB(P_, 520, None), 804: [],
+        821: GB(P_, None, 470), 822: GB(P_, None, 500), 823: GB(P_, None, None),
+        834: GB(P_, 460, None), 835: GB(P_, 490, None), 836: GB(P_, 520, None), 837: GB(P_, 535, None), 838: [],
+    },
+})
