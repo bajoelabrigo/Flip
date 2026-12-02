@@ -13,11 +13,13 @@ into a 2 shape, white streaks fly under HIGH and Y, 806-818 the letters shuffle 
 Lists: DRAWINGS (red blobs #d04848), DRAWINGS_shadow (the red extruded shadow #c04838 of the white pieces: the white
 shapes moved 1.5 px right and down, our own numbers), DRAWINGS_white (white slashes), DRAWINGS_fill (the yellow-orange
 fill pouring into the letters #f4b060). STYLE core.
-Text (TITLES): «HIGH QUALITY» one TITLE per letter (Bebas Neue, size 45: the outlines checked on a 3x crop of frame
-750 -- cap top ~251, baseline ~285.5; Bebas at the cap height of the reference (50) is ~45% too wide, at 45 the glyph
-widths match), colours along the gradient pale yellow #fcd27a -> orange -> salmon #f08070; a red shadow TITLE per
+Text (TITLES): «HIGH QUALITY» one TITLE per letter (League Gothic, size 42, cy 269 -- second pass 2026-12-02: the
+reference line measured off a 3.3x crop of frame 750 is x 410-550 (140 sim), caps 250-285.5; Bebas 45 ran 184 sim
+wide with every glyph ~40% too wide; League Gothic, the narrowest condensed caps in the packs, measured with PIL on
+the ttf, at 42 matches each glyph's width at the letter centres (checked as outlines over the frame) with caps 31
+sim), colours along the gradient pale yellow #fcd27a -> orange -> salmon #f08070; a red shadow TITLE per
 letter (#c04838) 2.7 px right and down, listed BEFORE its letter.
-Not captured: the glyphs of the reference are narrower and taller (Bebas 45 is ~3 px short at the top and bottom);
+Not captured: the reference caps are ~4 px taller (League Gothic 42 is ~1 px short at the top, ~3 at the bottom);
 the gradient inside each letter (one colour per letter); the slanted, morphing letters of 806-826 (upright TITLES
 moved to where each letter shape stands, keeping their own glyphs); the letters' white -> yellow fill (one step);
 odd frames (held 2-5 frames); specks under ~1 px.
@@ -191,7 +193,7 @@ COLOURS = {"DRAWINGS": "#d04848", "DRAWINGS_shadow": "#c04838", "DRAWINGS_fill":
            "DRAWINGS_white": "#ffffff"}
 STYLE = "core"
 
-# One TITLE per letter: (letter, cx). Bebas Neue 45, cy 268.5 (frame 750).
+# One TITLE per letter: (letter, cx). League Gothic 42, cy 269 (frame 750).
 _LET = [("H", 416), ("I", 427.5), ("G", 438), ("H", 452.5), ("Q", 471), ("U", 485.5), ("A", 498.5), ("L", 511.5),
         ("I", 520.5), ("T", 529.5), ("Y", 541)]
 _C0, _C1, _C2 = (0xfc, 0xd2, 0x7a), (0xf4, 0xa0, 0x60), (0xf0, 0x80, 0x70)   # yellow, orange, salmon
@@ -203,7 +205,7 @@ def _grad(x):
     return "#%02x%02x%02x" % tuple(int(round(a[k] + (b[k] - a[k]) * v)) for k in range(3))
 
 
-_CY, _SIZE, _SH = 268.5, 45, 2.7
+_CY, _SIZE, _SH = 269, 42, 2.7
 # letter phases: (letter index, frame in, frame out, colour; None = its place on the gradient). Each letter also gets
 # its red shadow TITLE (listed before it) for the same frames.
 _PH = [
@@ -235,5 +237,5 @@ for _i, _f0, _f1, _col, _mx, _dy in _PH:
     _cx = _x if _mx is None else _mx
     for _cc, _dx in (("#c04838", _SH), (_col or _grad(_x), 0.0)):
         TITLES.append({"text": _c, "cx": _cx + _dx, "cy": _CY + _dy + _dx, "size_px": _SIZE, "colour": _cc,
-                       "t_in": round(_f0 / 30.0, 3), "t_out": round(_f1 / 30.0, 3), "font": "Bebas Neue",
+                       "t_in": round(_f0 / 30.0, 3), "t_out": round(_f1 / 30.0, 3), "font": "League Gothic",
                        "weight": 400})
