@@ -16,13 +16,15 @@ the strokes run on over STUFF and turn into fat drops under it, the bottoms of S
 Corrections to the LIST: the liquid starts at 1126 (not ~1129); the left blob is a half disc that opens into a ring;
 loose drops float until ~1185 (not 1160); the exit starts ~1219; CREATIVE STUFF is x 128-510, caps y 237-290
 (cap height ~52 sim = 156 px, not 90 px; read at 2-2.5x on frames 1200 and 1219).
-Lists: DRAWINGS (#ffe600, the yellow paint; STYLE core, orange shadow side).
+Lists: DRAWINGS_melt (#fff6e0, behind: what is left of S T U F F while they melt, 1242-1248), DRAWINGS (#ffe600, the
+yellow paint; STYLE core, orange shadow side).
 Text (TITLES): cream-white bold condensed caps with a yellow/orange extruded edge down-right; Oswald Bold the closest
 face, size 58 (renders 381 wide, reference 128-510 incl. edge; caps ~47 vs 52 -- the width rules). One TITLE per
-letter: t_in when it lands (approximate, 1143-1157), t_out when the yellow wipes it.
+letter: t_in when it lands (approximate, 1143-1157), t_out when the yellow wipes it (CREATIVE) or at 1242 when the
+melt has taken STUFF's bottoms (second pass: the tops are drawn as liquid after that, 1242-1248).
 Not captured: the letters' tumbling fly-in (rotation, scale) and their yellow/orange 3D edge (plain colour TITLE);
 yellow/orange edge pieces flying with the letters 1142-1160 (left out: they belong to the letters); the letters'
-bottoms melting first 1240-1250 (a TITLE cannot be clipped); the orange shadow streaks inside the ring (core style
+letters' yellow/orange edge on the melting tops; the orange shadow streaks inside the ring (core style
 only); specks under ~1.5 px; odd frames 1149-1259 (on twos).
 """
 
@@ -172,15 +174,46 @@ _M = {
 FRAMES = sorted(_M)
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 DRAWINGS = [_M[f] for f in FRAMES]
-ORDER = ["DRAWINGS"]
-COLOURS = {"DRAWINGS": "#ffe600"}
+# The melt of STUFF (second pass 2026-12-02): the letters are eaten from the bottom up at 1240-1249 (a TITLE cannot be
+# clipped), so their TITLEs end at 1242 and what is left of each letter -- its top, shrinking upward -- is drawn here in
+# the letters' cream, read off 3.2x crops of 1242-1248 (behind the yellow drops).
+_MELT = {
+    # 1242 top halves: the S a strip, the T bar and stem, the U's left arm and a sliver of its right, the two F's
+    1242: [P([(390, 239), (399, 238), (399, 249), (397, 258), (393, 260), (390, 252)]),
+           P([(397, 238), (426, 238), (426, 246), (416, 246), (416, 266), (413, 271), (408, 271), (405, 266), (405, 246),
+              (397, 246)]),
+           P([(427, 238), (441, 238), (441, 262), (437, 270), (431, 270), (427, 264)]),
+           P([(449, 238), (455, 238), (453, 248), (450, 253), (448, 246)]),
+           P([(460, 238), (485, 238), (485, 246), (469, 246), (469, 259), (479, 259), (479, 266), (469, 266), (469, 271),
+              (465, 275), (461, 272), (460, 262)]),
+           P([(485, 238), (502, 238), (502, 246), (499, 250), (494, 262), (489, 271), (487, 266), (487, 246)])],
+    # 1244 the tops shrink to rounded stubs; the S nearly gone
+    1244: [P([(394, 239), (399, 239), (398, 247), (395, 249)]),
+           P([(401, 238), (427, 238), (427, 245), (419, 245), (419, 258), (415, 263), (409, 263), (405, 258), (405, 245),
+              (401, 245)]),
+           P([(426, 238), (443, 238), (443, 255), (439, 262), (431, 263), (427, 258)]),
+           P([(457, 238), (488, 238), (488, 246), (472, 246), (471, 258), (466, 266), (460, 264), (457, 256)]),
+           P([(485, 238), (499, 238), (499, 252), (495, 262), (489, 264), (486, 256)])],
+    # 1246 short stubs under the cap line
+    1246: [P([(404, 238), (424, 238), (424, 243), (415, 244), (414, 248), (408, 249), (404, 245)]),
+           P([(427, 238), (441, 238), (441, 250), (437, 257), (431, 257), (427, 250)]),
+           P([(463, 238), (480, 238), (480, 244), (472, 245), (472, 255), (468, 260), (463, 256)]),
+           P([(485, 238), (499, 238), (499, 250), (494, 260), (488, 258), (485, 250)])],
+    # 1248 slivers along the cap line
+    1248: [P([(416, 238), (424, 238), (423, 241), (417, 241)]), P([(427, 238), (440, 238), (439, 241), (428, 241)]),
+           P([(471, 238), (483, 238), (482, 245), (472, 246)]), P([(487, 238), (497, 238), (496, 248), (491, 252),
+                                                                    (487, 246)])],
+}
+DRAWINGS_melt = [_MELT.get(f, []) for f in FRAMES]
+ORDER = ["DRAWINGS_melt", "DRAWINGS"]
+COLOURS = {"DRAWINGS": "#ffe600", "DRAWINGS_melt": "#fff6e0"}
 STYLE = "core"
 # One TITLE per letter: (letter, cx, frame in, frame out). Oswald Bold 58, cy 263.5 (caps 237-290 on frame 1200).
 _LETTERS = [
     ("C", 145.0, 1151, 1228), ("R", 178.5, 1143, 1229), ("E", 208.0, 1149, 1230), ("A", 236.5, 1147, 1232),
     ("T", 266.0, 1145, 1233), ("I", 288.5, 1147, 1233), ("V", 313.0, 1149, 1234), ("E", 341.0, 1151, 1239),
-    ("S", 383.5, 1153, 1241), ("T", 412.0, 1153, 1243), ("U", 442.5, 1155, 1246), ("F", 472.0, 1155, 1249),
-    ("F", 497.0, 1157, 1251),
+    ("S", 383.5, 1153, 1242), ("T", 412.0, 1153, 1242), ("U", 442.5, 1155, 1242), ("F", 472.0, 1155, 1242),
+    ("F", 497.0, 1157, 1242),
 ]
 TITLES = [{"text": _c, "cx": _x, "cy": 263.5, "size_px": 58, "colour": "#fff6e0", "t_in": round(_a / 30.0, 3),
            "t_out": round(_b / 30.0, 3), "font": "Oswald", "weight": 700}
