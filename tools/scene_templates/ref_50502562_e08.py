@@ -3,6 +3,9 @@
 concert footage, 419 the first yellow at the bottom left; 451 is the plain green page with two tiny black chips, kept as the last drawing (E08 ends at 451; from 452 the green page dims
 into the closing catalogue grid, not part of this element).
 STATUS: FIRST PASS DONE for 419-451 (33 drawings; frame scripts in the scratch trans-50502562/e08/src, run from e08 with py src/fNNN.py then bash ../bld.sh e08). Each drawing overlaid once and corrected where the overlay showed it off. SECOND PASS: only 427 redone (green ring, pocket and strip re-read; right blob's lower-left edge still ~5 px too low). RESUME the second pass at 419 (skip 427) and go on to 451 ( tongue x in 429-432 maybe ~4 px left; 433 hook at (150-180,150-190); 436-438 left green sheet and its dark eyes; 437 pocket under the yellow body).
+(2026-12-01) Second check: every drawing 419-451 compared on 1x outline overlays, 429-432 at 2x (the right blob is
+within 3-4 px: shifting it right made its left end worse, left as is), 433 and 436-438 looked over: within ~5 px,
+nothing re-drawn.
 Lists (back to front): DRAWINGS = the yellow liquid; DRAWINGS_green = the green inside it, drawn over the yellow.
 The concert footage showing through (the dark bits in the green at the end) = holes.
 Colours (one flat pixel each): yellow #fbff0a, green #52fc71.
