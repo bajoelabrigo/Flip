@@ -13,7 +13,9 @@ Lists (back to front): DRAWINGS (white; edge W()), DRAWINGS_purple (dashes on th
 DRAWINGS_black (black sheet, edge W(), and its dashes on the white).
 Text (a text clip, not drawn): TITLES below -- «EASY TO CUSTOMIZE / TWO EDITABLE COLORS», bold caps, white with
 «CUSTOMIZE» and «EDITABLE COLORS» yellow; the lines slide in from the right from 43.1 s and settle by about 43.7 s
-(positions are the settled ones, read off the 44.0 s frame; about +-3 px).
+(positions are the settled ones, read off the 44.5-44.8 s frames: ink EASY TO 140-284, CUSTOMIZE 294-497, TWO
+120-195, EDITABLE COLORS 207-513, cap centres y 154 / 204; Montserrat Black 31 matches the widths, its caps are ~3 px
+shorter than the original's).
 Not captured: the faint dark «FLASH» pattern printed in the black; the logo; the slide-in motion of the text."""
 
 
@@ -477,8 +479,8 @@ ORDER = ["DRAWINGS", "DRAWINGS_purple", "DRAWINGS_black"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#a87bb6", "DRAWINGS_black": "#0b0b0d"}
 STYLE = "flat"
 TITLES = [
-    {"text": "EASY TO", "cx": 224, "cy": 160, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "CUSTOMIZE", "cx": 406, "cy": 160, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "TWO", "cx": 160, "cy": 205, "size_px": 32, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "EDITABLE COLORS", "cx": 366, "cy": 205, "size_px": 32, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "EASY TO", "cx": 212, "cy": 154, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "CUSTOMIZE", "cx": 396, "cy": 154, "size_px": 31, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "TWO", "cx": 155, "cy": 204, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "EDITABLE COLORS", "cx": 362, "cy": 204, "size_px": 31, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
 ]
