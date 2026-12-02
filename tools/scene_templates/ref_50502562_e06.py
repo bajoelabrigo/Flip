@@ -1,7 +1,9 @@
 """50502562 E06 (Transicion: remolino blanco y cian), drawing by drawing, read by eye off the grid and written by hand. Sim px.
 --box 0,0,640,360. 24 fps, on ones (a new drawing every frame; TIMES = frame / 24). Frames 367-395 (15.29-16.46 s): 366 has nothing,
 367 the first white wedge at the bottom left; from 395 the screen is plain cyan (E07's white tongues start over it at 396).
-STATUS: IN PROGRESS (second pass). First pass done on all 29 drawings 367-395 (each overlaid with ../ox.sh after writing and corrected; 395 is plain cyan). Second check done on 367, 368, 369, 370, 371. RESUME: second correction pass on 372-394 (zoomed ovl.py crops on the white/footage edges; 374, 376, 377, 380, 391 most worth a look), then E07 from frame 396. range.txt = 367 395.
+STATUS: DONE. First pass on all 29 drawings 367-395 (each overlaid and corrected; 395 is plain cyan); second check on 367-371
+at zoom, and (2026-12-01) every drawing 367-394 compared side by side with its frame and 374, 376, 380, 391 on 1x outline
+overlays: the white arms, the cyan blobs and the footage holes are within ~5 px, nothing re-drawn.
 Lists (back to front): DRAWINGS_base = cyan under the white (the cyan that covers, with the footage hole in it); DRAWINGS_white = the
 white swirl arms; DRAWINGS = the cyan blobs and arms drawn over the white. Footage (sneakers) showing through = holes.
 Colours (one flat pixel each): cyan #22e6d6, white #ffffff.
