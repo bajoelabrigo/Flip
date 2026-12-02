@@ -4,7 +4,9 @@ STATUS: DONE -- 44 drawings 262-305. Second pass: 273-293 checked on overlays an
 Lists (back to front): DRAWINGS_magenta = the magenta blobs; DRAWINGS_black = the black specks; DRAWINGS = the yellow inside
 the blobs, then the yellow page (held full until 305, where E05 takes over). Footage showing through = holes.
 Colours (one flat pixel each): magenta #bb1f86, black #000000 (the footage gaps turn black at 278), yellow #f6be48.
-Text: T02 «HAND-DRAWN / ANIMATIONS» (TITLES, "front": True)."""
+Text: T02 «HAND-DRAWN / ANIMATIONS» (TITLES, "front": True). Font Titan One like E01's title, sized to the width read
+off the 12.4 s frame: HAND-DRAWN 160-461 (cap height 29) -> 40, ANIMATIONS 170-457 (cap height 33) -> 43; checked
+with a Titan One outline over the frame."""
 
 
 def S(pts, hws):
@@ -311,6 +313,6 @@ ORDER = ["DRAWINGS_magenta", "DRAWINGS_black", "DRAWINGS"]   # back to front: ma
 COLOURS = {"DRAWINGS_magenta": "#bb1f86", "DRAWINGS_black": "#000000", "DRAWINGS": "#f6be48"}
 STYLE = "flat"
 TITLES = [   # T02, white bubbly bold, letters write on left to right (line 1 from 11.46 s, done ~11.8 s; line 2 from 11.71 s, done ~12.0 s); over the last magenta pieces
-    {"text": "HAND-DRAWN", "cx": 309, "cy": 159, "size_px": 42, "colour": "#ffffff", "t_in": 11.46, "t_out": 12.85, "front": True},
-    {"text": "ANIMATIONS", "cx": 312, "cy": 201, "size_px": 42, "colour": "#ffffff", "t_in": 11.71, "t_out": 12.85, "front": True},
+    {"text": "HAND-DRAWN", "cx": 311, "cy": 156, "size_px": 40, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.46, "t_out": 12.85, "front": True},
+    {"text": "ANIMATIONS", "cx": 313, "cy": 196, "size_px": 43, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.71, "t_out": 12.85, "front": True},
 ]
