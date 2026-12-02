@@ -24,7 +24,9 @@ centre (129,285); «yoga teacher» grey-taupe lowercase, x ~89-141, centre (115,
 (10.125 s) and squash out with the bar to 304 (gone 12.708 s).
 Not captured: the white inner edges of the flames and the thick white rim of the triangle (body), the soft glow
 round the flames, the slight see-through of the bar, the thin orange/white accent dashes and the drifting white
-specks of the hold, the slight sway of the hold (one drawing), the tiny white blob under the bar at 249."""
+specks of the hold, the slight sway of the hold (one drawing), the tiny white blob under the bar at 249.
+Second pass (2026-12-01): the drips under the triangle at 224-225 re-read (the big round right drip, the dark crack
+beside the glyph, the thin middle drip), and the dark inner tongue at 223."""
 
 
 def S(pts, hws):
@@ -224,12 +226,22 @@ DRAWINGS = [
      HS([(117, 282), (118, 300), (117, 320)], [1.2, 1.5, 1.2]), HS([(91, 292), (92, 310), (90, 328)], [1, 1.3, 1])],
     # 7  (223) a flaming triangle; the logo shows
     [P([(104, 249), (112, 262), (120, 276), (128, 290), (135, 303), (139, 312), (136, 322), (137, 336), (134, 344), (128, 340), (122, 338), (118, 344), (112, 340), (106, 344), (98, 339), (92, 344), (86, 338), (80, 334), (74, 328), (73, 318), (80, 305), (88, 290), (96, 272), (100, 260)]),
-     HS([(113, 310), (114, 322), (113, 334)], [1, 1.2, 1]), RR(90, 283, 114, 307, 6, True)],
-    # 8  (224) the triangle sets, flame drips under it
-    [P([(100, 249), (110, 262), (120, 276), (130, 292), (138, 306), (136, 318), (137, 330), (130, 338), (124, 334), (120, 342), (114, 340), (110, 334), (104, 338), (99, 346), (94, 342), (90, 334), (84, 330), (78, 332), (72, 320), (70, 312), (78, 298), (88, 280), (95, 262)]),
+     HS([(113, 310), (114, 322), (113, 334)], [1, 1.2, 1]), HS([(105, 264), (104, 272), (103, 282)], [0.5, 1.5, 2]),
+     RR(90, 283, 114, 307, 6, True)],
+    # 8  (224) the triangle sets: a big round drip under its right base, a dark crack from the glyph down to the
+    #    bay beside it, a thin drip in the middle and a white lick at the left corner
+    [P([(98, 249), (104, 258), (112, 270), (120, 282), (128, 295), (134, 306), (137, 314), (137, 322), (136, 330),
+        (132, 337), (126, 341), (119, 343), (114, 340), (112, 336), (108, 335), (106, 334), (103, 338), (98, 341),
+        (96, 338), (93, 330), (90, 323), (84, 322), (80, 330), (75, 336), (71, 328), (70, 318), (72, 310), (80, 296),
+        (88, 280), (94, 262)]),
+     HS([(109, 292), (108, 305), (109, 318), (110, 330), (111, 337)], [0.6, 1, 1.2, 1.5, 1.5]),
      RR(88, 283, 112, 307, 6, True)],
-    # 9  (225) it tilts left, drips hang from the base
-    [P([(95, 248), (104, 262), (114, 278), (124, 294), (131, 306), (134, 314), (138, 326), (140, 338), (135, 334), (130, 318), (122, 320), (116, 326), (114, 340), (110, 342), (108, 330), (100, 322), (90, 328), (84, 334), (80, 322), (72, 318), (65, 313), (72, 300), (82, 282), (90, 262)]),
+    # 9  (225) it tilts left: drips hang under the base (the right one longest), the dark crack beside the glyph
+    [P([(95, 248), (104, 262), (114, 278), (124, 294), (131, 306), (135, 314), (138, 324), (141, 333), (140, 339),
+        (136, 338), (133, 334), (127, 335), (122, 333), (119, 326), (117, 320), (116, 330), (114, 338), (113, 342), (110, 334), (108, 326),
+        (104, 322), (100, 326), (96, 334), (92, 337), (88, 330), (84, 324), (78, 322), (72, 326), (69, 330),
+        (66, 322), (64, 314), (72, 300), (82, 282), (90, 262)]),
+     HS([(109, 291), (108, 302), (109, 314), (111, 324)], [0.6, 1, 1.2, 1]),
      RR(81, 283, 103, 306, 6, True)],
     # 10  (226) the triangle slides down-left, drips under its right base
     [P([(82, 250), (92, 266), (102, 282), (112, 298), (121, 311), (120, 320), (117, 330), (113, 322), (108, 316), (103, 322), (98, 316), (92, 318), (89, 326), (85, 330), (83, 320), (78, 318), (68, 318), (57, 318), (64, 300), (72, 280), (78, 262)]),
