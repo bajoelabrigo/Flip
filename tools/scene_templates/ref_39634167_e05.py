@@ -166,3 +166,11 @@ for _txt, _cx, _cy, _sz, _tin, _col in _T:
                    "t_out": 17.1333, "font": "Amatic SC", "weight": 700})
     TITLES.append({"text": _txt, "cx": _cx, "cy": _cy, "size_px": _sz, "colour": _col, "t_in": _tin,
                    "t_out": 17.1333, "font": "Amatic SC", "weight": 700})
+
+# Weight (second pass 2026-12-02): the reference letters' strokes are ~0.10 em thick (stems measured on 3.5-4x crops of
+# E01 and E04), Amatic SC 700's are 0.052 em, so it read too thin: every TITLE (letters and shadow) gets an outside
+# stroke in its own colour of 0.026 x the old size (sim px) and the size drops to 0.93x, which keeps the cap height.
+for _t in TITLES:
+    _s0 = _t["size_px"]
+    _t["size_px"] = round(_s0 * 0.93, 2)
+    _t["stroke"] = (round(_s0 * 0.0773, 2), _t["colour"])
