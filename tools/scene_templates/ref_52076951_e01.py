@@ -21,8 +21,9 @@ Text (TITLES, front): «LOWER THIRDS» aqua-turquoise marker caps (white core li
 shadow) overflowing the bar, centre 320,244, cap height about 60. The letters come in one by one at the left from 133
 and grow with the bar to full size at 156 (a TITLE cannot scale: t_in set at 145, when the whole word shows); on exit
 they scatter apart and shrink (204-209): approximated by t_out.
-Not captured: the bluish-white electric glow / spark burst round the crescent at 137-142 (light, not liquid: skipped,
-the white body inside it is drawn); the arc dashes after 125 and the finest splash streaks; the wobble of the marker
+Sparks (second pass): DRAWINGS_spark (#ffffff, glow #cfdcff) -- the white spark lines and dots of the electric burst
+round the crescent, 137-142 drawing by drawing (137 and 142 get their own entries; the body is held there).
+Not captured: the arc dashes after 125 and the finest splash streaks; the wobble of the marker
 bar's edges is only hinted (a few px); the footage is never drawn."""
 
 
@@ -160,8 +161,41 @@ DRAWINGS = [
     [],
 ] # end DRAWINGS
 
-ORDER = ["DRAWINGS"]
-COLOURS = {"DRAWINGS": "#eeeefc"}
+# ---- the electric spark burst (light, second pass): the white spark lines and dots flashing round the crescent at
+#      137-142, read drawing by drawing off 2x crops; the bluish-white glow is the list's GLOW ----
+_SPARK = {
+    137: [S([(385, 165), (395, 158), (405, 150)], [0.6, 1.4, 0.6]), D(265, 185, 1.8, 1.8), D(255, 205, 1.5, 1.5),
+          S([(245, 265), (238, 278), (232, 295)], [0.6, 1.6, 0.6]), S([(295, 296), (305, 289), (312, 293), (320, 286)],
+                                                                   [0.6, 1.2, 1.2, 0.6])],
+    138: [S([(420, 150), (412, 168), (405, 185), (397, 205)], [0.6, 1.4, 1.4, 0.6]),
+          S([(235, 260), (228, 275), (222, 290)], [0.6, 1.6, 0.6]),
+          S([(260, 288), (268, 280), (276, 286), (284, 278), (290, 283)], [0.6, 1.2, 1.2, 1.2, 0.6]),
+          S([(365, 290), (385, 282), (405, 278), (430, 268)], [0.6, 1.2, 1.2, 0.6])],
+    139: [S([(370, 165), (385, 154), (400, 150), (410, 152)], [0.6, 1.3, 1.3, 0.6]),
+          S([(422, 180), (412, 196), (406, 212), (400, 232)], [0.6, 1.5, 1.5, 0.6]),
+          D(243, 153, 1.6, 1.6), D(248, 165, 1.4, 1.4),
+          S([(252, 190), (240, 202), (234, 215), (232, 230)], [0.6, 1.5, 1.5, 0.6]),
+          S([(238, 255), (230, 272), (224, 298)], [0.6, 1.6, 0.6])],
+    141: [S([(430, 168), (433, 190), (428, 212), (432, 236), (426, 260), (424, 278)], [0.6, 1.3, 1.5, 1.5, 1.3, 0.6]),
+          D(350, 155, 2, 2), D(395, 180, 2.2, 2.2),
+          S([(245, 272), (250, 262), (258, 255), (265, 252)], [0.6, 1.4, 1.4, 0.6]),
+          S([(290, 288), (300, 280), (308, 284), (315, 276)], [0.6, 1.2, 1.2, 0.6])],
+    142: [S([(275, 155), (262, 162), (252, 175), (246, 192)], [0.6, 1.6, 1.6, 0.6]),
+          S([(250, 196), (240, 208), (232, 224)], [0.6, 1.4, 0.6]),
+          D(295, 167, 1.8, 1.8), D(355, 155, 1.6, 1.6), D(382, 155, 1.8, 1.8),
+          S([(350, 280), (365, 270), (378, 264), (390, 256)], [0.6, 1.2, 1.2, 0.6])],
+}
+# 137 and 142 are held drawings of the body (136, 141): they get their own entries for the sparks
+for _f in (137, 142):
+    _i = next(k for k, f in enumerate(FRAMES) if f > _f)
+    FRAMES.insert(_i, _f)
+    DRAWINGS.insert(_i, DRAWINGS[_i - 1])
+TIMES = [round(f / 30.0, 4) for f in FRAMES]
+DRAWINGS_spark = [_SPARK.get(f, []) for f in FRAMES]
+
+ORDER = ["DRAWINGS", "DRAWINGS_spark"]
+COLOURS = {"DRAWINGS": "#eeeefc", "DRAWINGS_spark": "#ffffff"}
+GLOW_spark = ("#cfdcff", 16, 0.85)
 STYLE = "flat"
 TITLES = [
     {"text": "LOWER THIRDS", "cx": 317.5, "cy": 244, "size_px": 57.6, "colour": "#3ef2cf", "t_in": 4.83, "t_out": 6.97,
