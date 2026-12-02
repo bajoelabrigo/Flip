@@ -507,5 +507,5 @@ COLOURS = {"DRAWINGS_page": "#c73df5", "DRAWINGS_dark": "#076077", "DRAWINGS_mid
 STYLE = "flat"
 TITLES = [
     {"text": "LIQUID", "cx": 311, "cy": 160, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 196, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
+    {"text": "TRANSITIONS", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
