@@ -506,6 +506,6 @@ ORDER = ["DRAWINGS_page", "DRAWINGS_shade", "DRAWINGS_dark", "DRAWINGS_mid", "DR
 COLOURS = {"DRAWINGS_page": "#c73df5", "DRAWINGS_dark": "#076077", "DRAWINGS_mid": "#3c7f96", "DRAWINGS_shade": "#70d8da", "DRAWINGS": "#d5f5f6"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LIQUID", "cx": 311, "cy": 158, "size_px": 34, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 202, "size_px": 34, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
+    {"text": "LIQUID", "cx": 311, "cy": 160, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
+    {"text": "TRANSITIONS", "cx": 312, "cy": 196, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
