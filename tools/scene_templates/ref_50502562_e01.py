@@ -21,7 +21,7 @@ DRAWINGS_rim = white rims round the black ink (161-172); DRAWINGS_black = the bl
 Colours (one flat pixel each): purple #c73df5, cyan #4fffe8; white, black.
 Text (TITLES, not drawn): «LIQUID» / «TRANSITIONS», white, written on letter by letter from 163 / 168, over the purple
 (2026-12-01: font Titan One 42 -- a rounded heavy face like the original; read off the 8.2 s frame the ink spans
-LIQUID 237-385 and TRANSITIONS 162-461, cap height 30, cap centres y 162 / 198; Titan One 42 gives 147 / 297 wide;
+LIQUID 237-385 and TRANSITIONS 162-461, cap height 30, cap centres y 162 / 203 (checked on a Titan One overlay); Titan One 42 gives 147 / 297 wide;
 cy is 2 px above the cap centre because Titan One's line box sits higher than its caps)
 page; it stays until the E02 foam covers it (behind the foam).
 Skipped: the white splash with a flat top at y=120 / left edge x=430 (143-150) and every shape clipped to a tile edge
@@ -537,5 +537,5 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_cyan": "#4fffe8", "DRAWINGS_purple":
 STYLE = "flat"
 TITLES = [
     {"text": "LIQUID", "cx": 311, "cy": 160, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 196, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
+    {"text": "TRANSITIONS", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
