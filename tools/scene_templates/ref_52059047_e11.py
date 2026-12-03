@@ -23,7 +23,9 @@ from the drawing before; the exit's slight squash of the text; the smoke backgro
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): the light on the right end as the bar forms and
 settles (503-518) and two sweeps in the hold, right to left (528-534, 553-561). Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («DRAG AND / DROP») is not copied: the titles say
+«ARRASTRA Y / SUELTA» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -240,9 +242,9 @@ COLOURS = {"DRAWINGS_blue": "#5a8cf0", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": 
 OPACITY_gloss = 0.65   # the pale blue light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "DROP", "cx": 161.5, "cy": 276, "size_px": 24, "colour": "#ffffff", "t_in": 20.40, "t_out": 24.5,
+    {"text": "SUELTA", "cx": 161.5, "cy": 276, "size_px": 18.2, "colour": "#ffffff", "t_in": 20.40, "t_out": 24.5,
      "front": True},
-    {"text": "DRAG AND", "cx": 160, "cy": 255.5, "size_px": 11.5, "colour": "#ffffff", "t_in": 20.48, "t_out": 24.5,
+    {"text": "ARRASTRA Y", "cx": 160, "cy": 255.5, "size_px": 9.7, "colour": "#ffffff", "t_in": 20.48, "t_out": 24.5,
      "front": True},
 ]
 
