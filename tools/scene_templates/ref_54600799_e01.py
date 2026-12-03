@@ -31,7 +31,9 @@ Crackle (third pass, DRAWINGS_core with the coral-pink glow): the white streak r
 253-255, the crackle round the circle 256-261 and over/under the pill during the hold (an 11-frame loop from 283), and
 the horizontal crackle out both sides in the exit 365-374; held drawings the crackle tells apart (250, 253-362, 369,
 374) are now their own entries.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («NEW VIDEO») is not copied: the titles say
+«NUEVO VIDEO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 import math
 
 
@@ -263,7 +265,7 @@ ORDER = ["DRAWINGS", "DRAWINGS_flash"]
 COLOURS = {"DRAWINGS": "#ef5262", "DRAWINGS_flash": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "NEW VIDEO", "cx": 350, "cy": 254, "size_px": 18, "colour": "#ffffff", "t_in": 8.3, "t_out": 11.95,
+    {"text": "NUEVO VIDEO", "cx": 350, "cy": 254, "size_px": 15.2, "colour": "#ffffff", "t_in": 8.3, "t_out": 11.95,
      "front": True},
 ]
 
