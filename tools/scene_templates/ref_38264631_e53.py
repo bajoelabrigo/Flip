@@ -11,7 +11,11 @@ grids; two overlay passes.
 Lists (back to front): DRAWINGS = the white sheet; DRAWINGS_grey = the grey bits; DRAWINGS_black = the ink (from
 1836 a full black sheet with holes where the white and the grey show).
 --box 0,0,640,360. STYLE flat.
-Not captured: the spikes are read as single points (their thin tips under ~1 px are left out); specks under ~1 px."""
+Not captured: the spikes are read as single points (their thin tips under ~1 px are left out); specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the white sheet) is not liquid of this element: it is the white sheet left by
+E52's clouds, i.e. the previous shot, which this element's liquid covers. Over a real clip it painted a white screen
+over the user's video, so it is in IGNORE (kept as DRAWINGS_page; DRAWINGS is left empty), and the footage shows round
+the liquid."""
 
 
 def S(pts, hws):
@@ -270,5 +274,11 @@ TIMES = [round(f / 30.0, 4) for f in FRAMES]
 DRAWINGS = [list(d["w"]) for _, d in _SEQ]
 DRAWINGS_grey = [list(d["g"]) for _, d in _SEQ]
 DRAWINGS_black = [list(d["k"]) for _, d in _SEQ]
+
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_grey": "#dcdcdc", "DRAWINGS_black": "#000000"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
