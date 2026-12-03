@@ -352,4 +352,22 @@ DRAWINGS = [
     W13,
 ] + [[FULL] for _ in range(26)]   # 14-39  white covers the frame: the background of the black swirl (W15)
 
+# FOOTAGE AUDIT (2026-12-03, window QA): DRAWINGS_navy is not ink: the dark navy fills the whole frame from the first
+# frame, as a flat page, and black (the pack's background) eats it -- it is the intro page, i.e. footage. Over a real
+# clip it painted a flat navy screen over the user's video, so it is in IGNORE; the blue and white splashes stay.
+# The white then held the full frame for 26 drawings (0.70-1.70 s) as the background of W15's black swirl, a flat
+# light page over the user's video: W15 is another element, so here the cover is held only at drawing 14 and the
+# splash plays back from there to uncover the frame. Done here: c21_w14 must stay out of END_COVERED/START_COVERED.
+_k = 14
+_steps = [TIMES[i + 1] - TIMES[i] for i in range(_k)]
+_t = TIMES[_k]
+_back = []
+for _d in reversed(_steps):
+    _t += _d
+    _back.append(round(_t, 4))
+TIMES = TIMES[:_k + 1] + _back
+DRAWINGS = DRAWINGS[:_k + 1] + list(reversed(DRAWINGS[:_k]))
+DRAWINGS_blue = DRAWINGS_blue[:_k + 1] + list(reversed(DRAWINGS_blue[:_k]))
+DRAWINGS_navy = DRAWINGS_navy[:_k + 1] + list(reversed(DRAWINGS_navy[:_k]))
+IGNORE = ("DRAWINGS_navy",)   # stand-in for footage, not liquid: see above
 COLOURS = {"DRAWINGS_navy": "#0b243a", "DRAWINGS_blue": "#2781c7", "DRAWINGS": "#f8f8f8"}
