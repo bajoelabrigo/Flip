@@ -1,4 +1,5 @@
-"""28430177 E11 (Humo: nube cian -- a small cartoon cloud with a thick white rim pops up, swells lobe by lobe into a big cloud that fills the frame with a teal-to-blue gradient plate; the rim is the last thing left at the corners), drawing by drawing on twos at 60 fps (45.3333 s on), read by eye off the grid and written by hand as P/HP outlines (the fill outline is the rim outline taken in by the rim width). Sim px. The plate behind is a teal-blue gradient (#14d9b0 top-left to #0a56a0 bottom-right): STYLE flat can only give one mid teal."""
+"""28430177 E11 (Humo: nube cian -- a small cartoon cloud with a thick white rim pops up, swells lobe by lobe into a big cloud that fills the frame with a teal-to-blue gradient plate; the rim is the last thing left at the corners), drawing by drawing on twos at 60 fps (45.3333 s on), read by eye off the grid and written by hand as P/HP outlines (the fill outline is the rim outline taken in by the rim width). Sim px. The plate behind is a teal-blue gradient (#00cbab at the left to #0054a0 at the right, a little downhill):
+GRADIENT_fill, fixed to the screen (the small early cloud is a plain mid teal, as in the reference)."""
 
 
 def S(pts, hws):
@@ -114,4 +115,5 @@ DRAWINGS_fill = [
 ]
 
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_fill": "#0f9fb0"}
+GRADIENT_fill = ([(0.0, "#00cbab"), (0.25, "#00aea8"), (0.5, "#0090a6"), (0.75, "#0071a2"), (1.0, "#0054a0")], 17.0, "screen")   # teal at the left to blue at the right
 STYLE = "flat"
