@@ -103,4 +103,29 @@ DRAWINGS = [
     [P(FULL)],
 ]
 
+
+# QA 2026-12-03: read in the pack cell (480,253)-(640,360), the wipe played as a small corner blob cut by the frame
+# edges. As a transition it is the whole frame: every drawing scaled x4 from the cell to the frame (centred on y, the
+# cell is wider than 16:9, so 34 px fall off top and bottom), half-widths and radii too. Our own numbers, scaled.
+def _to_frame(items, k=4.0, x0=480.0, y0=253.0, dy=-34.0):
+    def pt(p):
+        return ((p[0] - x0) * k, (p[1] - y0) * k + dy)
+    out = []
+    for it in items:
+        if it[0] in ("s", "hs"):
+            out.append((it[0], [pt(p) for p in it[1]], [w * k for w in it[2]]))
+        elif it[0] in ("d", "hd"):
+            x, y = pt((it[1], it[2]))
+            out.append((it[0], x, y, it[3] * k, it[4] * k) + tuple(it[5:]))
+        else:
+            out.append((it[0], [pt(p) for p in it[1]]))
+    return out
+
+
+DRAWINGS = [_to_frame(d) for d in DRAWINGS]
+# It ends with the frame covered (the reference cuts to black): the same drawings backwards uncover it again, so the
+# element does not end on a full white frame. Done here, so c26_e10 must NOT also go in ref_reveal.END_COVERED.
+TIMES = TIMES + [round(TIMES[-1] + (k + 1) / 30, 4) for k in range(len(TIMES) - 1)]
+DRAWINGS = DRAWINGS + list(reversed(DRAWINGS[:-1]))
+
 COLOURS = {"DRAWINGS": "#ffffff"}
