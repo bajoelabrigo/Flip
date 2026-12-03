@@ -15,8 +15,7 @@ about 33 px): on screen when the burn starts and gone when the front passes the 
 Second reading (2026-12-02): the first reading drew each row as one smooth band; every drawing was read again off
 3-4x crops (two checks against side-by-side renders) as separate curls, rims and bays.
 
-Not captured: the title disappearing letter by letter behind the front (the TITLE dict can only appear and go
-whole, so it is cut at 20.27 s), the pink glow on the letters next to the front, the dark-red glow inside the
+Title: one TITLES entry per letter, each gone when the front passes it (linear 19.35-20.27 s). Not captured: the pink glow on the letters next to the front, the dark-red glow inside the
 charred bays, the pale highlights inside the orange curls, and the smallest flecks."""
 
 
@@ -44,8 +43,26 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "CREATE\nLOGO REVEALS", "cx": 320, "cy": 170, "size_px": 46, "colour": "#ffffff",
-         "t_in": 19.1667, "t_out": 20.2667}
+# the title burns away letter by letter as the front passes left to right
+TITLES = [
+    {"text": "C", "cx": 238.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.598},
+    {"text": "R", "cx": 272.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.686},
+    {"text": "E", "cx": 305.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.771},
+    {"text": "A", "cx": 339.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.859},
+    {"text": "T", "cx": 372.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.946},
+    {"text": "E", "cx": 403.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.025},
+    {"text": "L", "cx": 143.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.35},
+    {"text": "O", "cx": 176.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.437},
+    {"text": "G", "cx": 213.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.533},
+    {"text": "O", "cx": 250.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.629},
+    {"text": "R", "cx": 301.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.76},
+    {"text": "E", "cx": 333.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.845},
+    {"text": "V", "cx": 367.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.932},
+    {"text": "E", "cx": 400.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.019},
+    {"text": "A", "cx": 434.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.107},
+    {"text": "L", "cx": 467.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.191},
+    {"text": "S", "cx": 496.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.267},
+]
 
 FRAMES = ([575, 576, 577, 578, 580, 581, 583] + list(range(585, 609)) + [610, 611, 613, 615, 616, 618]
           + list(range(619, 632)))
