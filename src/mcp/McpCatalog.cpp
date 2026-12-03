@@ -866,6 +866,12 @@ const QList<Op> &ops()
                {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds (ignored when clips already overlap)"))},
                {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)}},
               clipRefProps())) },
+        { "insert_template", "effects", "Put a scene template on the timeline",
+          "Put an installed scene template (Templates / Stock) on the timeline the way the Templates tab does: at the "
+          "playhead, fitted to the project's shape; a liquid / VFX transition template goes on the best cut. Returns "
+          "{clip_id} (empty when nothing was placed; read notice in inspect).",
+          objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Template id (e.g. fx-t21-e01)"))}},
+                       {QStringLiteral("id")}) },
         { "remove_transition", "effects", "Remove a transition",
           "Remove a transition by id from a track. Transition ids are unique within a track only, so "
           "track is required. Ids come from add_transition or inspect({clips:true,detail:true}).",

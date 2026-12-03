@@ -793,6 +793,15 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         return opSetAudioEffectParam(args);
     if (tool == QLatin1String("add_transition"))
         return opAddTransition(args);
+    if (tool == QLatin1String("insert_template")) {
+        const QString id = args.value(QStringLiteral("id")).toString().trimmed();
+        if (id.isEmpty())
+            return err("bad_args", QStringLiteral("id required"));
+        if (!sceneTemplateForId(id))
+            return err("not_found", QStringLiteral("Template %1 is not installed").arg(id));
+        const QString clipId = m_controller->insertSceneTemplate(id);
+        return ok({{QStringLiteral("clip_id"), clipId}});
+    }
     if (tool == QLatin1String("remove_transition"))
         return opRemoveTransition(args);
     if (tool == QLatin1String("set_project_setup"))
