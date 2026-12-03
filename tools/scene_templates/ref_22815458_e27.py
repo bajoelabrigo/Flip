@@ -6,7 +6,11 @@ and specks and fade), drawing by drawing: 22 drawings at 24 drawings/s (59.8 s o
 lines, S spikes, strands and slivers, D specks. No glow in this white version. --box 180,100,450,240 (the first
 four drawings fit in 190,150,410,260). Sim px.
 
-Text: none in this white version. The cyan repeat at 61.2-61.9 reveals the title in TITLE below."""
+Text: none in this white version. The cyan repeat at 61.2-61.9 reveals the title in TITLE below.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («UNIQUE SOUND FX / INCLUDED») is not copied: the
+titles say «SONIDOS ÚNICOS / INCLUIDOS» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. This TITLE is a note only (no "text" key, so ref_pack does not render it): nothing to refit."""
 
 
 def S(pts, hws):
@@ -231,9 +235,9 @@ DRAWINGS = [
 
 TITLE = {
     "lines": [
-        {"text": "UNIQUE", "colour": "#ffffff", "x": 218, "y": 160, "cap": 12},
-        {"text": "SOUND FX", "colour": "#f5a623", "x_end": 426, "y": 160, "cap": 12},
-        {"text": "INCLUDED", "colour": "#ffffff", "x": 218, "x_end": 424, "y": 194, "cap": 32},
+        {"text": "SONIDOS", "colour": "#ffffff", "x": 218, "y": 160, "cap": 12},
+        {"text": "ÚNICOS", "colour": "#f5a623", "x_end": 426, "y": 160, "cap": 12},
+        {"text": "INCLUIDOS", "colour": "#ffffff", "x": 218, "x_end": 424, "y": 194, "cap": 32},
     ],
     "font": "heavy condensed sans, all caps; the first line about a third the height of INCLUDED",
     "t_in": 61.5, "t_out": 63.7,
