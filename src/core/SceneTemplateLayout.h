@@ -15,6 +15,8 @@ void scaleTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
 
 // The same uniform scale about the middle, but until it covers the toW×toH canvas (0.32.3, a Stock transition in a
 // Short: fitted inside, its wipe left the video showing above and below): what is cut off falls outside the frame.
+// Its text clips are not cut: together they keep the fitted-inside size, centred where the cover puts them, inside
+// the frame's safe width.
 void coverTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH);
 
 // A lower third drawn for one shape put in another (0.30, Jorge: a 16:9 one in a Short came out tiny in the

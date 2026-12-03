@@ -554,7 +554,15 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     // the frame; one whose package says where its drawing is (artBox) is fitted by that box, a lower third on the
     // lower part of the frame and the rest at their size.
     const bool reshaped = qAbs(fromAspect - toAspect) > 0.1 * toAspect;
-    if (reshaped && sceneTemplateIsTransition(*entry))
+    // A VFX whose drawing fills its canvas (an explosion or electricity wipe outside the transition category) is a
+    // full-screen effect too: it covers the frame like a transition.
+    const QRectF &artBox = entry->artBox;
+    const double canvasW = qMax(1, content.width());
+    const double canvasH = qMax(1, content.height());
+    const bool fullScreenArt = !artBox.isEmpty()
+        && ((artBox.width() >= 0.9 * canvasW && artBox.height() >= 0.9 * canvasH)
+            || artBox.width() * artBox.height() >= 0.85 * canvasW * canvasH);
+    if (reshaped && (sceneTemplateIsTransition(*entry) || fullScreenArt))
         drift::coverTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
     else if (reshaped && !entry->artBox.isEmpty())
         drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),

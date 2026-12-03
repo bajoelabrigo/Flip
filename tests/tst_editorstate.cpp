@@ -2498,7 +2498,7 @@ void EditorStateTest::sceneTemplateVfxFitsAShort()
     QTemporaryDir root;
     QVERIFY(root.isValid());
     const auto writePackage = [&](const QString &id, const QString &category, const QStringList &tags,
-                                  const QJsonArray &artBox) {
+                                  const QJsonArray &artBox, const QRectF &titleBox = QRectF(150, 820, 400, 100)) {
         const QString dir = QDir(root.path()).filePath(id);
         QVERIFY(QDir().mkpath(dir));
         drift::Project content;
@@ -2517,10 +2517,10 @@ void EditorStateTest::sceneTemplateVfxFitsAShort()
         title.type = drift::ClipType::Text;
         title.textContent = QStringLiteral("Hola");
         title.timelineDuration = drift::secondsToUs(2.0);
-        title.transformX.setKeyframe(0, 150.0);
-        title.transformY.setKeyframe(0, 820.0);
-        title.transformW.setKeyframe(0, 400.0);
-        title.transformH.setKeyframe(0, 100.0);
+        title.transformX.setKeyframe(0, titleBox.x());
+        title.transformY.setKeyframe(0, titleBox.y());
+        title.transformW.setKeyframe(0, titleBox.width());
+        title.transformH.setKeyframe(0, titleBox.height());
         content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {title}});
         content.tracks().append(drift::Track{.type = drift::TrackType::Video, .clips = {drawing}});
         content.ensureTrackIds();
@@ -2551,6 +2551,10 @@ void EditorStateTest::sceneTemplateVfxFitsAShort()
                  {QStringLiteral("vfx"), QStringLiteral("tercio")}, QJsonArray{100, 800, 800, 200});
     writePackage(QStringLiteral("fx-smoke"), QStringLiteral("vfx"), {QStringLiteral("vfx")},
                  QJsonArray{760, 340, 400, 400});
+    writePackage(QStringLiteral("fx-blast"), QStringLiteral("vfx"), {QStringLiteral("vfx")},
+                 QJsonArray{0, 0, 1920, 1080});
+    writePackage(QStringLiteral("fx-titled-wipe"), QStringLiteral("transition"), {QStringLiteral("vfx")}, {},
+                 QRectF(160, 440, 1600, 200));
     reloadSceneTemplateCatalog({root.path()});
     const SceneTemplateEntry *tercio = sceneTemplateForId(QStringLiteral("fx-tercio"));
     QVERIFY(tercio);
@@ -2649,6 +2653,25 @@ void EditorStateTest::sceneTemplateVfxFitsAShort()
         QCOMPARE(p.drawing, QRectF(0, 0, 1280, 720));
         const Placed wipe = place(QStringLiteral("fx-wipe"), 1280, 720, 1, 0.0);
         QCOMPARE(wipe.drawing, QRectF(0, 0, 1280, 720));
+    }
+    // (f) A VFX outside the transition category whose artBox is its whole canvas (an explosion wipe): it covers the
+    // Short like a transition.
+    {
+        const Placed p = place(QStringLiteral("fx-blast"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(p.drawing.width() >= 1080.0 - 0.5 && p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(about(p.drawing.center().x(), 540.0));
+        QVERIFY(about(p.drawing.center().y(), 960.0));
+    }
+    // (g) A transition's centred title 1600 px wide: the wipe covers, the title is not cut, stays centred.
+    {
+        const Placed p = place(QStringLiteral("fx-titled-wipe"), 1080, 1920, 1, 0.0);
+        QVERIFY(p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(!p.title.isNull());
+        QVERIFY2(p.title.left() >= -0.5 && p.title.right() <= 1080.5,
+                 qPrintable(QStringLiteral("%1..%2").arg(p.title.left()).arg(p.title.right())));
+        QVERIFY(about(p.title.center().x(), 540.0));
+        QVERIFY(about(p.title.center().y(), 960.0));
     }
     // (e) «Use» a transition with the playhead at 0 and the cut at 4 s: its fullest moment on the cut. With no cut at
     // all: at the playhead.

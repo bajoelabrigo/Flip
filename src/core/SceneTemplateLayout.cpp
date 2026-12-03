@@ -116,9 +116,11 @@ namespace {
 // a lane of one clip) measures its masks on the canvas: they move with the art too (0.32, the glass lower
 // thirds: the blur under the glass stayed where the glass had been).
 void mapLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, double scale, double offsetX,
-               double offsetY, const QList<const Clip *> &leave = {})
+               double offsetY, const QList<const Clip *> &leave = {}, bool masks = true)
 {
     for (Track &track : tracks) {
+        if (!masks)
+            break;
         if (track.type == TrackType::Audio || track.isAdjustmentLane())
             continue;
         for (Clip &clip : track.clips) {
@@ -178,7 +180,56 @@ void coverTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
     if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0 || (fromW == toW && fromH == toH))
         return;
     const double scale = qMax(double(toW) / fromW, double(toH) / fromH);
-    mapLayout(tracks, fromW, fromH, toW, toH, scale, (toW - fromW * scale) / 2.0, (toH - fromH * scale) / 2.0);
+    const double offsetX = (toW - fromW * scale) / 2.0;
+    const double offsetY = (toH - fromH * scale) / 2.0;
+    // Its titles are not cut (0.32.3, a wipe with a title in a Short: grown with the wipe, the words fell off the
+    // sides). All of them together (a title split in words or letters stays one title): the middle of what they draw
+    // goes where the cover puts it, and they grow only as much as fitting the whole template inside would, never
+    // wider than the frame's safe width, and kept on the frame.
+    QList<const Clip *> texts;
+    QList<const Clip *> others;
+    QRectF textArt;
+    // Non-const on purpose: detaches the lists now, so the pointers still match when mapLayout walks them.
+    for (Track &track : tracks) {
+        if (track.type == TrackType::Audio)
+            continue;
+        for (Clip &clip : track.clips) {
+            if (clip.type == ClipType::Audio || clipBoxIsCanvasReferenced(clip))
+                continue;
+            if (clip.type != ClipType::Text && clip.type != ClipType::Subtitle) {
+                others.append(&clip);
+                continue;
+            }
+            texts.append(&clip);
+            QList<TimeUs> times{0};
+            for (const KeyframeTrack<double> *t : {&clip.transformX, &clip.transformY, &clip.transformW, &clip.transformH})
+                for (auto it = t->keyframes().constBegin(); it != t->keyframes().constEnd(); ++it)
+                    times.append(it.key());
+            for (const TimeUs at : std::as_const(times)) {
+                const QRectF box = QRectF(valueAtKey(clip.transformX, at, 0.0), valueAtKey(clip.transformY, at, 0.0),
+                                          valueAtKey(clip.transformW, at, fromW), valueAtKey(clip.transformH, at, fromH))
+                                       .normalized();
+                if (box.width() > 0 && box.height() > 0)
+                    textArt = textArt.isNull() ? box : textArt.united(box);
+            }
+        }
+    }
+    if (texts.isEmpty() || textArt.isNull()) {
+        mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY);
+        return;
+    }
+    mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY, texts);
+    const double safeLeft = toW * 0.04;
+    const double safeWidth = toW * 0.92;
+    double textScale = qMin(double(toW) / fromW, double(toH) / fromH);
+    textScale = qMin(textScale, qMin(safeWidth / textArt.width(), double(toH) / textArt.height()));
+    const QPointF centre(textArt.center().x() * scale + offsetX, textArt.center().y() * scale + offsetY);
+    const double w = textArt.width() * textScale;
+    const double h = textArt.height() * textScale;
+    const double x = qBound(safeLeft, centre.x() - w / 2.0, qMax(safeLeft, safeLeft + safeWidth - w));
+    const double y = qBound(0.0, centre.y() - h / 2.0, qMax(0.0, toH - h));
+    mapLayout(tracks, fromW, fromH, toW, toH, textScale, x - textArt.x() * textScale, y - textArt.y() * textScale,
+              others, false);
 }
 
 namespace {
