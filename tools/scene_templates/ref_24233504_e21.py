@@ -14,7 +14,11 @@ joins it in 1426), its top rises up the right edge and leaves the top at 1436; t
 1466 on all white (E22's blue splash enters at the bottom from 1463: not drawn here).
 Lists (back to front): DRAWINGS_aqua #a0e7e6 (E20's spike page, 1420-1424 only), DRAWINGS_blue the light-blue page
 #c8e2f5, DRAWINGS the white wave #ffffff. Flat colours. No text.
-Not captured: the motion blur of the edges (hard edges, set in the middle of the blur)."""
+Not captured: the motion blur of the edges (hard edges, set in the middle of the blur).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_aqua and DRAWINGS_blue are not liquid of this element: they are E20's last aqua
+spike page and the flat light-blue page E20 ends on, i.e. the previous shot, which the white wave covers. Over a real
+clip they painted a blue screen over the user's video, so both are in IGNORE (back lists: nothing to cut out), and the
+footage shows round the white."""
 
 
 def S(pts, hws):
@@ -332,3 +336,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_aqua", "DRAWINGS_blue", "DRAWINGS"]   # back to front: E20's last aqua spike, the light-blue page, the white wave
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_aqua": "#a0e7e6", "DRAWINGS_blue": "#c8e2f5"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_aqua", "DRAWINGS_blue")   # stand-in for footage, not liquid: see the docstring
