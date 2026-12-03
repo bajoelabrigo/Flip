@@ -21,7 +21,10 @@ Colours: DRAWINGS_white = #ffffff, DRAWINGS = #e47f76 (salmon).
 No text.
 Not captured: the footage's own pale streaks are not white page (left as the car); the soft edges; small white flecks
 on the band edges at 619-620 and the tiny dark lens at 624 (skipped); specks under ~1 px. Positions are good to about
-3-5 px (reading error on the 2x crops; each drawing checked against its overlay)."""
+3-5 px (reading error on the 2x crops; each drawing checked against its overlay).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the flat white page left by E06, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -148,3 +151,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front: the white page (holes where the car shows), the salmon streaks over it
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#e47f76"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage, not liquid: see the docstring
