@@ -28,7 +28,10 @@ frame: in from the left 290-294, out to the right 304-309; again in 315-321, out
 Not captured: the text growing with the bars in the exit and its letter-by-letter write-on; in 228-232 a few
 blue holes in the white top strip are early text glyphs (L, U, D, W, R) read as liquid; the thin white lines at the
 phone edge in 217-218 are left out as footage; specks under ~1 px dropped (a speck at the left of the blue bar
-249-253, a small white tick on the blue bar's right end through the hold)."""
+249-253, a small white tick on the blue bar's right end through the hold).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID LOWER / THIRDS») is not copied: the titles say
+«NOMBRE APELLIDO / CARGO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted
+to the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -496,9 +499,9 @@ ORDER = ["DRAWINGS_blue", "DRAWINGS", "DRAWINGS_gloss"]   # back to front
 COLOURS = {"DRAWINGS_blue": "#6ec3f4", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#c4fcff"}
 OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
-TITLES = [{"text": "LIQUID LOWER", "cx": 318, "cy": 150.5, "size_px": 21.5, "colour": "#6ec3f4", "t_in": 7.8,
+TITLES = [{"text": "NOMBRE APELLIDO", "cx": 318, "cy": 150.5, "size_px": 16.6, "colour": "#6ec3f4", "t_in": 7.8,
            "t_out": 12.2, "front": True},
-          {"text": "THIRDS", "cx": 320.5, "cy": 208.5, "size_px": 21.5, "colour": "#ffffff", "t_in": 8.2,
+          {"text": "CARGO", "cx": 320.5, "cy": 208.5, "size_px": 21.5, "colour": "#ffffff", "t_in": 8.2,
            "t_out": 12.2, "front": True}]
 
 
