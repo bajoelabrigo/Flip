@@ -10,7 +10,7 @@ ELEMENTS = (
     ("e02", "Transición: láminas blancas sobre el catálogo"),
     ("e03", "Transición: láminas naranjas y blancas"),
     ("e04", "Transición: ondas aguamarina y blancas"),
-    ("e05", "Transición: trazos aguamarina sobre menta"),
+    ("e05", "Transición: trazos pizarra"),
     ("e06", "Transición: vetas aguamarina y blancas"),
     ("e07", "Transición: vetas salmón y oscuras"),
     ("e08", "Transición: rizos blancos sobre gris"),

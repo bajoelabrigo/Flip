@@ -7,7 +7,7 @@ from ref_pack import register_pack
 
 ELEMENTS = (
     ("e01", "Electricidad: maraña lima que estalla"),
-    ("e02", "Electricidad: globo amarillo con cuerda"),
+    ("e02", "Electricidad: contorno amarillo con cuerda en zigzag"),
     ("e03", "Electricidad: cadena verde de lazos"),
     ("e04", "Electricidad: aros menta que giran"),
 )

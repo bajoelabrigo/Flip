@@ -17,7 +17,7 @@ ELEMENTS = (
     ("e09", "Humo: columna en S"),
     ("e10", "Humo: culebra"),
     ("e11", "Humo: nube cian"),
-    ("e12", "Humo: nube negra"),
+    ("e12", "Humo: nube con borde blanco"),
 )
 
 register_pack("28430177", "h28", ELEMENTS, style="flat", seed0=1000)

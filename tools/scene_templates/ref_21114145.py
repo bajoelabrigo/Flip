@@ -19,7 +19,7 @@ ELEMENTS = (
     ("w10", "Líquido: gota que cae"),
     ("w11", "Líquido: columna que se rompe"),
     ("w12", "Líquido: gotera"),
-    ("w13", "Transición: mancha blanca a negro"),
+    ("w13", "Transición: mancha blanca que se abre"),
     ("w14", "Transición: entrada en tres tonos"),
     ("w15", "Transición: remolino negro"),
     ("w16", "Líquido: salpicón contra el logo"),
