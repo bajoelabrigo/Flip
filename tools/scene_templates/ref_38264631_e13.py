@@ -390,4 +390,5 @@ DRAWINGS_white = [
 COLOURS = {"DRAWINGS": "#fff6d8", "DRAWINGS_orange": "#f7931e", "DRAWINGS_red": "#e8141e",
            "DRAWINGS_yellow": "#fff3a0", "DRAWINGS_smoke": "#3a3c44", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
-GLOW = ("#ff3a1a", 26, 0.55)
+GLOW = ("#ffa01e", 34, 0.75)   # golden halo of the white-hot floor
+GLOW_red = ("#ff3a14", 30, 0.75)
