@@ -11,7 +11,11 @@ From 729 a black curl body (DRAWINGS_dark) hangs over the white; the dark rims s
 Lists (back to front): DRAWINGS_grey = the light grey page (only the patches that show, until it covers);
 DRAWINGS = the white curls (holes where the grey shows); DRAWINGS_dark = the black curl bodies and rims over them.
 Colours: DRAWINGS_grey = #ced9e4, DRAWINGS = #ffffff, DRAWINGS_dark = #0e1013 (near black).
-No text."""
+No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_dark is not ink: the black curl bodies are the speedometer shot (footage: with
+the dark levels raised its picture shows inside them). Over a real clip it painted near-black over the user's video,
+so it is in IGNORE and it is cut out of DRAWINGS_grey and DRAWINGS behind it (ref_footage.cut_out), so the footage
+shows there."""
 
 
 def S(pts, hws):
@@ -188,6 +192,14 @@ DRAWINGS_dark = [
     [],
 ]
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS_grey = cut_out(DRAWINGS_grey, DRAWINGS_dark)
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_dark)
+
 ORDER = ["DRAWINGS_grey", "DRAWINGS", "DRAWINGS_dark"]   # back to front: the light grey page (holes where the speedometer still shows), the white curls, their dark rims
 COLOURS = {"DRAWINGS_grey": "#ced9e4", "DRAWINGS": "#ffffff", "DRAWINGS_dark": "#0e1013"}
+IGNORE = ("DRAWINGS_dark",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
