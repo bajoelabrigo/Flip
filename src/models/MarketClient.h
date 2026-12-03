@@ -340,6 +340,7 @@ signals:
 private:
     struct Job;
 
+    bool stockTemplateOutdated(const QString &itemId, const QString &templateId) const;
     static QString apiBase();
     QUrl apiUrl(const QString &path) const;
     QNetworkReply *get(const QUrl &url);

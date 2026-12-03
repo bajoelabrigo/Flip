@@ -136,7 +136,18 @@ struct MarketClient::Job
     // How the finished file is delivered: "media" (the bin), "scene-template", or one of the
     // kinds the installer puts in place (isInstalledDelivery).
     QString delivery;
+    // The package's sha256 as the service sent it: kept next to an installed template (.stock-sha256) so a
+    // rebuilt one on Stock is fetched again instead of the old copy being used forever.
+    QString sha256;
 };
+
+namespace {
+// Next to a Stock template installed in the user's templates folder: the sha256 of the package it came from.
+QString stockShaPath(const QString &templateId)
+{
+    return QDir(userSceneTemplatesDir()).filePath(templateId + QStringLiteral("/.stock-sha256"));
+}
+} // namespace
 
 bool MarketClient::isInstalledDelivery(const QString &delivery)
 {
@@ -2461,6 +2472,7 @@ void MarketClient::finishJobFile(Job *job, const QJsonObject &file, const QStrin
     }
     job->filePath = path;
     const QString expectedSha = file.value(QStringLiteral("sha256")).toString().trimmed().toLower();
+    job->sha256 = expectedSha;
 
     QNetworkRequest request{QUrl(url)};
     request.setTransferTimeout(kFileTimeoutMs);
@@ -2658,13 +2670,41 @@ void MarketClient::useSceneTemplate(const QString &itemId, const QString &title)
     const QString id = sceneTemplateIdForItem(itemId);
     if (id.isEmpty())
         return;
-    if (sceneTemplateForId(id)) {
+    if (sceneTemplateForId(id) && !stockTemplateOutdated(itemId, id)) {
         emit sceneTemplateReady(id, true);
         return;
     }
     download(itemId, QString(), QUrl(), title, QStringLiteral("template"));
     if (const auto job = m_jobs.value(itemId))
         job->useWhenReady = true;
+}
+
+// A Stock template installed here whose package Stock has rebuilt since (the item's version, or the `v=` of its
+// card, is not the sha256 kept at install). One installed before 0.32.3 kept none: it is fetched once more, which
+// is how the fixes made to Stock's effects reach the people who already had them (window QA, 2026-12-03).
+bool MarketClient::stockTemplateOutdated(const QString &itemId, const QString &templateId) const
+{
+    if (!QDir(userSceneTemplatesDir()).exists(templateId))
+        return false; // one that ships with the app
+    QVariantMap item = itemById(itemId);
+    if (item.isEmpty()) {
+        for (const QVariant &row : m_accountLibrary) {
+            if (row.toMap().value(QStringLiteral("id")).toString() == itemId) {
+                item = row.toMap();
+                break;
+            }
+        }
+    }
+    QString latest = item.value(QStringLiteral("version")).toString().trimmed().toLower();
+    if (latest.isEmpty())
+        latest = QUrlQuery(QUrl(item.value(QStringLiteral("thumb_url")).toString())).queryItemValue(QStringLiteral("v"))
+                     .trimmed().toLower();
+    if (latest.isEmpty())
+        return false; // nothing to compare with: keep the one installed
+    QFile mark(stockShaPath(templateId));
+    const QString installed = mark.open(QIODevice::ReadOnly) ? QString::fromLatin1(mark.readAll()).trimmed().toLower()
+                                                             : QString();
+    return installed.isEmpty() || !installed.startsWith(latest);
 }
 
 void MarketClient::importReadyFile(const QString &itemId, const QString &path,
@@ -2706,6 +2746,11 @@ void MarketClient::importReadyFile(const QString &itemId, const QString &path,
             return;
         }
         QFile::remove(path); // the package is unpacked; the zip is not needed any more
+        if (job && !job->sha256.isEmpty()) {
+            QFile mark(stockShaPath(templateId));
+            if (mark.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                mark.write(job->sha256.toLatin1());
+        }
         const bool use = job && job->useWhenReady;
         if (job) {
             job->status = QStringLiteral("done");
