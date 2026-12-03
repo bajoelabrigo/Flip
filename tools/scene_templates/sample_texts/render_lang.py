@@ -32,6 +32,7 @@ sys.path.insert(0, str(HERE.parent))
 import build  # noqa: E402
 from build import Bridge, payload, wide_card, square_card, wide_preview, square_preview  # noqa: E402
 from PIL import Image, ImageChops, ImageStat  # noqa: E402
+from one_line import unwrap  # noqa: E402
 
 ROOT = build.ROOT
 PKGS = ROOT / "tienda" / "plantillas" / "paquetes"
@@ -76,12 +77,38 @@ def thumb_time(pkg: Path, duration: float, wide: bool, square: bool) -> float:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def keep_masks(doc: dict, clip_id, old_x: float, old_w: float, new_x: float, new_w: float) -> int:
+    """Masks linked to a text whose box moved/narrowed: same place on the design, measured on the new box."""
+    if not clip_id or new_w <= 0 or old_w <= 0:
+        return 0
+    scale, offset = old_w / new_w, (old_x - new_x) / new_w
+    n = 0
+    for tr in doc.get("tracks", []):
+        for m in tr.get("clips", []):
+            if m.get("type") != "adjustment" or m.get("adjustmentKind") != "mask" or m.get("linkedClipId") != clip_id:
+                continue
+            mask = m.get("mask") or {}
+            if "x" in mask:
+                mask["x"] = mask["x"] * scale + offset
+            if "w" in mask:
+                mask["w"] = mask["w"] * scale
+            for key, add in (("x", offset), ("w", 0.0)):
+                for k in ((mask.get("keyframes") or {}).get(key) or {}).get("keyframes", []):
+                    k["value"] = k["value"] * scale + add
+                    for dy in ("inDy", "outDy"):
+                        if dy in k:
+                            k[dy] *= scale
+            n += 1
+    return n
+
+
 def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> bool:
     """The render copy with its sample texts in `lang`; False when nothing changes."""
     doc = json.loads(render_json.read_text(encoding="utf-8"))
     texts = [c for tr in doc.get("tracks", []) for c in tr.get("clips", [])
              if c.get("type") in ("text", "subtitle") and c.get("placeholderId")]
     split = sum(1 for c in texts if (c.get("textContent") or "") in FRAGMENTS) >= 2
+    unwrap(doc)  # as the package has it: a longer word shrinks on a one-line box instead of being cut
     changed = False
     for c in texts:
         src = c.get("textContent") or ""
@@ -102,6 +129,8 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
         if len(w) == 1 and len(x) <= 1 and est > 0 and w[0]["value"] > 2.0 * est:
             fit = est * 1.3 + px * 0.5
             align = st.get("align", "center")
+            old_x = x[0]["value"] if x else 0.0
+            old_w = w[0]["value"]
             if x:
                 if align in ("left", "justify"):
                     pass
@@ -110,6 +139,9 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
                 else:
                     x[0]["value"] += (w[0]["value"] - fit) / 2.0
             w[0]["value"] = fit
+            # The reveal masks linked to the text keep their place, as the app does from 0.32.4 (keepLinkedMasks):
+            # in the box's own 0..1 space they shrank with it and cut a longer translation («new» -> «nuev»).
+            keep_masks(doc, c.get("id"), old_x, old_w, x[0]["value"] if x else old_x, fit)
         changed = True
     if changed:
         out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")

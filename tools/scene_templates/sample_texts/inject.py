@@ -1,6 +1,9 @@
 """Writes "sampleTexts" into each package's template.json from tr_<lang>.json (source text -> translation).
 A language whose translation equals the source is still written (the app then keeps the text as it is)."""
 import glob, json, os
+from pathlib import Path
+from one_line import unwrap_file
+from side_by_side import drop_touching
 P = r"C:/Users/bajoe/Downloads/FlipStudio/tienda/plantillas/paquetes"
 Q = os.path.dirname(os.path.abspath(__file__))
 rows = json.load(open(os.path.join(Q, 'texts_by_template.json'), encoding='utf-8'))
@@ -13,6 +16,8 @@ for f in sorted(glob.glob(os.path.join(Q, 'tr_*.json'))):
     trs[lang] = json.load(open(f, encoding='utf-8'))
 print('languages:', sorted(trs))
 changed = 0
+unwrapped = 0
+dropped = 0
 for tid, r in rows.items():
     split = sum(1 for t in r['texts'] if t in fragments) >= 2
     texts = [t for t in r['texts'] if not (split and t in fragments)] + r['letters']
@@ -23,6 +28,12 @@ for tid, r in rows.items():
         by = {lang: tr[t] for lang, tr in trs.items() if isinstance(tr.get(t), str) and tr[t].strip()}
         if by:
             sample[t] = by
+    # One-line boxes: a longer translation shrinks instead of losing its last letters (one_line.py).
+    if os.path.exists(os.path.join(P, tid, 'project.json')):
+        unwrapped += unwrap_file(Path(P, tid, 'project.json'))
+    # Words side by side that a translation would run together keep the design's words (side_by_side.py).
+    if os.path.exists(os.path.join(P, tid, 'project.json')):
+        dropped += drop_touching(json.load(open(os.path.join(P, tid, 'project.json'), encoding='utf-8')), sample)
     path = os.path.join(P, tid, 'template.json')
     raw = open(path, encoding='utf-8', newline='').read()
     m = json.loads(raw)
@@ -33,4 +44,4 @@ for tid, r in rows.items():
     out = json.dumps(m, ensure_ascii=False, indent=2).replace('\n', nl)
     open(path, 'w', encoding='utf-8', newline='').write(out)
     changed += 1
-print(changed, 'template.json updated')
+print(changed, 'template.json updated;', unwrapped, 'one-line boxes unwrapped;', dropped, 'side-by-side translations left as designed')
