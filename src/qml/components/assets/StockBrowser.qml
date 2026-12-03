@@ -585,7 +585,10 @@ Item {
                 text: qsTranslate("SceneTemplateBrowser", "Delete selected (%1)").arg(root.selectedIds.length)
                 onClicked: root.askDelete(root.selectedIds)
             }
+            // Not while picking (0.32.3): in a narrow panel «Delete selected» pushed it onto a row of its own,
+            // right where the first card had been, so the click meant for that card asked to delete them all.
             ThemedButton {
+                visible: !root.selecting
                 variant: "ghost"
                 glyph: Theme.icons.trash
                 text: qsTranslate("SceneTemplateBrowser", "Delete all")
