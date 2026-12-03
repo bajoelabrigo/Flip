@@ -120,6 +120,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Las plantillas de Stock actualizadas se descargan solas de nuevo; un texto largo se encoge dentro de su caja
 >   sin perder letras.
 > - «Cambiar de plantilla» ofrece plantillas parecidas de verdad.
+> - Suscríbete en la página de YouTube: la plantilla toma sola tu video desde el cabezal, sin recortarlo.
 
 > What's new in 0.32.4
 > - Templates in your language: Stock sample texts (YouTube, TikTok and Instagram kits, titles, lower thirds and
@@ -128,6 +129,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Shorts: Stock effects, titles, lower thirds, transitions and end screens fit a vertical video.
 > - Updated Stock templates download again on their own; a long text shrinks into its box without losing letters.
 > - «Change template» offers truly similar templates.
+> - Subscribe on the YouTube page: the template takes your video from the playhead on its own, no trimming.
 
 **Notas para la Store (0.32.2)**. Lo nuevo desde la 0.32.1.
 
