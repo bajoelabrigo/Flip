@@ -16,7 +16,10 @@ Text: EASY TO USE (T11) under the tint, teal on a white label (label about x 345
 Checks: two overlay passes on every drawing (2-2.6x crops on the first pass, 1.2-1.5x whole frame/half frames on the
 second; 883 and 884-887 re-read at 2.5-3x). Positions good to about 3-6 px, 5-10 px for 880-883.
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO USE») is not copied: the titles say «FÁCIL DE
+USAR» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -207,4 +210,4 @@ COLOURS = {"DRAWINGS": "#5a58dd", "DRAWINGS_BLUE": "#5a58dd", "DRAWINGS_PURPLE":
 OPACITY_BLUE = 0.75     # teal shot -> periwinkle blue
 OPACITY_PURPLE = 0.85   # blue -> violet
 ORDER = ["DRAWINGS", "DRAWINGS_BLUE", "DRAWINGS_PURPLE"]
-TITLES = [{"text": "EASY TO USE", "cx": 434, "cy": 272, "size_px": 26, "colour": "#35a9aa", "t_in": 34.8, "t_out": 37.7}]
+TITLES = [{"text": "FÁCIL DE USAR", "cx": 434, "cy": 272, "size_px": 22.3, "colour": "#35a9aa", "t_in": 34.8, "t_out": 37.7}]
