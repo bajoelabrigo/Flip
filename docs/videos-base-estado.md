@@ -95,3 +95,11 @@ La electricidad que falta (22809113 desde e05, y 58324467) va **al final de todo
 - Humo: borde de bultitos (cada bulto) y la sombra como formas propias (`DRAWINGS_shadow`), `STYLE="flat"`.
 - Títulos como texto aparte (`ref_pack.title`), no dibujados.
 - Comparar desde `TIMES[0]` (lo hace `ref_compare_pack.py`).
+
+## Prueba en ventana de las 775 con la 0.32.3 (2026-12-03)
+Horizontal y Short, una por una (`mcp_e2e.py --window`, `insert_template`, 8 cuadros cada una; 0 errores). Arreglado:
+- Títulos, marcadores y nombres que seguían en inglés (c26, c37, c38, b44, l39/l50/l52/l54/l57/l58, nombres de y23/y34/y92/m38).
+- c26 e01–e10 estaban dibujados del tamaño de una celda de la cuadrícula del original: `ref_cell.py` los amplía (transición = cubre el cuadro; salpicón = 60 % del alto, centrado).
+- Todo elemento «Transición: …» es categoría transición aunque su pack no sea `t` (b44, c21, c26, c37, c38, c50, h11): en un Short cubre en vez de quedar en una franja 16:9, y cae en el corte.
+- c21 w23 con su título («ÚSALO EN TU / VIDEO»); z22 e15 palabras separadas; a36/b44 vuelven a armarse (art_box sin módulo).
+Quedan (detalles finos, dibujo a mano): c21 w14 bordes en escalera; m32 e08 dibujos 0–8 toscos (borde recto); c37 e16 agua en columnas rectas; t32 e08/e09/e14, t40 e02, h11 e14, f26 e03 bordes rectos sueltos; m38 chispas muy pequeñas (fieles al original). Las transiciones que no tapan todo (t42 e02/e07/e08/e09, t32 e03/e05…) son así en el original.
