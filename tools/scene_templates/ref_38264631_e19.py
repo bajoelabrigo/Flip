@@ -9,8 +9,8 @@ loops it every 61 frames: shown a second time at 796-804 (same drawings), then t
 Four lists, back to front: DRAWINGS = red (whole silhouette), DRAWINGS_orange = the top rim, DRAWINGS_yellow = the
 pale body, DRAWINGS_dark = the dark-red centre. Red-orange halo = GLOW. --box 42,130,138,182. Sim px.
 
-Not captured: the soft dark-red gradient inside the centre (drawn as a plain dark ellipse) and the thin red line
-between the yellow and the dark centre."""
+The soft dark-red shading inside the centre is GRADIENT_dark (radial).
+Not captured: the thin red line between the yellow and the dark centre."""
 
 
 def S(pts, hws):
@@ -119,3 +119,6 @@ COLOURS = {"DRAWINGS": "#e8241a", "DRAWINGS_orange": "#f7931e", "DRAWINGS_yellow
            "DRAWINGS_dark": "#5a0d0d"}
 STYLE = "flat"
 GLOW = ("#ff2a10", 24, 0.75)
+# the dark centre: darkest a little left of and below its middle, redder towards its rim (read off 740/741)
+GRADIENT_dark = ([(0.0, "#4a1409"), (0.5, "#56170a"), (1.0, "#6e1a0b")], 0.0,
+                 {"kind": "radial", "center": (0.42, 0.6), "scale": 0.7})
