@@ -302,7 +302,13 @@ def _build(spec):
     return out
 
 
-DRAWINGS = [_build(_CLOUD.get(k, [])) for k in range(N)]
+# QA 2026-12-03: the cloud body was a block reaching down to y 244 behind the title. In the reference the title (on
+# the stage screen) is in front of it and only the cloud above the title shows; here the TITLE text clip is behind the
+# liquid, so the block hid the title and showed as a flat pink rectangle with a straight bottom edge. The cloud now
+# stops at the top of the title's letters (y 112): what was hidden behind the title is not drawn.
+_ABOVE_TITLE = [(-10, 112), (650, 112), (650, 370), (-10, 370)]
+DRAWINGS = [_build([(it, [_ABOVE_TITLE]) if isinstance(it, list) else (it[0], list(it[1]) + [_ABOVE_TITLE])
+                    if isinstance(it, tuple) else it for it in _CLOUD.get(k, [])]) for k in range(N)]
 DRAWINGS_peach = [_build(_PEACH.get(k, [])) for k in range(N)]
 DRAWINGS_white = [_build(_WHITE.get(k, [])) for k in range(N)]
 DRAWINGS_dark = [PX(_HOLE[k]) if k in _HOLE else [] for k in range(N)]
