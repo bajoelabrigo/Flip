@@ -20,7 +20,10 @@ Read at 1.35-1.5x (the band is 360 px wide); red outline checked at 0.68-1x on 1
 Not captured: the band's edges are read at 1.35-1.5x, teeth and drips within ~5 px but not each small one; the
 reference's footage holes in the band at 1508 and 1578 have the letters' outlines (drawn as ellipses); small specks
 and thin streaks at 1581-1587 skipped; the pale blue tint left in the letters at 1520 not drawn.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («AWESOME») is not copied: the titles say
+«GENIAL» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. Size kept (the
+Spanish word is narrower)."""
 
 
 def S(pts, hws):
@@ -233,5 +236,5 @@ STYLE = "flat"
 
 # Text: AWESOME behind the liquid (the band's holes show it), Roboto Black 67 px (a heavy grotesque like the
 # reference's): rendered ink 157-483 (326 wide) vs the reference's 157-487 at frame 1530, cap height 48 vs 47.
-TITLES = [{"text": "AWESOME", "cx": 322, "cy": 164, "size_px": 67, "colour": "#ffffff", "t_in": round(1505 / 30.0, 3),
+TITLES = [{"text": "GENIAL", "cx": 322, "cy": 164, "size_px": 67, "colour": "#ffffff", "t_in": round(1505 / 30.0, 3),
            "t_out": round(1575 / 30.0, 3), "font": "Roboto", "weight": 900}]
