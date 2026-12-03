@@ -96,7 +96,7 @@ def _make(video, key, seed, style, deco=None, post=None):
                         t_in=max(0.0, tt.get("t_in", t0) - t0),
                         t_out=(tt["t_out"] - t0) if tt.get("t_out") else None, front=tt.get("front", False),
                         font=tt.get("font", "Montserrat"), weight=tt.get("weight", 900),
-                        stroke=tt.get("stroke"), shadow=tt.get("shadow"))
+                        stroke=tt.get("stroke"), shadow=tt.get("shadow"), gradient=tt.get("gradient"))
                   for tt in tts]
             ds += [logo(lg["cx"], lg["cy"], lg["size"], t_in=max(0.0, lg.get("t_in", t0) - t0),
                         t_out=(lg["t_out"] - t0) if lg.get("t_out") else None) for lg in lgs]
@@ -141,17 +141,19 @@ def logo(cx, cy, size, t_in=0.0, t_out=None, sample="logo-10"):
 
 
 def title(text, cx, cy, size, colour="#ffffff", t_in=0.0, t_out=None, font="Montserrat", weight=900, stroke=None,
-          colour2=None, t_colour=None, front=False, shadow=None):
+          colour2=None, t_colour=None, front=False, shadow=None, gradient=None):
     """A text clip for a title that the liquid plays round: centre and size in sim px (640x360), shown from t_in (s,
     from the element's start) to t_out; colour2 at t_colour switches it (a second clip that takes over)."""
     def deco(t, tr, W, H, dur):
         from scene import centered, fill, keys, shadow as shadow_l, stroke as stroke_l, text_style
+        from scene import gradient as _grad
         from water_g import _track
         k = W / 640.0
         trk = _track(t, not front, "Título")          # below the liquid unless front=True
         # back to front: offset shadow (colour, dx, dy in sim px), outline, fill
         layers = (([shadow_l(shadow[0], shadow[1] * k, shadow[2] * k, blur=0, opacity=1.0)] if shadow else [])
-                  + ([stroke_l(stroke[0] * k / 3, stroke[1])] if stroke else []) + [fill(colour)])
+                  + ([stroke_l(stroke[0] * k / 3, stroke[1])] if stroke else [])
+                  + [fill(colour) if gradient is None else _grad(list(gradient[0]), gradient[1] if len(gradient) > 1 else 90.0)])
         st = text_style(font, size * k, layers, weight=weight, line=1.0)
         c = t.text(trk, text, 0.0, t.duration, centered(cx * k, cy * k, W * 0.95, size * k * 2.6), st, label=text)
         ops = [(0, 0.0, "hold"), (t_in, 1.0, "hold")]
