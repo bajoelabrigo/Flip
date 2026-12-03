@@ -17,7 +17,11 @@ edge on the frame border is drawn running just outside the frame; in 60.10-60.20
 some of the blobs (the text clip is either in front of or behind the whole cloud); drawings 11-18 (the lumpy break-up)
 are simplified: each lump is an outline of 6-13 points or an ellipse, the dark gaps between them are cut as holes,
 and some small lumps and gaps are merged (fit within ~5-10 px). Grids: drawings 0-2 --box 260,100,420,260 at 2x,
-3-6 --box 160,0,560,360 at 1.5x, 7-16 --box 60,0,600,360 at 1.2x, 17-20 --box 80,0,560,360 at 1.4x, 21-29 at 1.05x."""
+3-6 --box 160,0,560,360 at 1.5x, 7-16 --box 60,0,600,360 at 1.2x, 17-20 --box 80,0,560,360 at 1.4x, 21-29 at 1.05x.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT / OUR PORTFOLIO») is not copied: the titles
+say «MIRA / NUESTRO TRABAJO» (neutral sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 
 
 def S(pts, hws):
@@ -383,5 +387,5 @@ DRAWINGS_white = [
 
 COLOURS = {"DRAWINGS": "#d4d4d4", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
-TITLE = {"text": "CHECK OUT\nOUR PORTFOLIO", "cx": 320, "cy": 181, "size_px": 48,
+TITLE = {"text": "MIRA\nNUESTRO TRABAJO", "cx": 320, "cy": 181, "size_px": 40.4,
          "colour": "#ffffff", "t_in": 59.9334, "t_out": 63.5}
