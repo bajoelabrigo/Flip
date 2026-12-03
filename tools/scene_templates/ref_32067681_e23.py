@@ -256,7 +256,15 @@ DRAWINGS_white = _seq({   # white rims, arcs and chevrons
     17: [D(173, 167, 1.5, 3), D(497, 181, 2, 1.5)],
 })
 
-COLOURS = {"DRAWINGS": "#d8a0f4", "DRAWINGS_violet": "#9a2cf0", "DRAWINGS_pink": "#f040f0",
-           "DRAWINGS_white": "#ffffff"}
+# QA 2026-12-03: the lilac wash is see-through in the reference (the dancer and the field show through it), but as
+# the main list it was painted solid: a flat lavender sheet over the whole frame. It is now its own list at
+# OPACITY_wash; the white rims become the main list, so GLOW (the pink halo) is round the white, as noted above.
+DRAWINGS_wash = DRAWINGS
+DRAWINGS = DRAWINGS_white
+del DRAWINGS_white
+OPACITY_wash = 0.5
+ORDER = ["DRAWINGS_wash", "DRAWINGS_violet", "DRAWINGS_pink", "DRAWINGS"]
+COLOURS = {"DRAWINGS_wash": "#d8a0f4", "DRAWINGS_violet": "#9a2cf0", "DRAWINGS_pink": "#f040f0",
+           "DRAWINGS": "#ffffff"}
 STYLE = "flat"
 GLOW = ("#ff70f0", 4, 0.6)
