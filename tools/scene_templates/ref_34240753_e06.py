@@ -27,7 +27,10 @@ while they are filled (TITLE has no outline); the diagonal drain inside each let
 its fill is mostly gone; D's bottom stays filled to 822); the rims break into short dashes -- drawn as the remaining
 pieces of the rim cut by a y range, not dash by dash; the strokes' soft taper ends under ~1 px; 755-763 odd frames
 (on twos).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («UNIQUE / DESIGN») is not copied: the titles say
+«DISEÑO / ÚNICO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference. Size 61
+kept; each new letter takes the frames and the colour of the nearest old letter."""
 
 
 def S(pts, hws):
@@ -418,10 +421,12 @@ STYLE = "flat"
 # One TITLE per letter (they pop in one by one as the strokes pass): letter, cx, cy, frame in, frame out (= the frame
 # its rim is first drawn as liquid), colour along the blue -> teal gradient. Centres read at 3x on frame 790.
 _LETTERS = [
-    ("U", 198, 151, 727, 808, "#0b4f8c"), ("N", 253.5, 151, 729, 810, "#0d5d92"), ("I", 294.5, 151, 732, 812, "#0f6c97"),
-    ("Q", 340.5, 151, 735, 816, "#117d9b"), ("U", 389, 151, 739, 818, "#138e9e"), ("E", 441, 151, 742, 820, "#16a29e"),
-    ("D", 203, 209, 734, 823, "#0b4f8c"), ("E", 252.5, 209, 737, 820, "#0d5f93"), ("S", 297, 209, 740, 818, "#0f7098"),
-    ("I", 336, 209, 743, 814, "#12839c"), ("G", 377.5, 209, 745, 815, "#14969e"), ("N", 432.5, 209, 748, 813, "#17ac9b"),
+    ("D", 217.9, 151, 727, 808, "#0b4f8c"), ("I", 251.4, 151, 729, 810, "#0d5d92"),
+    ("S", 283.4, 151, 732, 812, "#0f6c97"), ("E", 323.1, 151, 735, 816, "#117d9b"),
+    ("Ñ", 368.5, 151, 739, 818, "#138e9e"), ("O", 416.4, 151, 742, 820, "#16a29e"),
+    ("Ú", 238.1, 209, 737, 820, "#0d5f93"), ("N", 286.6, 209, 740, 818, "#0f7098"),
+    ("I", 324.4, 209, 743, 814, "#12839c"), ("C", 358.5, 209, 745, 815, "#14969e"),
+    ("O", 402.8, 209, 745, 815, "#14969e"),
 ]
 TITLES = [{"text": _c, "cx": _x, "cy": _y, "size_px": 61, "colour": _col, "t_in": round(_a / 30.0, 3),
            "t_out": round(_b / 30.0, 3), "font": "Sniglet", "weight": 800}
