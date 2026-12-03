@@ -21,7 +21,12 @@ from the right as they smear.
 Not captured: the glossy bubble shape of the reference glyphs (the fallback font is plain bold); white letters
 tilted 680-686 (TITLE is upright); sparkles twinkling through the rest of the hold (718-791: none drawn); the
 orange/amber mix inside the paint (two flat lists); odd frames (held 2-5 frames); specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («크리에이티브») is not copied: the titles say
+«CREATIVO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The Korean
+sample word is replaced by Spanish: Fredoka 700 (a round bubbly face, closer to the reference's glossy glyphs than a
+plain fallback) at 37.5, fitted to the old glyph run x 389-572; each phase shows the same share of the word from the
+left (2 of 6 syllables -> 3 of 8 letters...), centred on that part's place in the held word."""
 
 
 def S(pts, hws):
@@ -261,23 +266,23 @@ STYLE = "core"
 # about 0.9 em tall and 1 em wide: 31 would be too wide). Syllable centres at the hold: 402, 428, 454, 480.5, 506.5,
 # 533, 559. (text, frame in, frame out, cx, cy, colour, front)
 _PH = [
-    ("크리에이", 680, 683, 440, 88, "#ffffff", False),
-    ("크리에이티", 683, 686, 454, 88, "#ffffff", False),
-    ("크리에이티브", 686, 695, 480.5, 88, "#ffffff", False),
-    ("크리", 689, 692, 415, 89, "#f5c030", True),
-    ("크리에이", 692, 695, 441, 89, "#f5c030", True),
-    ("크리에이티브", 695, 792, 480.5, 89, "#f5c030", True),
+    ("CREAT", 680, 683, 448.8, 88, "#ffffff", False),
+    ("CREATIV", 683, 686, 467.0, 88, "#ffffff", False),
+    ("CREATIVO", 686, 695, 480.5, 88, "#ffffff", False),
+    ("CRE", 689, 692, 423.3, 89, "#f5c030", True),
+    ("CREAT", 692, 695, 448.8, 89, "#f5c030", True),
+    ("CREATIVO", 695, 792, 480.5, 89, "#f5c030", True),
     # exit: the paint goes over the letters, which drop out from the right as they turn to liquid
-    ("크리에이티브", 792, 795, 480.5, 89, "#f5c030", False),
-    ("크리에이티", 795, 800, 454, 89, "#f5c030", False),
-    ("크리에", 800, 803, 428, 89, "#f5c030", False),
-    ("크리", 803, 806, 415, 89, "#f5c030", False),
-    ("크", 806, 809, 402.5, 89, "#f5c030", False),
+    ("CREATIVO", 792, 795, 480.5, 89, "#f5c030", False),
+    ("CREATIV", 795, 800, 467.0, 89, "#f5c030", False),
+    ("CREA", 800, 803, 436.8, 89, "#f5c030", False),
+    ("CRE", 803, 806, 423.3, 89, "#f5c030", False),
+    ("C", 806, 809, 400.8, 89, "#f5c030", False),
 ]
 TITLES = []
 for _t, _f0, _f1, _x, _y, _col, _fr in _PH:
-    _d = {"text": _t, "cx": _x, "cy": _y, "size_px": 30, "colour": _col, "t_in": round(_f0 / 30.0, 3),
-          "t_out": round(_f1 / 30.0, 3), "font": "Noto Sans KR", "weight": 700}
+    _d = {"text": _t, "cx": _x, "cy": _y, "size_px": 37.5, "colour": _col, "t_in": round(_f0 / 30.0, 3),
+          "t_out": round(_f1 / 30.0, 3), "font": "Fredoka", "weight": 700}
     if _fr:
         _d["front"] = True
     TITLES.append(_d)
