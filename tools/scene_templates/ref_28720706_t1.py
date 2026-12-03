@@ -15,7 +15,10 @@ sans (Fredoka One / Baloo look, all caps, round terminals), with a cyan-white in
 it appears. «EASY» x 256-382, y 155-190; «TO USE» x 231-409, y 205-240 (cap height ~35 sim px, line pitch ~50,
 block centre ~(320,197)). It appears at 43.2 behind the opening frame (seen through the hole), is fully clear at
 43.3, a white shine sweeps across it 44.2-44.8, and it breaks up letter by letter and is gone by 45.95.
-Sim px."""
+Sim px.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY / TO USE») is not copied: the titles say «FÁCIL
+/ DE USAR» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -42,7 +45,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "EASY\nTO USE", "cx": 320, "cy": 197, "size_px": 50, "colour": "#f7e214",
+TITLE = {"text": "FÁCIL\nDE USAR", "cx": 320, "cy": 197, "size_px": 40.9, "colour": "#f7e214",
          "line_pitch_px": 50, "font_look": "rounded heavy geometric sans, all caps (Fredoka One / Baloo)",
          "t_in": 43.2, "t_out": 45.95}
 
