@@ -16,7 +16,15 @@ Not captured: the globe shot seen through the centre of the teal swirl from ~803
 globe itself from ~812) - drawn as a solid teal blob; the see-through light blue of the first teal arms (801-806); the
 light-blue fingers round the globe (812-817); fingers and specks under ~2 px.
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_BLACK is not ink: it is the galaxy shot (footage) left in bands and specks at the
+edges (812-821), drawn black over a full white sheet. Over a real clip it painted black over the user's video, so it
+is in IGNORE and its shapes are cut as holes in the white (as 807-811 already do with HS): the bands now show the
+user's footage.
+DRAWINGS_TEAL is footage too (the docstring above: the second swirl "shows the teal globe shot", the globe drawn as a
+solid teal blob): it is also in IGNORE and cut out of the white with its own sign flipped (its P become holes, its
+HS/HD holes give the white back), so the swirl opens onto the user's footage. The teal arm tips that ran past the
+white over the galaxy (816-819) are lost: there the footage shows anyway."""
 
 
 def S(pts, hws):
@@ -816,6 +824,18 @@ BLACK = [
 DRAWINGS = WHITE
 DRAWINGS_BLACK = BLACK
 DRAWINGS_TEAL = TEAL
+
+
+# FOOTAGE AUDIT: the stand-in's shapes become holes in the list(s) behind it, so the footage shows there
+def _as_holes(items):
+    return [("h" + it[0],) + tuple(it[1:]) for it in items if not it[0].startswith("h")]
+
+
+DRAWINGS = [_d + _as_holes(_b) for _d, _b in zip(DRAWINGS, DRAWINGS_BLACK)]
+DRAWINGS = [_d + [(it[0][1:] if it[0].startswith("h") else "h" + it[0],) + tuple(it[1:]) for it in _t]
+            for _d, _t in zip(DRAWINGS, DRAWINGS_TEAL)]   # the globe shot (teal) opens in the white
+
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_BLACK": "#000000", "DRAWINGS_TEAL": "#35a9aa"}
+IGNORE = ("DRAWINGS_BLACK", "DRAWINGS_TEAL")   # stand-in for footage, not liquid: see the docstring
 ORDER = ["DRAWINGS", "DRAWINGS_BLACK", "DRAWINGS_TEAL"]
 TITLES = [{"text": "AND MUCH MORE", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 32.7, "t_out": 33.83}]
