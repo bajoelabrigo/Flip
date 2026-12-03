@@ -53,8 +53,12 @@ def _dist(m):
 
 
 def _shift(m, dx, dy):
+    """The mask moved by (dx, dy); beyond the frame the edge repeats (a body cut by the frame goes on past it), so
+    the core's shadow, `liquid & ~moved`, stays on the body's own lower-right outline instead of drawing a dark band
+    along the frame's right and bottom edges wherever the body reaches them."""
     M = np.float32([[1, 0, dx], [0, 1, dy]])
-    return cv2.warpAffine(m.astype(np.float32), M, (W_, H_), flags=cv2.INTER_LINEAR) > 0.5
+    return cv2.warpAffine(m.astype(np.float32), M, (W_, H_), flags=cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REPLICATE) > 0.5
 
 
 def _highlights(liquid, rng, band=3.0, wmax=1.9, dots=True):

@@ -1262,8 +1262,12 @@ RECIPES = {"chorro": (chorro, "Chorro que se parte en gotas", "columna"),
 
 # ----------------------------------------------------------------------------------------- masks per frame
 def shift(m, dx, dy):
+    """The mask moved by (dx, dy). What comes in from beyond the frame repeats the edge: a body cut by the frame goes
+    on past it, so `liquid & ~shift(liquid, ...)` (the dark side, a shine) stays on the body's own outline and does not
+    draw a band along the frame's edge (it did, along the right and bottom, on everything that reached them)."""
     M = np.float32([[1, 0, dx], [0, 1, dy]])
-    return cv2.warpAffine(m.astype(np.uint8), M, (m.shape[1], m.shape[0]), flags=cv2.INTER_NEAREST).astype(bool)
+    return cv2.warpAffine(m.astype(np.uint8), M, (m.shape[1], m.shape[0]), flags=cv2.INTER_NEAREST,
+                          borderMode=cv2.BORDER_REPLICATE).astype(bool)
 
 
 def masks_at(sim: Sim, f: int):
