@@ -9,7 +9,10 @@ foam rises from the bottom from 1614 and covers the lower part (not drawn here: 
 Known misfits: the white bands in 1603-1608 are simplified (~6-10 px on inner edges, small beige slivers inside the
 white left out); outer edges ~4-6 px.
 Lists (back to front): DRAWINGS_violet the violet page #877fd8 (E26's end), DRAWINGS the beige star #eed098,
-DRAWINGS_white the white core #ffffff that grows inside it and covers. Flat colours. No text."""
+DRAWINGS_white the white core #ffffff that grows inside it and covers. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_violet is not liquid of this element: it is the flat violet page left by E26, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a violet screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -267,3 +270,4 @@ DRAWINGS_white = [
 ORDER = ["DRAWINGS_violet", "DRAWINGS", "DRAWINGS_white"]   # back to front: violet page (E26's end), the beige star, the white core
 COLOURS = {"DRAWINGS": "#eed098", "DRAWINGS_violet": "#877fd8", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_violet",)   # stand-in for footage, not liquid: see the docstring
