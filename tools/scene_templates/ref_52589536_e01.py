@@ -27,7 +27,10 @@ opaque), the white specks drifting during the hold, the white inner edges of the
 finer dark gaps between the licks (only the main ones are holes), the hold's slight sway and bob.
 Second pass (2026-12-01): the entrance bodies 122-126 re-read as outlines round the whole flame (left licks, the
 S-curl, the dark footage gaps as holes, the badge's top half at 125-126 narrower: x 252-368).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FRIENDS VISIT / our vlog») is not copied: the
+titles say «VISITA DE AMIGOS / nuestro vlog» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 import math
 
 
@@ -323,11 +326,11 @@ assert len(DRAWINGS_rim) == len(DRAWINGS) == len(TIMES)
 
 TITLES = [
     # The reference's soft lavender shadow down-right, then the white marker-style letters (Chewy, the closest face).
-    {"text": "FRIENDS VISIT", "cx": 373.5, "cy": 225.5, "size_px": 26, "colour": "#c9ccfa", "t_in": 6.0, "t_out": 8.75,
+    {"text": "VISITA DE AMIGOS", "cx": 373.5, "cy": 225.5, "size_px": 20, "colour": "#c9ccfa", "t_in": 6.0, "t_out": 8.75,
      "front": True, "font": "Chewy", "weight": 400},
-    {"text": "FRIENDS VISIT", "cx": 372, "cy": 224, "size_px": 26, "colour": "#ffffff", "t_in": 6.0, "t_out": 8.75,
+    {"text": "VISITA DE AMIGOS", "cx": 372, "cy": 224, "size_px": 20, "colour": "#ffffff", "t_in": 6.0, "t_out": 8.75,
      "front": True, "font": "Chewy", "weight": 400},
-    {"text": "our vlog", "cx": 334, "cy": 273, "size_px": 19, "colour": "#4a4e6a", "font": "Fredoka", "weight": 700, "t_in": 6.0, "t_out": 8.75,
+    {"text": "nuestro vlog", "cx": 334, "cy": 273, "size_px": 12.4, "colour": "#4a4e6a", "font": "Fredoka", "weight": 700, "t_in": 6.0, "t_out": 8.75,
      "front": True},
 ]
 
