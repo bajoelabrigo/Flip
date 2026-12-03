@@ -3,10 +3,11 @@ Sim px. --box 0,0,640,360. 60 fps on twos: a new drawing on every even frame fro
 STATUS: done: 3162-3218, 29 drawings, every one overlay-checked (one pass). End frame 3218 = plain orange page (ref_frames' 3227 belongs to the next element).
 From 3180 both lists are a full page with holes: DRAWINGS (orange) is cut where white or magenta shows, DRAWINGS_white is
 cut where magenta shows; from 3186 on the magenta/white are thin strips flying outwards (HS holes), gone by 3218.
-Not captured: the page is a left-to-right yellow to deep orange gradient (by eye), not a separate yellow shape,
-so no DRAWINGS_yellow; the flat orange stands for it. The cel shading inside the orange arms (3174-3182) is not drawn.
+The page is a left-to-right yellow to deep orange gradient, not a separate yellow shape: GRADIENT on DRAWINGS
+(GRADIENT, mapped on each drawing's bounding box: a small early blob shows the whole range, a full page the screen's).
+Not captured: the cel shading inside the orange arms (3174-3182) is not drawn.
 t0 = 3162 (52.70 s): a white star splat bursts from the centre (320,180) over the magenta page (E17's end).
-Lists, back to front: DRAWINGS_white (#ffffff) = the white rims; DRAWINGS (#f5aa00) = the orange core.
+Lists, back to front: DRAWINGS_white (#ffffff) = the white rims; DRAWINGS (yellow-orange GRADIENT) = the orange core.
 Text: none."""
 
 
@@ -161,4 +162,5 @@ DRAWINGS = [
 
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#f5aa00"}
+GRADIENT = ([(0.0, "#f8ce08"), (0.25, "#f6bc07"), (0.5, "#f5a907"), (0.75, "#f49607"), (1.0, "#f28306")], 18.0)   # yellow at the left to deep orange at the right, a little downhill
 STYLE = "flat"
