@@ -473,9 +473,11 @@ bool designOffFrame(const QList<drift::Track> &tracks, int toW, int toH)
         if (track.type == drift::TrackType::Audio)
             continue;
         for (const drift::Clip &clip : track.clips) {
-            if (clip.type == drift::ClipType::Audio || clip.type == drift::ClipType::Adjustment
+            // Only words count: a decoration reaching past the edge is the design (a corner bracket, a flying
+            // shape), and falling back for those turned full-frame openers into a band (window QA).
+            if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
                 || clip.layoutRole == QLatin1String("backdrop") || clip.layoutRole == QLatin1String("cover")
-                || clip.transformW.isEmpty() || clip.transformH.isEmpty())
+                || clip.transformW.isEmpty() || clip.transformH.isEmpty() || clip.textContent.trimmed().isEmpty())
                 continue;
             for (const double f : {0.25, 0.4, 0.55, 0.7, 0.85, 0.95}) {
                 const drift::TimeUs t = first + drift::TimeUs(double(last - first) * f);
@@ -484,11 +486,23 @@ bool designOffFrame(const QList<drift::Track> &tracks, int toW, int toH)
                 const drift::TimeUs rel = t - clip.timelineStart;
                 if (at(clip.opacity, rel, 1.0) < 0.02)
                     continue;
-                const QRectF box = QRectF(at(clip.transformX, rel, 0.0), at(clip.transformY, rel, 0.0),
-                                          at(clip.transformW, rel, 0.0), at(clip.transformH, rel, 0.0)).normalized();
-                if (box.width() < 2.0 || box.height() < 2.0 || box.width() >= 0.98 * toW || box.height() >= 0.98 * toH)
+                QRectF box = QRectF(at(clip.transformX, rel, 0.0), at(clip.transformY, rel, 0.0),
+                                    at(clip.transformW, rel, 0.0), at(clip.transformH, rel, 0.0)).normalized();
+                if (box.width() < 2.0 || box.height() < 2.0)
                     continue;
-                if (!frame.contains(box))
+                // The letters, not the box (a text box is often far wider than its words).
+                drift::TextStyle oneLine = clip.textStyle;
+                const QSizeF ink = drift::text::naturalTextSize(clip.textContent, oneLine, box.width());
+                if (ink.isValid() && ink.width() > 0.0 && ink.width() < box.width()) {
+                    const double w = ink.width();
+                    if (clip.textStyle.align == drift::TextAlign::Left || clip.textStyle.align == drift::TextAlign::Justify)
+                        box.setWidth(w);
+                    else if (clip.textStyle.align == drift::TextAlign::Right)
+                        box.setLeft(box.right() - w);
+                    else
+                        box = QRectF(box.center().x() - w / 2.0, box.y(), w, box.height());
+                }
+                if (box.left() < frame.left() || box.right() > frame.right())
                     return true;
             }
         }
