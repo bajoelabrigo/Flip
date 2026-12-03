@@ -2797,9 +2797,10 @@ protected:
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template
     // records one for the whole swap); allowResize lets an empty project take the template's size.
-    // startUs: where it starts on the timeline (the playhead when negative).
+    // startUs: where it starts on the timeline (the playhead when negative). aboveTrack: it goes right above that
+    // track (and its lanes) instead of on top of the stack, for a transition on that track's cut.
     QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
-                               drift::TimeUs startUs = -1);
+                               drift::TimeUs startUs = -1, int aboveTrack = -1);
     // The cut between `leftClip` and the clip addTransition would pair it with (the middle of their overlap or gap),
     // or -1 when it has no partner.
     drift::TimeUs transitionCutUs(int trackIndex, int leftClip) const;

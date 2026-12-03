@@ -476,10 +476,12 @@ QString AppController::placeTransitionTemplate(const QString &templateId, int tr
         m_marketClient->useSceneTemplate(QStringLiteral("flip:template:") + templateId);
         return {};
     }
-    // Its fullest moment on the cut; on top of the stack, so it covers both clips.
+    // Its fullest moment on the cut; right above the track with the cut, so it covers both clips and only them: the
+    // titles and lower thirds above stay over it (0.32.3, window QA: on top of the stack it wiped them too), as
+    // CapCut's transition affects only the clips at the cut.
     const QString cutClipId = m_project.tracks().at(trackIndex).clips.at(leftClip).id;
-    const QString placed =
-        placeSceneTemplate(templateId, true, true, qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)));
+    const QString placed = placeSceneTemplate(templateId, true, true,
+                                              qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)), trackIndex);
     if (!placed.isEmpty()) {
         m_lastSceneTransitionClipId = placed;
         m_lastSceneTransitionCutClipId = cutClipId;
@@ -496,7 +498,7 @@ QString AppController::insertSceneTemplateAs(const QString &templateId, const QS
 }
 
 QString AppController::placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
-                                          drift::TimeUs startAt)
+                                          drift::TimeUs startAt, int aboveTrack)
 {
     const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
     if (!entry) {
@@ -722,9 +724,15 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         return {};
     }
 
-    // On top of the stack, then folded into one composition in their place.
+    // On top of the stack (or right above `aboveTrack` and its lanes), then folded into one composition there.
+    int insertAt = 0;
+    if (aboveTrack >= 0 && aboveTrack < m_project.tracks().size()) {
+        insertAt = aboveTrack;
+        for (const int lane : drift::adjustmentLaneIndexes(m_project, aboveTrack))
+            insertAt = qMin(insertAt, lane);
+    }
     for (int i = tracks.size() - 1; i >= 0; --i)
-        m_project.tracks().prepend(tracks.at(i));
+        m_project.tracks().insert(insertAt, tracks.at(i));
     const QString compositeId = buildCompositeFromClipIds(ids, entry->displayName, {});
     if (compositeId.isEmpty()) {
         m_project = before;

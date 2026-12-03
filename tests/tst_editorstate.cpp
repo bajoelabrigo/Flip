@@ -2373,7 +2373,8 @@ void EditorStateTest::sceneTemplateLayoutMovesLooseAdjustmentMasks()
 // saved, the composition becomes a package under AppData/scene-templates with the other media
 // copied in and the slot left empty; another project inserts it with that one slot; it can be deleted.
 // A liquid / VFX transition template (category "transition", cutSec 0.8) dropped on a cut as a transition kind
-// "scene:<id>" (0.32.2): no Drift transition, the template goes on top with its cutSec on the cut (5 s), in one undo
+// "scene:<id>" (0.32.2): no Drift transition, the template goes right above the cut's track (under a title above it,
+// 0.32.3) with its cutSec on the cut (5 s), in one undo
 // step; Templates' insert with the first clip selected puts it on the same cut.
 void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
 {
@@ -2434,8 +2435,17 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
         footage.clips.append(clip);
     }
     state.project()->tracks().append(footage);
+    // A title over the whole video, right above the footage: the transition goes under it (0.32.3).
+    drift::Clip caption;
+    caption.id = QStringLiteral("caption");
+    caption.type = drift::ClipType::Text;
+    caption.textContent = QStringLiteral("Title");
+    caption.timelineDuration = drift::secondsToUs(10.0);
+    state.project()->tracks().insert(state.project()->tracks().size() - 1,
+                                     drift::Track{.type = drift::TrackType::Text, .clips = {caption}});
     state.project()->ensureTrackIds();
     const QString footageId = state.project()->tracks().last().id;
+    const QString captionTrackId = state.project()->tracks().at(state.project()->tracks().size() - 2).id;
     const int trackCount = int(state.project()->tracks().size());
 
     const auto checkPlaced = [&](const QString &compositeId) {
@@ -2454,7 +2464,9 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
             }
         }
         QVERIFY(placedTrack >= 0);
-        QVERIFY(placedTrack < cutTrack); // above the footage, so it covers both clips
+        // Right above the footage, so it covers both clips, and under the title above them.
+        QCOMPARE(placedTrack, cutTrack - 1);
+        QVERIFY(state.project()->trackIndexById(captionTrackId) < placedTrack);
         QCOMPARE(placedStart, drift::secondsToUs(5.0 - 0.8));
         QCOMPARE(state.selectedTrack(), placedTrack);
     };
