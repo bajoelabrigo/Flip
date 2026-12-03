@@ -23,7 +23,11 @@ with the bar to 452.
 Sparks (second pass): DRAWINGS_spark (#ffffff, glow #9cc4ff) -- the white spark lines and flash line of 372-376 and
 the jagged electric ring flickering round the small bar 377-390, drawing by drawing (the held bar gets its own entries).
 Not captured: the wide soft bluish haze of the burst (only the list's glow), the white gloss sweep across the full bar (~408-412) -- all light; the finest dark-blue specks
-of 376-390."""
+of 376-390.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («DESIGNER») is not copied: the titles say
+«DISEÑADOR» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Size 44.6
+(was 52.0), outline and shadow scaled with it."""
 
 
 def S(pts, hws):
@@ -322,6 +326,6 @@ COLOURS = {"DRAWINGS": "#5b8de0", "DRAWINGS_spark": "#ffffff"}
 GLOW_spark = ("#9cc4ff", 14, 0.9)
 STYLE = "flat"
 TITLES = [
-    {"text": "DESIGNER", "cx": 154.5, "cy": 266, "size_px": 52.0, "colour": "#ffffff", "t_in": 12.5, "t_out": 15.07,
-     "front": True, "stroke": (15.6, "#f28a1e"), "shadow": ("#2f6fd1", 3.6, 4.7), "font": "Bangers", "weight": 400},
+    {"text": "DISEÑADOR", "cx": 154.5, "cy": 266, "size_px": 44.6, "colour": "#ffffff", "t_in": 12.5, "t_out": 15.07,
+     "front": True, "stroke": (13.4, "#f28a1e"), "shadow": ("#2f6fd1", 3.1, 4.0), "font": "Bangers", "weight": 400},
 ]
