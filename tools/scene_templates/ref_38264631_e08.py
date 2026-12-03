@@ -506,4 +506,5 @@ DRAWINGS_core = CORE
 COLOURS = {"DRAWINGS": "#e8125a", "DRAWINGS_blue": "#5a9ee6", "DRAWINGS_red": "#e8141e",
            "DRAWINGS_orange": "#f57a0c", "DRAWINGS_core": "#fff7a0"}
 STYLE = "flat"
-GLOW = ("#ff3a3a", 30, 0.55)
+GLOW = ("#ff2a4a", 48, 0.7)   # the soft red-pink haze round the sweep, as in the original
+GLOW_red = ("#ff3a1a", 36, 0.6)
