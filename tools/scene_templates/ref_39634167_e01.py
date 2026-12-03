@@ -19,7 +19,10 @@ held to the cut at 8.8333 (frame 265).
 Not captured: the fine lace and the many specks under ~1.5 px at 224-231, the smaller cyan islands inside the teal at
 222-225, the exact lumpiness of the teal blotches (simplified to 4-6 shapes), the thinning of the ring between 226 and
 227 (one drawing), the soft blur of the title's shadow (flat), the hand-brush unevenness of the letters.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TEXT / ELEMENT») is not copied: the titles
+say «ESCRIBE / TU / TEXTO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted
+to the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 import math
 
 
@@ -206,7 +209,7 @@ STYLE = "flat"
 
 # The three lines sit behind the liquid (seen through its holes). Each line: its soft dark shadow down-right first,
 # then the pink letters. Condensed hand-drawn caps: Amatic SC bold, the closest app face (Bebas Neue is ~40% wider).
-_T = [("LIQUID", 313.5, 143, 51, 7.4), ("TEXT", 314, 184.5, 50, 7.4333), ("ELEMENT", 314, 226, 52, 7.4667)]
+_T = [("ESCRIBE", 313.5, 143, 48, 7.4), ("TU", 314, 184.5, 50, 7.4333), ("TEXTO", 314, 226, 52, 7.4667)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#2a2230", "t_in": _tin,
