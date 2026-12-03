@@ -15,7 +15,11 @@ wisp over the bowl up to 766 is E10.
 Not captured: where the black drips meet the bowl (772-785) the edge between the black liquid and the black bowl
 cannot be seen; the bowl is left as shot showing through holes in the white, so in a template that part shows the
 next shot instead of black. The pale holes in the white (the shot is almost white there) are read to about 2-3 px;
-specks under 1 px in the last drawings are left out."""
+specks under 1 px in the last drawings are left out.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the next shot (footage: with the dark levels raised its
+«FLASH FX ANIMATION» pattern shows in the black) opening inside the white drips. Over a real clip it painted black
+over the user's video, so it is in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out), so the
+footage shows there."""
 
 
 def S(pts, hws):
@@ -566,5 +570,13 @@ FRAMES = [762, 763, 764, 765, 766, 767, 768, 769, 770, 772, 773, 774, 775, 777, 
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 DRAWINGS = [W.get(f, []) for f in FRAMES]
 DRAWINGS_black = [K.get(f, []) for f in FRAMES]
+
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 ORDER = ["DRAWINGS", "DRAWINGS_black"]   # back to front
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#000000"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
