@@ -15,7 +15,7 @@ dancer shot between the streaks (514-518); from the bottom right a white ring op
 that sweeps to the left (527-543) and presses the magenta out at the left edge (545-547).
 Lists (back to front): DRAWINGS = white (the streak bodies and rims; from 518 drawn as rims round the holes),
 DRAWINGS_mag = magenta (GRADIENT_mag: pink-magenta at the top left to violet at the right, fixed to the screen
-by the corner specks of _screen), DRAWINGS_top = white bits over the magenta, DRAWINGS_magtop = magenta drops over the white / the graffiti.
+("screen")), DRAWINGS_top = white bits over the magenta, DRAWINGS_magtop = magenta drops over the white / the graffiti.
 HP in DRAWINGS and DRAWINGS_mag = where the graffiti wall (the next shot) shows; the dancer footage shows wherever
 nothing is drawn before the magenta covers (from 518 the bands of dancer are HP inside the white rims too).
 Not captured: both shots at once (place the graffiti under, from 504 in the ring at the bottom right; the dancer bands
@@ -263,23 +263,9 @@ DRAWINGS_magtop = [
     [],
 ]
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS_mag = [_screen(d) for d in DRAWINGS_mag]
-
 ORDER = ["DRAWINGS", "DRAWINGS_mag", "DRAWINGS_top", "DRAWINGS_magtop"]   # back to front
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_mag": "#9000c0", "DRAWINGS_top": "#ffffff", "DRAWINGS_magtop": "#9000c0"}
 STYLE = "flat"
-GRADIENT_mag = ([(0.0, "#e63ac4"), (0.5, "#b81cbe"), (1.0, "#8a06c0")], 17.0)   # pink-magenta at the top left to violet at the right
+GRADIENT_mag = ([(0.0, "#e63ac4"), (0.5, "#b81cbe"), (1.0, "#8a06c0")], 17.0, "screen")   # pink-magenta at the top left to violet at the right
 # the sticker title that forms in the window (letters pink-to-yellow gradient with a white rim; plain text here)
 TITLE = {"text": "LIQUID STYLE", "cx": 300, "cy": 188, "size_px": 70, "colour": "#ff6a3d", "t_in": 8.95, "t_out": 11.45, "front": True}

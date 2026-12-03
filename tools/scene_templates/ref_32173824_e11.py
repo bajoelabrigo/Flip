@@ -10,7 +10,7 @@ the orange tips pinch off into drops inside white caps and become rising fingers
 the fastest drawing); the page slides down below the frame leaving grey stalks, white-capped orange fingers and
 sixteen white-capped drops (2717-2733); the grey goes, the drops hang and shrink to specks and vanish (2735-2759).
 Lists: DRAWINGS_grey = the grey band (#666666, back); DRAWINGS_white = the white rims and drop caps; DRAWINGS = the
-orange-to-red liquid (GRADIENT as in E10, fixed to the screen by the corner specks of _screen). Each list is the page below its own edge (P to y 374); the dark grey page (#292929) left above is the hole.
+orange-to-red liquid (GRADIENT as in E10, fixed to the screen ("screen")). Each list is the page below its own edge (P to y 374); the dark grey page (#292929) left above is the hole.
 Not captured: the grey halos of the free drops after 2719
 and the faint grey bumps at the bottom after 2733 are left out; the drops are ellipses read at 1.0-1.5x (+-2 px);
 edges in 2711-2733 are +-5 px (the 2.5x strips read 3-5 px left on the left wall at 2709).
@@ -270,21 +270,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_grey", "DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_grey": "#666666", "DRAWINGS_white": "#ffffff", "DRAWINGS": "#f26c30"}
-GRADIENT = ([(0.0, "#f7bf12"), (0.25, "#f49620"), (0.5, "#f26c30"), (0.75, "#ef433f"), (1.0, "#ec1a4d")], 18.0)   # yellow-orange at the left to red-pink at the right, a little downhill
+GRADIENT = ([(0.0, "#f7bf12"), (0.25, "#f49620"), (0.5, "#f26c30"), (0.75, "#ef433f"), (1.0, "#ec1a4d")], 18.0, "screen")   # yellow-orange at the left to red-pink at the right, a little downhill
 STYLE = "flat"

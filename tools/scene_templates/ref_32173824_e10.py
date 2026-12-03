@@ -13,7 +13,7 @@ bottom-right dark backs into the corner as a ring, a hook and a white crescent (
 shrinks away (2683-2687).
 Lists: DRAWINGS_white = the white rims (back; the dark page shows through its holes); DRAWINGS = the liquid
 with the page's gradient (GRADIENT: yellow-orange at the left to red-pink at the right, a little downhill, fixed to the
-screen by the corner specks of _screen). Holes (HP/HS/HD) = the dark page; holes only in DRAWINGS = white specks and streaks.
+screen ("screen")). Holes (HP/HS/HD) = the dark page; holes only in DRAWINGS = white specks and streaks.
 Not captured: the rims' varying
 thickness is read at 1.6x (+-4-6 px), finer specks under ~1 px are dropped; 2633-2645 have many fingers, slits and
 drops read at 1.6x (+-6 px; the lobes of the bottom-right rim at 2643-2645 are the roughest).
@@ -226,21 +226,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#f26c30"}
-GRADIENT = ([(0.0, "#f7bf12"), (0.25, "#f49620"), (0.5, "#f26c30"), (0.75, "#ef433f"), (1.0, "#ec1a4d")], 18.0)   # yellow-orange at the left to red-pink at the right, a little downhill
+GRADIENT = ([(0.0, "#f7bf12"), (0.25, "#f49620"), (0.5, "#f26c30"), (0.75, "#ef433f"), (1.0, "#ec1a4d")], 18.0, "screen")   # yellow-orange at the left to red-pink at the right, a little downhill
 STYLE = "flat"

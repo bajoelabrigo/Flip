@@ -4,7 +4,7 @@ STATUS: done: 3162-3218, 29 drawings, every one overlay-checked (one pass). End 
 From 3180 both lists are a full page with holes: DRAWINGS (orange) is cut where white or magenta shows, DRAWINGS_white is
 cut where magenta shows; from 3186 on the magenta/white are thin strips flying outwards (HS holes), gone by 3218.
 The page is a left-to-right yellow to deep orange gradient, not a separate yellow shape: GRADIENT on DRAWINGS
-(GRADIENT, fixed to the screen by the corner specks of _screen).
+(GRADIENT, fixed to the screen ("screen")).
 Not captured: the cel shading inside the orange arms (3174-3182) is not drawn.
 t0 = 3162 (52.70 s): a white star splat bursts from the centre (320,180) over the magenta page (E17's end).
 Lists, back to front: DRAWINGS_white (#ffffff) = the white rims; DRAWINGS (yellow-orange GRADIENT) = the orange core.
@@ -160,21 +160,7 @@ DRAWINGS = [
     [P([(-10, -10), (9, -10), (29, -10), (48, -10), (68, -10), (87, -10), (106, -10), (126, -10), (145, -10), (165, -10), (184, -10), (204, -10), (223, -10), (242, -10), (262, -10), (281, -10), (301, -10), (320, -10), (339, -10), (359, -10), (378, -10), (398, -10), (417, -10), (436, -10), (456, -10), (475, -10), (495, -10), (514, -10), (534, -10), (553, -10), (572, -10), (592, -10), (611, -10), (631, -10), (650, -10), (650, 9), (650, 28), (650, 48), (650, 67), (650, 86), (650, 105), (650, 124), (650, 144), (650, 163), (650, 182), (650, 201), (650, 220), (650, 240), (650, 259), (650, 278), (650, 297), (650, 316), (650, 336), (650, 355), (650, 374), (631, 374), (611, 374), (592, 374), (572, 374), (553, 374), (534, 374), (514, 374), (495, 374), (475, 374), (456, 374), (436, 374), (417, 374), (398, 374), (378, 374), (359, 374), (339, 374), (320, 374), (301, 374), (281, 374), (262, 374), (242, 374), (223, 374), (204, 374), (184, 374), (165, 374), (145, 374), (126, 374), (106, 374), (87, 374), (68, 374), (48, 374), (29, 374), (9, 374), (-10, 374), (-10, 355), (-10, 336), (-10, 316), (-10, 297), (-10, 278), (-10, 259), (-10, 240), (-10, 220), (-10, 201), (-10, 182), (-10, 163), (-10, 144), (-10, 124), (-10, 105), (-10, 86), (-10, 67), (-10, 48), (-10, 28), (-10, 9)])],
 ]
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#f5aa00"}
-GRADIENT = ([(0.0, "#f8ce08"), (0.25, "#f6bc07"), (0.5, "#f5a907"), (0.75, "#f49607"), (1.0, "#f28306")], 18.0)   # yellow at the left to deep orange at the right, a little downhill
+GRADIENT = ([(0.0, "#f8ce08"), (0.25, "#f6bc07"), (0.5, "#f5a907"), (0.75, "#f49607"), (1.0, "#f28306")], 18.0, "screen")   # yellow at the left to deep orange at the right, a little downhill
 STYLE = "flat"

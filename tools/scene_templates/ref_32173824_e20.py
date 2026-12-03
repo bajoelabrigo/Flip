@@ -11,7 +11,7 @@ petals (E19's page showing through) as tapering holes, white crescents at the pe
 shrink to the edges (3289-3295) and the specks thin out (3297-3301); plain grey from 3303.
 Lists, back to front: DRAWINGS_white (#ffffff) = the outline with the white rim (a full page from 3287, the gaps cut
 through it so E19's page shows); DRAWINGS = the grey, with its light-left / dark-right
-gradient, a little downhill (GRADIENT, fixed to the screen by the corner specks of _screen).
+gradient, a little downhill (GRADIENT, fixed to the screen ("screen")).
 Not captured: the thin light-blue line inside the white rim (3273-3285) is left
 out; the petal tips' white crescents in 3287-3291 are thinner and simpler than in the video and the right-hand gaps
 are straight tapered wedges, not petal-shaped; specks under ~1 px dropped (one in 3303).
@@ -128,21 +128,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#414141"}
-GRADIENT = ([(0.0, "#585858"), (0.25, "#4c4c4c"), (0.5, "#414141"), (0.75, "#363636"), (1.0, "#2a2a2a")], 17.0)   # light grey at the left to dark at the right, a little downhill
+GRADIENT = ([(0.0, "#585858"), (0.25, "#4c4c4c"), (0.5, "#414141"), (0.75, "#363636"), (1.0, "#2a2a2a")], 17.0, "screen")   # light grey at the left to dark at the right, a little downhill
 STYLE = "flat"

@@ -9,7 +9,7 @@ ones longest), fatten and merge into one magenta splat with a white rim (3112-31
 (3120-3128), covers the frame leaving green corner bays with white rims (3130-3134), then white specks and a last
 green corner at the bottom left (3136-3152); plain magenta at 3154.
 Lists, back to front: DRAWINGS_white (#ffffff) = the white rims and specks; DRAWINGS = the magenta, with its
-pink (left) to purple (right) gradient, a little downhill (GRADIENT, fixed to the screen by the corner specks of _screen). From 3130 both lists are full pages: the green (E16's page
+pink (left) to purple (right) gradient, a little downhill (GRADIENT, fixed to the screen ("screen")). From 3130 both lists are full pages: the green (E16's page
 showing through) is an HP/HD hole in both (smaller in the white list, so the white rim shows round it); the white
 specks are holes in the magenta only.
 Not captured: the white rim is drawn as one outline round the splat (3114-3128), so narrow green bays between lobes
@@ -176,21 +176,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#c6098b"}
-GRADIENT = ([(0.0, "#d92271"), (0.25, "#cf157e"), (0.5, "#c6098b"), (0.75, "#bd0097"), (1.0, "#b400a5")], 17.0)   # pink at the left to purple at the right, a little downhill
+GRADIENT = ([(0.0, "#d92271"), (0.25, "#cf157e"), (0.5, "#c6098b"), (0.75, "#bd0097"), (1.0, "#b400a5")], 17.0, "screen")   # pink at the left to purple at the right, a little downhill
 STYLE = "flat"

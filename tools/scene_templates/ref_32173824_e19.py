@@ -12,7 +12,7 @@ shrink to hairline specks (3251-3257); plain page from 3259.
 The "yellow" and "orange" rims are E18's gradient page showing through: holes in both lists (navy holes = whole
 crescent, white holes = its outer half), so they take the colour of the page underneath.
 Lists, back to front: DRAWINGS_white (#ffffff) = the whole outline (a full page from 3239); DRAWINGS = the navy, with its
-teal (left) to navy (right) gradient, a little downhill (GRADIENT, fixed to the screen by the corner specks of _screen).
+teal (left) to navy (right) gradient, a little downhill (GRADIENT, fixed to the screen ("screen")).
 Not captured: in 3239 the big bottom crescent (x 180-470, y 270-360) is simplified
 (its orange tip at x 400-470 comes out smaller) and the white lips of the crescents in 3241-3243 are a few px thinner
 than in the video; inner slivers of the first blob (3227) left out; specks under ~1 px in 3251-3257 dropped.
@@ -125,21 +125,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#076089"}
-GRADIENT = ([(0.0, "#0a8794"), (0.25, "#09748f"), (0.5, "#076089"), (0.75, "#064d84"), (1.0, "#043a7e")], 18.0)   # teal at the left to navy at the right, a little downhill
+GRADIENT = ([(0.0, "#0a8794"), (0.25, "#09748f"), (0.5, "#076089"), (0.75, "#064d84"), (1.0, "#043a7e")], 18.0, "screen")   # teal at the left to navy at the right, a little downhill
 STYLE = "flat"

@@ -17,7 +17,7 @@ corner (2952-2962); the bay thins to a crescent and breaks into white streaks wi
 white specks fade at the top left (2978-2986); plain cyan at 2988.
 Lists, back to front: DRAWINGS_teal (mint #36dccb at the top turning grey-blue #47a0b2 lower down, GRADIENT_teal)
 = the outer rim; DRAWINGS_white (#ffffff) = the white rims; DRAWINGS
-= the cyan with its vertical gradient (#15fff3 at the top to #0fb7f7 at the bottom) (GRADIENT, fixed to the screen by the corner specks of _screen). Each list is the outline of everything inside it (teal = the whole
+= the cyan with its vertical gradient (#15fff3 at the top to #0fb7f7 at the bottom) (GRADIENT, fixed to the screen ("screen")). Each list is the outline of everything inside it (teal = the whole
 swirl, white = inside the teal rim, cyan = inside the white); the magenta of E13 shows through HP/HS/HD holes cut
 in all lists. From 2960 every list is a full page with holes. White streaks over the cyan are holes in the cyan.
 Not captured: the thinnest magenta hairlines and specks under ~1.5 px; some thin teal streaks inside the white in
@@ -291,23 +291,8 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-DRAWINGS_teal = [_screen(d) for d in DRAWINGS_teal]
-
 ORDER = ["DRAWINGS_teal", "DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_teal": "#3cc4c2", "DRAWINGS_white": "#ffffff", "DRAWINGS": "#11e5f5"}
-GRADIENT = ([(0.0, "#15fff3"), (0.25, "#13fcf5"), (0.5, "#11e5f5"), (0.75, "#10cdf7"), (1.0, "#0fb7f7")], 90.0)   # cyan at the top to sky blue at the bottom
-GRADIENT_teal = ([(0.0, "#36dccb"), (0.45, "#38d4c8"), (0.7, "#43acb6"), (1.0, "#47a0b2")], 90.0)   # mint at the top, grey-blue lower down
+GRADIENT = ([(0.0, "#15fff3"), (0.25, "#13fcf5"), (0.5, "#11e5f5"), (0.75, "#10cdf7"), (1.0, "#0fb7f7")], 90.0, "screen")   # cyan at the top to sky blue at the bottom
+GRADIENT_teal = ([(0.0, "#36dccb"), (0.45, "#38d4c8"), (0.7, "#43acb6"), (1.0, "#47a0b2")], 90.0, "screen")   # mint at the top, grey-blue lower down
 STYLE = "flat"

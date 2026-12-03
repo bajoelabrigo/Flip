@@ -10,8 +10,8 @@ What happens: the dome grows and a second lobe starts at its left (2776-2788); t
 teal covers the right and a wide lobe pushes to x 54 with a white-rimmed tongue at the bottom left (2816-2823); only a
 white rim and grey corners are left on the left (2826-2833), then white specks shrink on the full teal page (2836-2843).
 Lists: DRAWINGS_white = the white rim (#ffffff, back): the page below its outer edge (P to y 374 / x 654); DRAWINGS =
-the teal, with its left-to-right teal-to-blue gradient, a little downhill (GRADIENT, fixed to the screen by the corner
-specks of _screen). The white specks on
+the teal, with its left-to-right teal-to-blue gradient, a little downhill (GRADIENT, fixed to the screen
+("screen")). The white specks on
 the teal are HD holes in the teal lists (the white page shows through); grey specks inside the white are HD holes in
 both. The grey page (#292929 top, lighter at the bottom left) left outside is the hole.
 Not captured: the white rim's soft inner shading is left flat; specks under ~1 px
@@ -165,21 +165,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#258ea2"}
-GRADIENT = ([(0.0, "#28bbc1"), (0.25, "#26a5b1"), (0.5, "#258ea2"), (0.75, "#247792"), (1.0, "#226183")], 18.0)   # teal at the left to blue at the right, a little downhill
+GRADIENT = ([(0.0, "#28bbc1"), (0.25, "#26a5b1"), (0.5, "#258ea2"), (0.75, "#247792"), (1.0, "#226183")], 18.0, "screen")   # teal at the left to blue at the right, a little downhill
 STYLE = "flat"

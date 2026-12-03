@@ -9,7 +9,7 @@ green swirl arms with white rims spinning clockwise round a centre near (320,170
 (3051 on: full pages with HP purple bays and slivers), the bays shrink to slivers (3057-3069), the slivers to thin
 white streaks with purple cores (3071-3079) and last white specks (3081-3085); plain green at 3087.
 Lists, back to front: DRAWINGS_white (#ffffff) = the white rims; DRAWINGS = the green, with its mint (top) to
-yellow-green (bottom) vertical gradient (GRADIENT, fixed to the screen by the corner specks of _screen). From 3051 both lists are full pages: the purple (E15's page showing through) is an HP/HS hole in
+yellow-green (bottom) vertical gradient (GRADIENT, fixed to the screen ("screen")). From 3051 both lists are full pages: the purple (E15's page showing through) is an HP/HS hole in
 both; the white rims and streaks are holes in the green only. White blades that enter inside the bottom purple bay
 (3055-3067) are added back to the white list after its purple holes.
 Not captured: a few tiny white blade tips inside the purple bays at 3049-3053 and the thin white rims along every
@@ -167,21 +167,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#36d846"}
-GRADIENT = ([(0.0, "#25db66"), (0.25, "#2dda57"), (0.5, "#36d846"), (0.75, "#40d836"), (1.0, "#48d728")], 90.0)   # mint at the top to yellow-green at the bottom
+GRADIENT = ([(0.0, "#25db66"), (0.25, "#2dda57"), (0.5, "#36d846"), (0.75, "#40d836"), (1.0, "#48d728")], 90.0, "screen")   # mint at the top to yellow-green at the bottom
 STYLE = "flat"

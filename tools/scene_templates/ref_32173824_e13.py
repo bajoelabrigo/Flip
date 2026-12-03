@@ -17,7 +17,7 @@ What happens: white streaks with dark magenta cores and magenta centres sweep in
 shrink to white eyes with teal centres inside dark magenta halos (2889-2897), last specks 2899-2905, plain magenta at 2907.
 Lists, back to front (nested, as seen): DRAWINGS_white (#ffffff) = the white rims; DRAWINGS_dark (#8a002d) = the dark
 magenta cores and the halos round the late eyes; DRAWINGS = the magenta, filled with its red (bottom left) to purple (top right) gradient
-(GRADIENT, fixed to the screen by the corner specks of _screen).
+(GRADIENT, fixed to the screen ("screen")).
 Once magenta covers (2881 on), each list is a full page with HP holes: the magenta hole holds the dark, the dark hole
 holds the white, the white hole shows the teal page (the hole).
 Not captured: a lighter red stripe inside the magenta streaks (2875-2881) is left flat.
@@ -181,21 +181,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS_dark", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS_dark": "#8a002d", "DRAWINGS": "#d20059"}
-GRADIENT = ([(0.0, "#e4003f"), (0.25, "#db004c"), (0.5, "#d20059"), (0.75, "#c90367"), (1.0, "#c00b74")], -18.0)   # red at the bottom left to purple at the top right
+GRADIENT = ([(0.0, "#e4003f"), (0.25, "#db004c"), (0.5, "#d20059"), (0.75, "#c90367"), (1.0, "#c00b74")], -18.0, "screen")   # red at the bottom left to purple at the top right
 STYLE = "flat"

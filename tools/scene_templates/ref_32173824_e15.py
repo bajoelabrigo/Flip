@@ -12,7 +12,7 @@ bottom; 3011-3015 purple covers all but thin white crescents (and cyan specks) a
 plain purple from 3017.
 Lists, back to front: DRAWINGS_white (#ffffff) = the whole splat outline (white rim); DRAWINGS = the purple, filled with
 GRADIENT: its vertical gradient (light violet #73007d at the top to deep indigo #2f005e at the bottom), fixed to the
-screen by the corner specks of _screen. The cyan of E14 shows through
+screen ("screen"). The cyan of E14 shows through
 holes; from 3009 the white, and from 3011 the purple, is a full page with HP holes.
 Not captured: tiny white flecks at the top edge in 3007-3009 (x 446-465,
 y 0-8) and the thin cyan sliver at the top of 3007 (x 446-515, y 0-8) are left out; lobes off by up to ~6-8 px on
@@ -106,21 +106,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#51006e"}
-GRADIENT = ([(0.0, "#73007d"), (0.25, "#640076"), (0.5, "#51006e"), (0.75, "#400066"), (1.0, "#2f005e")], 90.0)   # light violet at the top to deep indigo at the bottom
+GRADIENT = ([(0.0, "#73007d"), (0.25, "#640076"), (0.5, "#51006e"), (0.75, "#400066"), (1.0, "#2f005e")], 90.0, "screen")   # light violet at the top to deep indigo at the bottom
 STYLE = "flat"

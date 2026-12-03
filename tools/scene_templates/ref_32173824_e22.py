@@ -11,7 +11,7 @@ teal) that passes the top and bottom edges; from 3357 the white is a full page (
 pieces, as holes) and the teal breaks into masses and strands round a widening white centre (3357-3365), leaving thin
 teal and cyan strands on the white at 3367.
 Lists, back to front: DRAWINGS_white (#ffffff) = the white; DRAWINGS = the teal, with its dark blue (top) to teal to
-cyan (bottom) vertical gradient (GRADIENT, fixed to the screen by the corner specks of _screen).
+cyan (bottom) vertical gradient (GRADIENT, fixed to the screen ("screen")).
 Not captured: petals are plain strokes with an even white rim (in the video the white sits mostly on the outer
 side and the petals are more bulbous); the white rim of the merged splat is an even inset; the many thin white lines
 and swirls inside the teal (3341-3365) are reduced to a few streaks and blobs; from 3359 the teal strands are drawn
@@ -180,21 +180,7 @@ DRAWINGS = [
 ]
 
 
-# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
-# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
-def _screen(d):
-    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
-    if not pts:
-        return d
-    xs, ys = [x for x, _ in pts], [y for _, y in pts]
-    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
-    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
-    return d + tl + br
-
-
-DRAWINGS = [_screen(d) for d in DRAWINGS]
-
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#2b9db9"}
-GRADIENT = ([(0.0, "#0b5689"), (0.11, "#0f6090"), (0.44, "#2b9db9"), (0.83, "#47e4e6"), (1.0, "#4ef2ee")], 90.0)   # dark blue at the top, teal, cyan at the bottom
+GRADIENT = ([(0.0, "#0b5689"), (0.11, "#0f6090"), (0.44, "#2b9db9"), (0.83, "#47e4e6"), (1.0, "#4ef2ee")], 90.0, "screen")   # dark blue at the top, teal, cyan at the bottom
 STYLE = "flat"
