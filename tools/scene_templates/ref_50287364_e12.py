@@ -3,7 +3,11 @@ white, then black ink splats burst in the white, spread and flood it, leaving wh
 card), drawing by drawing: 22 drawings (32.0667 s on, on twos), read by eye off the grid and written by hand as drops
 (the puff lobes) and outlines. Sim px. Flat colours, no shading.
 Lists (they never overlap): DRAWINGS_grey (puff rims), DRAWINGS (white: puff cores, then the white screen), DRAWINGS_black
-(the ink). The dark that the ink reveals is the logo card (FX BOX), not drawn."""
+(the ink). The dark that the ink reveals is the logo card (FX BOX), not drawn.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: the splats are windows onto the logo card (the next shot; its
+«FX BOX» watermark shows inside them in the reference), growing until the card fills the frame. Over a real clip they
+painted black over the user's video, so the list is in IGNORE; the white already has them as holes, so the splats now
+open onto the user's footage."""
 
 
 def S(pts, hws):
@@ -33,6 +37,7 @@ def HP(outline):
 STYLE = "flat"
 
 COLOURS = {"DRAWINGS_grey": "#dcdcdc", "DRAWINGS": "#ffffff", "DRAWINGS_black": "#050505"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 
 TIMES = [round((962 + 2 * k) / 30, 4) for k in range(22)]
 
