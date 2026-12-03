@@ -427,7 +427,9 @@ QString AppController::insertSceneTemplate(const QString &templateId)
             return {};
         }
     }
-    // A liquid / VFX transition goes on a cut when there is one to take (0.32.2), as the Transitions panel puts it.
+    // A liquid / VFX transition goes on a cut when there is one to take (0.32.2), as the Transitions panel puts it:
+    // the same cut (0.32.3: the nearest one at any distance, not only within 2 s of the playhead); the playhead only
+    // when the timeline has no cut.
     if (const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
         entry && sceneTemplateIsTransition(*entry) && m_project.activeSequenceId().isEmpty()) {
         int track = -1;
@@ -436,43 +438,6 @@ QString AppController::insertSceneTemplate(const QString &templateId)
             return placeTransitionTemplate(templateId, track, clip);
     }
     return placeSceneTemplate(templateId, true, true);
-}
-
-bool AppController::transitionTemplateCut(int *trackIndex, int *leftClip) const
-{
-    const QList<drift::Track> &tracks = m_project.tracks();
-    const auto pictureTrack = [&](int t) {
-        return t >= 0 && t < tracks.size() && tracks.at(t).type != drift::TrackType::Audio;
-    };
-    // The selected transition's cut, then the cut after the selected clip.
-    if (pictureTrack(m_selectedTransitionTrack) && transitionCutUs(m_selectedTransitionTrack,
-                                                                   m_selectedTransitionLeftClip) >= 0) {
-        *trackIndex = m_selectedTransitionTrack;
-        *leftClip = m_selectedTransitionLeftClip;
-        return true;
-    }
-    if (pictureTrack(m_selectedTrack) && transitionCutUs(m_selectedTrack, m_selectedClip) >= 0) {
-        *trackIndex = m_selectedTrack;
-        *leftClip = m_selectedClip;
-        return true;
-    }
-    // Else the cut of a video track nearest the playhead, within 2 s of it.
-    drift::TimeUs best = drift::secondsToUs(2.0) + 1;
-    bool found = false;
-    for (int t = 0; t < tracks.size(); ++t) {
-        if (tracks.at(t).type != drift::TrackType::Video || tracks.at(t).isAdjustmentLane() || isTrackLocked(t))
-            continue;
-        for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
-            const drift::TimeUs cut = transitionCutUs(t, c);
-            if (cut < 0 || qAbs(cut - m_playheadUs) >= best)
-                continue;
-            best = qAbs(cut - m_playheadUs);
-            *trackIndex = t;
-            *leftClip = c;
-            found = true;
-        }
-    }
-    return found;
 }
 
 QString AppController::placeTransitionTemplate(const QString &templateId, int trackIndex, int leftClip)

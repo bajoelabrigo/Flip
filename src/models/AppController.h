@@ -2803,8 +2803,10 @@ protected:
     // The cut between `leftClip` and the clip addTransition would pair it with (the middle of their overlap or gap),
     // or -1 when it has no partner.
     drift::TimeUs transitionCutUs(int trackIndex, int leftClip) const;
-    // The cut insertSceneTemplate puts a transition template on (see there); false when there is none.
-    bool transitionTemplateCut(int *trackIndex, int *leftClip) const;
+    // The cut a transition goes on (applyTransitionToBestCut, and insertSceneTemplate for a transition template): the
+    // selected transition's, the selected clip's, else the one nearest the playhead (any distance) on the selected or
+    // lowest unlocked video track. `scene`: a liquid one, never on an audio track. False when there is none.
+    bool transitionTemplateCut(int *trackIndex, int *leftClip, bool scene = true) const;
     // The shape insertSceneTemplateAs asked for ("short", "video"), read once by placeSceneTemplate.
     QString m_templateFormat;
     static QString templateTextKindLabel(const QString &kind);

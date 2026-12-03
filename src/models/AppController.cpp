@@ -24091,11 +24091,8 @@ drift::TimeUs AppController::transitionCutUs(int trackIndex, int leftClip) const
     return (track.clips.at(leftClip).timelineEnd() + track.clips.at(partner).timelineStart) / 2;
 }
 
-bool AppController::applyTransitionToBestCut(const QString &kind, double durationSeconds)
+bool AppController::transitionTemplateCut(int *trackIndex, int *leftClip, bool scene) const
 {
-    if (kind.isEmpty())
-        return false;
-    const bool scene = kind.startsWith(QLatin1String("scene:"));
     const QList<drift::Track> &tracks = m_project.tracks();
     const auto takes = [&](int t) {
         return t >= 0 && t < tracks.size() && trackAllowsTransitions(tracks.at(t).type)
@@ -24167,6 +24164,21 @@ bool AppController::applyTransitionToBestCut(const QString &kind, double duratio
             && nearestOn(t, &left))
             track = t;
     }
+    if (track < 0)
+        return false;
+    *trackIndex = track;
+    *leftClip = left;
+    return true;
+}
+
+bool AppController::applyTransitionToBestCut(const QString &kind, double durationSeconds)
+{
+    if (kind.isEmpty())
+        return false;
+    const bool scene = kind.startsWith(QLatin1String("scene:"));
+    int track = -1;
+    int left = -1;
+    transitionTemplateCut(&track, &left, scene);
     if (track < 0) {
         setLastMessage(tr("Put two clips in a row on the timeline to add a transition."), QStringLiteral("info"));
         return false;
