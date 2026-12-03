@@ -18,7 +18,9 @@ SC 700, one line x ~210-410, cap top ~148, baseline ~207 (cap ~58 sim px, size_p
 behind the moving stroke over 733-746 -- one word in here), held to the cut at 26.50.
 Not captured: the left-to-right reveal of the letters, the darker aqua patches, the small footage notches in the
 band at 736-742, the finest specks.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SUBSCRIBE») is not copied: the titles say
+«SUSCRÍBETE» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -116,9 +118,9 @@ STYLE = "flat"
 
 # One line in front of the liquid. Shadow first. Amatic SC 700, size_px = cap height x 1.46.
 TITLES = [
-    {"text": "SUBSCRIBE", "cx": 312.5, "cy": 180, "size_px": 85, "colour": "#201814", "t_in": 24.4333, "t_out": 26.50,
+    {"text": "SUSCRÍBETE", "cx": 312.5, "cy": 180, "size_px": 78.6, "colour": "#201814", "t_in": 24.4333, "t_out": 26.50,
      "font": "Amatic SC", "weight": 700, "front": True},
-    {"text": "SUBSCRIBE", "cx": 310, "cy": 177.5, "size_px": 85, "colour": "#ffffff", "t_in": 24.4333, "t_out": 26.50,
+    {"text": "SUSCRÍBETE", "cx": 310, "cy": 177.5, "size_px": 78.6, "colour": "#ffffff", "t_in": 24.4333, "t_out": 26.50,
      "font": "Amatic SC", "weight": 700, "front": True},
 ]
 
