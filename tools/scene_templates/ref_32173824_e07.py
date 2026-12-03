@@ -26,7 +26,10 @@ DRAWINGS = white; DRAWINGS_pink = hot-pink band; DRAWINGS_purple = magenta-purpl
 violet band and drops in the curl. HP/HD/HS = footage showing through (teal: the girl; dark: the neon man).
 Not captured: the thin white rims are approximate
 (1-3 px off); small orange and red specks under the text; the text hides parts of the liquid (drawn by continuation).
-Text: T04 «SOUND FX / INCLUDED» (E06's TITLE, front) sits over the liquid until it breaks up at about 23.37 s."""
+Text: T04 «SOUND FX / INCLUDED» (E06's TITLE, front) sits over the liquid until it breaks up at about 23.37 s.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND FX / INCLUDED») is not copied: the titles say
+«TÍTULO DE / EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -536,5 +539,5 @@ COLOURS = {"DRAWINGS_orange": "#f26a1e", "DRAWINGS": "#ffffff", "DRAWINGS_pink":
            "DRAWINGS_violet": "#8a14e6"}
 STYLE = "flat"
 GRADIENT_orange = ([(0.0, "#f5b80c"), (0.35, "#f39016"), (0.6, "#f05e24"), (1.0, "#ec1c3a")], 18.0, "screen")   # yellow at the left to red at the right
-TITLE = {"text": "SOUND FX\nINCLUDED", "cx": 330, "cy": 185, "size_px": 50, "colour": "#f2f2f2", "t_in": 22.8,
+TITLE = {"text": "TÍTULO DE\nEJEMPLO", "cx": 330, "cy": 185, "size_px": 49.3, "colour": "#f2f2f2", "t_in": 22.8,
          "t_out": 23.37, "front": True}
