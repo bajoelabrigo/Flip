@@ -19,7 +19,10 @@ Text (TITLE, not drawn): T04 «LIQUID / TRANSITIONS», yellow, big first line, l
 frame 284 (11.83 s) through the end of the element (see ref_24003182_LIST.txt T04).
 Not captured: the catalog and the car only show through holes (not drawn); in 276-278 the catalog stubs are holes in
 both lists (their grey rims approximated); specks under ~2 px; the white islands inside the openings of 283 (two
-drawn as drops)."""
+drawn as drops).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TRANSITIONS») is not copied: the titles say
+«TÍTULO DE / EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -372,6 +375,6 @@ WHITE = [
 DRAWINGS = GREY
 DRAWINGS_WHITE = WHITE
 ORDER = ["DRAWINGS", "DRAWINGS_WHITE"]
-TITLE = {"text": "LIQUID\nTRANSITIONS", "cx": 320, "cy": 245, "size_px": 48, "colour": "#f5e636", "t_in": 11.83,
+TITLE = {"text": "TÍTULO DE\nEJEMPLO", "cx": 320, "cy": 245, "size_px": 48, "colour": "#f5e636", "t_in": 11.83,
          "t_out": 12.17}
 COLOURS = {"DRAWINGS": "#cfcfcf", "DRAWINGS_WHITE": "#ffffff"}
