@@ -10,7 +10,10 @@ page with HP/HD/HS holes for the white, black blobs inside the white re-added as
 The end card's text («ELEMENTS» from 1465), its white bar at x~122 and its coloured sparkles are NOT drawn (title /
 logo). Accuracy about +-5 px on the big edges, specks +-2-3 px; the small specks of the top half on #9 carried from
 #8 (shrunk), not re-read. No text drawn.
-Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the white page) is not liquid of this element: it is the white page left by E24,
+i.e. the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (kept as DRAWINGS_page; DRAWINGS is left empty), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -178,5 +181,11 @@ DRAWINGS_black = [
 
 FRAMES = list(range(1459, 1459 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
+
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 COLOURS = {"DRAWINGS": "#fffbfa", "DRAWINGS_black": "#030100"}
 ORDER = ["DRAWINGS", "DRAWINGS_black"]
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
