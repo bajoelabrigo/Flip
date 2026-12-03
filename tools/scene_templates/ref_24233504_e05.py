@@ -18,7 +18,11 @@ No text.
 Not captured: from 514 the slate strokes are see-through over the coast (its sea and cliffs show through them, lighter
 or darker) and the tint of 520-521 is very faint -- all drawn as flat colours (opacity not modelled); the boundary
 between the slate sweep and the bare coast in 517-519 is soft and drawn where the tint stops; the textured dark streaks
-inside the strokes are simplified to a few core shapes; soft blur of the moving edges; specks under ~1 px."""
+inside the strokes are simplified to a few core shapes; soft blur of the moving edges; specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the mint page) is not liquid of this element: it is the flat pale mint page left
+by E04, i.e. the previous shot, which this element's liquid covers. Over a real clip it painted a mint screen over the
+user's video, so it is in IGNORE (kept as DRAWINGS_page; DRAWINGS is left empty), and the footage shows round the
+liquid."""
 
 
 def S(pts, hws):
@@ -204,6 +208,11 @@ DRAWINGS_tint = [
     [P([(300, -14), (320, -14), (339, -14), (359, -14), (379, -14), (398, -14), (418, -14), (438, -14), (457, -14), (477, -14), (497, -14), (516, -14), (536, -14), (556, -14), (575, -14), (595, -14), (615, -14), (634, -14), (654, -14), (654, 5), (654, 24), (654, 43), (654, 62), (642, 60), (626, 63), (609, 66), (593, 69), (576, 72), (560, 75), (544, 77), (528, 78), (512, 80), (496, 82), (476, 80), (457, 78), (437, 76), (418, 70), (399, 64), (380, 58), (365, 54), (350, 50), (335, 45), (320, 41), (312, 30), (305, 20), (302, 3)])],
 ]
 
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 ORDER = ["DRAWINGS", "DRAWINGS_dark", "DRAWINGS_core", "DRAWINGS_tint"]   # back to front: the pale mint page (full frame until the coast shows), the slate strokes, their near-black cores, the faint tint left at the end
 COLOURS = {"DRAWINGS": "#edf9f5", "DRAWINGS_dark": "#587479", "DRAWINGS_core": "#192329", "DRAWINGS_tint": "#7ea8b0"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
