@@ -365,6 +365,7 @@ private slots:
     void sceneTemplateLayoutMovesLooseAdjustmentMasks();
     void sceneTemplateSwapKeepsTheFill();
     void sceneTemplateTransitionGoesOnTheCut();
+    void sceneTemplateVfxFitsAShort();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2448,6 +2449,181 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
     // Templates › insert with the first clip selected: the same cut, not the playhead.
     state.selectClip(state.project()->trackIndexById(footageId), 0);
     checkPlaced(state.insertSceneTemplate(QStringLiteral("liq")));
+}
+
+// Stock VFX in a Short (0.32.3): each is one shape clip as big as its 1920×1080 canvas. A transition grows until it
+// covers the frame; a lower third with an artBox sits on the lower part; another VFX keeps its size against the short
+// side; the same shape is fitted as before; and «Use» puts a transition on the nearest cut, however far.
+void EditorStateTest::sceneTemplateVfxFitsAShort()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const auto writePackage = [&](const QString &id, const QString &category, const QStringList &tags,
+                                  const QJsonArray &artBox) {
+        const QString dir = QDir(root.path()).filePath(id);
+        QVERIFY(QDir().mkpath(dir));
+        drift::Project content;
+        content.setResolution(1920, 1080);
+        content.tracks().clear();
+        drift::Clip drawing;
+        drawing.id = QStringLiteral("drawing");
+        drawing.type = drift::ClipType::Shape;
+        drawing.timelineDuration = drift::secondsToUs(2.0);
+        drawing.transformX.setKeyframe(0, 0.0);
+        drawing.transformY.setKeyframe(0, 0.0);
+        drawing.transformW.setKeyframe(0, 1920.0);
+        drawing.transformH.setKeyframe(0, 1080.0);
+        drift::Clip title;
+        title.id = QStringLiteral("title");
+        title.type = drift::ClipType::Text;
+        title.textContent = QStringLiteral("Hola");
+        title.timelineDuration = drift::secondsToUs(2.0);
+        title.transformX.setKeyframe(0, 150.0);
+        title.transformY.setKeyframe(0, 820.0);
+        title.transformW.setKeyframe(0, 400.0);
+        title.transformH.setKeyframe(0, 100.0);
+        content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {title}});
+        content.tracks().append(drift::Track{.type = drift::TrackType::Video, .clips = {drawing}});
+        content.ensureTrackIds();
+        QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+        QVERIFY(project.open(QIODevice::WriteOnly));
+        project.write(QJsonDocument(content.toJson(false)).toJson());
+        QJsonArray tagList;
+        for (const QString &tag : tags)
+            tagList.append(tag);
+        QJsonObject manifest{
+            {QStringLiteral("id"), id},
+            {QStringLiteral("displayName"), id},
+            {QStringLiteral("category"), category},
+            {QStringLiteral("width"), 1920},
+            {QStringLiteral("height"), 1080},
+            {QStringLiteral("durationSec"), 2.0},
+            {QStringLiteral("cutSec"), 0.8},
+            {QStringLiteral("tags"), tagList},
+        };
+        if (!artBox.isEmpty())
+            manifest.insert(QStringLiteral("artBox"), artBox);
+        QFile file(QDir(dir).filePath(QStringLiteral("template.json")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(manifest).toJson());
+    };
+    writePackage(QStringLiteral("fx-wipe"), QStringLiteral("transition"), {QStringLiteral("vfx")}, {});
+    writePackage(QStringLiteral("fx-tercio"), QStringLiteral("lowerthird"),
+                 {QStringLiteral("vfx"), QStringLiteral("tercio")}, QJsonArray{100, 800, 800, 200});
+    writePackage(QStringLiteral("fx-smoke"), QStringLiteral("vfx"), {QStringLiteral("vfx")},
+                 QJsonArray{760, 340, 400, 400});
+    reloadSceneTemplateCatalog({root.path()});
+    const SceneTemplateEntry *tercio = sceneTemplateForId(QStringLiteral("fx-tercio"));
+    QVERIFY(tercio);
+    QCOMPARE(tercio->artBox, QRectF(100, 800, 800, 200));
+    QVERIFY(sceneTemplateForId(QStringLiteral("fx-wipe")));
+    QVERIFY(sceneTemplateForId(QStringLiteral("fx-wipe"))->artBox.isEmpty());
+
+    struct Placed
+    {
+        QRectF drawing;
+        QRectF title;
+        drift::TimeUs start = -1;
+    };
+    // Into a w×h project that already holds footage (so it keeps its shape): the drawing's and the title's boxes.
+    const auto place = [&](const QString &id, int w, int h, int shots, double playhead) {
+        Placed placed;
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->setResolution(w, h);
+        drift::Track footage{.type = drift::TrackType::Video};
+        for (int i = 0; i < shots; ++i) {
+            drift::Clip clip;
+            clip.id = QStringLiteral("shot%1").arg(i);
+            clip.type = drift::ClipType::Image;
+            clip.timelineStart = drift::secondsToUs(4.0 * i);
+            clip.timelineDuration = drift::secondsToUs(4.0);
+            clip.srcOut = clip.timelineDuration;
+            footage.clips.append(clip);
+        }
+        state.project()->tracks().append(footage);
+        state.project()->ensureTrackIds();
+        state.setPlayheadSeconds(playhead);
+        const QString compositeId = state.insertSceneTemplate(id);
+        if (compositeId.isEmpty())
+            return placed;
+        QString sequenceId;
+        for (const drift::Track &track : state.project()->tracks()) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.id == compositeId) {
+                    sequenceId = clip.sequenceId;
+                    placed.start = clip.timelineStart;
+                }
+            }
+        }
+        const auto box = [](const drift::Clip &clip) {
+            return QRectF(clip.transformX.evaluateAt(0), clip.transformY.evaluateAt(0), clip.transformW.evaluateAt(0),
+                          clip.transformH.evaluateAt(0));
+        };
+        for (const drift::Track &track : state.project()->sequenceTracks(sequenceId)) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.type == drift::ClipType::Shape)
+                    placed.drawing = box(clip);
+                else if (clip.type == drift::ClipType::Text)
+                    placed.title = box(clip);
+            }
+        }
+        return placed;
+    };
+    const auto about = [](double a, double b) { return qAbs(a - b) < 1.0; };
+
+    // (a) A transition covers the whole Short, centred.
+    {
+        const Placed p = place(QStringLiteral("fx-wipe"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(p.drawing.width() >= 1080.0 - 0.5 && p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(about(p.drawing.center().x(), 540.0));
+        QVERIFY(about(p.drawing.center().y(), 960.0));
+    }
+    // (b) A lower third: its art (the artBox inside the big shape) on the lower part, inside the width; the title
+    // moves with it.
+    {
+        const Placed p = place(QStringLiteral("fx-tercio"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        const double s = p.drawing.width() / 1920.0;
+        QVERIFY(about(p.drawing.height(), 1080.0 * s));
+        const QRectF art(p.drawing.x() + 100.0 * s, p.drawing.y() + 800.0 * s, 800.0 * s, 200.0 * s);
+        QVERIFY2(about(art.bottom(), 0.74 * 1920.0), qPrintable(QString::number(art.bottom())));
+        QVERIFY(art.left() >= -0.5 && art.right() <= 1080.5);
+        QVERIFY(art.width() > 1080.0 * 0.8);
+        QVERIFY(about(p.title.x(), p.drawing.x() + 150.0 * s));
+        QVERIFY(about(p.title.y(), p.drawing.y() + 820.0 * s));
+        QVERIFY(about(p.title.width(), 400.0 * s));
+    }
+    // (c) Another VFX: the same size against the short side (1080 → 1080: unscaled), still in the middle.
+    {
+        const Placed p = place(QStringLiteral("fx-smoke"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(about(p.drawing.width(), 1920.0));
+        const QRectF art(p.drawing.x() + 760.0, p.drawing.y() + 340.0, 400.0, 400.0);
+        QVERIFY(about(art.center().x(), 540.0));
+        QVERIFY(about(art.center().y(), 960.0));
+    }
+    // (d) The same shape: fitted whole, as before.
+    {
+        const Placed p = place(QStringLiteral("fx-tercio"), 1280, 720, 1, 0.0);
+        QCOMPARE(p.drawing, QRectF(0, 0, 1280, 720));
+        const Placed wipe = place(QStringLiteral("fx-wipe"), 1280, 720, 1, 0.0);
+        QCOMPARE(wipe.drawing, QRectF(0, 0, 1280, 720));
+    }
+    // (e) «Use» a transition with the playhead at 0 and the cut at 4 s: its fullest moment on the cut. With no cut at
+    // all: at the playhead.
+    {
+        const Placed p = place(QStringLiteral("fx-wipe"), 1920, 1080, 2, 0.0);
+        QCOMPARE(p.start, drift::secondsToUs(4.0 - 0.8));
+        const Placed alone = place(QStringLiteral("fx-wipe"), 1920, 1080, 1, 1.0);
+        QCOMPARE(alone.start, drift::secondsToUs(1.0));
+    }
 }
 
 // Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)
