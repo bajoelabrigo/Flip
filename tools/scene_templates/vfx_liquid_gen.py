@@ -41,6 +41,9 @@ OUT = Path(r"E:\FlipStudio\tienda\vfx-estudio\liquido\propios")
 FPS = 30
 FOAM, FOAM_RIM = "#f4fbfc", "#bfe0e6"
 EMPTY = "M 0 0 L 0.01 0 L 0.01 0.01 Z"
+# Two specks too small to show, in opposite corners of the 0..100 box: a gradient fill is mapped on the path's bounding
+# box, so with these it spans the whole frame (a gradient fixed to the screen, not to each drawing).
+CORNERS = " M 0 0 L 0.01 0 L 0 0.01 Z M 100 100 L 99.99 100 L 100 99.99 Z"
 ON = 2   # a new drawing every ON frames (animated on twos)
 
 
@@ -1430,7 +1433,12 @@ def build(name: str, seed: int):
         gc, gr, go = sim.glow
         st["parts"][0]["children"][2]["shape"]["layers"].insert(0, glow_layer(gc, gr, go))
     if sim.body_paint is not None:
-        st["parts"][0]["children"][2]["shape"]["layers"][-2] = sim.body_paint  # [.., fill, rim]
+        paint = dict(sim.body_paint)
+        if paint.pop("screen", False):
+            body = st["parts"][0]["children"][2]["shape"]
+            body["pathShapes"] = [p + CORNERS for p in body["pathShapes"]]
+            body["customPath"] = body["pathShapes"][0]
+        st["parts"][0]["children"][2]["shape"]["layers"][-2] = paint  # [.., fill, rim]
     if any(fo != EMPTY for fo in foams):
         # Foam over the water (the first part is drawn on top): white with a pale rim.
         fc, frc = sim.foam_palette or (FOAM, FOAM_RIM)
@@ -1439,7 +1447,11 @@ def build(name: str, seed: int):
         pt = part(f"x{k}", L["name"], W, H, L["colour"], extras[k], times)
         lay = pt["shape"]["layers"]
         if L.get("paint") is not None:
-            lay[-1] = L["paint"]
+            paint = dict(L["paint"])
+            if paint.pop("screen", False):
+                pt["shape"]["pathShapes"] = [p + CORNERS for p in pt["shape"]["pathShapes"]]
+                pt["shape"]["customPath"] = pt["shape"]["pathShapes"][0]
+            lay[-1] = paint
         if L.get("glow") is not None:
             from scene import glow as glow_layer
             lay.insert(0, glow_layer(*L["glow"]))

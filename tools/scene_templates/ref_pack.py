@@ -81,6 +81,8 @@ def _make(video, key, seed, style, deco=None, post=None):
             if gr is not None:                                          # e.g. a gloss that fades at both edges
                 from scene import gradient
                 e["paint"] = gradient(list(gr[0]), gr[1] if len(gr) > 1 else 90.0)
+                if len(gr) > 2 and gr[2] == "screen":                  # fixed to the frame, not to each drawing
+                    e["paint"]["screen"] = True
             # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
@@ -107,7 +109,10 @@ def _make(video, key, seed, style, deco=None, post=None):
         body_gr = getattr(mod, "GRADIENT", None)                         # the body shading from one colour to another
         if body_gr is not None:
             from scene import gradient
+            screen = len(body_gr) > 2 and body_gr[2] == "screen"           # ([...], angle, "screen"): fixed to the frame
             body_gr = gradient(list(body_gr[0]), body_gr[1] if len(body_gr) > 1 else 90.0)
+            if screen:
+                body_gr["screen"] = True
         return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras), paint=body_gr,
                       glow=getattr(mod, "GLOW", None), decorate=d,
                       post=scallop(mod.SCALLOP) if isinstance(getattr(mod, "SCALLOP", None), (int, float)) else post)
