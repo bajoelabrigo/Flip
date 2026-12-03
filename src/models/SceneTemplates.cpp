@@ -882,6 +882,15 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
     // a phone even after the user typed theirs), else what it says now.
     const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
+    // A title animated letter by letter is one text clip per letter (0.32.3, window QA: «LIQUID TITLES» listed 13
+    // fields «Title 1: L», «Title 2: I»…): letters of a word are not something to edit one by one.
+    texts.erase(std::remove_if(texts.begin(), texts.end(),
+                               [&](const Slot &slot) {
+                                   const QString current = slot.map.value(QStringLiteral("text")).toString();
+                                   const QString slotId = slot.map.value(QStringLiteral("slotId")).toString();
+                                   return originals.value(slotId, current).trimmed().size() == 1;
+                               }),
+                texts.end());
     int largest = 0;
     for (const Slot &slot : texts)
         largest = qMax(largest, slot.map.value(QStringLiteral("pixelSize")).toInt());
