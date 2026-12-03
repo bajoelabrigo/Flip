@@ -475,10 +475,18 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
             if (clip.type != ClipType::Adjustment || clip.adjustmentKind != AdjustmentKind::Mask
                 || clip.linkedClipId.isEmpty() || !backdropById.contains(clip.linkedClipId))
                 continue;
+            // The mask is in the photo's own box, and the photo is no longer the frame's size: one grown evenly to
+            // cover a Short is far wider than it (window QA 0.32.3: an end screen's video windows came out three
+            // times too wide, cut at both sides). The window keeps its place on the design, measured on the photo.
+            const Clip *photo = backdropById.value(clip.linkedClipId);
+            const double boxX = valueAtKey(photo->transformX, 0, 0.0);
+            const double boxY = valueAtKey(photo->transformY, 0, 0.0);
+            const double boxW = qMax(1.0, valueAtKey(photo->transformW, 0, toW));
+            const double boxH = qMax(1.0, valueAtKey(photo->transformH, 0, toH));
             const auto remap = [&](double norm, bool horizontal, bool size) {
                 const double from = horizontal ? fromW : fromH;
-                const double to = horizontal ? toW : toH;
-                const double offset = horizontal ? offsetX : offsetY;
+                const double to = horizontal ? boxW : boxH;
+                const double offset = (horizontal ? offsetX : offsetY) - (horizontal ? boxX : boxY);
                 return size ? norm * from * scale / to : (norm * from * scale + offset) / to;
             };
             Mask &m = clip.mask;
@@ -494,8 +502,8 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
                 if (it == m.keyframes.end() || it->isEmpty())
                     continue;
                 const double from = horizontal ? fromW : fromH;
-                const double to = horizontal ? toW : toH;
-                const double offset = horizontal ? offsetX : offsetY;
+                const double to = horizontal ? boxW : boxH;
+                const double offset = (horizontal ? offsetX : offsetY) - (horizontal ? boxX : boxY);
                 mapTrack(*it, from * scale / to, size ? 0.0 : offset / to, 0.0);
             }
         }
