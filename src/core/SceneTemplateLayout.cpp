@@ -367,6 +367,29 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
         if (!hold.isNull() && hold.width() > 0 && hold.height() > 0)
             art = hold;
     }
+    // The design once it is all there: from a quarter of the piece to its end (an end screen's video cards and
+    // a list's rows come in after the middle; measured at the middle only, the fit grew the design until they
+    // were cut at both sides of a Short, window QA 0.32.3). The fly-ins of the first quarter stay out.
+    QRectF settled;
+    if (!art.isNull() && lastEnd > firstStart) {
+        for (const double f : {0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95}) {
+            const TimeUs at = firstStart + TimeUs(double(lastEnd - firstStart) * f);
+            for (const Clip *clip : std::as_const(artClips)) {
+                if (at < clip->timelineStart || at >= clip->timelineStart + clip->timelineDuration)
+                    continue;
+                const TimeUs rel = at - clip->timelineStart;
+                if (valueAtKey(clip->opacity, rel, 1.0) < 0.02)
+                    continue;
+                QRectF box(valueAtKey(clip->transformX, rel, 0.0), valueAtKey(clip->transformY, rel, 0.0),
+                           valueAtKey(clip->transformW, rel, fromW), valueAtKey(clip->transformH, rel, fromH));
+                box = box.normalized().intersected(canvas);
+                if (box.width() <= 0 || box.height() <= 0
+                    || (box.width() >= fromW * 0.98 && box.height() >= fromH * 0.98))
+                    continue;
+                settled = settled.isNull() ? box : settled.united(box);
+            }
+        }
+    }
     if (art.isNull() || art.width() <= 0 || art.height() <= 0) {
         // A template that is all background (2026-11-09: the spiral, the arcs, the lines of the YouTube pack): the
         // whole drawing grows evenly about the middle until it covers the frame, like a video put in another shape,
@@ -385,6 +408,15 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
     double offsetX = 0.0;
     double offsetY = 0.0;
     overlayMapping(art, fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
+    if (!settled.isNull() && fit == OverlayFit::Keep) {
+        // Whatever of the settled design would fall off the frame: fit that whole instead.
+        const QRectF placed(settled.x() * scale + offsetX, settled.y() * scale + offsetY, settled.width() * scale,
+                            settled.height() * scale);
+        const double slack = 0.01 * qMin(toW, toH);
+        if (placed.left() < -slack || placed.top() < -slack || placed.right() > toW + slack
+            || placed.bottom() > toH + slack)
+            overlayMapping(settled.united(art), fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
+    }
     // The backdrops go on covering the frame: stretched to it, not moved with the art.
     const double sx = double(toW) / fromW;
     const double sy = double(toH) / fromH;
