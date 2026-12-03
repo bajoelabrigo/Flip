@@ -21,7 +21,11 @@ Frames: 57.3667 (E34 #0), 57.40 (#2), 57.4333 (#3, held 57.4667), 57.50 (#4), 57
 chosen by overlaying the candidate E34 drawings on each E35 frame and keeping the one that follows it.
 What is checked: each reused drawing's outline against its own E35 frame (ref_overlay).
 Not captured: the cyan fill that blooms over the letters while they form (left to GLOW); everything E34 leaves out.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («UNIQUE SOUND FX / INCLUDED») is not copied: the
+titles say «UN TÍTULO / DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 import ref_22809113_e34 as _e34
 
 # E35 drawing -> E34 drawing (None = gone)
@@ -49,7 +53,7 @@ STYLE = "flat"
 GLOW = ("#18c8e0", 10, 0.55)
 
 TITLES = [
-    {"text": "UNIQUE", "cx": 258, "cy": 162, "size_px": 18, "colour": "#ffffff", "t_in": 57.5333, "t_out": 60.6},
-    {"text": "SOUND FX", "cx": 368, "cy": 162, "size_px": 18, "colour": "#f2e600", "t_in": 57.5333, "t_out": 60.6},
-    {"text": "INCLUDED", "cx": 320, "cy": 189, "size_px": 38, "colour": "#ffffff", "t_in": 57.5333, "t_out": 60.6},
+    {"text": "UN", "cx": 273.4, "cy": 162, "size_px": 18, "colour": "#ffffff", "t_in": 57.5333, "t_out": 60.6},
+    {"text": "TÍTULO", "cx": 344.1, "cy": 162, "size_px": 18, "colour": "#f2e600", "t_in": 57.5333, "t_out": 60.6},
+    {"text": "DE EJEMPLO", "cx": 320, "cy": 189, "size_px": 31, "colour": "#ffffff", "t_in": 57.5333, "t_out": 60.6},
 ]
