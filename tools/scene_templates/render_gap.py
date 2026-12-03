@@ -9,7 +9,7 @@ picks them from TIMES, and compared with the package's preview-wide.mp4 (640x360
              stops; and the cel shade and white shine unless STYLE is flat): low while `present` is high means something else (a title, a logo)
              is painted over the drawing
 
-An element is listed when, for at least --span seconds in a row while the drawings cover more than --min-cover of the
+Lists inked darker than #3c3c3c are left out (on the black preview they look missing). An element is listed when, for at least --span seconds in a row while the drawings cover more than --min-cover of the
 frame, `present` (kind «missing») or `coloured` (kind «covered») stays under --ratio.
 
     py tools/scene_templates/render_gap.py [--only l50,t23_e13] [--packages <paquetes>] [--csv out.csv]
@@ -87,6 +87,11 @@ def check(video, key, name, pkg: Path, args):
     ref_reveal.prepare(mod, name)
     skip = set(getattr(mod, "IGNORE", ()))
     lists = [n for n in dir(mod) if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in skip]
+    # a near-black ink cannot be told from the preview's black background: such lists are left out
+    cmap = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
+    lists = [n for n in lists if max(_hex(cmap.get(n, "#ffffff"))) >= 60]
+    if not lists:
+        return None, "only dark inks"
     T = list(mod.TIMES)
     t0 = T[0]
     n = int(round((T[-1] - t0) * 30)) + 2
