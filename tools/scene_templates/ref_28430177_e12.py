@@ -1,4 +1,8 @@
-"""28430177 E12 (Humo: nube negra -- over the teal plate a small white puff pops, a black cartoon cloud with a thick white rim grows out of it lobe by lobe until it covers the whole frame, the rim shrinking to slivers at the edges), drawing by drawing on twos at 60 fps (45.9833 s on), read by eye off the grid and written by hand as P/HP outlines (the rim list is under the black cloud). Sim px. The teal-blue gradient plate behind is not drawn. The last drawings are the full black frame minus rim slivers."""
+"""28430177 E12 (Humo: nube negra -- over the teal plate a small white puff pops, a black cartoon cloud with a thick white rim grows out of it lobe by lobe until it covers the whole frame, the rim shrinking to slivers at the edges), drawing by drawing on twos at 60 fps (45.9833 s on), read by eye off the grid and written by hand as P/HP outlines (the rim list is under the black cloud). Sim px. The teal-blue gradient plate behind is not drawn. The last drawings are the full black frame minus rim slivers.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: the black cloud is a window onto the catalog page (footage:
+with the dark levels raised the «MFX MONSTER» grid shows inside it); the white rim is the liquid. Over a real clip it
+painted black over the user's video, so it is in IGNORE and it is cut out of DRAWINGS behind it
+(ref_footage.cut_out), so the footage shows there."""
 
 
 def S(pts, hws):
@@ -125,5 +129,12 @@ DRAWINGS_black = [
      HD(637, 168, 2, 2)],
 ]
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#050505"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
