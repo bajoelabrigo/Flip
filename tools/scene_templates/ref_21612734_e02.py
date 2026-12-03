@@ -9,7 +9,11 @@ Text (TITLE, not drawn): «BOOM!», white heavy comic letters, slanted up to the
 arched, grows from 11.43 to full size at 11.6 round (233,115), holds, and drops apart letter by letter at 13.5-13.6.
 Not captured: the translucent champagne mist that keeps spraying from the bottle to 13.5 s (soft and see-through,
 part of the footage look; not drawn), the cork (footage), the half-transparent stretch of the ribbon behind BOOM!
-(drawn as plain body), specks under 1 px; the burst lines are only about 1 px wide and placed to about 2 px."""
+(drawn as plain body), specks under 1 px; the burst lines are only about 1 px wide and placed to about 2 px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («BOOM!») is not copied: the titles say «¡BUM!»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. Size kept (the Spanish
+word is narrower)."""
 
 
 def S(pts, hws):
@@ -154,4 +158,4 @@ DRAWINGS = [
 
 COLOURS = {"DRAWINGS": "#ffffff"}
 STYLE = "flat"
-TITLE = {"text": "BOOM!", "cx": 233, "cy": 115, "size_px": 32, "colour": "#ffffff", "t_in": 11.4333, "t_out": 13.6333}
+TITLE = {"text": "¡BUM!", "cx": 233, "cy": 115, "size_px": 32, "colour": "#ffffff", "t_in": 11.4333, "t_out": 13.6333}
