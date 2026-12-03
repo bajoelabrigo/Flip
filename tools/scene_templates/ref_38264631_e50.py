@@ -13,7 +13,13 @@ TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT OUR
 the titles say «MIRA NUESTRO TRABAJO PARA VER MÁS...» (neutral sample text the user edits) at the same place; sizes and
 letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
 describes the reference. Size 25 (was 34): both lines now fit the frame (at 34 the second line was wider
-than the frame and wrapped)."""
+than the frame and wrapped).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («THANKS FOR WATCHING!») is not copied: the
+titles say «¡GRACIAS POR VER!» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. Size 25 kept (line 2 is still the widest). DURATION FIX (2026-12-03): TIMES had a single entry, so the
+element lasted 2 frames (~0.07 s) and the title was cut at once; a second, empty drawing at 1608 (53.6 s, the title's
+t_out) makes the element last the whole hold (49.53-53.6 s)."""
 
 
 def S(pts, hws):
@@ -40,12 +46,14 @@ def HP(outline):
     return ("hp", outline)
 
 
-TIMES = [round(1486 / 30.0, 4)]
+TIMES = [round(1486 / 30.0, 4), round(1608 / 30.0, 4)]   # the hold: the element lasts as long as the title
 DRAWINGS = [
     # 0  1486  nothing drawn: the title rises in
+    [],
+    # 1  1608  the page is gone (end of the title)
     [],
 ]
 COLOURS = {"DRAWINGS": "#ffffff"}
 STYLE = "flat"
-TITLE = {"text": "THANKS FOR WATCHING!\nMIRA NUESTRO TRABAJO PARA VER MÁS...", "cx": 320, "cy": 186, "size_px": 25,
+TITLE = {"text": "¡GRACIAS POR VER!\nMIRA NUESTRO TRABAJO PARA VER MÁS...", "cx": 320, "cy": 186, "size_px": 25,
          "colour": "#ffffff", "t_in": 49.53, "t_out": 53.6}
