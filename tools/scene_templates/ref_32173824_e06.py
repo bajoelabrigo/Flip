@@ -16,11 +16,11 @@ blue streaks with white rims and white drops at the edges that fade (1279-1291).
 Lists (back to front): DRAWINGS_arms = the first splat and its arms (violet-blue, behind the white); DRAWINGS_white =
 the white sheet; DRAWINGS_blue = royal-blue arcs and blobs (left); DRAWINGS_violet = bright violet hooks, rings and
 arms (right); DRAWINGS_navy = the dark navy rim of the core; DRAWINGS = the core (blue on the left to violet on the
-right: one flat colour here). HP/HD = footage (the next shot) showing through.
+right: GRADIENT, fixed to the screen). HP/HD = footage (the next shot) showing through.
 The opening (1265-1275) is drawn as holes in the core: the petals of the flower-shaped hole as stroke-shaped holes
 (HS, axis + half-width per petal, from the centre out to the round tip) over a big central HD, the white list cut
 5-6 px narrower so a white rim stays round each petal.
-Not captured: the blue-to-violet gradient of the core (one flat colour) and the gradient of the navy rim; the thin
+Not captured: the gradient of the navy rim; the thin
 light-blue outline outside each white rim (1257-1281); the curled shape of each petal rim (petals are straight
 tapered strokes; their round tips are approximate, 5-15 px off in 1271-1275); the spiky white rim of the first hole
 (1259-1263, drawn as an ellipse); the blue and violet strips between the petals in 1273-1275 come from the gaps
@@ -402,5 +402,6 @@ ORDER = ["DRAWINGS_arms", "DRAWINGS_white", "DRAWINGS_blue", "DRAWINGS_violet", 
 COLOURS = {"DRAWINGS_arms": "#5530e2", "DRAWINGS_blue": "#1f55c8", "DRAWINGS_violet": "#8418ee", "DRAWINGS_white": "#ffffff",
            "DRAWINGS_navy": "#221c7e", "DRAWINGS": "#4a30e0"}
 STYLE = "flat"
+GRADIENT = ([(0.0, "#0e5cb8"), (0.25, "#2848c4"), (0.5, "#5020d2"), (0.75, "#7008e2"), (1.0, "#9000f0")], 18.0, "screen")   # the core: blue at the left to violet at the right
 TITLE = {"text": "SOUND FX\nINCLUDED", "cx": 330, "cy": 185, "size_px": 50, "colour": "#f2f2f2", "t_in": 21.18,
          "t_out": 23.3, "front": True}
