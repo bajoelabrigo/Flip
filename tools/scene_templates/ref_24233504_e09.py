@@ -12,7 +12,11 @@ Lists (back to front): DRAWINGS_grey = the light grey page (full frame with HP h
 the grey bits left); DRAWINGS = the white curls (P outlines with HP holes for the sea and the grey bays);
 DRAWINGS_dark = empty: the dark inside the curls is the sea footage itself, there are no black rims in this element.
 Colours: DRAWINGS_grey = #ced9e4, DRAWINGS = #ffffff, DRAWINGS_dark = #0e1013 (kept for the same ORDER as E08).
-No text."""
+No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_grey is not liquid: it is the flat grey slide E08 leaves (no texture even with
+the light levels stretched), i.e. the previous shot, with the sea (the next shot) opening in it. Over a real clip it
+painted a grey screen over the user's video, so it is in IGNORE (it is the back list: nothing to cut out), and the
+footage shows round the white curls."""
 
 
 def S(pts, hws):
@@ -155,4 +159,5 @@ DRAWINGS_dark = [
 
 ORDER = ["DRAWINGS_grey", "DRAWINGS", "DRAWINGS_dark"]   # back to front: the light grey page (holes where the sea shows), the white curls, their black rims
 COLOURS = {"DRAWINGS_grey": "#ced9e4", "DRAWINGS": "#ffffff", "DRAWINGS_dark": "#0e1013"}
+IGNORE = ("DRAWINGS_grey",)   # stand-in for footage (the grey slide), not liquid: see the docstring
 STYLE = "flat"
