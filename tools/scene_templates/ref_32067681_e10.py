@@ -140,9 +140,15 @@ DRAWINGS_violet = [
     [P(_pull(_C2, _RIM)), HP(_HOLE2)],
     [P(_FULL), HD(320, 255, 136, 136)],
     [P(_V4), HD(325, 285, 140, 125)],
-    [P(_V5)],
+    [],
     [], [], [], [],
 ]
+
+# QA 2026-12-03: at 13.533 the cloud is already dissolving -- see-through over the dancers (13.50 is still solid). Drawn
+# solid it painted a flat lavender sheet over the user's video; that drawing is now its own see-through list.
+DRAWINGS_veil = [[] for _ in range(10)]
+DRAWINGS_veil[5] = [P(_V5)]
+OPACITY_veil = 0.45
 
 DRAWINGS_magenta = [
     # 0  two thin slivers at the sides
@@ -196,6 +202,7 @@ DRAWINGS_magenta = [
      S([(620, 30), (622, 55), (612, 78)], [0.5, 3, 0.5]), S([(438, 260), (436, 280), (432, 300)], [0.5, 2, 0.5])],
 ]
 
-COLOURS = {"DRAWINGS": "#2a32f2", "DRAWINGS_violet": "#9a6af2", "DRAWINGS_magenta": "#f21ee8"}
+COLOURS = {"DRAWINGS": "#2a32f2", "DRAWINGS_violet": "#9a6af2", "DRAWINGS_veil": "#9a6af2",
+           "DRAWINGS_magenta": "#f21ee8"}
 STYLE = "flat"
 GLOW = ("#3a3cff", 8, 0.6)
