@@ -44,6 +44,10 @@ struct SceneTemplateEntry
     // "passThrough": true in template.json (0.32): placed as a Pass Through composite, so its adjustment layers
     // reach the video under it (Clip::passThrough).
     bool passThrough = false;
+    // "slotFromTimeline": "<placeholderId>" (0.32.4): the slot is the user's own video (the YouTube page ones: the
+    // video shrinks into the page and grows back). Placed over a video on the timeline, it takes that video from the
+    // playhead on, silent, instead of a stand-in to fill and trim by hand.
+    QString slotFromTimeline;
     // "user" for one saved from a composition in this app ("My templates"); empty for ours.
     QString origin;
     QStringList tags;

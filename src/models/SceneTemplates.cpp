@@ -23,6 +23,7 @@
 #include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
+#include <functional>
 #include <QMetaMethod>
 #include <QDateTime>
 #include <QFontDatabase>
@@ -88,7 +89,53 @@ drift::Clip *findClipAnywhere(drift::Project &project, const QString &clipId)
 // A template text the user changed shrinks into its box, as CapCut does (0.32.3, window QA: a longer text wrapped
 // over the other texts, spilled out of a lower third's bar or was cut by the composition). A text that already fits
 // keeps its size; the box stays the template's (shrink to fit never grows it).
-void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
+// The masks linked to a text (an AE reveal: the words rise into a window) are in the text box's own 0..1 space: a
+// narrower box shrank its window with it and cut a longer text's last letters («new» -> «nuev», Spanish cards QA,
+// 0.32.4). The window keeps its place on the design, measured on the new box.
+void keepLinkedMasks(QList<drift::Track> &tracks, const QString &clipId, double oldX, double oldW, double newX,
+                     double newW)
+{
+    if (newW <= 0.0 || oldW <= 0.0)
+        return;
+    const double scale = oldW / newW;
+    const double offset = (oldX - newX) / newW;
+    for (drift::Track &track : tracks) {
+        for (drift::Clip &mask : track.clips) {
+            if (mask.type != drift::ClipType::Adjustment || mask.adjustmentKind != drift::AdjustmentKind::Mask
+                || mask.linkedClipId != clipId)
+                continue;
+            drift::Mask &m = mask.mask;
+            m.x = m.x * scale + offset;
+            m.w = m.w * scale;
+            for (const auto &[key, size] : {std::pair{QStringLiteral("x"), false}, std::pair{QStringLiteral("w"), true}}) {
+                auto it = m.keyframes.find(key);
+                if (it == m.keyframes.end() || it->isEmpty())
+                    continue;
+                const QMap<drift::TimeUs, drift::Keyframe<double>> keys = it->keyframes();
+                for (auto key = keys.constBegin(); key != keys.constEnd(); ++key) {
+                    drift::Keyframe<double> moved = key.value();
+                    moved.value = moved.value * scale + (size ? 0.0 : offset);
+                    moved.inDy *= scale;
+                    moved.outDy *= scale;
+                    it->setKeyframe(key.key(), moved);
+                }
+            }
+        }
+    }
+}
+
+// The same, for a text somewhere in the project (its masks are on its own composition's tracks).
+std::function<void(double, double, double, double)> keepMasksIn(drift::Project &project, const QString &clipId)
+{
+    return [&project, clipId](double oldX, double oldW, double newX, double newW) {
+        project.forEachTrackList([&](QList<drift::Track> &tracks) {
+            keepLinkedMasks(tracks, clipId, oldX, oldW, newX, newW);
+        });
+    };
+}
+
+void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
+                           const std::function<void(double, double, double, double)> &narrowed)
 {
     if (clip.type != drift::ClipType::Text)
         return;
@@ -113,6 +160,8 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
             clip.transformW.setKeyframe(at, fitW);
             if (!clip.transformX.isEmpty())
                 clip.transformX.setKeyframe(clip.transformX.keyframes().firstKey(), newX);
+            if (narrowed)
+                narrowed(x, boxW, clip.transformX.isEmpty() ? x : newX, fitW);
         }
     }
     clip.textStyle.shrinkToFit = true;
@@ -923,6 +972,12 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         if (const drift::MediaAsset *asset = m_project.asset(composite->assetId))
             fillLogoSlots(asset->sequenceId, logoSlots);
     }
+    // The slot that took the video under it is not one left to fill (the notice below counts the rest).
+    const int slotsLeft = slotNumber
+                          - (recordUndo && !entry->slotFromTimeline.isEmpty()
+                                     && fillSlotFromTimeline(compositeId, entry->slotFromTimeline)
+                                 ? 1
+                                 : 0);
     if (!recordUndo)
         return compositeId;
     pushProjectEdit(before, tr("Add template"));
@@ -948,12 +1003,81 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         emit sequenceTabsChanged();
         return compositeId;
     }
-    setLastMessage(slotNumber > 0 ? tr("Template added: fill its %n slot(s) in the panel on the right", "", slotNumber)
+    setLastMessage(slotsLeft > 0 ? tr("Template added: fill its %n slot(s) in the panel on the right", "", slotsLeft)
                                   : tr("Template added"),
                    QStringLiteral("info"));
     selectClipById(compositeId);
     emit sequenceTabsChanged();
     return compositeId;
+}
+
+// A template made of the user's own video (the YouTube page ones: the video shrinks into the page and grows back,
+// 0.32.4, Jorge: filling it meant cutting the right piece of the video by hand). Over a video on the timeline, its slot
+// takes that video from the moment the template starts, at the same speed and silent (the clip under it goes on
+// sounding), so the page comes out of the video without a jump. Nothing under it: the stand-in stays, as before.
+bool AppController::fillSlotFromTimeline(const QString &compositeId, const QString &placeholderId)
+{
+    const drift::Clip *placed = findClipAnywhere(m_project, compositeId);
+    if (!placed)
+        return false;
+    const drift::TimeUs at = placed->timelineStart;
+    const drift::TimeUs compositeSrcIn = placed->srcIn;
+    const drift::MediaAsset *compositeAsset = m_project.asset(placed->assetId);
+    if (!compositeAsset)
+        return false;
+    const QString sequenceId = compositeAsset->sequenceId;
+    // The top video showing at that moment, the template itself aside.
+    std::optional<drift::Clip> under;
+    for (const drift::Track &track : m_project.tracks()) {
+        if (under || track.type != drift::TrackType::Video || track.hidden || track.isAdjustment())
+            continue;
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Video && clip.id != compositeId && !clip.disabled
+                && clip.timelineStart <= at && at < clip.timelineEnd() && clip.timeRemap.isEmpty()
+                && !clip.hasSpeedCurve()) {
+                under = clip;
+                break;
+            }
+        }
+    }
+    if (!under)
+        return false;
+    const drift::MediaAsset *media = m_project.asset(under->assetId);
+    if (!media || media->kind != drift::MediaKind::Video)
+        return false;
+    QStringList slotIds;
+    for (const drift::Track &track : m_project.sequenceTracks(sequenceId)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.placeholderId == placeholderId && clip.type != drift::ClipType::Text)
+                slotIds.append(clip.id);
+        }
+    }
+    if (slotIds.isEmpty() || !fillTemplateSlotWithAsset(slotIds.first(), media->id, false))
+        return false;
+    for (const QString &slotId : std::as_const(slotIds)) {
+        drift::Clip *slot = findClipAnywhere(m_project, slotId);
+        if (!slot || slot->type != drift::ClipType::Video)
+            continue;
+        // Where this piece of the slot is on the main timeline, and so which moment of the video it shows.
+        const drift::TimeUs onTimeline = at + (slot->timelineStart - compositeSrcIn);
+        const double speed = under->effectiveSpeed();
+        drift::TimeUs srcIn = qMax<drift::TimeUs>(0, under->timelineToSourceUsUnclamped(onTimeline));
+        const drift::TimeUs span = drift::TimeUs(llround(double(slot->timelineDuration) * speed));
+        const drift::TimeUs length = media->durationUs > 0 ? media->durationUs : srcIn + span;
+        if (srcIn >= length)
+            srcIn = qMax<drift::TimeUs>(0, length - span);
+        slot->srcIn = srcIn;
+        slot->srcOut = qMin(length, srcIn + span);
+        // Too little video after that moment: slowed to cover the slot rather than leaving a hole.
+        slot->speed = slot->srcOut - slot->srcIn >= span
+                          ? speed
+                          : qMax(0.1, double(slot->srcOut - slot->srcIn) / double(qMax<drift::TimeUs>(1, slot->timelineDuration)));
+        slot->reverse = under->reverse;
+        slot->suppressEmbeddedAudio = true;
+    }
+    if (m_assetLibrary)
+        m_assetLibrary->syncToProject();
+    return true;
 }
 
 QString AppController::sceneTemplateAssetAt(int trackIndex, int clipIndex) const
@@ -1446,7 +1570,9 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
             if (localized.isEmpty() || localized == original)
                 continue;
             clip.textContent = localized;
-            fitEditedTemplateText(clip, original);
+            fitEditedTemplateText(clip, original, [&](double oldX, double oldW, double newX, double newW) {
+                keepLinkedMasks(tracks, clip.id, oldX, oldW, newX, newW);
+            });
         }
     }
 }
@@ -1790,7 +1916,7 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;
     clip->textContent = text;
-    fitEditedTemplateText(*clip, design);
+    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -2529,7 +2655,7 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
             const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
-            fitEditedTemplateText(*clip, design);
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
             ++carriedTexts;
         }
     }
@@ -2649,7 +2775,7 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
             const QString design = clip->textContent;
             clip->textContent = it.value().toString();
-            fitEditedTemplateText(*clip, design);
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
         }
     }
     pushProjectEdit(before, tr("Template texts"));
