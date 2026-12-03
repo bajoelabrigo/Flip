@@ -12,7 +12,12 @@ line 1 about 22 px tall at y 140-162, line 2 about 40 px tall at y 175-215 (just
 letter behind the liquid from 14.03 s (CL first) to 15.0 s, then held; t_out taken as the E05 cover (about 16.07 s).
 Not captured: the streaky inner texture of the liquid (only the main green slots are cut as holes); at 423-426 the
 lower body over «CL» is drawn as one white mass (liquid and the first revealed letters run together there); the
-letters themselves are not drawn (TITLE); edges are read to about 3 px and specks under 1 px are left out."""
+letters themselves are not drawn (TITLE); edges are read to about 3 px and specks under 1 px are left out.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («IMPRESS YOUR / CLIENTS») is not copied: the
+titles say «SORPRENDE A / TUS CLIENTES» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. The letter-by-letter reveal (CL first) is the liquid uncovering the text; the new lines keep
+the old block."""
 
 
 def S(pts, hws):
@@ -236,4 +241,4 @@ DRAWINGS = [
 
 COLOURS = {"DRAWINGS": "#ffffff"}
 STYLE = "flat"
-TITLE = {"text": "IMPRESS YOUR\nCLIENTS", "cx": 318, "cy": 178, "size_px": 32, "colour": "#ffffff", "t_in": 14.0333, "t_out": 16.0667}
+TITLE = {"text": "SORPRENDE A\nTUS CLIENTES", "cx": 318, "cy": 178, "size_px": 32, "colour": "#ffffff", "t_in": 14.0333, "t_out": 16.0667}
