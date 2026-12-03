@@ -13,7 +13,10 @@ wave enters at the bottom right from 1420: not drawn here).
 Lists (back to front): DRAWINGS_salmon the salmon page #f37b84 (E19's end page, a full page until 1419), DRAWINGS_aqua
 #a0e7e6, DRAWINGS the light blue #c8e2f5. Where the salmon shows through the aqua it is a hole in the aqua (HP) and
 where aqua shows through the light blue it is a hole in the light blue. Flat colours. No text.
-Not captured: the soft anti-aliased fringe of the edges (hard edges); the tiny salmon dot left of the tip in 1394."""
+Not captured: the soft anti-aliased fringe of the edges (hard edges); the tiny salmon dot left of the tip in 1394.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_salmon is not liquid of this element: it is the flat salmon page left by E19, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a salmon screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -265,3 +268,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_salmon", "DRAWINGS_aqua", "DRAWINGS"]   # back to front: the salmon page (E19's end), the aqua spikes, the light-blue spikes
 COLOURS = {"DRAWINGS": "#c8e2f5", "DRAWINGS_salmon": "#f37b84", "DRAWINGS_aqua": "#a0e7e6"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_salmon",)   # stand-in for footage, not liquid: see the docstring
