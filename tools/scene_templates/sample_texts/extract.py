@@ -50,7 +50,8 @@ def letter_words(clips):
         w = line[0]['ch'] + ''.join((' ' if steps[k - 1] > 1.45 * med else '') + line[k]['ch'] for k in range(1, len(line)))
         words.append(w)
     return list(dict.fromkeys(words))
-sel = set(open(os.path.join(OUT, '..', 'kits_ids.txt')).read().split())
+sel = {d for d in os.listdir(P) if os.path.exists(os.path.join(P, d, 'template.json'))
+       and json.load(open(os.path.join(P, d, 'template.json'), encoding='utf-8')).get('category') in ('ytkit', 'instagram', 'tiktok')}
 rows = {}
 for tid in sorted(os.listdir(P)):
     if not (tid in sel or tid.startswith('fx-')): continue
