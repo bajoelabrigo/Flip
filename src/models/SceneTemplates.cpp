@@ -45,7 +45,9 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
+#include <QRegularExpression>
 #include <QUuid>
+#include <QLineF>
 #include <QtConcurrent>
 
 #include <limits>
@@ -880,6 +882,392 @@ QString AppController::sceneTemplateAssetAt(int trackIndex, int clipIndex) const
     return asset && !sceneGenerator(*asset).isEmpty() ? asset->id : QString();
 }
 
+// --- Titles drawn letter by letter -------------------------------------------------------------
+//
+// Some Stock titles are one text clip per letter, each with its own reveal (the liquid titles, a few kit ones), often
+// in several layers (the letter, a base and a shadow, or the same ring of letters in three placements). Their letters
+// were not editable (0.32.3, Jorge: «quiero que ese cambio aparezca en esta versión»): the form now shows one field
+// per title, found from the clips themselves (no rebuilt package needed), and a new text is laid out along the old
+// letters' path, each new letter taking the layers and the reveal of the old letter at the same place in the word.
+namespace {
+
+struct LetterMember
+{
+    int track = 0;
+    QString clipId;
+    QPointF centre;
+};
+
+struct LetterCell
+{
+    QString ch;
+    double px = 0.0;
+    int order = 0;
+    QList<LetterMember> members; // the first is the topmost (the anchor)
+    QPointF centre() const { return members.first().centre; }
+};
+
+struct LetterLine
+{
+    QList<LetterCell> cells; // in reading order
+    double px = 0.0;
+    QString text;            // the letters, with a space where the gap is wide
+};
+
+struct LetterTitle
+{
+    QString key;             // the anchor clip of the first cell of the first line
+    QString text;
+    QList<LetterLine> lines; // the layers / placements of the same title
+    drift::TimeUs start = 0;
+    int track = 0;
+    double px = 0.0;
+};
+
+double restValue(const drift::KeyframeTrack<double> &track, double fallback)
+{
+    return track.isEmpty() ? fallback : track.keyframes().last().value;
+}
+
+int placeholderNumber(const QString &placeholderId)
+{
+    static const QRegularExpression tail(QStringLiteral("(\\d+)$"));
+    const QRegularExpressionMatch m = tail.match(placeholderId);
+    return m.hasMatch() ? m.captured(1).toInt() : -1;
+}
+
+QString letterOf(const drift::Clip &clip)
+{
+    const QString t = clip.textContent.trimmed();
+    return t.size() == 1 || (t.size() == 2 && t.at(0).isHighSurrogate()) ? t : QString();
+}
+
+// The arc length along `pts` and the point at a given length (straight on past either end).
+QPointF pointAlong(const QList<QPointF> &pts, const QList<double> &at, double s)
+{
+    if (pts.size() == 1)
+        return pts.first();
+    int i = 0;
+    if (s <= 0.0)
+        i = 0;
+    else if (s >= at.last())
+        i = int(pts.size()) - 2;
+    else
+        while (i < pts.size() - 2 && at.at(i + 1) < s)
+            ++i;
+    const double seg = at.at(i + 1) - at.at(i);
+    const double u = seg > 1e-9 ? (s - at.at(i)) / seg : 0.0;
+    return pts.at(i) + (pts.at(i + 1) - pts.at(i)) * u;
+}
+
+QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
+{
+    struct Item
+    {
+        int track;
+        const drift::Clip *clip;
+        QString ch;
+        double px;
+        int order;
+        QPointF centre;
+    };
+    QList<Item> items;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.type != drift::ClipType::Text || clip.placeholderId.isEmpty())
+                continue;
+            const QString ch = letterOf(clip);
+            const int order = placeholderNumber(clip.placeholderId);
+            if (ch.isEmpty() || order < 0 || clip.textStyle.pixelSize <= 0.0)
+                continue;
+            const double x = restValue(clip.transformX, 0.0);
+            const double y = restValue(clip.transformY, 0.0);
+            const double w = restValue(clip.transformW, 0.0);
+            const double h = restValue(clip.transformH, 0.0);
+            items.append({t, &clip, ch, clip.textStyle.pixelSize, order, QPointF(x + w / 2.0, y + h / 2.0)});
+        }
+    }
+    if (items.size() < 3)
+        return {};
+    std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) { return a.order < b.order; });
+    const auto samePx = [](double a, double b) { return qAbs(a - b) <= 0.03 * qMax(a, b); };
+
+    // Cells: the layers of one letter (same letter, same size, nearly the same place).
+    QList<LetterCell> cells;
+    for (const Item &it : items) {
+        bool placed = false;
+        for (LetterCell &cell : cells) {
+            if (cell.ch == it.ch && samePx(cell.px, it.px)
+                && QLineF(cell.members.first().centre, it.centre).length() < 0.3 * it.px) {
+                cell.members.append({it.track, it.clip->id, it.centre});
+                placed = true;
+                break;
+            }
+        }
+        if (!placed)
+            cells.append({it.ch, it.px, it.order, {{it.track, it.clip->id, it.centre}}});
+    }
+    for (LetterCell &cell : cells)
+        std::sort(cell.members.begin(), cell.members.end(),
+                  [](const LetterMember &a, const LetterMember &b) { return a.track < b.track; });
+
+    // Lines: cells of one size, in their order, split where the next letter is far away.
+    QList<LetterLine> lines;
+    QList<bool> used(cells.size(), false);
+    for (int i = 0; i < cells.size(); ++i) {
+        if (used.at(i))
+            continue;
+        LetterLine line;
+        line.px = cells.at(i).px;
+        for (int j = i; j < cells.size(); ++j) {
+            if (used.at(j) || !samePx(cells.at(j).px, line.px))
+                continue;
+            if (!line.cells.isEmpty()
+                && QLineF(line.cells.last().centre(), cells.at(j).centre()).length() > 2.2 * line.px) {
+                if (line.cells.size() >= 3)
+                    break; // the next line of the same size starts here
+                line.cells.clear(); // a lone letter or two (a counter's digits): not a title
+            }
+            line.cells.append(cells.at(j));
+            used[j] = true;
+        }
+        if (line.cells.size() < 3)
+            continue;
+        // Reading order: left to right along the chord.
+        if (line.cells.last().centre().x() < line.cells.first().centre().x())
+            std::reverse(line.cells.begin(), line.cells.end());
+        QList<double> steps;
+        for (int k = 1; k < line.cells.size(); ++k)
+            steps.append(QLineF(line.cells.at(k - 1).centre(), line.cells.at(k).centre()).length());
+        QList<double> sorted = steps;
+        std::sort(sorted.begin(), sorted.end());
+        const double median = sorted.at(sorted.size() / 2);
+        line.text = line.cells.first().ch;
+        for (int k = 1; k < line.cells.size(); ++k)
+            line.text += (steps.at(k - 1) > 1.55 * median ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
+        lines.append(line);
+    }
+
+    // Titles: the lines that spell the same letters (the layers or placements of one title).
+    QList<LetterTitle> titles;
+    for (const LetterLine &line : std::as_const(lines)) {
+        QString letters = line.text;
+        letters.remove(QLatin1Char(' '));
+        bool joined = false;
+        for (LetterTitle &title : titles) {
+            QString theirs = title.text;
+            theirs.remove(QLatin1Char(' '));
+            if (theirs == letters && title.lines.first().cells.size() == line.cells.size()) {
+                title.lines.append(line);
+                joined = true;
+                break;
+            }
+        }
+        if (!joined) {
+            LetterTitle title;
+            title.key = line.cells.first().members.first().clipId;
+            title.text = line.text;
+            title.lines.append(line);
+            title.px = line.px;
+            titles.append(title);
+        }
+    }
+    for (LetterTitle &title : titles) {
+        title.start = std::numeric_limits<drift::TimeUs>::max();
+        title.track = std::numeric_limits<int>::max();
+        for (const LetterLine &line : std::as_const(title.lines)) {
+            for (const LetterCell &cell : line.cells) {
+                for (const LetterMember &m : cell.members) {
+                    for (const Item &it : std::as_const(items)) {
+                        if (it.clip->id == m.clipId) {
+                            title.start = qMin(title.start, it.clip->timelineStart);
+                            title.track = qMin(title.track, it.track);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return titles;
+}
+
+// Where each character's centre falls along a line of `text` in `style` (unwrapped), in px from its left edge.
+QList<double> characterCentres(const QString &text, const drift::TextStyle &style)
+{
+    drift::TextStyle oneLine = style;
+    oneLine.wordWrap = false;
+    const auto width = [&](const QString &s) {
+        if (s.isEmpty())
+            return 0.0;
+        // A trailing space is not measured by the paragraph: a sentinel letter keeps it.
+        const QSizeF withX = drift::text::naturalTextSize(s + QStringLiteral("X"), oneLine, 1.0e6);
+        const QSizeF x = drift::text::naturalTextSize(QStringLiteral("X"), oneLine, 1.0e6);
+        if (!withX.isValid() || !x.isValid())
+            return double(s.size()) * style.pixelSize * 0.6; // no Skia: an even advance
+        return withX.width() - x.width();
+    };
+    QList<double> out;
+    for (int i = 0; i < text.size(); ++i)
+        out.append((width(text.left(i)) + width(text.left(i + 1))) / 2.0);
+    return out;
+}
+
+// Lays `newText` out as `title`'s letters: every line (layer, placement) keeps its path, each new letter takes the
+// clips and the reveal of the old letter at the same place in the word. Replaces the clips and their tracks.
+bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const QString &newText, double frameW)
+{
+    QString chars;
+    for (const QChar c : newText) {
+        if (!c.isSpace() || (!chars.isEmpty() && !chars.endsWith(QLatin1Char(' '))))
+            chars += c.isSpace() ? QChar(QLatin1Char(' ')) : c;
+    }
+    chars = chars.trimmed();
+    if (chars.isEmpty())
+        return false;
+    QHash<QString, const drift::Clip *> byId;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips)
+            byId.insert(clip.id, &clip);
+    int base = 0;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips)
+            base = qMax(base, placeholderNumber(clip.placeholderId));
+    base = (base / 1000 + 1) * 1000;
+
+    QHash<int, QList<drift::Clip>> clonesByTrack;
+    QSet<QString> removed;
+    int lineNo = 0;
+    for (const LetterLine &line : title.lines) {
+        const drift::Clip *anchor = byId.value(line.cells.first().members.first().clipId);
+        if (!anchor)
+            return false;
+        // The old letters' path and where each letter sits on it.
+        QList<QPointF> pts;
+        QList<double> at;
+        for (const LetterCell &cell : line.cells) {
+            if (!pts.isEmpty())
+                at.append(at.last() + QLineF(pts.last(), cell.centre()).length());
+            else
+                at.append(0.0);
+            pts.append(cell.centre());
+        }
+        const double pathLen = at.last();
+        double bend = 0.0;
+        const QLineF chord(pts.first(), pts.last());
+        for (const QPointF &p : std::as_const(pts)) {
+            const QPointF d = chord.p2() - chord.p1();
+            const double len = qMax(1e-9, chord.length());
+            bend = qMax(bend, qAbs((p.x() - chord.x1()) * d.y() - (p.y() - chord.y1()) * d.x()) / len);
+        }
+        const bool straight = bend < 0.25 * line.px;
+        // Old text measured with the anchor's style: how its px map to the path.
+        const QList<double> oldC = characterCentres(line.text, anchor->textStyle);
+        QList<double> oldLetters;
+        for (int i = 0; i < line.text.size(); ++i)
+            if (!line.text.at(i).isSpace())
+                oldLetters.append(oldC.at(i));
+        const double oldSpan = oldLetters.last() - oldLetters.first();
+        const double scale = oldSpan > 1e-6 ? pathLen / oldSpan : 1.0;
+        const QList<double> newC = characterCentres(chars, anchor->textStyle);
+        QList<int> newIdx;
+        for (int i = 0; i < chars.size(); ++i)
+            if (!chars.at(i).isSpace())
+                newIdx.append(i);
+        const int m = int(newIdx.size());
+        const int n = int(line.cells.size());
+        const double newFirst = newC.at(newIdx.first());
+        const double newLast = newC.at(newIdx.last());
+        double span = (newLast - newFirst) * scale;
+        const double allowed = straight ? qMax(pathLen * 1.15, qMin(frameW * 0.85, pathLen * 2.0)) : pathLen * 1.15;
+        const double fit = span > allowed && span > 1e-6 ? allowed / span : 1.0;
+        const double mid = pathLen / 2.0;
+        const double newMid = (newFirst + newLast) / 2.0;
+        for (int j = 0; j < m; ++j) {
+            const int src = m > 1 ? qRound(double(j) * (n - 1) / double(m - 1)) : n / 2;
+            const LetterCell &cell = line.cells.at(src);
+            const QPointF target = pointAlong(pts, at, mid + (newC.at(newIdx.at(j)) - newMid) * scale * fit);
+            const QPointF anchorAt = cell.centre();
+            for (int k = 0; k < cell.members.size(); ++k) {
+                const LetterMember &member = cell.members.at(k);
+                const drift::Clip *source = byId.value(member.clipId);
+                if (!source)
+                    return false;
+                drift::Clip clone = *source;
+                clone.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                clone.textContent = QString(chars.at(newIdx.at(j)));
+                clone.placeholderLabel = clone.textContent;
+                clone.placeholderId = QStringLiteral("t%1").arg(base + lineNo * 1000 + j * 8 + qMin(k, 7));
+                const QPointF delta = target + (member.centre - anchorAt) * fit - member.centre;
+                const auto shift = [](drift::KeyframeTrack<double> &track, double by) {
+                    if (track.isEmpty()) {
+                        track.setKeyframe(0, by);
+                        return;
+                    }
+                    const auto keys = track.keyframes();
+                    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+                        drift::Keyframe<double> key = it.value();
+                        key.value += by;
+                        track.setKeyframe(it.key(), key);
+                    }
+                };
+                shift(clone.transformX, delta.x());
+                shift(clone.transformY, delta.y());
+                clone.textStyle.pixelSize = source->textStyle.pixelSize * fit;
+                clonesByTrack[member.track].append(clone);
+            }
+        }
+        for (const LetterCell &cell : line.cells)
+            for (const LetterMember &member : cell.members)
+                removed.insert(member.clipId);
+        ++lineNo;
+    }
+
+    QList<drift::Track> out;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (const drift::Clip &clone : clonesByTrack.value(t)) {
+            drift::Track own = tracks.at(t);
+            own.id.clear();
+            own.clips = {clone};
+            out.append(own);
+        }
+        drift::Track rest = tracks.at(t);
+        bool hadLetters = false;
+        for (int c = int(rest.clips.size()) - 1; c >= 0; --c) {
+            if (removed.contains(rest.clips.at(c).id)) {
+                rest.clips.removeAt(c);
+                hadLetters = true;
+            }
+        }
+        if (!hadLetters || !rest.clips.isEmpty())
+            out.append(rest);
+    }
+    drift::ensureTrackIds(out);
+    tracks = out;
+    return true;
+}
+
+// The composition that holds a clip, and its width.
+QString sequenceOfClip(const drift::Project &project, const QString &clipId)
+{
+    for (const QString &id : project.sequenceIds()) {
+        for (const drift::Track &track : project.sequenceTracks(id))
+            for (const drift::Clip &clip : track.clips)
+                if (clip.id == clipId)
+                    return id;
+    }
+    return {};
+}
+
+double sequenceWidth(const drift::Project &project, const QString &sequenceId)
+{
+    for (const drift::MediaAsset &asset : project.assets())
+        if (asset.sequenceId == sequenceId && asset.width > 0)
+            return asset.width;
+    return project.width() > 0 ? project.width() : 1920.0;
+}
+
+} // namespace
+
 QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) const
 {
     const drift::MediaAsset *asset = m_project.asset(compositeAssetId);
@@ -954,6 +1342,19 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                                    return originals.value(slotId, current).trimmed().size() == 1;
                                }),
                 texts.end());
+    // ...each title drawn letter by letter is one field instead, written as a word (see findLetterTitles).
+    for (const LetterTitle &title : findLetterTitles(tracks)) {
+        const QString key = QStringLiteral("letters:") + title.key;
+        texts.append({title.start, title.track,
+                      QVariantMap{{QStringLiteral("clipId"), key},
+                                  {QStringLiteral("slotId"), key},
+                                  {QStringLiteral("label"), title.text},
+                                  {QStringLiteral("text"), title.text},
+                                  {QStringLiteral("letters"), true},
+                                  {QStringLiteral("pixelSize"), title.px},
+                                  {QStringLiteral("startSec"), drift::usToSeconds(title.start)}}});
+    }
+    std::sort(texts.begin(), texts.end(), byTime);
     int largest = 0;
     for (const Slot &slot : texts)
         largest = qMax(largest, slot.map.value(QStringLiteral("pixelSize")).toInt());
@@ -971,7 +1372,9 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
         const int n = ++kindCount[kind];
         slot.map.insert(QStringLiteral("kind"), kind);
         slot.map.insert(QStringLiteral("original"), original);
-        slot.map.insert(QStringLiteral("edited"), known ? current != original : !current.isEmpty());
+        slot.map.insert(QStringLiteral("edited"), slot.map.value(QStringLiteral("letters")).toBool()
+                                                        ? false
+                                                        : known ? current != original : !current.isEmpty());
         slot.map.insert(QStringLiteral("kindIndex"), n);
         textList.append(slot.map);
     }
@@ -2016,6 +2419,28 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
 int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
 {
     int changes = 0;
+    // A title drawn letter by letter ("letters:<its first letter's clip>"): laid out again from the new word.
+    struct Retitle
+    {
+        QString sequenceId;
+        QString key;
+        QString text;
+    };
+    QList<Retitle> retitles;
+    for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
+        if (!it.key().startsWith(QLatin1String("letters:")))
+            continue;
+        const QString key = it.key().mid(8);
+        const QString sequenceId = sequenceOfClip(m_project, key);
+        if (sequenceId.isEmpty())
+            continue;
+        for (const LetterTitle &title : findLetterTitles(m_project.sequenceTracks(sequenceId))) {
+            if (title.key == key && title.text != it.value().toString().simplified()
+                && !it.value().toString().trimmed().isEmpty())
+                retitles.append({sequenceId, key, it.value().toString()});
+        }
+    }
+    changes += int(retitles.size());
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         const drift::Clip *clip = findClipAnywhere(m_project, it.key());
         changes += clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString() ? 1 : 0;
@@ -2023,6 +2448,17 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
     if (changes == 0)
         return 0;
     const drift::Project before = m_project.detachedCopy();
+    for (const Retitle &r : std::as_const(retitles)) {
+        QList<drift::Track> *tracks = m_project.mutableSequenceTracks(r.sequenceId);
+        if (!tracks)
+            continue;
+        for (const LetterTitle &title : findLetterTitles(*tracks)) {
+            if (title.key == r.key) {
+                retitleLetters(*tracks, title, r.text, sequenceWidth(m_project, r.sequenceId));
+                break;
+            }
+        }
+    }
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         drift::Clip *clip = findClipAnywhere(m_project, it.key());
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {

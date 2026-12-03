@@ -370,6 +370,7 @@ private slots:
     void sceneTemplateVfxFitsAShort();
     void sceneTemplateColourChangesFirstTime();
     void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
+    void sceneTemplateLetterTitleIsOneField();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2789,6 +2790,95 @@ void EditorStateTest::sceneTemplateColourChangesFirstTime()
 // Change template on a title with no photo slots (0.32.3, window QA): the choices are templates like it (same category,
 // no photo ones), the message says nothing about 0 photos, and the new one keeps the old one's start, its trimmed
 // length (2 s, not the new template's 6 s), its flip and its position keys.
+// 0.32.3 (Jorge): a title drawn one text clip per letter (in two layers, a letter and its shadow) is one field in the
+// form, written as a word; a new word is laid out along the old letters, each in both layers, and undo brings it back.
+void EditorStateTest::sceneTemplateLetterTitleIsOneField()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    const QString word = QStringLiteral("HOLA");
+    for (int layer = 0; layer < 2; ++layer) {
+        for (int i = 0; i < word.size(); ++i) {
+            drift::Clip letter;
+            letter.id = QStringLiteral("l%1-%2").arg(layer).arg(i);
+            letter.type = drift::ClipType::Text;
+            letter.textContent = word.mid(i, 1);
+            letter.placeholderId = QStringLiteral("t%1").arg(layer * 10 + i + 1);
+            letter.placeholderLabel = letter.textContent;
+            letter.textStyle.pixelSize = 100.0;
+            letter.timelineDuration = drift::secondsToUs(3.0);
+            letter.srcOut = letter.timelineDuration;
+            const double cx = 800.0 + i * 70.0 + layer * 4.0;
+            letter.transformX.setKeyframe(0, cx - 50.0);
+            letter.transformY.setKeyframe(0, 490.0 + layer * 4.0);
+            letter.transformW.setKeyframe(0, 100.0);
+            letter.transformH.setKeyframe(0, 100.0);
+            letter.opacity.setKeyframe(0, 0.0);
+            letter.opacity.setKeyframe(drift::secondsToUs(0.2 + i * 0.1), 1.0);
+            tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+        }
+    }
+    // A lone digit (a counter) is not a title.
+    drift::Clip digit;
+    digit.id = QStringLiteral("d");
+    digit.type = drift::ClipType::Text;
+    digit.textContent = QStringLiteral("5");
+    digit.placeholderId = QStringLiteral("t40");
+    digit.textStyle.pixelSize = 40.0;
+    digit.timelineDuration = drift::secondsToUs(3.0);
+    digit.srcOut = digit.timelineDuration;
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {digit}});
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("letras"), QStringLiteral("intro"), tracks, 3.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("letras")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto letterFields = [&] {
+        QVariantList out;
+        for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList())
+            if (v.toMap().value(QStringLiteral("letters")).toBool())
+                out.append(v);
+        return out;
+    };
+    QVariantList fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+    const QString key = fields.first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(key.startsWith(QLatin1String("letters:")));
+
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{key, QStringLiteral("ADIOS")}}), 1);
+    fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("ADIOS"));
+    const QString sequenceId = state.project()->asset(assetId)->sequenceId;
+    int letters = 0;
+    bool revealKept = true;
+    for (const drift::Track &track : state.project()->sequenceTracks(sequenceId)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Text && clip.textContent.size() == 1 && clip.textContent != QStringLiteral("5")) {
+                ++letters;
+                revealKept = revealKept && clip.opacity.keyframes().size() == 2;
+            }
+        }
+    }
+    QCOMPARE(letters, 10); // five letters, two layers each
+    QVERIFY(revealKept);
+
+    state.undo();
+    fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+}
+
 void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
 {
     QStandardPaths::setTestModeEnabled(true);
