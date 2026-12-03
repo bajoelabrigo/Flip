@@ -6,7 +6,11 @@ picture cuts to the black screen with the pack collage in the middle of it, 33.1
 footage, not drawn), then withdraws left in thin bands and is gone by 33.5 s. A light grey (#9c9c9c) sheet of the same
 kind follows from the right edge at 33.6 s, sweeps to the left edge and withdraws to a last sliver at 34.07 s.
 DRAWINGS = red, DRAWINGS_grey = grey (on top). Not captured: the thin footage strips inside the bands (they are holes
-only where they were big enough), small specks, tongue outlines are read to about 4 px."""
+only where they were big enough), small specks, tongue outlines are read to about 4 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the black collage screen (the next shot, footage) seen
+through the slits and the gap in the grey sheet (33.77-33.83 s), drawn as black over the grey. Over a real clip it
+painted black over the user's video, so it is in IGNORE and it is cut out of the grey and red lists behind it
+(ref_footage.cut_out): the slits now show the user's footage."""
 
 
 def S(pts, hws):
@@ -283,5 +287,13 @@ DRAWINGS_black = [
     [],
 ]
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+DRAWINGS_grey = cut_out(DRAWINGS_grey, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#b04458", "DRAWINGS_grey": "#9c9c9c", "DRAWINGS_black": "#050505"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
