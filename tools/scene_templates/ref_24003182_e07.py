@@ -1,7 +1,11 @@
 """24003182 E07 (Transición: manchas crema, carmín y lima), drawing by drawing. STATUS: DRAWN - 31 drawings, frames 602-632 at 24 fps (t0 = 25.0833 s; 633 clean). Corrected with the overlay on 2x/3x crops: WHITE 606-619 (612 rewritten: three cream bands + blobs; 617-620 cream specks as holes); CRIMSON and LIME 618-623 rewritten from 2x/2.5x crops as P outlines with the white bays and holes (lime as tongues with bays where crimson strips show; 623 as crimson streaks cut out of a full lime); the video cut out of every list in 620-623. 602-617 cream/crimson/lime and 624-632 checked against the reference (overlay and side by side) and kept: within about 5 px for the big shapes; 624-632 (video opening, lime streaks) only compared on 0.4x side-by-side sheets, a closer pass there would tighten the streaks. Lists back to front: CREAM #dcc3a8, WHITE, CRIMSON #c8314b, LIME #e3f03c (lime is drawn over the crimson). Story: cream tongues come in from the RIGHT over the orange page (602-606) and cover it but for page bands on the left (607-611); white follows from the right four frames behind (606-616), leaving cream bands and specks; crimson spikes fan in from the bottom right (612-619) and cover the top and left (620-623); lime follows over the crimson (614-623); the asparagus shot opens from the top right in dark spikes (620-626) and the lime breaks into streaks to the left (627-632). Not captured: the small white gaps inside the crimson after 624, specks under ~1 px.
 Text (TITLES, not drawn, under the liquid): T08 PRESENTATIONS until covered (~25.4 s) and T09 COMMERCIALS from 26.0 s, seen through the video holes.
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («PRESENTATIONS, COMMERCIALS») is not copied: the
+titles say «PRESENTACIONES, ANUNCIOS» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -778,8 +782,8 @@ DRAWINGS_LIME = LIME
 COLOURS = {"DRAWINGS": "#dcc3a8", "DRAWINGS_WHITE": "#ffffff", "DRAWINGS_CRIMSON": "#c8314b", "DRAWINGS_LIME": "#e3f03c"}
 ORDER = ["DRAWINGS", "DRAWINGS_WHITE", "DRAWINGS_CRIMSON", "DRAWINGS_LIME"]
 TITLES = [
-    {"text": "PRESENTATIONS", "cx": 320, "cy": 289, "size_px": 60, "colour": "#f2ede4", "t_in": 22.6, "t_out": 25.4},
-    {"text": "COMMERCIALS", "cx": 323, "cy": 247, "size_px": 50, "colour": "#ffffff", "t_in": 26.0, "t_out": 29.6},
+    {"text": "PRESENTACIONES", "cx": 320, "cy": 289, "size_px": 55.4, "colour": "#f2ede4", "t_in": 22.6, "t_out": 25.4},
+    {"text": "ANUNCIOS", "cx": 323, "cy": 247, "size_px": 50, "colour": "#ffffff", "t_in": 26.0, "t_out": 29.6},
     # 10  (612)
     # 15  (617)
     # 16  (618)
