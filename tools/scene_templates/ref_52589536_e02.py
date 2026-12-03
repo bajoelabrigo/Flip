@@ -353,7 +353,7 @@ assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_top) == len(TIMES)
 TITLES = [
     {"text": "ENLACE A", "cx": 320, "cy": 80, "size_px": 14.4, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
      "front": True},
-    {"text": "yourwebsite.com", "cx": 321, "cy": 93, "size_px": 9, "colour": "#3a2470", "t_in": 9.42,
+    {"text": "tusitio.com", "cx": 321, "cy": 93, "size_px": 9, "colour": "#3a2470", "t_in": 9.42,
      "t_out": 12.71, "front": True},
 ]
 

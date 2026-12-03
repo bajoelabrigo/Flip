@@ -32,10 +32,10 @@ ELEMENTS = (
 
 DECOS = {
     # «USE FOR TITLES» settles round 0.63 s into e06 (x 100–520, y 160–215)
-    "e06": title("USE FOR TITLES", 310, 188, 58, t_in=0.5),
-    "e07": title("USE FOR TITLES", 310, 188, 58),
+    "e06": title("PARA TÍTULOS", 310, 188, 54, t_in=0.5),
+    "e07": title("PARA TÍTULOS", 310, 188, 54),
     # «MAKE YOUR / LOGO REVEAL», blue filling to white, gone when the red drops burst (19.40 s)
-    "e10": title("MAKE YOUR\nLOGO REVEAL", 315, 181, 48, colour="#6ea3e3", t_in=0.03, colour2="#ffffff",
+    "e10": title("REVELA\nTU LOGO", 315, 181, 48, colour="#6ea3e3", t_in=0.03, colour2="#ffffff",
                  t_colour=1.0),
 }
 

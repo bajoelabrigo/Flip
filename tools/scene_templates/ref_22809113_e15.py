@@ -146,12 +146,12 @@ GLOW = ("#ffc21e", 10, 0.55)
 GLOW_mag = ("#a020e0", 10, 0.6)
 
 TITLES = [
-    {"text": "FÁCIL DE", "cx": 272.5, "cy": 144, "size_px": 24, "colour": "#ffffff", "t_in": 35.9333, "t_out": 37.6667,
+    {"text": "FÁCIL DE", "cx": 262, "cy": 144, "size_px": 24, "colour": "#ffffff", "t_in": 35.9333, "t_out": 37.6667,
      "front": True},
-    {"text": "EDITAR", "cx": 377.6, "cy": 144, "size_px": 24, "colour": "#ffd21e", "t_in": 35.9333,
+    {"text": "EDITAR", "cx": 384, "cy": 144, "size_px": 24, "colour": "#ffd21e", "t_in": 35.9333,
      "t_out": 37.6667, "front": True},
-    {"text": "CAMBIA", "cx": 264.3, "cy": 220, "size_px": 25, "colour": "#ffffff", "t_in": 36.4, "t_out": 37.6667,
+    {"text": "CAMBIA", "cx": 250, "cy": 220, "size_px": 25, "colour": "#ffffff", "t_in": 36.4, "t_out": 37.6667,
      "front": True},
-    {"text": "EL COLOR", "cx": 369.2, "cy": 220, "size_px": 25, "colour": "#ffc62a", "t_in": 36.4,
+    {"text": "EL COLOR", "cx": 378, "cy": 220, "size_px": 25, "colour": "#ffc62a", "t_in": 36.4,
      "t_out": 37.6667, "front": True},
 ]

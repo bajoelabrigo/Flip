@@ -664,7 +664,7 @@ ORDER = ["DRAWINGS_red", "DRAWINGS_gloss", "DRAWINGS", "DRAWINGS_front"]   # bac
 COLOURS = {"DRAWINGS_red": "#d41f33", "DRAWINGS_gloss": "#ff9aa8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#d41f33"}
 OPACITY_gloss = 0.65   # the light pink on the red bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "SYLVIA GARCIA", "cx": 195, "cy": 226, "size_px": 17.5, "colour": "#ffffff", "t_in": 36.13,
+TITLES = [{"text": "SILVIA GARCÍA", "cx": 195, "cy": 226, "size_px": 17.5, "colour": "#ffffff", "t_in": 36.13,
            "t_out": 40.93, "front": True},
           {"text": "PSICÓLOGA", "cx": 195, "cy": 281, "size_px": 18, "colour": "#a52032", "t_in": 36.7,
            "t_out": 40.87, "front": True}]

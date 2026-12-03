@@ -379,7 +379,7 @@ ORDER = ["DRAWINGS_pink", "DRAWINGS", "DRAWINGS_gloss"]   # back to front
 COLOURS = {"DRAWINGS_pink": "#e870b8", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#fcc6e8"}
 OPACITY_gloss = 0.7   # the pale pink light is see-through
 STYLE = "flat"
-TITLES = [{"text": "KAREN BROWN", "cx": 101.5, "cy": 275, "size_px": 12.5, "colour": "#ffffff", "t_in": 13.43,
+TITLES = [{"text": "KAREN BRAVO", "cx": 101.5, "cy": 275, "size_px": 12.5, "colour": "#ffffff", "t_in": 13.43,
            "t_out": 17.4, "front": True},
           {"text": "DISEÑADORA", "cx": 101.5, "cy": 301, "size_px": 9.3, "colour": "#e870b8", "t_in": 13.73,
            "t_out": 17.33, "front": True}]

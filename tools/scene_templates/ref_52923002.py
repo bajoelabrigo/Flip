@@ -6,14 +6,14 @@ from __future__ import annotations
 from ref_pack import register_pack
 
 ELEMENTS = (
-    ("e01", "Título líquido: letras azules «LIQUID TITLES» (montaña)"),
-    ("e02", "Título líquido: relleno turquesa «VIBE» (furgoneta)"),
-    ("e03", "Título líquido: salpicadura blanca y cian «perfect design» (piscina)"),
-    ("e04", "Título líquido: motas blancas «PRETTY SMILE» (chica)"),
-    ("e05", "Título líquido: burbujas de colores «MUST SEE» (negro)"),
-    ("e06", "Título líquido: pintura ámbar «크리에이티브» (negro)"),
-    ("e07", "Título líquido: líquido azul que sube «FRESH» (negro)"),
-    ("e08", "Título líquido: manchas rojas «HIGH QUALITY» (negro)"),
+    ("e01", "Título líquido: letras azules (montaña)"),
+    ("e02", "Título líquido: relleno turquesa (furgoneta)"),
+    ("e03", "Título líquido: salpicadura blanca y cian (piscina)"),
+    ("e04", "Título líquido: motas blancas (chica)"),
+    ("e05", "Título líquido: burbujas de colores (negro)"),
+    ("e06", "Título líquido: pintura ámbar (negro)"),
+    ("e07", "Título líquido: líquido azul que sube (negro)"),
+    ("e08", "Título líquido: manchas rojas (negro)"),
 )
 
 register_pack("52923002", "y92", ELEMENTS, style="flat", seed0=3600)

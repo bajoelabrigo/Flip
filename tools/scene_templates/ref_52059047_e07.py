@@ -414,15 +414,15 @@ COLOURS = {"DRAWINGS_blue": "#5598f0", "DRAWINGS_lblue": "#8db9f7", "DRAWINGS": 
 OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "@Y", "cx": 118.5, "cy": 241.5, "size_px": 11, "colour": "#ffffff", "t_in": 14.88, "t_out": 18.48,
+    {"text": "@T", "cx": 118.5, "cy": 241.5, "size_px": 11, "colour": "#ffffff", "t_in": 14.88, "t_out": 18.48,
      "front": True},
-    {"text": "OUR", "cx": 137, "cy": 230, "size_px": 11, "colour": "#ffffff", "t_in": 14.96, "t_out": 18.52,
+    {"text": "UCU", "cx": 137, "cy": 230, "size_px": 11, "colour": "#ffffff", "t_in": 14.96, "t_out": 18.52,
      "front": True},
-    {"text": "ACC", "cx": 161, "cy": 224.5, "size_px": 11, "colour": "#ffffff", "t_in": 15.02, "t_out": 18.56,
+    {"text": "ENT", "cx": 161, "cy": 224.5, "size_px": 11, "colour": "#ffffff", "t_in": 15.02, "t_out": 18.56,
      "front": True},
-    {"text": "OUN", "cx": 185, "cy": 228, "size_px": 11, "colour": "#ffffff", "t_in": 15.08, "t_out": 18.62,
+    {"text": "A", "cx": 185, "cy": 228, "size_px": 11, "colour": "#ffffff", "t_in": 15.08, "t_out": 18.62,
      "front": True},
-    {"text": "T", "cx": 200, "cy": 237, "size_px": 11, "colour": "#ffffff", "t_in": 15.14, "t_out": 18.64,
+    {"text": "", "cx": 200, "cy": 237, "size_px": 11, "colour": "#ffffff", "t_in": 15.14, "t_out": 18.64,
      "front": True},
 ]
 

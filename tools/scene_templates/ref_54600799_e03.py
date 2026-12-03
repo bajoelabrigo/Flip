@@ -203,7 +203,7 @@ ORDER = ["DRAWINGS"]
 COLOURS = {"DRAWINGS": "#46c3e3"}
 STYLE = "flat"
 TITLES = [
-    {"text": "@MYACCOUNT", "cx": 493, "cy": 283, "size_px": 13, "colour": "#ffffff", "t_in": 14.25, "t_out": 18.67,
+    {"text": "@MICUENTA", "cx": 493, "cy": 283, "size_px": 13, "colour": "#ffffff", "t_in": 14.25, "t_out": 18.67,
      "front": True},
     {"text": "Sígueme", "cx": 472.0, "cy": 319, "size_px": 15, "colour": "#ffffff", "t_in": 14.9, "t_out": 18.5,
      "front": True},

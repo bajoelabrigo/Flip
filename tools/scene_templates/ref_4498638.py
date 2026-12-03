@@ -407,7 +407,7 @@ def m13_titulo_choque(rng):
     lobes, breaks into dashes and crumbles into specks. 15 drawings placed by hand from the grid (ref_4498638_m13.py,
     the left half mirrored as in the original)."""
     def deco(t, tr, W, H, dur):
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")])
+        _title(t, W, H, "MIRA\nNUESTRO TRABAJO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")])
     return _drawn("ref_4498638_m13", seed=13, decorate=deco)
 
 
@@ -417,8 +417,8 @@ def m14_estallido(rng):
     blue curls with white swirls inside and crumbles into specks — and the title it covered has changed colour (white
     to yellow). 14 drawings placed by hand from the grid (ref_4498638_m14.py)."""
     def deco(t, tr, W, H, dur):
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 1.0, "hold"), (0.15, 0.0, "hold")], below=True)
-        _title(t, W, H, "CHECK OUT\nOUR PORTFOLIO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")], "#ffe600", below=True)
+        _title(t, W, H, "MIRA\nNUESTRO TRABAJO", [(0, 1.0, "hold"), (0.15, 0.0, "hold")], below=True)
+        _title(t, W, H, "MIRA\nNUESTRO TRABAJO", [(0, 0.0, "hold"), (0.15, 1.0, "hold")], "#ffe600", below=True)
     return _drawn("ref_4498638_m14", ("#1f88c6", "#17689a", "#ffffff", "#1f88c6"), seed=14, decorate=deco, extras=(
         {"list": "DRAWINGS_WHITE", "name": "Blanco", "colour": "#e8e8e8", "front": True},))
 
@@ -463,7 +463,7 @@ def v03_titulo_gotea(rng):
         from scene import centered, fill, keys, stroke, text_style
         from water_g import _track
         trk = _track(t, True, "Título")
-        for txt, cy, size in (("LIQUID", 138, 390), ("ELEMENTS", 232, 230)):
+        for txt, cy, size in (("ARTE", 138, 390), ("LÍQUIDO", 232, 230)):
             st = text_style("Montserrat", size, [fill("#ffe81f"), stroke(4.0, "#1a1400")], weight=900, line=1.0)
             c = t.text(trk, txt, 0.0, t.duration, centered(W * 0.5, cy * 3.0, W * 0.9, size * 1.3), st, label=txt)
             c["opacity"] = keys([(0, 0.0, "hold"), (0.12, 1.0, "hold")])
@@ -514,10 +514,10 @@ def v09_titulo_gotas(rng):
         trk = _track(t, True, "Título")
         st = text_style("Montserrat", 330, [glow("#ff2f86", 26, 0.6), fill("#e8005a"), stroke(5.0, "#ffffff")],
                         weight=900, italic=True, line=1.0)
-        c = t.text(trk, "ELEMENTS", 0.0, t.duration, centered(W * 0.5, H * 0.61, W * 1.25, 440), st, label="ELEMENTS")
+        c = t.text(trk, "LÍQUIDO", 0.0, t.duration, centered(W * 0.5, H * 0.61, W * 1.25, 440), st, label="LÍQUIDO")
         c["opacity"] = keys([(0, 0.0, "hold"), (0.30, 1.0, "hold")])
         st2 = text_style("Montserrat", 150, [fill("#ffffff"), stroke(3.0, "#e0004a")], weight=600, italic=True, line=1.0)
-        c2 = t.text(trk, "LIQUID", 0.0, t.duration, centered(W * 0.47, H * 0.34, W * 0.6, 190), st2, label="LIQUID")
+        c2 = t.text(trk, "ARTE", 0.0, t.duration, centered(W * 0.47, H * 0.34, W * 0.6, 190), st2, label="ARTE")
         c2["opacity"] = keys([(0, 0.0, "hold"), (0.77, 0.35, "linear"), (1.17, 1.0, "hold")])
     return _drawn("ref_4498638_v09", PINK, seed=29, glow=PINK_GLOW, decorate=deco, extras=(
         {"list": "DRAWINGS_magenta", "name": "Remolino magenta", "colour": "#f03cb4", "front": True},

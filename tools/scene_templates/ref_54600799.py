@@ -6,10 +6,10 @@ from __future__ import annotations
 from ref_pack import register_pack
 
 ELEMENTS = (
-    ("e01", "Redes: YouTube «NEW VIDEO» coral (centro, abajo)"),
+    ("e01", "Redes: YouTube «NUEVO VIDEO» coral (centro, abajo)"),
     ("e02", "Redes: Instagram rosa (pantalla en dos, izq.)"),
     ("e03", "Redes: Telegram azul cielo (pantalla en dos, der.)"),
-    ("e04", "Redes: Twitch «GAME STREAM» magenta (centro, abajo)"),
+    ("e04", "Redes: Twitch «JUEGO EN VIVO» magenta (centro, abajo)"),
 )
 
 register_pack("54600799", "l54", ELEMENTS, style="flat", seed0=3300)

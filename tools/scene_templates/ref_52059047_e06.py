@@ -660,7 +660,7 @@ OPACITY_gloss = 0.75   # the pale yellow light is see-through
 COLOURS = {"DRAWINGS_orange": "#f8c88c", "DRAWINGS_red": "#f0647a", "DRAWINGS": "#f8c88c",
            "DRAWINGS_yellow": "#fff2c0", "DRAWINGS_gloss": "#fff4c0"}
 STYLE = "flat"
-TITLES = [{"text": "@ACCOUNTNAME", "cx": 477, "cy": 134, "size_px": 11, "colour": "#ffffff", "t_in": 16.4,
+TITLES = [{"text": "@TUCUENTA", "cx": 477, "cy": 134, "size_px": 11, "colour": "#ffffff", "t_in": 16.4,
            "t_out": 18.56, "front": True}]
 
 # The «Tu logo» slot over the «your logo» mark hole in the peach circle during the hold (ref_pack.logo): centre and side in sim px, times in s.

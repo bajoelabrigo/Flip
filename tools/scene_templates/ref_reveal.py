@@ -16,6 +16,8 @@ def _key(mod):
 
 def prepare(mod, key: str) -> None:
     """key: «<prefix>_<eNN>» of the module (e.g. t23_e13)."""
+    import ref_cell
+    ref_cell.apply(mod, key)
     if getattr(mod, "_reveal_done", False) or (key not in END_COVERED and key not in START_COVERED):
         return
     T = list(mod.TIMES)

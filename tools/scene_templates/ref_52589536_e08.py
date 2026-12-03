@@ -414,7 +414,7 @@ COLOURS = {"DRAWINGS_bar": "#ecdcc8", "DRAWINGS": "#f9b46e", "DRAWINGS_white": "
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
-    {"text": "GORDON DUNN", "cx": 513, "cy": 258, "size_px": 14, "colour": "#e8508a", "t_in": 13.875,
+    {"text": "GONZALO DÍAZ", "cx": 513, "cy": 258, "size_px": 14, "colour": "#e8508a", "t_in": 13.875,
      "t_out": 16.708, "front": True},
     {"text": "nuevo video", "cx": 487.0, "cy": 280, "size_px": 9.3, "colour": "#8a7f74", "t_in": 13.875,
      "t_out": 16.708, "front": True},

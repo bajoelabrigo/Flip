@@ -437,7 +437,7 @@ COLOURS = {"DRAWINGS_bar": "#d4e2fc", "DRAWINGS": "#6898f2", "DRAWINGS_white": "
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
-    {"text": "@YOURNAME", "cx": 192.5, "cy": 262, "size_px": 15, "colour": "#5c8ff0", "t_in": 13.792,
+    {"text": "@TUNOMBRE", "cx": 192.5, "cy": 262, "size_px": 15, "colour": "#5c8ff0", "t_in": 13.792,
      "t_out": 16.75, "front": True},
     {"text": "suscríbete", "cx": 192, "cy": 280, "size_px": 10.2, "colour": "#7d8ba8", "t_in": 13.792,
      "t_out": 16.75, "front": True},

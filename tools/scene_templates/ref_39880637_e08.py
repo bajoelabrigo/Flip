@@ -431,7 +431,7 @@ COLOURS = {"DRAWINGS_purple": "#4b34a0", "DRAWINGS_mid": "#5c40b0", "DRAWINGS_li
            "DRAWINGS_pink": "#f5a3dc", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#4b34a0", "DRAWINGS_gloss": "#a890f0"}
 OPACITY_gloss = 0.6   # the lilac light on the purple bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "ANITA HAWKINS", "cx": 186, "cy": 204, "size_px": 17.5, "colour": "#ffffff", "t_in": 30.73,
+TITLES = [{"text": "ANITA HERRERA", "cx": 186, "cy": 204, "size_px": 17.5, "colour": "#ffffff", "t_in": 30.73,
            "t_out": 35.13, "front": True},
           {"text": "FLORISTA", "cx": 187.5, "cy": 239.5, "size_px": 15.3, "colour": "#5a40b0", "t_in": 30.87,
            "t_out": 35.23, "front": True}]

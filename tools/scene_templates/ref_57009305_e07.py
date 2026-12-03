@@ -1018,7 +1018,7 @@ COLOURS = {"DRAWINGS_bar": "#ffffff", "DRAWINGS": "#3f86e6", "DRAWINGS_shade": "
            "DRAWINGS_vein": "#2a63c4", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "@yourname", "cx": 495, "cy": 275.5, "size_px": 14.5, "colour": "#3f7fe0", "t_in": 9.4333,
+    {"text": "@tunombre", "cx": 495, "cy": 275.5, "size_px": 14.5, "colour": "#3f7fe0", "t_in": 9.4333,
      "t_out": 11.5, "front": True},
 ]
 

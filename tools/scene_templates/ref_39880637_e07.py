@@ -463,7 +463,7 @@ COLOURS = {"DRAWINGS_pink": "#dc5a90", "DRAWINGS_cyan": "#77d3fa", "DRAWINGS": "
 OPACITY_glossp = 0.7   # the light pink on the pink bar is see-through
 OPACITY_glossc = 0.7   # the pale mint on the cyan bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "EDWARD JOHNSON", "cx": 483, "cy": 245, "size_px": 12.5, "colour": "#ffffff", "t_in": 25.23,
+TITLES = [{"text": "EDUARDO JUÁREZ", "cx": 483, "cy": 245, "size_px": 12.5, "colour": "#ffffff", "t_in": 25.23,
            "t_out": 29.47, "front": True},
           {"text": "CATEDRÁTICO", "cx": 478.5, "cy": 277, "size_px": 11.7, "colour": "#ffffff", "t_in": 25.53,
            "t_out": 29.4, "front": True}]

@@ -271,7 +271,7 @@ COLOURS = {"DRAWINGS": "#b3c5fb", "DRAWINGS_blue": "#7e9ff7", "DRAWINGS_white": 
 OPACITY_pale = 0.75
 STYLE = "flat"
 TITLES = [
-    {"text": "@account", "cx": 102.5, "cy": 283, "size_px": 17.5, "colour": "#ffffff", "t_in": 6.933, "t_out": 8.1,
+    {"text": "@tucuenta", "cx": 102.5, "cy": 283, "size_px": 17.5, "colour": "#ffffff", "t_in": 6.933, "t_out": 8.1,
      "front": True},
 ]
 

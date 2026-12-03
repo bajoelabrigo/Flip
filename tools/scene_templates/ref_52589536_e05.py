@@ -523,7 +523,7 @@ COLOURS = {"DRAWINGS_bar": "#d880f5", "DRAWINGS": "#c040e8", "DRAWINGS_white": "
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
-    {"text": "THERESA HALE", "cx": 200.5, "cy": 76, "size_px": 13, "colour": "#ffffff", "t_in": 14.208,
+    {"text": "TERESA SALAS", "cx": 200.5, "cy": 76, "size_px": 13, "colour": "#ffffff", "t_in": 14.208,
      "t_out": 16.75, "front": True},
     {"text": "bloguera", "cx": 178, "cy": 105, "size_px": 8.7, "colour": "#6a2a98", "t_in": 14.25,
      "t_out": 16.75, "front": True},

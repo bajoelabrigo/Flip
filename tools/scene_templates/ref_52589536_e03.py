@@ -464,7 +464,7 @@ COLOURS = {"DRAWINGS_bar": "#fcd29a", "DRAWINGS": "#fabe6e", "DRAWINGS_white": "
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
-    {"text": "JANET WILLIAMS", "cx": 129, "cy": 285, "size_px": 9.5, "colour": "#e84a5f", "t_in": 10.125,
+    {"text": "JANET VILLALBA", "cx": 129, "cy": 285, "size_px": 9.5, "colour": "#e84a5f", "t_in": 10.125,
      "t_out": 12.708, "front": True},
     {"text": "profe de yoga", "cx": 121.4, "cy": 297, "size_px": 8.5, "colour": "#9a8a80", "t_in": 10.125,
      "t_out": 12.708, "front": True},

@@ -391,7 +391,7 @@ COLOURS = {"DRAWINGS": "#585be0", "DRAWINGS_slime": "#6467c4", "DRAWINGS_light":
            "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "@channelname", "cx": 497, "cy": 107.5, "size_px": 13, "colour": "#5558d8", "t_in": 10.533,
+    {"text": "@tucanal", "cx": 497, "cy": 107.5, "size_px": 13, "colour": "#5558d8", "t_in": 10.533,
      "t_out": 12.133, "front": True},
 ]
 

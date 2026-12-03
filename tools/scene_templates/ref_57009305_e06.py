@@ -331,7 +331,7 @@ COLOURS = {"DRAWINGS": "#93cff5", "DRAWINGS_blue": "#6a9ef0", "DRAWINGS_dark": "
            "DRAWINGS_vein": "#ffffff", "DRAWINGS_bar": "#ffffff", "DRAWINGS_pale": "#a9c9f8"}
 STYLE = "flat"
 TITLES = [
-    {"text": "yourwebsite.com", "cx": 157, "cy": 300, "size_px": 13.5, "colour": "#6fa0f0", "t_in": 9.2,
+    {"text": "tusitio.com", "cx": 157, "cy": 300, "size_px": 13.5, "colour": "#6fa0f0", "t_in": 9.2,
      "t_out": 12.4, "front": True},
 ]
 

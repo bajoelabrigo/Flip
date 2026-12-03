@@ -293,7 +293,7 @@ ORDER = ["DRAWINGS_blue", "DRAWINGS_gloss", "DRAWINGS"]   # back to front (the b
 COLOURS = {"DRAWINGS_blue": "#4697e0", "DRAWINGS_gloss": "#9ad8ff", "DRAWINGS": "#ffffff"}
 OPACITY_gloss = 0.7   # the sky-blue light is see-through
 STYLE = "flat"
-TITLES = [{"text": "JOHN HARRIS", "cx": 218.5, "cy": 236, "size_px": 12.5, "colour": "#ffffff", "t_in": 19.4,
+TITLES = [{"text": "JUAN HERRERA", "cx": 218.5, "cy": 236, "size_px": 12.5, "colour": "#ffffff", "t_in": 19.4,
            "t_out": 23.77, "front": True}]
 
 # The «Tu logo» slot over the Telegram plane hole in the white blob (ref_pack.logo): centre and side in sim px, times in s.

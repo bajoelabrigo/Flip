@@ -27,8 +27,8 @@ ELEMENTS = (
 )
 
 DECOS = {
-    "e02": title("EASY TO USE", 125, 95, 34, t_in=0.2, font="Montserrat", weight=800),
-    "e10": title("USE FOR LOGO REVEAL", 345, 165, 40, t_in=0.7),
+    "e02": title("FÁCIL DE USAR", 125, 95, 34, t_in=0.2, font="Montserrat", weight=800),
+    "e10": title("REVELA TU LOGO", 345, 165, 40, t_in=0.7),
 }
 
 register_pack("38665455", "c38", ELEMENTS, style="core", seed0=800, decorations=DECOS)

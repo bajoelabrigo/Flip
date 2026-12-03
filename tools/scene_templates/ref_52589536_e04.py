@@ -432,7 +432,7 @@ COLOURS = {"DRAWINGS_bar": "#b46ef5", "DRAWINGS": "#a64cf2", "DRAWINGS_white": "
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_bar) == len(DRAWINGS_white) == len(TIMES)
 STYLE = "flat"
 TITLES = [
-    {"text": "JUDITH HARVEY", "cx": 555.5, "cy": 277, "size_px": 9, "colour": "#ffffff", "t_in": 10.5,
+    {"text": "JUDITH ÁLVAREZ", "cx": 555.5, "cy": 277, "size_px": 9, "colour": "#ffffff", "t_in": 10.5,
      "t_out": 12.75, "front": True},
     {"text": "modelo", "cx": 551, "cy": 294, "size_px": 8.3, "colour": "#6a3aa0", "t_in": 10.542,
      "t_out": 12.75, "front": True},

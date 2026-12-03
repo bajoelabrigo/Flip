@@ -28,7 +28,7 @@ ELEMENTS = (
     ("e20", "Transición: anillos rojos y blancos"),
     ("e21", "Líquido: látigos blancos"),
     ("e22", "Transición: remolino rojo y blanco"),
-    ("e23", "Título: salpicones de TRENDY LOOK"),
+    ("e23", "Título: salpicones de PURA MODA"),
     ("e24", "Transición: barrido rosa, azul y blanco"),
     ("e25", "Líquido: salpicón rosa"),
     ("e25b", "Líquido: hojas rojas, bumeranes y alas"),
@@ -48,8 +48,8 @@ ELEMENTS = (
 )
 
 DECOS = {
-    "e23": title("TRENDY\nLOOK", 330, 200, 110, t_in=0.0, font="Montserrat", weight=900),
-    "e35": title("THANKS FOR WATCHING!", 320, 170, 24, t_in=0.0),
+    "e23": title("PURA\nMODA", 330, 200, 110, t_in=0.0, font="Montserrat", weight=900),
+    "e35": title("¡GRACIAS POR VER!", 320, 170, 24, t_in=0.0),
 }
 
 register_pack("26206919", "c26", ELEMENTS, style="flat", seed0=700, decorations=DECOS)

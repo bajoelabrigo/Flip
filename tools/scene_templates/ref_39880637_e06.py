@@ -363,7 +363,7 @@ ORDER = ["DRAWINGS_purple", "DRAWINGS", "DRAWINGS_pfront", "DRAWINGS_gloss"]   #
 COLOURS = {"DRAWINGS_purple": "#853af7", "DRAWINGS": "#ffffff", "DRAWINGS_pfront": "#853af7", "DRAWINGS_gloss": "#d0a0ff"}
 OPACITY_gloss = 0.7   # the lilac light is see-through
 STYLE = "flat"
-TITLES = [{"text": "MICHAEL LUCAS", "cx": 168, "cy": 240, "size_px": 15, "colour": "#853af7", "t_in": 25.23,
+TITLES = [{"text": "MIGUEL LUCAS", "cx": 168, "cy": 240, "size_px": 15, "colour": "#853af7", "t_in": 25.23,
            "t_out": 29.4, "front": True},
           {"text": "PROFESOR", "cx": 165, "cy": 277.5, "size_px": 12.9, "colour": "#ffffff", "t_in": 25.4,
            "t_out": 29.35, "front": True}]

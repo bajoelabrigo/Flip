@@ -10,7 +10,7 @@ ELEMENTS = (
     ("e02", "Tercio inferior: barra morada (pantalla en tres, izq.)"),
     ("e03", "Tercio inferior: barra fucsia (centro, abajo)"),
     ("e04", "Tercio inferior: rizo naranja (der., arriba)"),
-    ("e05", "Redes: barra morada «FOLLOW» (arriba izq.)"),
+    ("e05", "Redes: barra morada «¡SÍGUEME!» (arriba izq.)"),
     ("e06", "Redes: círculo naranja con logo (arriba der.)"),
     ("e07", "Redes: círculo azul Threads (abajo izq.)"),
     ("e08", "Redes: círculo morado con logo (abajo der.)"),
