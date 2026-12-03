@@ -10,7 +10,10 @@ with a Titan One outline over the frame.
 FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the footage gaps of 278-284 (the shot under the liquid
 turns black there), drawn as black specks over a full magenta page. Over a real clip it painted black over the user's
 video, so it is in IGNORE and its shapes are cut as holes in DRAWINGS_magenta (the yellow already had them): the gaps
-now show the user's footage, as 262-277 do."""
+now show the user's footage, as 262-277 do.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («HAND-DRAWN / ANIMATIONS») is not copied: the titles
+say «ESCRIBE / TU TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted
+to the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -325,6 +328,6 @@ COLOURS = {"DRAWINGS_magenta": "#bb1f86", "DRAWINGS_black": "#000000", "DRAWINGS
 IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 TITLES = [   # T02, white bubbly bold, letters write on left to right (line 1 from 11.46 s, done ~11.8 s; line 2 from 11.71 s, done ~12.0 s); over the last magenta pieces
-    {"text": "HAND-DRAWN", "cx": 311, "cy": 156, "size_px": 40, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.46, "t_out": 12.85, "front": True},
-    {"text": "ANIMATIONS", "cx": 313, "cy": 196, "size_px": 43, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.71, "t_out": 12.85, "front": True},
+    {"text": "ESCRIBE", "cx": 311, "cy": 156, "size_px": 40, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.46, "t_out": 12.85, "front": True},
+    {"text": "TU TÍTULO", "cx": 313, "cy": 196, "size_px": 43, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.71, "t_out": 12.85, "front": True},
 ]
