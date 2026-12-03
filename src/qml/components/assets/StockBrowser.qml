@@ -21,6 +21,9 @@ Item {
     property string submittedQuery: ""
     property var detailItem: ({})
     property bool detailShown: false
+    // Another category or filter picked while an item was open: the list it asked for, not the old item's page
+    // (window QA, 0.32.3: VFX › Tercios showed «Letras azules» until the back arrow). A new type already closes it.
+    onFilterValuesChanged: detailShown = false
     // Our own kinds as [{id, label}], in the chips' order: past the end of one, the wheel opens
     // the next (CategoryScrollOn).
     property var categories: []
