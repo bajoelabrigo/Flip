@@ -18,6 +18,9 @@ Read by eye off the image grids (ref_overlay frame reader) and written by hand; 
 --box 0,0,640,360.
 TITLE AUDIT (2026-12-02): the source promo's own marketing text («AND MUCH MORE») is not copied: the titles say «Y
 MUCHO MÁS» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («COMMERCIALS») is not copied: the titles say
+«ANUNCIOS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
 widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
@@ -422,6 +425,6 @@ DRAWINGS = WHITE
 DRAWINGS_BROWN = BROWN
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_BROWN": "#9b7656"}
 ORDER = ["DRAWINGS", "DRAWINGS_BROWN"]
-TITLES = [{"text": "COMMERCIALS", "cx": 323, "cy": 247, "size_px": 50, "colour": "#ffffff", "t_in": 29.29, "t_out": 29.96,
+TITLES = [{"text": "ANUNCIOS", "cx": 323, "cy": 247, "size_px": 50, "colour": "#ffffff", "t_in": 29.29, "t_out": 29.96,
            "front": True},
           {"text": "Y MUCHO MÁS", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 30.0, "t_out": 33.5}]
