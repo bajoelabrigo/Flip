@@ -30,7 +30,11 @@ the middle 782-784, leaves to the right 796-804; in from the left 821-823, leave
 drawn as straight hard edges.
 Not captured: the cyan's soft see-through edge where the thumb crosses it at 738-740 is drawn solid; the pink strand
 lumps at the right edge are a few drops; the white letters showing through at 750-756 are not holes; specks under
-~1 px dropped."""
+~1 px dropped.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («PROFESSOR») is not copied: the titles say
+«CATEDRÁTICO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The name
+(EDWARD JOHNSON) is kept."""
 
 
 def S(pts, hws):
@@ -461,7 +465,7 @@ OPACITY_glossc = 0.7   # the pale mint on the cyan bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "EDWARD JOHNSON", "cx": 483, "cy": 245, "size_px": 12.5, "colour": "#ffffff", "t_in": 25.23,
            "t_out": 29.47, "front": True},
-          {"text": "PROFESSOR", "cx": 478.5, "cy": 277, "size_px": 14, "colour": "#ffffff", "t_in": 25.53,
+          {"text": "CATEDRÁTICO", "cx": 478.5, "cy": 277, "size_px": 11.7, "colour": "#ffffff", "t_in": 25.53,
            "t_out": 29.4, "front": True}]
 
 
