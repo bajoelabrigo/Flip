@@ -28,11 +28,7 @@ Not captured: the letters forming out of morphing blobs during the entrance (326
 blobs growing into the words -- the TITLES just start at 345); the gradients across each word; the letters' 3D
 shading; the wobble of STORIES at 382-384 (TITLE still on); the exact shapes of the melting letters (drawn as coarse
 lumps and drips, +-6-8 px); the lavender inner stripe of the ribbons; specks under ~2 px.
-TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE / FOR / STORIES») is not copied: the titles
-say «ÚSALO / EN / HISTORIAS» (Spanish sample text the user edits) at the same place; sizes and letter positions
-refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
-reference. The smeared-letter drawings of the exit follow the old words; the new words sit on the same centres (ÚSALO
-and HISTORIAS a little smaller to keep the old widths)."""
+"""
 import math
 
 
@@ -305,10 +301,10 @@ STYLE = "core"
 # on the right), FOR orange-red (orange left -> pink-red right), STORIES pink (yellow-orange -> pink -> violet).
 # Lilita One is the closest face. Read at 2.4x on frame 370.
 TITLES = [
-    {"text": "ÚSALO", "cx": 160, "cy": 116, "size_px": 38.4, "colour": "#8a22f0", "t_in": 11.5, "t_out": 13.33,
+    {"text": "USE", "cx": 160, "cy": 116, "size_px": 69, "colour": "#8a22f0", "t_in": 11.5, "t_out": 13.33,
      "font": "Lilita One", "weight": 400},
-    {"text": "EN", "cx": 157.5, "cy": 174, "size_px": 80, "colour": "#f04a3c", "t_in": 11.5, "t_out": 13.13,
+    {"text": "FOR", "cx": 157.5, "cy": 174, "size_px": 80, "colour": "#f04a3c", "t_in": 11.5, "t_out": 13.13,
      "font": "Lilita One", "weight": 400},
-    {"text": "HISTORIAS", "cx": 160, "cy": 222, "size_px": 33.1, "colour": "#e0558a", "t_in": 11.5, "t_out": 12.8,
+    {"text": "STORIES", "cx": 160, "cy": 222, "size_px": 44, "colour": "#e0558a", "t_in": 11.5, "t_out": 12.8,
      "font": "Lilita One", "weight": 400},
 ]
