@@ -22,7 +22,9 @@ a stroke and a few balls; drops under ~1.5 px; the letters tilting with the bar 
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): three pale pink sweeps in the hold (290-296,
 319-324, 339-347). Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («NEVER / STOP») is not copied: the titles say
+«NUNCA / PARES» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -400,9 +402,9 @@ OPACITY_gloss = 0.6   # the pale pink light is see-through
 # soft edges: the light fades out at both sides of each band, as in the reference
 GRADIENT_gloss = ([(0.0, "#fcc8fc", 0.0), (0.5, "#fcc8fc", 1.0), (1.0, "#fcc8fc", 0.0)], 0.0)
 STYLE = "flat"
-TITLES = [{"text": "NEVER", "cx": 320.5, "cy": 278.5, "size_px": 14, "colour": "#ffffff", "t_in": 10.84,
+TITLES = [{"text": "NUNCA", "cx": 320.5, "cy": 278.5, "size_px": 13.1, "colour": "#ffffff", "t_in": 10.84,
            "t_out": 14.44, "front": True},
-          {"text": "STOP", "cx": 320.5, "cy": 293.5, "size_px": 21, "colour": "#ffffff", "t_in": 10.96,
+          {"text": "PARES", "cx": 320.5, "cy": 293.5, "size_px": 16.8, "colour": "#ffffff", "t_in": 10.96,
            "t_out": 14.44, "front": True}]
 
 
