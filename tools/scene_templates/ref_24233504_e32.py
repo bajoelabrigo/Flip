@@ -12,7 +12,11 @@ white list is left FULL from 1729 (the last orange specks at the bottom are not 
 glow of the end card under the black (1729-1733) is not drawn; the end card text animation that starts at 1732
 (the word YOU, then the white streak) is not drawn (T04, 58.0-64.7, is outside this element).
 Lists (back to front): DRAWINGS_orange the orange page #ebb039 (E31's end), DRAWINGS the white #ffffff,
-DRAWINGS_black the black #000000. Flat colours. No text."""
+DRAWINGS_black the black #000000. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the next shot (footage: with the dark levels raised its
+«FLASH FX ANIMATION» pattern shows in the black). Over a real clip it painted black over the user's video, so it is
+in IGNORE and it is cut out of DRAWINGS_orange and DRAWINGS behind it (ref_footage.cut_out), so the footage shows
+there."""
 
 
 def S(pts, hws):
@@ -195,6 +199,14 @@ DRAWINGS_black = [
     [P([(-14, -14), (6, -14), (25, -14), (45, -14), (65, -14), (84, -14), (104, -14), (124, -14), (143, -14), (163, -14), (182, -14), (202, -14), (222, -14), (241, -14), (261, -14), (281, -14), (300, -14), (320, -14), (340, -14), (359, -14), (379, -14), (399, -14), (418, -14), (438, -14), (458, -14), (477, -14), (497, -14), (516, -14), (536, -14), (556, -14), (575, -14), (595, -14), (615, -14), (634, -14), (654, -14), (654, 5), (654, 25), (654, 44), (654, 64), (654, 83), (654, 102), (654, 122), (654, 141), (654, 161), (654, 180), (654, 199), (654, 219), (654, 238), (654, 258), (654, 277), (654, 296), (654, 316), (654, 335), (654, 355), (654, 374), (634, 374), (615, 374), (595, 374), (575, 374), (556, 374), (536, 374), (516, 374), (497, 374), (477, 374), (458, 374), (438, 374), (418, 374), (399, 374), (379, 374), (359, 374), (340, 374), (320, 374), (300, 374), (281, 374), (261, 374), (241, 374), (222, 374), (202, 374), (182, 374), (163, 374), (143, 374), (124, 374), (104, 374), (84, 374), (65, 374), (45, 374), (25, 374), (6, 374), (-14, 374), (-14, 355), (-14, 335), (-14, 316), (-14, 296), (-14, 277), (-14, 258), (-14, 238), (-14, 219), (-14, 199), (-14, 180), (-14, 161), (-14, 141), (-14, 122), (-14, 102), (-14, 83), (-14, 64), (-14, 44), (-14, 25), (-14, 5)]), HP([(165, -14), (166, -2), (168, 10), (175, 25), (182, 15), (184, 0), (186, -14), (176, -14)]), HP([(330, -14), (332, 0), (335, 15), (342, 22), (350, 30), (368, 28), (373, 19), (378, 10), (380, -2), (382, -14), (365, -14), (347, -14)]), HP([(382, 374), (381, 359), (381, 345), (380, 330), (382, 315), (385, 300), (400, 292), (410, 298), (420, 305), (430, 315), (440, 325), (448, 338), (455, 350), (458, 362), (460, 374), (440, 374), (421, 374), (402, 374)]), HP([(654, 150), (640, 160), (637, 173), (633, 187), (630, 200), (631, 217), (631, 233), (632, 250), (635, 263), (637, 277), (640, 290), (654, 300), (654, 281), (654, 262), (654, 244), (654, 225), (654, 206), (654, 188), (654, 169)])],
 ]
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS_orange = cut_out(DRAWINGS_orange, DRAWINGS_black)
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 ORDER = ["DRAWINGS_orange", "DRAWINGS", "DRAWINGS_black"]   # back to front: orange page (E31's end), white blobs, black blobs
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_orange": "#ebb039", "DRAWINGS_black": "#000000"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
