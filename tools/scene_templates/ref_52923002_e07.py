@@ -14,7 +14,8 @@ Text (TITLES): «FRESH» one TITLE per letter per phase, Anton, final size 80 (c
 letters rise (bottom kept on 299.5), colour #1ac4ee (middle of the aqua #18f5e0 -> blue #1890f0 gradient).
 Anton is not installed here: the width was checked only by the letter centres (Anton at 80 px is about 30-38 px
 per letter, the reference 29-34).
-Not captured: the vertical gradient (one flat colour per TITLE); the rounded corners of the reference glyphs; the
+Each letter has the vertical aqua-to-blue "gradient" (_GRAD).
+Not captured: the rounded corners of the reference glyphs; the
 letters cut off at the line 815-816 (TITLE squashed instead, glyphs about 5 px narrower); letter ripples in 813-816;
 odd frames 683/685/687-697 held; white highlights inside the liquid (the engine adds its own); specks under 1 px.
 """
@@ -159,6 +160,7 @@ STYLE = "core"
 # height is 57/80 of the size (frame 750: size 80, cap top 242).
 _CX = {"F": 78, "R": 120, "E": 159.5, "S": 199.5, "H": 241}
 _COL = "#1ac4ee"
+_GRAD = ([(0.0, "#15ffea"), (0.5, "#12c8ef"), (1.0, "#0c94f6")], 90.0)   # aqua at the top of each letter to blue at the bottom
 _BASE = 299.5
 _PH = [
     ("F", 688, 696, 76), ("R", 688, 696, 76), ("E", 688, 690, 72), ("E", 690, 696, 75),
@@ -174,7 +176,8 @@ def _title(c, f0, f1, size, cy=None, col=_COL):
     if cy is None:
         cy = _BASE - size * 57.0 / 80.0 / 2.0
     TITLES.append({"text": c, "cx": _CX[c], "cy": round(cy, 1), "size_px": size, "colour": col,
-                   "t_in": round(f0 / 30.0, 3), "t_out": round(f1 / 30.0, 3), "font": "Anton"})
+                   "t_in": round(f0 / 30.0, 3), "t_out": round(f1 / 30.0, 3), "font": "Anton",
+                   "gradient": _GRAD})
 
 
 for _c, _f0, _f1, _sz in _PH:
