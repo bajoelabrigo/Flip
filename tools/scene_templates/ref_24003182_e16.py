@@ -9,7 +9,10 @@ from 1191), spreads out in fingers to the edges; a lighter violet splat (#4a4299
 On ones at 24 fps (one drawing per frame).
 Lists back to front: DRAWINGS_white (#ffffff, the white page left by E15; [] while E15 still plays, 1190-1204), DRAWINGS = the
 dark violet, DRAWINGS_light = the light violet.
-Read by eye off 2.4-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off 2.4-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the white page E15 leaves behind,
+i.e. the previous shot. Over a real clip it painted a white screen over the user's video from 1205, so it is in
+IGNORE (it is the back list: nothing to cut out), and the footage shows round the violet splat."""
 
 
 def S(pts, hws):
@@ -611,3 +614,4 @@ DRAWINGS_white = [[] if f < 1205 else [P(FULL)] for f in FRAMES]
 DRAWINGS_light = (LIGHT + [[]] * len(DRAWINGS))[:len(DRAWINGS)]
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#312b6b", "DRAWINGS_light": "#4a4299"}
 ORDER = ["DRAWINGS_white", "DRAWINGS", "DRAWINGS_light"]
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage (E15's white page), not liquid: see the docstring
