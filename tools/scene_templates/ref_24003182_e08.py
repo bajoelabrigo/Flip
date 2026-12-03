@@ -15,7 +15,10 @@ smudge, as in the reference: «COM» stays visible over the brown at 715-718); A
 Not captured: the sepia picture inside the brown smudge (drawn flat brown), the soft grey drop shadow of the brown
 strokes, specks under ~1 px, the exact frame where the video under the hole switches from the asparagus to the galaxy.
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («AND MUCH MORE») is not copied: the titles say «Y
+MUCHO MÁS» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -421,4 +424,4 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_BROWN": "#9b7656"}
 ORDER = ["DRAWINGS", "DRAWINGS_BROWN"]
 TITLES = [{"text": "COMMERCIALS", "cx": 323, "cy": 247, "size_px": 50, "colour": "#ffffff", "t_in": 29.29, "t_out": 29.96,
            "front": True},
-          {"text": "AND MUCH MORE", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 30.0, "t_out": 33.5}]
+          {"text": "Y MUCHO MÁS", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 30.0, "t_out": 33.5}]
