@@ -23,7 +23,11 @@ Gloss (2026-12-01): DRAWINGS_gloss (#ff9aa8, see-through, under the white), the 
 frame: in from the right 1124-1129, covers the bar, recedes to the left 1145-1148; again in 1165-1169, out to the
 left 1180-1184. Its soft edges are drawn hard.
 Not captured: the white curls over the red bar at 1085-1095 and the red X/C on the white bar at 1095-1100 are simplified
-to a few strokes; specks under ~1.5 px left out; the red eye inside the white ring at 1081-1086 is approximate."""
+to a few strokes; specks under ~1.5 px left out; the red eye inside the white ring at 1081-1086 is approximate.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («PSYCHOLOGIST») is not copied: the titles say
+«PSICÓLOGA» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The name
+(SYLVIA GARCIA) is kept."""
 
 
 def S(pts, hws):
@@ -662,7 +666,7 @@ OPACITY_gloss = 0.65   # the light pink on the red bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "SYLVIA GARCIA", "cx": 195, "cy": 226, "size_px": 17.5, "colour": "#ffffff", "t_in": 36.13,
            "t_out": 40.93, "front": True},
-          {"text": "PSYCHOLOGIST", "cx": 195, "cy": 281, "size_px": 18, "colour": "#a52032", "t_in": 36.7,
+          {"text": "PSICÓLOGA", "cx": 195, "cy": 281, "size_px": 18, "colour": "#a52032", "t_in": 36.7,
            "t_out": 40.87, "front": True}]
 
 
