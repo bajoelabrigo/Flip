@@ -19,7 +19,10 @@ the cut at 13.0 (frame 390).
 Not captured: the faint lighter rim inside the blob, the letter-shaped openings as the blob parts round «INTO» at 348-349
 (one hole round the letters), the small specks under ~1 px, the slight differences between 352 and 353 (one drawing),
 the soft blur of the shadow.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («VANISH INTO / THIN AIR») is not copied: the
+titles say «DESAPARECE / EN EL AIRE» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 import math
 
 
@@ -171,7 +174,7 @@ STYLE = "flat"
 
 # The two lines sit behind the blob (seen where it opens). Each line: its soft dark shadow down-right first, then the
 # pale yellow letters. Condensed hand-drawn caps: Amatic SC 700 (as E01).
-_T = [("VANISH INTO", 311, 165, 48.5, 11.4667), ("THIN AIR", 314.5, 217, 46, 11.5333)]
+_T = [("DESAPARECE", 311, 165, 48.5, 11.4667), ("EN EL AIRE", 314.5, 217, 39, 11.5333)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#2a2418", "t_in": _tin,
