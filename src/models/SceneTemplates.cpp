@@ -47,6 +47,7 @@
 #include <QUrl>
 #include <QRegularExpression>
 #include <QUuid>
+#include <cmath>
 #include <QLineF>
 #include <QtConcurrent>
 
@@ -904,6 +905,7 @@ struct LetterCell
     double px = 0.0;
     int order = 0;
     QList<LetterMember> members; // the first is the topmost (the anchor)
+    const drift::TextStyle *style = nullptr;
     QPointF centre() const { return members.first().centre; }
 };
 
@@ -924,9 +926,16 @@ struct LetterTitle
     double px = 0.0;
 };
 
+// Where a letter sits: the mean of its keys, so a letter that jumps or bounces (Instagram's «SWIPE UP») is placed by
+// its baseline, not by wherever its last key left it (window QA: the new word came out in a zigzag).
 double restValue(const drift::KeyframeTrack<double> &track, double fallback)
 {
-    return track.isEmpty() ? fallback : track.keyframes().last().value;
+    if (track.isEmpty())
+        return fallback;
+    double sum = 0.0;
+    for (const auto &key : track.keyframes())
+        sum += key.value;
+    return sum / double(track.keyframes().size());
 }
 
 int placeholderNumber(const QString &placeholderId)
@@ -959,6 +968,8 @@ QPointF pointAlong(const QList<QPointF> &pts, const QList<double> &at, double s)
     const double u = seg > 1e-9 ? (s - at.at(i)) / seg : 0.0;
     return pts.at(i) + (pts.at(i + 1) - pts.at(i)) * u;
 }
+
+QList<double> characterCentres(const QString &text, const drift::TextStyle &style);
 
 QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
 {
@@ -1005,7 +1016,7 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
             }
         }
         if (!placed)
-            cells.append({it.ch, it.px, it.order, {{it.track, it.clip->id, it.centre}}});
+            cells.append({it.ch, it.px, it.order, {{it.track, it.clip->id, it.centre}}, &it.clip->textStyle});
     }
     for (LetterCell &cell : cells)
         std::sort(cell.members.begin(), cell.members.end(),
@@ -1022,8 +1033,21 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
         for (int j = i; j < cells.size(); ++j) {
             if (used.at(j) || !samePx(cells.at(j).px, line.px))
                 continue;
-            if (!line.cells.isEmpty()
-                && QLineF(line.cells.last().centre(), cells.at(j).centre()).length() > 2.2 * line.px) {
+            // A new line starts where the next letter is far away, where the path turns sharply (the next line's
+            // first letter sits under this line's last, window QA: two lines read as one after an edit), or where
+            // the numbering jumps to another block (the letters a new word was laid out with).
+            bool breakHere = false;
+            if (!line.cells.isEmpty()) {
+                const QPointF step = cells.at(j).centre() - line.cells.last().centre();
+                breakHere = std::hypot(step.x(), step.y()) > 2.2 * line.px
+                            || cells.at(j).order - line.cells.last().order > 500;
+                if (!breakHere && line.cells.size() >= 2) {
+                    const QPointF prev = line.cells.last().centre() - line.cells.at(line.cells.size() - 2).centre();
+                    const double lens = std::hypot(prev.x(), prev.y()) * std::hypot(step.x(), step.y());
+                    breakHere = lens > 1e-9 && (prev.x() * step.x() + prev.y() * step.y()) / lens < 0.5; // > 60°
+                }
+            }
+            if (breakHere) {
                 if (line.cells.size() >= 3)
                     break; // the next line of the same size starts here
                 line.cells.clear(); // a lone letter or two (a counter's digits): not a title
@@ -1036,15 +1060,23 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
         // Reading order: left to right along the chord.
         if (line.cells.last().centre().x() < line.cells.first().centre().x())
             std::reverse(line.cells.begin(), line.cells.end());
-        QList<double> steps;
-        for (int k = 1; k < line.cells.size(); ++k)
-            steps.append(QLineF(line.cells.at(k - 1).centre(), line.cells.at(k).centre()).length());
-        QList<double> sorted = steps;
+        // A space where the step between two letters is wider than those two letters need: each step against
+        // the pair measured in the letters' own font (a narrow «Í» next to a wide «U» made a plain median miss the
+        // space of «TU TÍTULO», window QA).
+        QList<double> ratios;
+        for (int k = 1; k < line.cells.size(); ++k) {
+            const LetterCell &a = line.cells.at(k - 1);
+            const LetterCell &b = line.cells.at(k);
+            const QList<double> c = characterCentres(a.ch + b.ch, *a.style);
+            const double expected = c.size() == 2 ? qMax(1e-3, c.at(1) - c.at(0)) : 0.6 * line.px;
+            ratios.append(QLineF(a.centre(), b.centre()).length() / expected);
+        }
+        QList<double> sorted = ratios;
         std::sort(sorted.begin(), sorted.end());
         const double median = sorted.at(sorted.size() / 2);
         line.text = line.cells.first().ch;
         for (int k = 1; k < line.cells.size(); ++k)
-            line.text += (steps.at(k - 1) > 1.55 * median ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
+            line.text += (ratios.at(k - 1) > 1.3 * median ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
         lines.append(line);
     }
 
