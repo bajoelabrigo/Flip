@@ -24,7 +24,12 @@ left-to-right gradient: each letter its own piece of it, the teal liquid GRADIEN
 Not captured: the outline's exact shapes while it grows (504-514 drawn as a ring and stretched letters);
 the splashy, wavy fill surfaces (a straight level per letter); the letters' jagged break-up edges (628-631); odd
 frames (held on twos); specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («VIBE») is not copied: the titles say «ONDA»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. The liquid here IS the
+letters (outline, white fill, teal fill, broken tops), so the letter shapes _V _I _B _E were replaced by the glyph
+outlines of O, N, D, A (the A's bar as _PARTS, the counters of O, D and A as _HOLES) at the TITLES' size 32.9 (was 42:
+«ONDA» is wider than «VIBE») and centres; the per-letter fill levels read off the reference stay with the same slots."""
 
 
 def S(pts, hws):
@@ -51,15 +56,43 @@ def HP(pts):
     return ("hp", pts)
 
 
-# The letters' shapes, read by eye at 3.5x on the hold frame 580 (caps y 58-88): V, I, B (with its two counters), E.
-_V = [(265.5, 58), (277, 58), (283.5, 76), (290, 58), (301.5, 58), (289.5, 88), (277.5, 88)]
-_I = [(304, 58), (318.5, 58), (318.5, 88), (304, 88)]
-_B = [(321, 58), (337, 58), (343, 60), (346, 65), (345.5, 70), (342, 72.5), (346.5, 76), (347.5, 82), (344, 86.5),
-      (337, 88), (321, 88)]
-_BH = [[(331, 64), (336, 64), (337.5, 67), (336, 69.5), (331, 69.5)],
-       [(331, 76), (337, 76), (338.5, 79), (337, 82), (331, 82)]]
-_E = [(350, 58), (372, 58), (372, 65), (360.5, 65), (360.5, 69.5), (370, 69.5), (370, 76), (360.5, 76), (360.5, 81),
-      (373, 81), (373, 88), (350, 88)]
+# The letters' shapes: the glyph outlines of «ONDA» (Montserrat Black 32.9, the TITLES' own font and size, curves
+# flattened) laid out like the TITLES, caps centred on y 73 and the word on x 319. The slot names V I B E are the
+# old word's letters (the fill levels below were read per letter of «VIBE» and stay with the same slots).
+# _PARTS: further filled pieces of a letter (the A's bar); _HOLES: its counters.
+# _V: O
+_V = [(279.0, 85.0), (277.0, 85.0), (275.5, 84.5), (273.5, 84.0), (272.0, 83.5), (271.0, 82.5), (269.5, 81.5),
+      (268.5, 80.5), (267.5, 79.0), (267.0, 78.0), (266.5, 76.5), (266.0, 74.5), (266.0, 73.0), (266.0, 71.5),
+      (266.5, 69.5), (267.0, 68.0), (267.5, 67.0), (268.5, 65.5), (269.5, 64.5), (271.0, 63.5), (272.0, 62.5),
+      (273.5, 62.0), (275.5, 61.5), (277.0, 61.0), (279.0, 61.0), (280.5, 61.0), (282.5, 61.5), (284.0, 62.0),
+      (285.5, 62.5), (287.0, 63.5), (288.0, 64.5), (289.5, 65.5), (290.0, 67.0), (291.0, 68.0), (291.5, 69.5),
+      (292.0, 71.5), (292.0, 73.0), (292.0, 74.5), (291.5, 76.5), (291.0, 78.0), (290.0, 79.0), (289.5, 80.5),
+      (288.0, 81.5), (287.0, 82.5), (285.5, 83.5), (284.0, 84.0), (282.5, 84.5), (280.5, 85.0)]
+# _I: N
+_I = [(294.5, 84.5), (294.5, 61.5), (301.0, 61.5), (312.5, 75.5), (310.0, 75.5), (310.0, 61.5), (317.5, 61.5),
+      (317.5, 84.5), (311.0, 84.5), (299.5, 70.5), (302.0, 70.5), (302.0, 84.5)]
+# _B: D
+_B = [(321.0, 84.5), (321.0, 61.5), (332.5, 61.5), (335.0, 61.5), (337.0, 62.0), (339.0, 63.0), (341.0, 64.0),
+      (342.5, 65.5), (344.0, 67.0), (344.5, 68.5), (345.5, 70.5), (345.5, 73.0), (345.5, 75.5), (344.5, 77.5),
+      (344.0, 79.0), (342.5, 80.5), (341.0, 82.0), (339.0, 83.0), (337.0, 84.0), (335.0, 84.5), (332.5, 84.5)]
+# _E: A
+_E = [(346.0, 84.5), (356.0, 61.5), (363.5, 61.5), (373.5, 84.5), (365.5, 84.5), (358.0, 65.0), (361.0, 65.0),
+      (354.0, 84.5)]
+_PARTS = {
+    "E": [[(352.0, 80.5), (354.0, 75.0), (364.5, 75.0), (366.5, 80.5)]],
+}
+_HOLES = {
+    "V": [[(279.0, 79.0), (279.5, 78.5), (280.5, 78.5), (281.0, 78.5), (281.5, 78.0), (282.0, 77.5), (282.5, 77.0),
+         (283.0, 76.5), (283.5, 76.0), (283.5, 75.5), (284.0, 74.5), (284.0, 74.0), (284.0, 73.0), (284.0, 72.0),
+         (284.0, 71.5), (283.5, 70.5), (283.5, 70.0), (283.0, 69.5), (282.5, 69.0), (282.0, 68.5), (281.5, 68.0),
+         (281.0, 67.5), (280.5, 67.5), (279.5, 67.5), (279.0, 67.0), (278.0, 67.5), (277.5, 67.5), (277.0, 67.5),
+         (276.5, 68.0), (275.5, 68.5), (275.0, 69.0), (275.0, 69.5), (274.5, 70.0), (274.0, 70.5), (274.0, 71.5),
+         (274.0, 72.0), (273.5, 73.0), (274.0, 74.0), (274.0, 74.5), (274.0, 75.5), (274.5, 76.0), (275.0, 76.5),
+         (275.0, 77.0), (275.5, 77.5), (276.5, 78.0), (277.0, 78.5), (277.5, 78.5), (278.0, 78.5)]],
+    "B": [[(329.0, 78.5), (332.0, 78.5), (333.0, 78.5), (334.0, 78.0), (335.0, 78.0), (336.0, 77.5), (336.5, 76.5),
+         (337.0, 76.0), (337.5, 75.0), (337.5, 74.0), (337.5, 73.0), (337.5, 72.0), (337.5, 71.0), (337.0, 70.0),
+         (336.5, 69.5), (336.0, 68.5), (335.0, 68.0), (334.0, 68.0), (333.0, 67.5), (332.0, 67.5), (329.0, 67.5)]],
+}
 _LET = {"V": _V, "I": _I, "B": _B, "E": _E}
 
 
@@ -87,11 +120,14 @@ def _fill(levels, below=True):
         q = _clip(_LET[c], lv, below)
         if len(q) >= 3:
             r.append(P(q))
-        if c == "B":
-            for h in _BH:
-                q = _clip(h, lv, below)
-                if len(q) >= 3:
-                    r.append(HP(q))
+        for h in _PARTS.get(c, []):
+            q = _clip(h, lv, below)
+            if len(q) >= 3:
+                r.append(P(q))
+        for h in _HOLES.get(c, []):
+            q = _clip(h, lv, below)
+            if len(q) >= 3:
+                r.append(HP(q))
     return r
 
 
@@ -99,7 +135,7 @@ def _outline(s=1.0, dx=0.0, hw=0.6, sx=None):
     """The thin white outline of the four letters, scaled about (319, 73) (sx: horizontal scale) and moved dx."""
     sx = s if sx is None else sx
     r = []
-    for poly in [_V, _I, _B, _E] + _BH:
+    for poly in [_V, _I, _B, _E] + [h for d in (_PARTS, _HOLES) for hs in d.values() for h in hs]:
         q = [(round(319 + (x - 319) * sx + dx, 1), round(73 + (y - 73) * s, 1)) for x, y in poly]
         r.append(S(q + [q[0]], [hw] * (len(q) + 1)))
     return r
@@ -221,9 +257,9 @@ def _mint(x):   # the word's left-to-right mint -> cyan gradient (x 265 -> 373) 
     return "#%02x%02x%02x" % tuple(round(a + (b - a) * k) for a, b in ((0x5c, 0x36), (0xff, 0xe3), (0xd3, 0xf5)))
 
 
-for _c, _x in (("V", 284), ("I", 311.5), ("B", 335), ("E", 362)):
+for _c, _x in (("O", 278.9), ("N", 306.0), ("D", 332.8), ("A", 359.8)):
     for _t0, _t1, _col in ((528, 540, "#ffffff"), (540, 618, "#44e8dc"), (618, 628, "#ffffff")):
-        TITLES.append({"text": _c, "cx": _x, "cy": 73, "size_px": 42, "colour": _col, "t_in": round(_t0 / 30.0, 3),
+        TITLES.append({"text": _c, "cx": _x, "cy": 73, "size_px": 32.9, "colour": _col, "t_in": round(_t0 / 30.0, 3),
                        "t_out": round(_t1 / 30.0, 3), "font": "Montserrat", "weight": 900})
         if _col != "#ffffff":   # each letter carries its own piece of the word's gradient
             TITLES[-1]["gradient"] = ([(0.0, _mint(_x - 12)), (1.0, _mint(_x + 12))], 0.0)
