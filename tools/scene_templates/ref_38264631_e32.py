@@ -10,8 +10,8 @@ Lists (back to front): DRAWINGS = the orange silhouette; DRAWINGS_yellow = the y
 lobes. Red-orange halo = GLOW.
 --box 350,10,465,165. Sim px.
 
-Not captured: the soft red halo (left to GLOW; the dark round bays are background lit by it), the orange-to-red
-gradient inside the lobes (drawn as flat orange or red)."""
+The orange-to-red shading inside the lobes is GRADIENT_red (vertical, mapped on each drawing's lobes together).
+Not captured: the soft red halo (left to GLOW; the dark round bays are background lit by it)."""
 
 
 def S(pts, hws):
@@ -289,3 +289,4 @@ DRAWINGS_red = [list(d[2]) for _, d in _SEQ]
 COLOURS = {"DRAWINGS": "#ffa41c", "DRAWINGS_yellow": "#fff7a6", "DRAWINGS_red": "#f0401c"}
 STYLE = "flat"
 GLOW = ("#ff2a10", 24, 0.8)
+GRADIENT_red = ([(0.0, "#ff8a0c"), (0.5, "#ff5a06"), (1.0, "#f53204")], 90.0)   # the lobes: orange at the top to red at the bottom
