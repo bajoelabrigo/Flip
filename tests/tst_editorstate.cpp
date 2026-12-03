@@ -2013,8 +2013,12 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
     QVERIFY(state.project()->asset(standIn));
 
     const QString titleClipId = texts.first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(!clipIn(titleClipId)->textStyle.shrinkToFit);
     QVERIFY(state.setTemplateText(titleClipId, QStringLiteral("Feliz dia")));
     QCOMPARE(clipIn(titleClipId)->textContent, QStringLiteral("Feliz dia"));
+    // An edited text shrinks into the template's box instead of spilling over the design (0.32.3).
+    QVERIFY(clipIn(titleClipId)->textStyle.shrinkToFit);
+    QVERIFY(!clipIn(titleClipId)->textAutoFit);
 }
 
 // Change template: the pictures go into the new template's slots in order, the text the user
@@ -2131,13 +2135,27 @@ void EditorStateTest::sceneTemplateSwapKeepsTheFill()
     QCOMPARE(slotList.at(0).toMap().value(QStringLiteral("assetId")).toString(), photoIds.at(0));
     QCOMPARE(slotList.at(1).toMap().value(QStringLiteral("assetId")).toString(), photoIds.at(1));
     QVERIFY(slotList.at(2).toMap().value(QStringLiteral("empty")).toBool());
-    // The phone keeps its sample; the title takes "Mi viaje".
+    // The phone keeps its sample; the title takes "Mi viaje" and shrinks into its box like any edited text.
+    const QString newSequence = state.project()->asset(newAsset)->sequenceId;
+    const auto shrinks = [&](const QString &clipId) {
+        for (const drift::Track &track : state.project()->sequenceTracks(newSequence)) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.id == clipId)
+                    return clip.textStyle.shrinkToFit;
+            }
+        }
+        return false;
+    };
     for (const QVariant &value : info.value(QStringLiteral("texts")).toList()) {
         const QVariantMap text = value.toMap();
-        if (text.value(QStringLiteral("kind")).toString() == QLatin1String("phone"))
+        const QString clipId = text.value(QStringLiteral("clipId")).toString();
+        if (text.value(QStringLiteral("kind")).toString() == QLatin1String("phone")) {
             QCOMPARE(text.value(QStringLiteral("text")).toString(), QStringLiteral("+51 999 888 777"));
-        else
+            QVERIFY(!shrinks(clipId));
+        } else {
             QCOMPARE(text.value(QStringLiteral("text")).toString(), QStringLiteral("Mi viaje"));
+            QVERIFY(shrinks(clipId));
+        }
     }
     // Only the one template on the main timeline.
     int composites = 0;

@@ -81,6 +81,17 @@ drift::Clip *findClipAnywhere(drift::Project &project, const QString &clipId)
 }
 
 // The slot's box at its first frame: what a filling picture is cut to match.
+// A template text the user changed shrinks into its box, as CapCut does (0.32.3, window QA: a longer text wrapped
+// over the other texts, spilled out of a lower third's bar or was cut by the composition). A text that already fits
+// keeps its size; the box stays the template's (shrink to fit never grows it).
+void fitEditedTemplateText(drift::Clip &clip)
+{
+    if (clip.type != drift::ClipType::Text)
+        return;
+    clip.textStyle.shrinkToFit = true;
+    clip.textAutoFit = false;
+}
+
 QSizeF slotSize(const drift::Clip &clip, int canvasW, int canvasH)
 {
     const double w = clip.transformW.isEmpty() ? canvasW : clip.transformW.evaluateAt(0);
@@ -1110,6 +1121,7 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     const drift::Project before = m_project.detachedCopy();
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     clip->textContent = text;
+    fitEditedTemplateText(*clip);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -1762,6 +1774,7 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         taken.insert(pick);
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
             clip->textContent = old.value(QStringLiteral("text")).toString();
+            fitEditedTemplateText(*clip);
             ++carriedTexts;
         }
     }
@@ -1837,8 +1850,10 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
     const drift::Project before = m_project.detachedCopy();
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         drift::Clip *clip = findClipAnywhere(m_project, it.key());
-        if (clip && !clip->placeholderId.isEmpty())
+        if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
             clip->textContent = it.value().toString();
+            fitEditedTemplateText(*clip);
+        }
     }
     pushProjectEdit(before, tr("Template texts"));
     finishEdit(QString());
