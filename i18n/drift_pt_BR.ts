@@ -7177,6 +7177,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n foto não coube no novo</numerusform>
@@ -23733,6 +23744,10 @@ Se a reprodução travar, tente outra opção.</translation>
             <numerusform>%1 — %n espaços</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23757,6 +23772,10 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>In Templates</source>
         <translation>Em Modelos</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>

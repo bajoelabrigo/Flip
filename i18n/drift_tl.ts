@@ -7177,6 +7177,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -23722,6 +23733,10 @@ If playback stutters, try another.</source>
             <numerusform></numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation type="unfinished">
@@ -23745,6 +23760,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>In Templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
