@@ -19,7 +19,10 @@ Not captured: the pale (semi-transparent) trail the bars leave over the letters 
 the top left on 447-450 (x 120-180) are E04's last drops, not drawn here; where the bars run over the white notebook
 (x > 452) their right ends are estimated; the letters are cut along the bars' edges while they pass (approximated with
 each letter's t_in/t_out); specks under ~1 px.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («HAND / DRAWN / TITLES») is not copied: the titles say
+«ESTE / ES TU / TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -273,34 +276,32 @@ STYLE = "flat"
 # The title, letter by letter so the bars' reveal and eating can be followed with t_in/t_out (reference: a bold
 # soft-serif caps face like Cooper Black; Alfa Slab One is the closest of ours, size 36 -> cap ~28 sim px).
 TITLES = [
-    {"text": "H", "cx": 259, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.3667, "t_out": 19.1667,
+    {"text": "E", "cx": 266.9, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.3667, "t_out": 19.1667,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "A", "cx": 297, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.5333, "t_out": 19.0667,
+    {"text": "S", "cx": 295.6, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.5333, "t_out": 19.0667,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "N", "cx": 334, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.7, "t_out": 19.0667,
+    {"text": "T", "cx": 325.6, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.7, "t_out": 19.0667,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "D", "cx": 365, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.9667, "t_out": 18.9333,
+    {"text": "E", "cx": 356.5, "cy": 82.5, "size_px": 36, "colour": "#ffffff", "t_in": 15.9667, "t_out": 18.9333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "D", "cx": 237, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.2667, "t_out": 18.5333,
+    {"text": "E", "cx": 262.5, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.2667, "t_out": 18.5333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "R", "cx": 274, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.1333, "t_out": 18.6333,
+    {"text": "S", "cx": 291.7, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.1333, "t_out": 18.6333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "A", "cx": 313, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.1333, "t_out": 18.6333,
+    {"text": "T", "cx": 335.0, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.1333, "t_out": 18.6333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "W", "cx": 353, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.1333, "t_out": 18.6333,
+    {"text": "U", "cx": 367.8, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.4333, "t_out": 18.6333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "N", "cx": 392, "cy": 133, "size_px": 36, "colour": "#ffffff", "t_in": 16.4333, "t_out": 18.6333,
+    {"text": "T", "cx": 255.4, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.5, "t_out": 18.1333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "T", "cx": 256, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.5, "t_out": 18.1333,
+    {"text": "Í", "cx": 277.7, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.5, "t_out": 18.0333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "I", "cx": 278, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.5, "t_out": 18.0333,
+    {"text": "T", "cx": 300.0, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.5667, "t_out": 18.0333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "T", "cx": 299, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.5667, "t_out": 18.0333,
+    {"text": "U", "cx": 329.0, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.5667, "t_out": 17.9333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "L", "cx": 325, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.5667, "t_out": 17.9333,
+    {"text": "L", "cx": 355.7, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.5667, "t_out": 17.8333,
      "font": "Alfa Slab One", "weight": 400},
-    {"text": "E", "cx": 350, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.5667, "t_out": 17.8333,
-     "font": "Alfa Slab One", "weight": 400},
-    {"text": "S", "cx": 384, "cy": 184, "size_px": 36, "colour": "#ffffff", "t_in": 16.7333, "t_out": 17.7333,
+    {"text": "O", "cx": 382.5, "cy": 184, "size_px": 34.5, "colour": "#ffffff", "t_in": 16.7333, "t_out": 17.7333,
      "font": "Alfa Slab One", "weight": 400},
 ]
