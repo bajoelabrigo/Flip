@@ -27,7 +27,10 @@ hard edges.
 Not captured: the text growing with the bars in the exit and its
 letter-by-letter write-on; the white letters and amber specks over the green while it forms (405-411, read as text,
 not liquid); the white glints on the amber in 413-419 are reduced to one or two thin arcs; between the drawn exit
-frames 524-532 the bars hold for 1-2 frames."""
+frames 524-532 the bars hold for 1-2 frames.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («FULL COLOR / CONTROL») is not copied: the titles say
+«TU NOMBRE / PROFESIÓN» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 def S(pts, hws):
     return ("s", pts, hws)
@@ -326,9 +329,9 @@ COLOURS = {"DRAWINGS_yellow": "#f8c46c", "DRAWINGS_green": "#5ccf5c", "DRAWINGS"
 OPACITY_glossy = 0.7   # the pale yellow light on the amber bar is see-through
 OPACITY_glossg = 0.7   # the mint light on the green bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "FULL COLOR", "cx": 319, "cy": 51, "size_px": 11.5, "colour": "#ffffff", "t_in": 13.73,
+TITLES = [{"text": "TU NOMBRE", "cx": 319, "cy": 51, "size_px": 11.5, "colour": "#ffffff", "t_in": 13.73,
            "t_out": 17.87, "front": True},
-          {"text": "CONTROL", "cx": 319, "cy": 84, "size_px": 11.5, "colour": "#c8915a", "t_in": 14.0,
+          {"text": "PROFESIÓN", "cx": 319, "cy": 84, "size_px": 9.6, "colour": "#c8915a", "t_in": 14.0,
            "t_out": 17.97, "front": True}]
 
 
