@@ -20,7 +20,10 @@ Read at 1.1-1.6x; red outline checked at 1.1x.
 Not captured: the letters are cut by the arc and the splash WHILE they come in and go out (a TITLE is whole from its
 in frame to its out frame); the arc's faint double lines; the rings' broken edges (drawn as whole thin rings);
 specks under ~1 px.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («TRANSITIONS INCLUDED») is not copied: the titles say
+«TÍTULO DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -144,11 +147,10 @@ STYLE = "flat"
 
 # One TITLE per letter: (letter, cx, frame in, frame out). Luckiest Guy 39, cy 177.
 _LETTERS = [
-    ("T", 118, 805, 873), ("R", 141, 807, 874), ("A", 162, 809, 875), ("N", 186, 815, 877), ("S", 207, 817, 879),
-    ("I", 223, 819, 881), ("T", 237, 822, 882), ("I", 253, 824, 883), ("O", 271, 826, 885), ("N", 296, 828, 886),
-    ("S", 318, 830, 887),
-    ("I", 358, 831, 888), ("N", 378, 832, 889), ("C", 402, 834, 890), ("L", 421, 843, 893), ("U", 442, 842, 894),
-    ("D", 466, 840, 894), ("E", 487, 840, 895), ("D", 508, 840, 895),
+    ("T", 156.6, 805, 873), ("Í", 173.1, 807, 874), ("T", 189.7, 809, 875), ("U", 212.7, 815, 877),
+    ("L", 233.9, 819, 881), ("O", 255.4, 822, 882), ("D", 287.3, 826, 885), ("E", 308.3, 830, 887),
+    ("E", 334.9, 831, 888), ("J", 354.4, 831, 888), ("E", 373.9, 832, 889), ("M", 399.0, 843, 893),
+    ("P", 426.3, 842, 894), ("L", 446.9, 840, 895), ("O", 468.4, 840, 895),
 ]
 TITLES = []
 for _c, _x, _a, _b in _LETTERS:
