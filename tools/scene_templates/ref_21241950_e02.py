@@ -1,7 +1,11 @@
 """21241950 E2 (puffs and ink: four white puffs pop up and swell until they cover the screen, then black ink stars burst
 in the white, spread and flood it, leaving white edges and flecks), drawing by drawing: 16 drawings (33.6000 s on),
 read by eye off the grid and written by hand as outlines (each bump read as its own points). Sim px. Flat colours.
-Lists (never overlap): DRAWINGS (white), DRAWINGS_black (the ink). Also used at 2.9-4.0 s and 28.8-30.5 s."""
+Lists (never overlap): DRAWINGS (white), DRAWINGS_black (the ink). Also used at 2.9-4.0 s and 28.8-30.5 s.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: the black stars are windows onto the logo card (the next shot;
+its «FX BOX» watermark shows inside them in the reference), growing until the card fills the frame (the same pack
+animation as 50287364 E12). Over a real clip they painted black over the user's video, so the list is in IGNORE; the
+white already has them as holes, so the stars now open onto the user's footage."""
 
 
 def S(pts, hws):
@@ -27,6 +31,7 @@ def HP(outline):
 STYLE = "flat"
 
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#050505"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 
 TIMES = [33.6000, 33.7000, 33.7667, 33.8667, 33.9333, 34.0333, 34.1000, 34.2000, 34.2667, 34.3667, 34.4333, 34.5333,
          34.6000, 34.7000, 34.7667, 34.8667]
