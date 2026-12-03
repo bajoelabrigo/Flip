@@ -74,13 +74,19 @@ def fill(color: str, alpha: float = 1.0, id: str = "fill") -> dict:
     return {"id": id, "kind": "fill", "enabled": True, "paint": {"kind": "solid", "color": argb(color, alpha)}, "opacity": 1.0}
 
 
-def gradient(stops: list[tuple], angle: float = 90.0, id: str = "fill") -> dict:
-    """stops: (pos, '#rrggbb'[, alpha])."""
+def gradient(stops: list[tuple], angle: float = 90.0, id: str = "fill", kind: str = "linear",
+             center: tuple = (0.5, 0.5), scale: float = 1.0) -> dict:
+    """stops: (pos, '#rrggbb'[, alpha]). kind "radial": stops run from `center` (fractions of the box) outwards,
+    `scale` = radius in box sizes."""
     colours = [argb(st[1], st[2] if len(st) > 2 else 1.0) for st in stops]
+    g = {"kind": kind, "stops": [{"pos": st[0], "color": c} for st, c in zip(stops, colours)],
+         "angle": angle, "space": "block"}
+    if kind != "linear" or center != (0.5, 0.5):
+        g["center"] = [center[0], center[1]]
+    if scale != 1.0:
+        g["scale"] = scale
     return {"id": id, "kind": "fill", "enabled": True, "opacity": 1.0,
-            "paint": {"kind": "gradient", "color": colours[0],
-                      "gradient": {"kind": "linear", "stops": [{"pos": st[0], "color": c} for st, c in zip(stops, colours)],
-                                   "angle": angle, "space": "block"}}}
+            "paint": {"kind": "gradient", "color": colours[0], "gradient": g}}
 
 
 def stroke(width: float, color: str = "#000000", alpha: float = 1.0, id: str = "stroke") -> dict:

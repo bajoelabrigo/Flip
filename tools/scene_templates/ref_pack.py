@@ -59,6 +59,11 @@ def scallop(r):
     return post
 
 
+def _gopts(gr):
+    """Extra options of a GRADIENT tuple: a trailing dict such as {"kind": "radial", "center": (x, y), "scale": s}."""
+    return dict(gr[-1]) if gr and isinstance(gr[-1], dict) else {}
+
+
 def _make(video, key, seed, style, deco=None, post=None):
     def make(rng):
         mod = importlib.import_module(f"ref_{video}_{key}")
@@ -80,7 +85,7 @@ def _make(video, key, seed, style, deco=None, post=None):
             gr = getattr(mod, "GRADIENT_" + n.split("_", 1)[1], None)  # ([(pos, colour[, alpha]), ...], angle)
             if gr is not None:                                          # e.g. a gloss that fades at both edges
                 from scene import gradient
-                e["paint"] = gradient(list(gr[0]), gr[1] if len(gr) > 1 else 90.0)
+                e["paint"] = gradient(list(gr[0]), gr[1] if len(gr) > 1 else 90.0, **_gopts(gr))
                 if len(gr) > 2 and gr[2] == "screen":                  # fixed to the frame, not to each drawing
                     e["paint"]["screen"] = True
             # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
@@ -110,7 +115,7 @@ def _make(video, key, seed, style, deco=None, post=None):
         if body_gr is not None:
             from scene import gradient
             screen = len(body_gr) > 2 and body_gr[2] == "screen"           # ([...], angle, "screen"): fixed to the frame
-            body_gr = gradient(list(body_gr[0]), body_gr[1] if len(body_gr) > 1 else 90.0)
+            body_gr = gradient(list(body_gr[0]), body_gr[1] if len(body_gr) > 1 else 90.0, **_gopts(body_gr))
             if screen:
                 body_gr["screen"] = True
         return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras), paint=body_gr,
