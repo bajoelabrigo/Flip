@@ -25,7 +25,11 @@ Text (TITLE clip, not drawn; see ref_24003182_LIST.txt T01/T02): «2D FX PACK / 
 the logo; it shows inside the hole from frame 13 and is wiped in by white bars (text animation, not drawn).
 Not captured: the 2D FX logo (it flashes in as a white square at x 59-136, y 128-212 from frame 10: not drawn, the
 black notch / hole is drawn through it); the white wipe bars of the title (14-22, the area x 140-320, y 125-212 is
-left black from frame 19); fine finger detail under ~3 px in 14-15 and round the title in 16-19."""
+left black from frame 19); fine finger detail under ~3 px in 14-15 and round the title in 16-19.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («2D FX PACK / LIQUID TRANSITIONS / ONLY HAND DRAWN
+ANIMATION») is not copied: the titles say «TU TÍTULO / TÍTULO DE EJEMPLO / ESCRIBE AQUÍ TU SUBTÍTULO» (neutral sample
+text the user edits) at the same place; sizes and letter positions refitted to the old line widths (measured with PIL
+on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -975,7 +979,7 @@ COLOURS = {"DRAWINGS": "#ffffff"}
 STYLE = "flat"
 # text on screen (not drawn): the title page the burst opens onto (lines read off frame 95; left aligned at x 151)
 TITLES = [
-    {"text": "2D FX PACK", "cx": 240, "cy": 143, "size_px": 24, "colour": "#ffffff", "t_in": 0.54, "t_out": 4.6},
-    {"text": "LIQUID TRANSITIONS", "cx": 368, "cy": 190, "size_px": 48, "colour": "#ffffff", "t_in": 0.54, "t_out": 4.6},
-    {"text": "ONLY HAND DRAWN ANIMATION", "cx": 322, "cy": 308, "size_px": 12, "colour": "#ffffff", "t_in": 3.3, "t_out": 4.5},
+    {"text": "TU TÍTULO", "cx": 240, "cy": 143, "size_px": 24, "colour": "#ffffff", "t_in": 0.54, "t_out": 4.6},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 368, "cy": 190, "size_px": 48, "colour": "#ffffff", "t_in": 0.54, "t_out": 4.6},
+    {"text": "ESCRIBE AQUÍ TU SUBTÍTULO", "cx": 322, "cy": 308, "size_px": 12, "colour": "#ffffff", "t_in": 3.3, "t_out": 4.5},
 ]
