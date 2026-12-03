@@ -126,6 +126,49 @@ def cut_moment(video: str, key: str) -> float | None:
     return times[i] - times[0]
 
 
+def art_box(video: str, key: str, W: int = 1920, H: int = 1080) -> list | None:
+    """Where the element really draws over its whole length (template.json artBox, [x, y, w, h] in template px):
+    the union of every drawing of every list plus its titles and logo slots, with a small margin. The app uses it
+    to place the element in a video of another shape (a lower third near the bottom of a Short, a puff the same
+    size against the short side) instead of fitting the whole 16:9 canvas."""
+    import importlib
+    import numpy as np
+    import ref_draw
+    mod = importlib.import_module(f"ref_{video}_{key}")
+    skip = set(getattr(mod, "IGNORE", ()))
+    lists = [n for n in dir(mod) if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in skip]
+    x0 = y0 = 1e9
+    x1 = y1 = -1e9
+    for n in lists:
+        for d in getattr(mod, n):
+            if not d:
+                continue
+            m = ref_draw.render(d)
+            ys, xs = np.nonzero(m)
+            if len(xs):
+                x0, x1 = min(x0, xs.min()), max(x1, xs.max())
+                y0, y1 = min(y0, ys.min()), max(y1, ys.max())
+    for tt in [getattr(mod, "TITLE", None)] + list(getattr(mod, "TITLES", [])):
+        if tt and "text" in tt:
+            sz = tt.get("size_px", tt.get("size", 40))
+            lines = str(tt["text"]).split(chr(10))
+            w = max(len(l) for l in lines) * sz * 0.62 / 2
+            h = len(lines) * sz * 0.6
+            x0, x1 = min(x0, tt["cx"] - w), max(x1, tt["cx"] + w)
+            y0, y1 = min(y0, tt["cy"] - h), max(y1, tt["cy"] + h)
+    for lg in getattr(mod, "LOGOS", []):
+        r = lg["size"] / 2
+        x0, x1 = min(x0, lg["cx"] - r), max(x1, lg["cx"] + r)
+        y0, y1 = min(y0, lg["cy"] - r), max(y1, lg["cy"] + r)
+    if x1 < x0:
+        return None
+    k = W / 640.0
+    pad = 6
+    x0, y0 = max(0.0, x0 - pad), max(0.0, y0 - pad)
+    x1, y1 = min(640.0, x1 + pad), min(360.0, y1 + pad)
+    return [round(x0 * k), round(y0 * k), round((x1 - x0) * k), round((y1 - y0) * k)]
+
+
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
     category, section, family, base = FAMILY[prefix[0]]
@@ -143,6 +186,9 @@ def make_template(video, prefix, key, es, name, n):
     if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
+    box = art_box(video, key, t.w, t.h)
+    if box is not None:
+        t.art_box = box
     if category == "transition":
         at = cut_moment(video, key)
         if at is not None:
