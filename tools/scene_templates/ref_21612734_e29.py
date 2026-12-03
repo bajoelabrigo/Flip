@@ -23,7 +23,11 @@ letters form inside the liquid; the TITLES must sit in front of the liquid so th
 Not captured: the motion blur of the edges in 1726-1729; the exact lace of the dark letter gaps in 1730-1735 (placed
 by eye, about 2-3 px); the thin dark split lines through the letters in 1739-1742 (they are in the text itself); the
 text's slow zoom from about 58.1 s on (the text grows about 10 % by 59.8 s; TITLES are static); 1732 repeats 1731's
-numbers (the two frames differ by about 1 px)."""
+numbers (the two frames differ by about 1 px).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («UNIQUE / SOUND FX / INCLUDED») is not copied: the
+titles say «UN / TÍTULO / DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -266,7 +270,7 @@ DRAWINGS_yellow += [[] for _ in range(len(FRAMES) - len(DRAWINGS_yellow))]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_yellow": "#f6b400"}
 
 TITLES = [
-    {"text": "UNIQUE", "cx": 321, "cy": 151.8, "size_px": 55, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
-    {"text": "SOUND FX", "cx": 323.7, "cy": 190.5, "size_px": 40, "colour": "#f6b400", "t_in": 57.6667, "front": True, "t_out": 60.3},
-    {"text": "INCLUDED", "cx": 321.7, "cy": 227.2, "size_px": 45, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
+    {"text": "UN", "cx": 321, "cy": 151.8, "size_px": 55, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
+    {"text": "TÍTULO", "cx": 323.7, "cy": 190.5, "size_px": 40, "colour": "#f6b400", "t_in": 57.6667, "front": True, "t_out": 60.3},
+    {"text": "DE EJEMPLO", "cx": 321.7, "cy": 227.2, "size_px": 36.7, "colour": "#ffffff", "t_in": 57.6667, "front": True, "t_out": 60.3},
 ]
