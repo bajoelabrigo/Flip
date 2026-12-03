@@ -10,7 +10,10 @@ except a hole of footage that shrinks to nothing (~1101); then the black SOUND F
 grey shapes, so it is footage = a hole) eats the white from the right and the bottom; the white left over breaks into
 blobs and drops that shrink to specks (last 1132).
 Lists: DRAWINGS = the white (#ffffff, flat); both footages (the hand shot, then the black page) are holes.
-Read by eye off 2.5-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off 2.5-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND / FX / INCLUDED») is not copied: the titles say
+«ESCRIBE / TU / TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -578,7 +581,7 @@ FRAMES = list(range(1083, 1083 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 COLOURS = {"DRAWINGS": "#ffffff"}
 ORDER = ["DRAWINGS"]
-TITLES = [{"text": "SOUND", "cx": 315, "cy": 130, "size_px": 25, "colour": "#ffffff", "t_in": 46.25, "t_out": 49.4},
-          {"text": "FX", "cx": 320, "cy": 180, "size_px": 78, "colour": "#ffffff", "t_in": 46.25, "t_out": 49.4},
-          {"text": "INCLUDED", "cx": 317, "cy": 235, "size_px": 25, "colour": "#ffffff", "t_in": 46.25,
+TITLES = [{"text": "ESCRIBE", "cx": 315, "cy": 130, "size_px": 21.3, "colour": "#ffffff", "t_in": 46.25, "t_out": 49.4},
+          {"text": "TU", "cx": 320, "cy": 180, "size_px": 76.1, "colour": "#ffffff", "t_in": 46.25, "t_out": 49.4},
+          {"text": "TÍTULO", "cx": 317, "cy": 235, "size_px": 25, "colour": "#ffffff", "t_in": 46.25,
            "t_out": 49.4}]
