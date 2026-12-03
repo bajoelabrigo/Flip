@@ -17,7 +17,12 @@ streaks are simplified to the main ones with one dark-blue and one cyan colour (
 slits inside the dark right-hand mass in 3369-3379 are simple tapered strokes; the scribble lines are typed as
 straight-ish strokes and the bits of letters they reveal are left to the title clip; specks under ~1 px dropped.
 Text: TITLES T05 «CHECK OUT / OUR PORTFOLIO», one dict per line and colour (white, then blue), below the liquid; it
-stays until E24's black covers it."""
+stays until E24's black covers it.
+FOOTAGE AUDIT (2026-12-02): the dark blades of 3355-3367 (DRAWINGS) are not ink: they are the end card (footage)
+coming in, the same arms that are holes onto it from 3369, drawn flat black only because E22's splat (not in this
+module) was under them. Over a real clip they painted black over the user's video, so they are kept as
+DRAWINGS_blades (in IGNORE, a record of the reading) and DRAWINGS is empty: the first 7 drawings show nothing, the
+footage plays there."""
 
 
 def S(pts, hws):
@@ -307,8 +312,12 @@ DRAWINGS = [
     [],
 ]
 
-ORDER = ["DRAWINGS_white", "DRAWINGS_teal", "DRAWINGS_cyan", "DRAWINGS"]   # back to front
+DRAWINGS_blades = DRAWINGS                  # FOOTAGE AUDIT: the end card coming in, not liquid (see the docstring)
+DRAWINGS = [[] for _ in DRAWINGS_blades]
+
+ORDER = ["DRAWINGS_white", "DRAWINGS_teal", "DRAWINGS_cyan", "DRAWINGS", "DRAWINGS_blades"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS_teal": "#1f6f9f", "DRAWINGS_cyan": "#40d6e0", "DRAWINGS": "#0c0c12"}
+IGNORE = ("DRAWINGS_blades",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 
 # T05: white letters written in by the scribbles (3397 on), each line turns blue left to right (CHECK OUT 3421-3431,
