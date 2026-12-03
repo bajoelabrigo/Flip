@@ -26,7 +26,9 @@ Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar 
 shape read off the grid frame by frame (hold frames put in by _gloss): the pale wash as the bar squares up, ending as
 a pale ring at the right end (521-532), and the sweep into the exit (593-601); flat bands, the wash's thin swirl lines
 are not drawn. Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE ANY / FONTS») is not copied: the titles say
+«USA TUS / FUENTES» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -319,9 +321,9 @@ COLOURS = {"DRAWINGS_blue": "#8a93f0", "DRAWINGS_mid": "#9099f2", "DRAWINGS_ligh
 OPACITY_gloss = 0.7   # the pale light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "USE ANY", "cx": 160, "cy": 78.5, "size_px": 23, "colour": "#ffffff", "t_in": 20.76, "t_out": 24.2,
+    {"text": "USA TUS", "cx": 160, "cy": 78.5, "size_px": 23, "colour": "#ffffff", "t_in": 20.76, "t_out": 24.2,
      "front": True},
-    {"text": "FONTS", "cx": 159, "cy": 101, "size_px": 30, "colour": "#ffffff", "t_in": 20.6, "t_out": 24.2,
+    {"text": "FUENTES", "cx": 159, "cy": 101, "size_px": 22.2, "colour": "#ffffff", "t_in": 20.6, "t_out": 24.2,
      "front": True},
 ]
 
