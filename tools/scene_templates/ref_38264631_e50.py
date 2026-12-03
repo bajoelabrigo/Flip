@@ -8,7 +8,12 @@ the same font, x 135-509, caps y 199-211 (cap height ~12 sim px). Sim px.
 
 Not captured: the rise from under the edge (a wipe-up reveal of each line, 0.2 s), the second line's own colour
 and smaller size (TITLE has one colour and one size: line 2 is written in the same text), the thin dark cuts in
-the white letters."""
+the white letters.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT OUR PORTFOLIO FOR MORE...») is not copied:
+the titles say «MIRA NUESTRO TRABAJO PARA VER MÁS...» (neutral sample text the user edits) at the same place; sizes and
+letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. Size 25 (was 34): both lines now fit the frame (at 34 the second line was wider
+than the frame and wrapped)."""
 
 
 def S(pts, hws):
@@ -42,5 +47,5 @@ DRAWINGS = [
 ]
 COLOURS = {"DRAWINGS": "#ffffff"}
 STYLE = "flat"
-TITLE = {"text": "THANKS FOR WATCHING!\nCHECK OUT OUR PORTFOLIO FOR MORE...", "cx": 320, "cy": 186, "size_px": 34,
+TITLE = {"text": "THANKS FOR WATCHING!\nMIRA NUESTRO TRABAJO PARA VER MÁS...", "cx": 320, "cy": 186, "size_px": 25,
          "colour": "#ffffff", "t_in": 49.53, "t_out": 53.6}
