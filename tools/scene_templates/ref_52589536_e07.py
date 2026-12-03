@@ -28,7 +28,11 @@ from 331; both pop in letter by letter to 338 (not captured: one t_in each) and 
 Not captured: the colour change of the liquid (the drips read pale blue with blue edges, the square mid blue with a
 pale rim: one flat colour for both), the white glowing rim of the square and its soft blue glow (light), the darker
 streaks inside the forming square (body), the splats that keep cycling round the bar through the hold (one drawing,
-the 350 splats) and the specks drifting off, the slight bob of the hold."""
+the 350 splats) and the specks drifting off, the slight bob of the hold.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («subscribe») is not copied: the titles say
+«suscríbete» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The @handle
+is kept."""
 
 
 def S(pts, hws):
@@ -435,7 +439,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "@YOURNAME", "cx": 192.5, "cy": 262, "size_px": 15, "colour": "#5c8ff0", "t_in": 13.792,
      "t_out": 16.75, "front": True},
-    {"text": "subscribe", "cx": 192, "cy": 280, "size_px": 11, "colour": "#7d8ba8", "t_in": 13.792,
+    {"text": "suscríbete", "cx": 192, "cy": 280, "size_px": 10.2, "colour": "#7d8ba8", "t_in": 13.792,
      "t_out": 16.75, "front": True},
 ]
 
