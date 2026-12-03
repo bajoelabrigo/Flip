@@ -72,7 +72,7 @@ en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su
 - **CI de Linux roto:** el `.tgz` de ONNX Runtime 1.27.0 para Linux da 404 (el repo de Microsoft ya no responde) y el
   espejo `deps-onnxruntime` solo tiene el de Windows: la prueba Tests no configura. Windows compila y prueba bien.
 - **VFX y Videos de base:** rama `flip/v0.32-vfx`, worktree `codigo\Flip-032-vfx`. **Los 40 videos de base, terminados
-  y en Stock (2026-12-02, 776 fx-*); segundas pasadas del 2026-12-01 subidas.** Quedan solo brillos de l58/l39 anotadas en `docs/videos-base-estado.md` de ese
+  y en Stock (2026-12-02, 776 fx-*); **todas las segundas pasadas terminadas y subidas el 2026-12-02.** Quedan solo detalles finos anotadas en `docs/videos-base-estado.md` de ese
   worktree (método: `tools/scene_templates/DRAWING_BRIEF.md`). Nada nuevo de VFX en Stock sin Jorge.
 - **Editor web:** congelado (solo arreglos; empuja a instalar la app). Rama viva `web/kits-escritorio`.
 - **Pendiente de Jorge:** pagos y tiendas de usuarios al final de todo; todo Stock gratis hasta entonces.
