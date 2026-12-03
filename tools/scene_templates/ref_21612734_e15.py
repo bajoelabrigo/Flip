@@ -15,7 +15,11 @@ and held until E16's white stripes cover them (~34.2 s).
 Not captured: where the liquid forms the letters (939-942, 963-972, 999-1004) the text and the liquid are the same
 white; only the strokes, heads and drops that are not letter shapes are drawn, and the letters are left to the
 TITLES (the letter-by-letter wipe-on is reduced to each line's t_in). Faint drops under 1 px and the soft rim of the
-heads are left out; edges are read to about 2-3 px."""
+heads are left out; edges are read to about 2-3 px.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO / CUSTOMIZE / EASY TO / CHANGE») is not
+copied: the titles say «FÁCIL DE / EDITAR / CAMBIA / EL» (neutral sample text the user edits) at the same place; sizes
+and letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the
+text describes the reference."""
 
 
 def S(pts, hws):
@@ -246,9 +250,9 @@ DRAWINGS = [W[f] for f in FRAMES]
 COLOURS = {"DRAWINGS": "#ffffff"}
 
 TITLES = [
-    {"text": "EASY TO", "cx": 318, "cy": 99, "size_px": 42, "colour": "#ffffff", "t_in": 31.30, "t_out": 34.2},
-    {"text": "CUSTOMIZE", "cx": 322, "cy": 137, "size_px": 35, "colour": "#ffffff", "t_in": 31.37, "t_out": 34.2},
-    {"text": "EASY TO", "cx": 318, "cy": 171, "size_px": 43, "colour": "#ffffff", "t_in": 32.10, "t_out": 34.2},
-    {"text": "CHANGE", "cx": 320, "cy": 213, "size_px": 47, "colour": "#ffffff", "t_in": 32.10, "t_out": 34.2},
+    {"text": "FÁCIL DE", "cx": 318, "cy": 99, "size_px": 39.5, "colour": "#ffffff", "t_in": 31.30, "t_out": 34.2},
+    {"text": "EDITAR", "cx": 322, "cy": 137, "size_px": 35, "colour": "#ffffff", "t_in": 31.37, "t_out": 34.2},
+    {"text": "CAMBIA", "cx": 318, "cy": 171, "size_px": 43, "colour": "#ffffff", "t_in": 32.10, "t_out": 34.2},
+    {"text": "EL", "cx": 320, "cy": 213, "size_px": 47, "colour": "#ffffff", "t_in": 32.10, "t_out": 34.2},
     {"text": "COLOR", "cx": 322, "cy": 256, "size_px": 53, "colour": "#ffffff", "t_in": 33.30, "t_out": 34.2},
 ]
