@@ -14,7 +14,11 @@ x 162-475, cap band y 184-206 (cap height ~22 sim px), centre ~(318,195). Animat
 one by one as small specks on a rising arc (from ~(150,200) up to ~(330,145) and on to the right), growing as they
 come, and each drops/slides down onto the baseline as the explosion passes it; «EXPLOSION» settled by 50.73,
 «ELEMENTS» by 51.20. Stays until the T5 exit (52.70-53.05).
-Sim px."""
+Sim px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («EXPLOSION ELEMENTS») is not copied: the titles
+say «ELEMENTOS DE EXPLOSIÓN» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. The entry/exit notes describe the reference."""
 
 
 def S(pts, hws):
@@ -41,7 +45,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "EXPLOSION ELEMENTS", "cx": 318, "cy": 195, "size_px": 30, "colour": "#ffd21a",
+TITLE = {"text": "ELEMENTOS DE EXPLOSIÓN", "cx": 318, "cy": 195, "size_px": 24.7, "colour": "#ffd21a",
          "font_look": "hand-drawn wobbly marker caps; red-orange offset lower-left, cyan offset right",
          "t_in": 50.23, "t_out": 52.70,
          "entry": "letters ride in on a rising arc (150,200)->(330,145) and drop onto the baseline behind the "
