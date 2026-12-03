@@ -110,22 +110,23 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
-**Notas para la Store (0.32.3)**. Lo nuevo desde la 0.32.2.
+**Notas para la Store (0.32.4)**. Lo nuevo desde la 0.32.2 (la 0.32.3 no se subió a la Store).
 
-> Novedades de la 0.32.3
+> Novedades de la 0.32.4
 > - Plantillas en tu idioma: los textos de muestra de Stock (kits de YouTube, TikTok e Instagram, títulos, tercios
 >   y efectos líquidos) salen en el idioma de la app, en 15 idiomas.
 > - Títulos animados letra por letra: escribe el título nuevo y las letras se acomodan con la misma animación.
 > - Shorts: efectos, títulos, tercios, transiciones y pantallas finales se acomodan bien en video vertical.
-> - Las plantillas de Stock actualizadas se descargan solas de nuevo; un texto largo se encoge dentro de su caja.
+> - Las plantillas de Stock actualizadas se descargan solas de nuevo; un texto largo se encoge dentro de su caja
+>   sin perder letras.
 > - «Cambiar de plantilla» ofrece plantillas parecidas de verdad.
 
-> What's new in 0.32.3
+> What's new in 0.32.4
 > - Templates in your language: Stock sample texts (YouTube, TikTok and Instagram kits, titles, lower thirds and
 >   liquid effects) come in the app's language, in 15 languages.
 > - Letter-by-letter animated titles: type the new title and the letters fall into place with the same animation.
 > - Shorts: Stock effects, titles, lower thirds, transitions and end screens fit a vertical video.
-> - Updated Stock templates download again on their own; a long text shrinks into its box.
+> - Updated Stock templates download again on their own; a long text shrinks into its box without losing letters.
 > - «Change template» offers truly similar templates.
 
 **Notas para la Store (0.32.2)**. Lo nuevo desde la 0.32.1.

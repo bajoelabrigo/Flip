@@ -2024,6 +2024,19 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
         wide->transformX.setKeyframe(0, 0.0);
         wide->transformW.setKeyframe(0, 1800.0);
         wide->textStyle.pixelSize = 60.0;
+        // An AE reveal: the words rise into a window, a mask linked to the text in the box's own 0..1 space.
+        auto &tracks = const_cast<QList<drift::Track> &>(state.project()->sequenceTracks(sequenceId));
+        drift::Clip reveal;
+        reveal.id = QStringLiteral("reveal-mask");
+        reveal.type = drift::ClipType::Adjustment;
+        reveal.adjustmentKind = drift::AdjustmentKind::Mask;
+        reveal.linkedClipId = titleClipId;
+        reveal.timelineDuration = drift::secondsToUs(2.0);
+        reveal.mask.shape = drift::MaskShape::Rectangle;
+        reveal.mask.x = 0.5;
+        reveal.mask.w = 0.5;
+        reveal.mask.keyframes[QStringLiteral("w")].setKeyframe(0, 0.5);
+        tracks.first().clips.append(reveal);
     }
     drift::TextStyle oneLine = clipIn(titleClipId)->textStyle;
     oneLine.wordWrap = false;
@@ -2034,6 +2047,12 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
         const double x = clipIn(titleClipId)->transformX.evaluateAt(0);
         QVERIFY(w < 900.0);
         QVERIFY(qAbs(x + w / 2.0 - 900.0) < 1.0);
+        // The reveal window keeps its place on the design (it shrank with the box and cut a longer text, 0.32.4).
+        const drift::Clip *mask = clipIn(QStringLiteral("reveal-mask"));
+        QVERIFY(mask);
+        QVERIFY(qAbs(x + mask->mask.x * w - 900.0) < 1.0);
+        QVERIFY(qAbs(mask->mask.w * w - 900.0) < 1.0);
+        QVERIFY(qAbs(mask->mask.keyframes.value(QStringLiteral("w")).evaluateAt(0) * w - 900.0) < 1.0);
     }
     QCOMPARE(clipIn(titleClipId)->textContent, QStringLiteral("Feliz dia"));
     // An edited text shrinks into the template's box instead of spilling over the design (0.32.3).

@@ -23,6 +23,7 @@
 #include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
+#include <functional>
 #include <QMetaMethod>
 #include <QDateTime>
 #include <QFontDatabase>
@@ -88,7 +89,53 @@ drift::Clip *findClipAnywhere(drift::Project &project, const QString &clipId)
 // A template text the user changed shrinks into its box, as CapCut does (0.32.3, window QA: a longer text wrapped
 // over the other texts, spilled out of a lower third's bar or was cut by the composition). A text that already fits
 // keeps its size; the box stays the template's (shrink to fit never grows it).
-void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
+// The masks linked to a text (an AE reveal: the words rise into a window) are in the text box's own 0..1 space: a
+// narrower box shrank its window with it and cut a longer text's last letters («new» -> «nuev», Spanish cards QA,
+// 0.32.4). The window keeps its place on the design, measured on the new box.
+void keepLinkedMasks(QList<drift::Track> &tracks, const QString &clipId, double oldX, double oldW, double newX,
+                     double newW)
+{
+    if (newW <= 0.0 || oldW <= 0.0)
+        return;
+    const double scale = oldW / newW;
+    const double offset = (oldX - newX) / newW;
+    for (drift::Track &track : tracks) {
+        for (drift::Clip &mask : track.clips) {
+            if (mask.type != drift::ClipType::Adjustment || mask.adjustmentKind != drift::AdjustmentKind::Mask
+                || mask.linkedClipId != clipId)
+                continue;
+            drift::Mask &m = mask.mask;
+            m.x = m.x * scale + offset;
+            m.w = m.w * scale;
+            for (const auto &[key, size] : {std::pair{QStringLiteral("x"), false}, std::pair{QStringLiteral("w"), true}}) {
+                auto it = m.keyframes.find(key);
+                if (it == m.keyframes.end() || it->isEmpty())
+                    continue;
+                const QMap<drift::TimeUs, drift::Keyframe<double>> keys = it->keyframes();
+                for (auto key = keys.constBegin(); key != keys.constEnd(); ++key) {
+                    drift::Keyframe<double> moved = key.value();
+                    moved.value = moved.value * scale + (size ? 0.0 : offset);
+                    moved.inDy *= scale;
+                    moved.outDy *= scale;
+                    it->setKeyframe(key.key(), moved);
+                }
+            }
+        }
+    }
+}
+
+// The same, for a text somewhere in the project (its masks are on its own composition's tracks).
+std::function<void(double, double, double, double)> keepMasksIn(drift::Project &project, const QString &clipId)
+{
+    return [&project, clipId](double oldX, double oldW, double newX, double newW) {
+        project.forEachTrackList([&](QList<drift::Track> &tracks) {
+            keepLinkedMasks(tracks, clipId, oldX, oldW, newX, newW);
+        });
+    };
+}
+
+void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
+                           const std::function<void(double, double, double, double)> &narrowed)
 {
     if (clip.type != drift::ClipType::Text)
         return;
@@ -113,6 +160,8 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
             clip.transformW.setKeyframe(at, fitW);
             if (!clip.transformX.isEmpty())
                 clip.transformX.setKeyframe(clip.transformX.keyframes().firstKey(), newX);
+            if (narrowed)
+                narrowed(x, boxW, clip.transformX.isEmpty() ? x : newX, fitW);
         }
     }
     clip.textStyle.shrinkToFit = true;
@@ -1446,7 +1495,9 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
             if (localized.isEmpty() || localized == original)
                 continue;
             clip.textContent = localized;
-            fitEditedTemplateText(clip, original);
+            fitEditedTemplateText(clip, original, [&](double oldX, double oldW, double newX, double newW) {
+                keepLinkedMasks(tracks, clip.id, oldX, oldW, newX, newW);
+            });
         }
     }
 }
@@ -1790,7 +1841,7 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;
     clip->textContent = text;
-    fitEditedTemplateText(*clip, design);
+    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -2529,7 +2580,7 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
             const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
-            fitEditedTemplateText(*clip, design);
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
             ++carriedTexts;
         }
     }
@@ -2649,7 +2700,7 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
             const QString design = clip->textContent;
             clip->textContent = it.value().toString();
-            fitEditedTemplateText(*clip, design);
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
         }
     }
     pushProjectEdit(before, tr("Template texts"));
