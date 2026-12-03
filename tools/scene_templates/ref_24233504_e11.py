@@ -12,7 +12,10 @@ right. Many bubbles are 2-6 px: the smallest specks and the exact inner texture 
 dark sand at the bottom the tint edge is hard to see (read where it crosses the foam).
 Text (not drawn): "SOUND FX INCLUDED", white bold caps, centre x 322, size_px about 42, still sliding down from E10
 without stopping: cy about 190 at 837, 203 at 844, 250 at 850, 318 at 853, cut by the bottom edge at 855, gone at 856.
-Written as TITLES stretches with "front": True; the slide itself is not animated here."""
+Written as TITLES stretches with "front": True; the slide itself is not animated here.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND FX INCLUDED») is not copied: the titles say
+«TÍTULO DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -92,8 +95,8 @@ COLOURS = {"DRAWINGS": "#0b70c9", "DRAWINGS_tint": "#0b70c9"}   # the blue tint 
 OPACITY_tint = 0.7   # see-through: vivid blue over the foam, navy over the dark sea and rocks
 STYLE = "flat"
 TITLES = [   # one static position per stretch of the slide (see the docstring)
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 195, "size_px": 42, "colour": "#ffffff", "t_in": 27.9, "t_out": 28.2667, "front": True},
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 255, "size_px": 42, "colour": "#ffffff", "t_in": 28.2667, "t_out": 28.3667, "front": True},
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 300, "size_px": 42, "colour": "#ffffff", "t_in": 28.3667, "t_out": 28.4333, "front": True},
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 340, "size_px": 42, "colour": "#ffffff", "t_in": 28.4333, "t_out": 28.5333, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 195, "size_px": 42, "colour": "#ffffff", "t_in": 27.9, "t_out": 28.2667, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 255, "size_px": 42, "colour": "#ffffff", "t_in": 28.2667, "t_out": 28.3667, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 300, "size_px": 42, "colour": "#ffffff", "t_in": 28.3667, "t_out": 28.4333, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 340, "size_px": 42, "colour": "#ffffff", "t_in": 28.4333, "t_out": 28.5333, "front": True},
 ]
