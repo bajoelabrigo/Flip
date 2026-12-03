@@ -34,6 +34,10 @@ slits in the white (1771-1778) and white specks on the catalogue (1793-1800) are
 bits by the hook (gaps of W after 1786, which is drawn as the whole page); 1787's outer left edge of the window
 within ~10 px.
 Lists: DRAWINGS (white #ffffff), DRAWINGS_sky (sky blue #6fd0f6, behind), flat; the catalogue is always a hole.
+FOOTAGE AUDIT (2026-12-03, window QA): DRAWINGS_sky is not ink of this element: it is the flat sky-blue page
+E21 leaves (the shot this swirl wipes away). Over a real clip it painted a flat light-blue page over the
+user's video, so it is in IGNORE; the white already has the catalogue window as holes, and round the white the
+footage now shows.
 """
 
 
@@ -440,4 +444,5 @@ for _f in FRAMES:
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 ORDER = ["DRAWINGS_sky", "DRAWINGS"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_sky": "#6fd0f6"}
+IGNORE = ("DRAWINGS_sky",)   # FOOTAGE AUDIT 2026-12-03: the flat sky-blue page is the outgoing shot, not liquid
 STYLE = "flat"
