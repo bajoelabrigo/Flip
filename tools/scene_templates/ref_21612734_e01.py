@@ -12,7 +12,11 @@ DRAWINGS = the white liquid. Holes: PK = the openings of the next shot (in both 
 drops are holes in the white (HP/HD), drawn black underneath.
 Not captured: the catalog tiles of the old page (the pink tile at the left and the white tile at the right occlude
 the drips at 312-326; the drips are continued behind them by guess and the tiles are not drawn); the waviness of the
-pink drip edges is kept only to about 5 px; specks under 1.5 px are left out."""
+pink drip edges is kept only to about 5 px; specks under 1.5 px are left out.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the catalog page (footage of the old shot) seen through
+the holes of the white, drawn as a black sheet. Over a real clip it covered the user's video with black, so it is in
+IGNORE (kept in the file as a record of the reading). The white keeps its holes (black fingers, drops, pink openings):
+they now show the user's footage, which is what the reference shows there."""
 
 
 def S(pts, hws):
@@ -567,4 +571,5 @@ for _i in range(len(FRAMES)):
 DRAWINGS_black = K
 DRAWINGS = W
 COLOURS = {"DRAWINGS_black": "#000000", "DRAWINGS": "#ffffff"}
+IGNORE = ("DRAWINGS_black",)   # the old page (footage), not liquid: see the docstring
 STYLE = "flat"
