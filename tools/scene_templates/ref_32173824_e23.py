@@ -22,7 +22,11 @@ FOOTAGE AUDIT (2026-12-02): the dark blades of 3355-3367 (DRAWINGS) are not ink:
 coming in, the same arms that are holes onto it from 3369, drawn flat black only because E22's splat (not in this
 module) was under them. Over a real clip they painted black over the user's video, so they are kept as
 DRAWINGS_blades (in IGNORE, a record of the reading) and DRAWINGS is empty: the first 7 drawings show nothing, the
-footage plays there."""
+footage plays there.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT / OUR PORTFOLIO») is not copied: the titles
+say «MIRA / NUESTRO TRABAJO» (neutral sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 
 
 def S(pts, hws):
@@ -323,8 +327,8 @@ STYLE = "flat"
 # T05: white letters written in by the scribbles (3397 on), each line turns blue left to right (CHECK OUT 3421-3431,
 # OUR PORTFOLIO 3441-3455); covered by E24's black blobs (gone by about 3592)
 TITLES = [
-    {"text": "CHECK OUT", "cx": 315, "cy": 149, "size_px": 58, "colour": "#ffffff", "t_in": 56.62, "t_out": 57.1},
-    {"text": "CHECK OUT", "cx": 315, "cy": 149, "size_px": 58, "colour": "#2a90f0", "t_in": 57.1, "t_out": 60.0},
-    {"text": "OUR PORTFOLIO", "cx": 323, "cy": 208, "size_px": 58, "colour": "#ffffff", "t_in": 56.62, "t_out": 57.45},
-    {"text": "OUR PORTFOLIO", "cx": 323, "cy": 208, "size_px": 58, "colour": "#2160e0", "t_in": 57.45, "t_out": 60.0},
+    {"text": "MIRA", "cx": 315, "cy": 149, "size_px": 58, "colour": "#ffffff", "t_in": 56.62, "t_out": 57.1},
+    {"text": "MIRA", "cx": 315, "cy": 149, "size_px": 58, "colour": "#2a90f0", "t_in": 57.1, "t_out": 60.0},
+    {"text": "NUESTRO TRABAJO", "cx": 323, "cy": 208, "size_px": 48.8, "colour": "#ffffff", "t_in": 56.62, "t_out": 57.45},
+    {"text": "NUESTRO TRABAJO", "cx": 323, "cy": 208, "size_px": 48.8, "colour": "#2160e0", "t_in": 57.45, "t_out": 60.0},
 ]
