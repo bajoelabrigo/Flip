@@ -17,7 +17,7 @@ What happens: white streaks with dark magenta cores and magenta centres sweep in
 shrink to white eyes with teal centres inside dark magenta halos (2889-2897), last specks 2899-2905, plain magenta at 2907.
 Lists, back to front (nested, as seen): DRAWINGS_white (#ffffff) = the white rims; DRAWINGS_dark (#8a002d) = the dark
 magenta cores and the halos round the late eyes; DRAWINGS = the magenta, filled with its red (bottom left) to purple (top right) gradient
-(GRADIENT, mapped on each drawing's bounding box: a small early blob shows the whole range, a full page the screen's).
+(GRADIENT, fixed to the screen by the corner specks of _screen).
 Once magenta covers (2881 on), each list is a full page with HP holes: the magenta hole holds the dark, the dark hole
 holds the white, the white hole shows the teal page (the hole).
 Not captured: a lighter red stripe inside the magenta streaks (2875-2881) is left flat.
@@ -180,6 +180,20 @@ DRAWINGS = [
     [P([(-14, -14), (6, -14), (25, -14), (45, -14), (65, -14), (84, -14), (104, -14), (124, -14), (143, -14), (163, -14), (182, -14), (202, -14), (222, -14), (241, -14), (261, -14), (281, -14), (300, -14), (320, -14), (340, -14), (359, -14), (379, -14), (399, -14), (418, -14), (438, -14), (458, -14), (477, -14), (497, -14), (516, -14), (536, -14), (556, -14), (575, -14), (595, -14), (615, -14), (634, -14), (654, -14), (654, 5), (654, 25), (654, 44), (654, 64), (654, 83), (654, 102), (654, 122), (654, 141), (654, 161), (654, 180), (654, 199), (654, 219), (654, 238), (654, 258), (654, 277), (654, 296), (654, 316), (654, 335), (654, 355), (654, 374), (634, 374), (615, 374), (595, 374), (575, 374), (556, 374), (536, 374), (516, 374), (497, 374), (477, 374), (458, 374), (438, 374), (418, 374), (399, 374), (379, 374), (359, 374), (340, 374), (320, 374), (300, 374), (281, 374), (261, 374), (241, 374), (222, 374), (202, 374), (182, 374), (163, 374), (143, 374), (124, 374), (104, 374), (84, 374), (65, 374), (45, 374), (25, 374), (6, 374), (-14, 374), (-14, 355), (-14, 335), (-14, 316), (-14, 296), (-14, 277), (-14, 258), (-14, 238), (-14, 219), (-14, 199), (-14, 180), (-14, 161), (-14, 141), (-14, 122), (-14, 102), (-14, 83), (-14, 64), (-14, 44), (-14, 25), (-14, 5)])],
 ]
 
+
+# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
+# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
+def _screen(d):
+    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
+    if not pts:
+        return d
+    xs, ys = [x for x, _ in pts], [y for _, y in pts]
+    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
+    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
+    return d + tl + br
+
+
+DRAWINGS = [_screen(d) for d in DRAWINGS]
 
 ORDER = ["DRAWINGS_white", "DRAWINGS_dark", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS_dark": "#8a002d", "DRAWINGS": "#d20059"}

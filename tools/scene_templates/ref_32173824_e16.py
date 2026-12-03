@@ -9,7 +9,7 @@ green swirl arms with white rims spinning clockwise round a centre near (320,170
 (3051 on: full pages with HP purple bays and slivers), the bays shrink to slivers (3057-3069), the slivers to thin
 white streaks with purple cores (3071-3079) and last white specks (3081-3085); plain green at 3087.
 Lists, back to front: DRAWINGS_white (#ffffff) = the white rims; DRAWINGS = the green, with its mint (top) to
-yellow-green (bottom) vertical gradient (GRADIENT, mapped on each drawing's bounding box: a small early blob shows the whole range, a full page the screen's). From 3051 both lists are full pages: the purple (E15's page showing through) is an HP/HS hole in
+yellow-green (bottom) vertical gradient (GRADIENT, fixed to the screen by the corner specks of _screen). From 3051 both lists are full pages: the purple (E15's page showing through) is an HP/HS hole in
 both; the white rims and streaks are holes in the green only. White blades that enter inside the bottom purple bay
 (3055-3067) are added back to the white list after its purple holes.
 Not captured: a few tiny white blade tips inside the purple bays at 3049-3053 and the thin white rims along every
@@ -166,6 +166,20 @@ DRAWINGS = [
     [P([(-14, -14), (6, -14), (25, -14), (45, -14), (65, -14), (84, -14), (104, -14), (124, -14), (143, -14), (163, -14), (182, -14), (202, -14), (222, -14), (241, -14), (261, -14), (281, -14), (300, -14), (320, -14), (340, -14), (359, -14), (379, -14), (399, -14), (418, -14), (438, -14), (458, -14), (477, -14), (497, -14), (516, -14), (536, -14), (556, -14), (575, -14), (595, -14), (615, -14), (634, -14), (654, -14), (654, 5), (654, 25), (654, 44), (654, 64), (654, 83), (654, 102), (654, 122), (654, 141), (654, 161), (654, 180), (654, 199), (654, 219), (654, 238), (654, 258), (654, 277), (654, 296), (654, 316), (654, 335), (654, 355), (654, 374), (634, 374), (615, 374), (595, 374), (575, 374), (556, 374), (536, 374), (516, 374), (497, 374), (477, 374), (458, 374), (438, 374), (418, 374), (399, 374), (379, 374), (359, 374), (340, 374), (320, 374), (300, 374), (281, 374), (261, 374), (241, 374), (222, 374), (202, 374), (182, 374), (163, 374), (143, 374), (124, 374), (104, 374), (84, 374), (65, 374), (45, 374), (25, 374), (6, 374), (-14, 374), (-14, 355), (-14, 335), (-14, 316), (-14, 296), (-14, 277), (-14, 258), (-14, 238), (-14, 219), (-14, 199), (-14, 180), (-14, 161), (-14, 141), (-14, 122), (-14, 102), (-14, 83), (-14, 64), (-14, 44), (-14, 25), (-14, 5)])],
 ]
 
+
+# The gradient is fixed to the screen in the reference, but GRADIENT fills each drawing's bounding box: while the
+# liquid does not reach a corner, a speck there (cut to nothing by the frame edge) stretches the box to the frame.
+def _screen(d):
+    pts = [q for sh in d if sh[0] in ("p", "s") for q in sh[1]] + [(sh[1], sh[2]) for sh in d if sh[0] == "d"]
+    if not pts:
+        return d
+    xs, ys = [x for x, _ in pts], [y for _, y in pts]
+    tl = [] if min(xs) <= 0 and min(ys) <= 0 else [D(-0.6, -0.6, 2.0, 2.0)]
+    br = [] if max(xs) >= 640 and max(ys) >= 360 else [D(640.6, 360.6, 2.0, 2.0)]
+    return d + tl + br
+
+
+DRAWINGS = [_screen(d) for d in DRAWINGS]
 
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#36d846"}
