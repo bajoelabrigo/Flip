@@ -28,7 +28,10 @@ Not captured: the white wipe that sweeps through the bar from right to left at 4
 bar's silhouette, treated as a gloss wipe -- the LIST's "white bar under the yellow" is this wipe; there is no white
 bar at rest, 440 shows the bar all yellow); the pink-white star of light at the bar's heart (369-371) and the white
 rays and glow of the flower (371-377); the dark notches between the petals (376-377 are drawn as one ring); the
-finest magenta threads and yellow sprinkles under ~1 px; the words at their small sizes before 396."""
+finest magenta threads and yellow sprinkles under ~1 px; the words at their small sizes before 396.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SUBSCRIBE US») is not copied: the titles say
+«SUSCRÍBETE» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Size kept."""
 
 
 
@@ -624,6 +627,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_lilac", "DRAWINGS_pink"]   # back to front
 COLOURS = {"DRAWINGS": "#ffe45a", "DRAWINGS_lilac": "#f490ee", "DRAWINGS_pink": "#ee1d82"}
 STYLE = "flat"
 TITLES = [
-    {"text": "SUBSCRIBE US", "cx": 155, "cy": 91, "size_px": 51.3, "colour": "#ffffff", "t_in": 13.2, "t_out": 15.03,
+    {"text": "SUSCRÍBETE", "cx": 155, "cy": 91, "size_px": 51.3, "colour": "#ffffff", "t_in": 13.2, "t_out": 15.03,
      "front": True, "stroke": (15.4, "#f28a1e"), "shadow": ("#e0441e", 3.6, 4.6), "font": "Bangers", "weight": 400},
 ]
