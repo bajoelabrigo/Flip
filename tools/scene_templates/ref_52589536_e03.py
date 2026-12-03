@@ -26,7 +26,11 @@ Not captured: the white inner edges of the flames and the thick white rim of the
 round the flames, the slight see-through of the bar, the thin orange/white accent dashes and the drifting white
 specks of the hold, the slight sway of the hold (one drawing), the tiny white blob under the bar at 249.
 Second pass (2026-12-01): the drips under the triangle at 224-225 re-read (the big round right drip, the dark crack
-beside the glyph, the thin middle drip), and the dark inner tongue at 223."""
+beside the glyph, the thin middle drip), and the dark inner tongue at 223.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («yoga teacher») is not copied: the titles say
+«profe de yoga» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The name is
+kept. The line is aligned on the left under the name: its left edge is kept."""
 
 
 def S(pts, hws):
@@ -462,7 +466,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "JANET WILLIAMS", "cx": 129, "cy": 285, "size_px": 9.5, "colour": "#e84a5f", "t_in": 10.125,
      "t_out": 12.708, "front": True},
-    {"text": "yoga teacher", "cx": 121.5, "cy": 297, "size_px": 9, "colour": "#9a8a80", "t_in": 10.125,
+    {"text": "profe de yoga", "cx": 121.4, "cy": 297, "size_px": 8.5, "colour": "#9a8a80", "t_in": 10.125,
      "t_out": 12.708, "front": True},
 ]
 
