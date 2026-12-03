@@ -109,6 +109,7 @@ private slots:
     void searchFindsOps();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
+    void applyBatchThatChangesNothingLeavesNoUndoStep();
     void inspectIsCompact();
     void inspectDetailRowIsCompact();
     void inspectClipAndTrackFilters();
@@ -336,7 +337,7 @@ void McpTest::catalogOpsIncludeWhen()
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
     QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 21700);
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
-                .toJson(QJsonDocument::Compact).size() < 10200);
+                .toJson(QJsonDocument::Compact).size() < 10300);  // + insert_template (0.32.3)
 
     const QJsonObject cat = drift::mcp::catalogPayload(
         {{QStringLiteral("guide"), true}, {QStringLiteral("endpoints"), true}});
@@ -822,6 +823,40 @@ void McpTest::applyBatchStopsAndUndoRevertsPrefix()
     QVERIFY(state.undoAvailable());
     state.undo();
     QVERIFY(state.mcp()->compactClip(track, clip).value(QStringLiteral("duration")).toDouble() > 2.0);
+}
+
+// 0.32.3: every select_clip an agent sent left an «MCP: select_clip» step with the project unchanged, so the
+// user's Undo went through them one by one doing nothing. A batch that changes nothing leaves no step.
+void McpTest::applyBatchThatChangesNothingLeavesNoUndoStep()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hello"), 0.0);
+    const int track = state.selectedTrack();
+    const int clip = state.selectedClip();
+    QVERIFY(track >= 0);
+    const QString id = state.mcp()->compactClip(track, clip).value(QStringLiteral("id")).toString();
+    QVERIFY(!id.isEmpty());
+    const auto clipCount = [&state]() {
+        int n = 0;
+        for (const drift::Track &t : state.project()->tracks())
+            n += int(t.clips.size());
+        return n;
+    };
+    QCOMPARE(clipCount(), 1);
+
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject batch = dispatcher.apply(QJsonObject{
+        {QStringLiteral("ops"),
+         QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("select_clip")},
+                                {QStringLiteral("args"), QJsonObject{{QStringLiteral("clip"), id}}}}}},
+    });
+    QVERIFY2(batch.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(batch).toJson(QJsonDocument::Compact)));
+
+    // One Undo takes the text away: no empty step sits in front of it.
+    QVERIFY(state.undoAvailable());
+    state.undo();
+    QCOMPARE(clipCount(), 0);
 }
 
 void McpTest::inspectIsCompact()

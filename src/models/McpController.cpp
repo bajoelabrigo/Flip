@@ -928,7 +928,9 @@ void McpController::endBatch(const QString &text, bool pushUndo)
         m_app->m_previewAutoCommit->stop();
         emit m_app->previewDragActiveChanged();
     }
-    if (pushUndo)
+    // A batch that changed nothing (select_clip, a set_* to the value it already had) leaves no step:
+    // each one was an «MCP: select_clip» entry that the user's Undo went through without doing anything.
+    if (pushUndo && m_batchBefore.contentHash() != m_app->m_project.contentHash())
         m_app->pushProjectEdit(m_batchBefore, text);
     m_app->finishEdit(text);
     m_batchBefore = {};

@@ -581,32 +581,6 @@ Item {
 
             readonly property bool selected: !isFolder && root.isAssetSelected(assetId)
 
-            // A folder takes the media dropped on it (0.26, as After Effects' Project panel): the
-            // dropped item, or the whole selection when it is one of the picked ones.
-            DropArea {
-                anchors.fill: parent
-                z: 20
-                enabled: cardRoot.isFolder
-                keys: ["text/plain"]
-                onEntered: drag => drag.accept(Qt.CopyAction)
-                onDropped: drop => {
-                    const index = EditorState.draggingAssetIndex >= 0 ? EditorState.draggingAssetIndex : parseInt(drop.text)
-                    const id = AssetLibrary.assetIdAt(index)
-                    if (!id || id.length === 0)
-                        return
-                    drop.accept()
-                    EditorState.bin.moveAssetsToFolder(root.isAssetSelected(id) ? root.selectedAssetIds : [id],
-                                                       cardRoot.folderId)
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    visible: parent.containsDrag
-                    radius: Theme.radiusSm
-                    color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.18)
-                    border.width: 2
-                    border.color: Theme.primary
-                }
-            }
             // Bound to the model snapshot by default, but re-readable in place: a rotate/trim
             // edit only ever changes this one card's thumbnail, so refreshing it directly here
             // avoids MediaAssetsTab's full combinedItems rebuild (and the scroll-position
@@ -683,6 +657,35 @@ Item {
                 border.width: (!cardRoot.selected && cardHover.hovered) ? Theme.borderWidth : 0
                 border.color: Theme.primary
                 scale: (!cardRoot.isFolder && cardHover.hovered) ? 1.03 : 1.0
+
+                // A folder takes the media dropped on it (0.26, as After Effects' Project panel): the
+                // dropped item, or the whole selection when it is one of the picked ones.
+                // On the thumbnail, not on the Column itself: a Column child cannot be anchored (0.32.3: it warned
+                // for every card).
+                DropArea {
+                    anchors.fill: parent
+                    z: 20
+                    enabled: cardRoot.isFolder
+                    keys: ["text/plain"]
+                    onEntered: drag => drag.accept(Qt.CopyAction)
+                    onDropped: drop => {
+                        const index = EditorState.draggingAssetIndex >= 0 ? EditorState.draggingAssetIndex : parseInt(drop.text)
+                        const id = AssetLibrary.assetIdAt(index)
+                        if (!id || id.length === 0)
+                            return
+                        drop.accept()
+                        EditorState.bin.moveAssetsToFolder(root.isAssetSelected(id) ? root.selectedAssetIds : [id],
+                                                           cardRoot.folderId)
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: parent.containsDrag
+                        radius: Theme.radiusSm
+                        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.18)
+                        border.width: 2
+                        border.color: Theme.primary
+                    }
+                }
 
                 // "+" on hover, as in CapCut and the web editor: one click puts the file on the
                 // timeline at the playhead, the same as the menu's «Add to timeline».

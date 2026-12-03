@@ -21,6 +21,9 @@ Item {
     property string submittedQuery: ""
     property var detailItem: ({})
     property bool detailShown: false
+    // Another category or filter picked while an item was open: the list it asked for, not the old item's page
+    // (window QA, 0.32.3: VFX › Tercios showed «Letras azules» until the back arrow). A new type already closes it.
+    onFilterValuesChanged: detailShown = false
     // Our own kinds as [{id, label}], in the chips' order: past the end of one, the wheel opens
     // the next (CategoryScrollOn).
     property var categories: []
@@ -585,7 +588,10 @@ Item {
                 text: qsTranslate("SceneTemplateBrowser", "Delete selected (%1)").arg(root.selectedIds.length)
                 onClicked: root.askDelete(root.selectedIds)
             }
+            // Not while picking (0.32.3): in a narrow panel «Delete selected» pushed it onto a row of its own,
+            // right where the first card had been, so the click meant for that card asked to delete them all.
             ThemedButton {
+                visible: !root.selecting
                 variant: "ghost"
                 glyph: Theme.icons.trash
                 text: qsTranslate("SceneTemplateBrowser", "Delete all")
@@ -792,12 +798,16 @@ Item {
             width: parent.width
             visible: !Market.searching && Market.searchError.length === 0 && root.shownItems.length === 0
                      && !root.queryIsLink && !root.showHome
-            glyph: Market.canSearch ? Theme.icons.search : Theme.icons.linkTwo
+            // My templates with none left (all deleted, or none used yet): say what goes there, not «Search this source».
+            readonly property bool emptyMine: root.mineTemplates && root.submittedQuery.length === 0
+            glyph: emptyMine ? Theme.icons.layers : Market.canSearch ? Theme.icons.search : Theme.icons.linkTwo
             compact: true
-            title: root.submittedQuery.length > 0
+            title: emptyMine ? qsTranslate("SceneTemplateBrowser", "No templates of yours yet")
+                   : root.submittedQuery.length > 0
                    ? qsTr("No results for “%1”").arg(root.submittedQuery)
                    : (Market.canSearch ? qsTr("Search this source") : qsTr("Paste a link"))
-            hint: root.submittedQuery.length > 0
+            hint: emptyMine ? qsTranslate("SceneTemplateBrowser", "The Stock templates you use and the ones you save with «Save as my template» show up here.")
+                  : root.submittedQuery.length > 0
                   ? qsTr("Try different words, another source, or clear a filter.")
                   : (Market.canSearch ? qsTr("Type above and press Enter.") : qsTr("Paste a page link above and press Enter."))
         }
@@ -844,8 +854,10 @@ Item {
                         item: modelData
                         compact: root.compact
                         current: grid.activeFocus && index === grid.currentIndex
-                        // One saved here is not Stock's: no star, and a click puts it on the timeline.
+                        // One saved here is not Stock's: no star, no flame (it is nobody's trend), and a click
+                        // puts it on the timeline.
                         showFavorite: modelData.local !== true
+                        showTrend: modelData.local !== true
                         onOpenRequested: {
                             grid.currentIndex = index
                             if (modelData.local === true)

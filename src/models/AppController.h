@@ -2035,7 +2035,8 @@ public:
     // installed}.
     Q_INVOKABLE QVariantMap suggestSceneTemplatesForMedia(const QList<QUrl> &urls) const;
     // The same for replacing a template already filled (its filled slots and the project's shape),
-    // without the template itself; adds currentId.
+    // without the template itself; adds currentId. A template with no photo slots (a title, a VFX) gets the
+    // installed ones like it instead (same category, shared tags, no slots) and similar: true.
     Q_INVOKABLE QVariantMap suggestSceneTemplatesForSwap(const QString &compositeAssetId) const;
     // Inserts the template and fills its slots with the files in order. Returns the clip id.
     Q_INVOKABLE QString insertSceneTemplateWithMedia(const QString &templateId, const QList<QUrl> &urls);
@@ -2627,6 +2628,8 @@ signals:
     // Raised by the "multicam" shortcut/action. QML owns the window, as with the file actions.
     void openMulticamWindowRequested();
     void selectionChanged();
+    // The timeline scrolls so this span of that track shows (a template just placed, 0.32.3).
+    void revealClipRequested(int trackIndex, double startSeconds, double endSeconds);
     void selectedShapePartChanged();
     void editCapabilitiesChanged();
     void sequenceTabsChanged();
@@ -2797,14 +2800,17 @@ protected:
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template
     // records one for the whole swap); allowResize lets an empty project take the template's size.
-    // startUs: where it starts on the timeline (the playhead when negative).
+    // startUs: where it starts on the timeline (the playhead when negative). aboveTrack: it goes right above that
+    // track (and its lanes) instead of on top of the stack, for a transition on that track's cut.
     QString placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
-                               drift::TimeUs startUs = -1);
+                               drift::TimeUs startUs = -1, int aboveTrack = -1);
     // The cut between `leftClip` and the clip addTransition would pair it with (the middle of their overlap or gap),
     // or -1 when it has no partner.
     drift::TimeUs transitionCutUs(int trackIndex, int leftClip) const;
-    // The cut insertSceneTemplate puts a transition template on (see there); false when there is none.
-    bool transitionTemplateCut(int *trackIndex, int *leftClip) const;
+    // The cut a transition goes on (applyTransitionToBestCut, and insertSceneTemplate for a transition template): the
+    // selected transition's, the selected clip's, else the one nearest the playhead (any distance) on the selected or
+    // lowest unlocked video track. `scene`: a liquid one, never on an audio track. False when there is none.
+    bool transitionTemplateCut(int *trackIndex, int *leftClip, bool scene = true) const;
     // The shape insertSceneTemplateAs asked for ("short", "video"), read once by placeSceneTemplate.
     QString m_templateFormat;
     static QString templateTextKindLabel(const QString &kind);

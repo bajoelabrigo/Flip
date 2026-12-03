@@ -116,9 +116,11 @@ namespace {
 // a lane of one clip) measures its masks on the canvas: they move with the art too (0.32, the glass lower
 // thirds: the blur under the glass stayed where the glass had been).
 void mapLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, double scale, double offsetX,
-               double offsetY, const QList<const Clip *> &leave = {})
+               double offsetY, const QList<const Clip *> &leave = {}, bool masks = true)
 {
     for (Track &track : tracks) {
+        if (!masks)
+            break;
         if (track.type == TrackType::Audio || track.isAdjustmentLane())
             continue;
         for (Clip &clip : track.clips) {
@@ -173,6 +175,63 @@ void scaleTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
     mapLayout(tracks, fromW, fromH, toW, toH, scale, (toW - fromW * scale) / 2.0, (toH - fromH * scale) / 2.0);
 }
 
+void coverTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH)
+{
+    if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0 || (fromW == toW && fromH == toH))
+        return;
+    const double scale = qMax(double(toW) / fromW, double(toH) / fromH);
+    const double offsetX = (toW - fromW * scale) / 2.0;
+    const double offsetY = (toH - fromH * scale) / 2.0;
+    // Its titles are not cut (0.32.3, a wipe with a title in a Short: grown with the wipe, the words fell off the
+    // sides). All of them together (a title split in words or letters stays one title): the middle of what they draw
+    // goes where the cover puts it, and they grow only as much as fitting the whole template inside would, never
+    // wider than the frame's safe width, and kept on the frame.
+    QList<const Clip *> texts;
+    QList<const Clip *> others;
+    QRectF textArt;
+    // Non-const on purpose: detaches the lists now, so the pointers still match when mapLayout walks them.
+    for (Track &track : tracks) {
+        if (track.type == TrackType::Audio)
+            continue;
+        for (Clip &clip : track.clips) {
+            if (clip.type == ClipType::Audio || clipBoxIsCanvasReferenced(clip))
+                continue;
+            if (clip.type != ClipType::Text && clip.type != ClipType::Subtitle) {
+                others.append(&clip);
+                continue;
+            }
+            texts.append(&clip);
+            QList<TimeUs> times{0};
+            for (const KeyframeTrack<double> *t : {&clip.transformX, &clip.transformY, &clip.transformW, &clip.transformH})
+                for (auto it = t->keyframes().constBegin(); it != t->keyframes().constEnd(); ++it)
+                    times.append(it.key());
+            for (const TimeUs at : std::as_const(times)) {
+                const QRectF box = QRectF(valueAtKey(clip.transformX, at, 0.0), valueAtKey(clip.transformY, at, 0.0),
+                                          valueAtKey(clip.transformW, at, fromW), valueAtKey(clip.transformH, at, fromH))
+                                       .normalized();
+                if (box.width() > 0 && box.height() > 0)
+                    textArt = textArt.isNull() ? box : textArt.united(box);
+            }
+        }
+    }
+    if (texts.isEmpty() || textArt.isNull()) {
+        mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY);
+        return;
+    }
+    mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY, texts);
+    const double safeLeft = toW * 0.04;
+    const double safeWidth = toW * 0.92;
+    double textScale = qMin(double(toW) / fromW, double(toH) / fromH);
+    textScale = qMin(textScale, qMin(safeWidth / textArt.width(), double(toH) / textArt.height()));
+    const QPointF centre(textArt.center().x() * scale + offsetX, textArt.center().y() * scale + offsetY);
+    const double w = textArt.width() * textScale;
+    const double h = textArt.height() * textScale;
+    const double x = qBound(safeLeft, centre.x() - w / 2.0, qMax(safeLeft, safeLeft + safeWidth - w));
+    const double y = qBound(0.0, centre.y() - h / 2.0, qMax(0.0, toH - h));
+    mapLayout(tracks, fromW, fromH, toW, toH, textScale, x - textArt.x() * textScale, y - textArt.y() * textScale,
+              others, false);
+}
+
 namespace {
 
 // A box drawn over the whole canvas at every key (a backdrop, a shade, a flash): it keeps covering the canvas.
@@ -193,10 +252,56 @@ bool coversCanvas(const Clip &clip, int fromW, int fromH)
 
 } // namespace
 
-void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit)
+namespace {
+
+// Where the art (template px) goes on the toW×toH canvas: value → value * scale + offset.
+void overlayMapping(const QRectF &art, int fromW, int fromH, int toW, int toH, OverlayFit fit, double *scale,
+                    double *offsetX, double *offsetY)
+{
+    const bool tall = toH > toW;
+    if (fit == OverlayFit::LowerThird) {
+        // As wide as 92 % of the frame, never taller than a third of it, never more than twice its own size.
+        *scale = qMin(2.0, qMin(toW * 0.92 / art.width(), toH * 0.34 / art.height()));
+        *offsetX = (toW - art.width() * *scale) / 2.0 - art.x() * *scale;
+        // Its bottom on the lower part of the frame: a Short keeps clear of the captions and buttons near the
+        // bottom; a wide video sits on its usual lower third.
+        const double bottom = tall ? toH * 0.74 : toH * 0.88;
+        *offsetY = bottom - (art.y() + art.height()) * *scale;
+    } else {
+        // Same size against the short side (what reads the same on a phone and on a TV), kept where it was
+        // (a corner stays a corner, the middle the middle), inside the part of the frame nothing covers: a Short
+        // keeps clear of the captions and buttons at the bottom and on the right.
+        const QRectF safe = tall ? QRectF(toW * 0.04, toH * 0.06, toW * 0.92, toH * 0.74)
+                                 : QRectF(toW * 0.04, toH * 0.05, toW * 0.92, toH * 0.90);
+        const double shortSide = double(qMin(toW, toH)) / qMax(1, qMin(fromW, fromH));
+        *scale = qMin(qMin(2.0, shortSide), qMin(safe.width() / art.width(), safe.height() / art.height()));
+        const double w = art.width() * *scale;
+        const double h = art.height() * *scale;
+        double x = art.center().x() / fromW * toW - w / 2.0;
+        double y = art.center().y() / fromH * toH - h / 2.0;
+        x = qBound(safe.left(), x, safe.right() - w);
+        y = qBound(safe.top(), y, safe.bottom() - h);
+        *offsetX = x - art.x() * *scale;
+        *offsetY = y - art.y() * *scale;
+    }
+}
+
+} // namespace
+
+void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit,
+                      const QRectF *artOverride, const QRectF *minArt)
 {
     if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0)
         return;
+    if (artOverride && artOverride->width() > 0 && artOverride->height() > 0) {
+        // The package says what it draws: every clip follows that box, the canvas-sized drawing included.
+        double scale = 1.0;
+        double offsetX = 0.0;
+        double offsetY = 0.0;
+        overlayMapping(*artOverride, fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
+        mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY);
+        return;
+    }
     const QRectF canvas(0, 0, fromW, fromH);
     // What it draws: every visual clip's box at each of its keys (and at its start), the part on the canvas (a
     // piece that slides in from outside is not drawn out there).
@@ -262,6 +367,29 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
         if (!hold.isNull() && hold.width() > 0 && hold.height() > 0)
             art = hold;
     }
+    // The design once it is all there: from a quarter of the piece to its end (an end screen's video cards and
+    // a list's rows come in after the middle; measured at the middle only, the fit grew the design until they
+    // were cut at both sides of a Short, window QA 0.32.3). The fly-ins of the first quarter stay out.
+    QRectF settled;
+    if (!art.isNull() && lastEnd > firstStart) {
+        for (const double f : {0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95}) {
+            const TimeUs at = firstStart + TimeUs(double(lastEnd - firstStart) * f);
+            for (const Clip *clip : std::as_const(artClips)) {
+                if (at < clip->timelineStart || at >= clip->timelineStart + clip->timelineDuration)
+                    continue;
+                const TimeUs rel = at - clip->timelineStart;
+                if (valueAtKey(clip->opacity, rel, 1.0) < 0.02)
+                    continue;
+                QRectF box(valueAtKey(clip->transformX, rel, 0.0), valueAtKey(clip->transformY, rel, 0.0),
+                           valueAtKey(clip->transformW, rel, fromW), valueAtKey(clip->transformH, rel, fromH));
+                box = box.normalized().intersected(canvas);
+                if (box.width() <= 0 || box.height() <= 0
+                    || (box.width() >= fromW * 0.98 && box.height() >= fromH * 0.98))
+                    continue;
+                settled = settled.isNull() ? box : settled.united(box);
+            }
+        }
+    }
     if (art.isNull() || art.width() <= 0 || art.height() <= 0) {
         // A template that is all background (2026-11-09: the spiral, the arcs, the lines of the YouTube pack): the
         // whole drawing grows evenly about the middle until it covers the frame, like a video put in another shape,
@@ -276,34 +404,22 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
         scaleTemplateLayout(tracks, fromW, fromH, toW, toH);
         return;
     }
-    const bool tall = toH > toW;
+    if (minArt && !minArt->isEmpty()) {
+        art = art.united(*minArt);
+        settled = QRectF();
+    }
     double scale = 1.0;
     double offsetX = 0.0;
     double offsetY = 0.0;
-    if (fit == OverlayFit::LowerThird) {
-        // As wide as 92 % of the frame, never taller than a third of it, never more than twice its own size.
-        scale = qMin(2.0, qMin(toW * 0.92 / art.width(), toH * 0.34 / art.height()));
-        offsetX = (toW - art.width() * scale) / 2.0 - art.x() * scale;
-        // Its bottom on the lower part of the frame: a Short keeps clear of the captions and buttons near the
-        // bottom; a wide video sits on its usual lower third.
-        const double bottom = tall ? toH * 0.74 : toH * 0.88;
-        offsetY = bottom - (art.y() + art.height()) * scale;
-    } else {
-        // Same size against the short side (what reads the same on a phone and on a TV), kept where it was
-        // (a corner stays a corner, the middle the middle), inside the part of the frame nothing covers: a Short
-        // keeps clear of the captions and buttons at the bottom and on the right.
-        const QRectF safe = tall ? QRectF(toW * 0.04, toH * 0.06, toW * 0.92, toH * 0.74)
-                                 : QRectF(toW * 0.04, toH * 0.05, toW * 0.92, toH * 0.90);
-        const double shortSide = double(qMin(toW, toH)) / qMax(1, qMin(fromW, fromH));
-        scale = qMin(qMin(2.0, shortSide), qMin(safe.width() / art.width(), safe.height() / art.height()));
-        const double w = art.width() * scale;
-        const double h = art.height() * scale;
-        double x = art.center().x() / fromW * toW - w / 2.0;
-        double y = art.center().y() / fromH * toH - h / 2.0;
-        x = qBound(safe.left(), x, safe.right() - w);
-        y = qBound(safe.top(), y, safe.bottom() - h);
-        offsetX = x - art.x() * scale;
-        offsetY = y - art.y() * scale;
+    overlayMapping(art, fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
+    if (!settled.isNull() && fit == OverlayFit::Keep) {
+        // Whatever of the settled design would fall off the frame: fit that whole instead.
+        const QRectF placed(settled.x() * scale + offsetX, settled.y() * scale + offsetY, settled.width() * scale,
+                            settled.height() * scale);
+        const double slack = 0.01 * qMin(toW, toH);
+        if (placed.left() < -slack || placed.top() < -slack || placed.right() > toW + slack
+            || placed.bottom() > toH + slack)
+            overlayMapping(settled.united(art), fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
     }
     // The backdrops go on covering the frame: stretched to it, not moved with the art.
     const double sx = double(toW) / fromW;
@@ -363,10 +479,18 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
             if (clip.type != ClipType::Adjustment || clip.adjustmentKind != AdjustmentKind::Mask
                 || clip.linkedClipId.isEmpty() || !backdropById.contains(clip.linkedClipId))
                 continue;
+            // The mask is in the photo's own box, and the photo is no longer the frame's size: one grown evenly to
+            // cover a Short is far wider than it (window QA 0.32.3: an end screen's video windows came out three
+            // times too wide, cut at both sides). The window keeps its place on the design, measured on the photo.
+            const Clip *photo = backdropById.value(clip.linkedClipId);
+            const double boxX = valueAtKey(photo->transformX, 0, 0.0);
+            const double boxY = valueAtKey(photo->transformY, 0, 0.0);
+            const double boxW = qMax(1.0, valueAtKey(photo->transformW, 0, toW));
+            const double boxH = qMax(1.0, valueAtKey(photo->transformH, 0, toH));
             const auto remap = [&](double norm, bool horizontal, bool size) {
                 const double from = horizontal ? fromW : fromH;
-                const double to = horizontal ? toW : toH;
-                const double offset = horizontal ? offsetX : offsetY;
+                const double to = horizontal ? boxW : boxH;
+                const double offset = (horizontal ? offsetX : offsetY) - (horizontal ? boxX : boxY);
                 return size ? norm * from * scale / to : (norm * from * scale + offset) / to;
             };
             Mask &m = clip.mask;
@@ -382,8 +506,8 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
                 if (it == m.keyframes.end() || it->isEmpty())
                     continue;
                 const double from = horizontal ? fromW : fromH;
-                const double to = horizontal ? toW : toH;
-                const double offset = horizontal ? offsetX : offsetY;
+                const double to = horizontal ? boxW : boxH;
+                const double offset = (horizontal ? offsetX : offsetY) - (horizontal ? boxX : boxY);
                 mapTrack(*it, from * scale / to, size ? 0.0 : offset / to, 0.0);
             }
         }

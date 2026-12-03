@@ -7177,6 +7177,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -23529,6 +23540,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Todavía no tienes plantillas</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Aquí aparecen las plantillas de Stock que uses y las que guardes con «Guardar como mi plantilla».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Todavía no hay plantillas de escena</translation>
     </message>
@@ -23729,6 +23748,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
             <numerusform></numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation type="unfinished">
@@ -23752,6 +23775,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
     <message>
         <source>In Templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

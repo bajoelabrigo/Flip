@@ -7222,6 +7222,18 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n фото не поместилось в новый</numerusform>
@@ -23629,6 +23641,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>У вас пока нет своих шаблонов</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Здесь появляются шаблоны из Stock, которые вы используете, и те, что вы сохраняете через «Сохранить как мой шаблон».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Шаблонов сцен пока нет</translation>
     </message>
@@ -23830,6 +23850,10 @@ If playback stutters, try another.</source>
             <numerusform>%1 — %n мест</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23857,6 +23881,10 @@ If playback stutters, try another.</source>
     <message>
         <source>In Templates</source>
         <translation>В разделе Шаблоны</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>

@@ -3575,6 +3575,30 @@ PanelFrame {
             if (EditorState.draggingAssetIndex < 0)
                 root.clearLandingPreview()
         }
+        // A template just placed (0.32.3): scrolled into view once the rows have caught up with the new track.
+        function onRevealClipRequested(trackIndex, startSeconds, endSeconds) {
+            Qt.callLater(root.revealSpan, trackIndex, startSeconds, endSeconds)
+        }
+    }
+
+    // Scrolls the least that shows the start of this span on that track, rows and time alike.
+    function revealSpan(trackIndex, startSeconds, endSeconds) {
+        if (trackIndex >= 0 && trackIndex < tracks.length) {
+            const top = trackOffsetY(trackIndex)
+            const bottom = top + trackHeight(trackIndex)
+            const visible = flick.height - flick.headerHeight
+            const maxY = Math.max(0, flick.contentHeight - flick.height)
+            if (top < flick.contentY)
+                flick.contentY = Math.max(0, Math.min(maxY, top))
+            else if (bottom > flick.contentY + visible)
+                flick.contentY = Math.max(0, Math.min(maxY, bottom - visible))
+        }
+        const margin = 64
+        const startX = startSeconds * pxPerSecond
+        const endX = endSeconds * pxPerSecond
+        if (startX >= flick.contentX && Math.min(endX, startX + margin) <= flick.contentX + flick.width)
+            return
+        scrollToX(Math.max(0, Math.min(Math.max(0, flick.contentWidth - flick.width), startX - margin)))
     }
 
     // One gap menu for the whole timeline, rather than one built up front inside every gap.

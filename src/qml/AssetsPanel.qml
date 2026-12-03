@@ -1736,9 +1736,16 @@ PanelFrame {
                         emojiPickerOpen: emojiPicker.opened
                         onEmojiPickerRequested: emojiPicker.opened ? emojiPicker.close() : emojiPicker.open()
                         onAdded: root.addCompleted()
-                        Component.onCompleted: root.restoreBrowserTab(this, "stickers")
+                        Component.onCompleted: {
+                            root.restoreBrowserTab(this, "stickers")
+                            // The VFX section too (0.32.3): reloaded, the tab went back to VFX › All.
+                            const saved = root.tabState["stickers"] || {}
+                            if (saved.vfxSection !== undefined)
+                                vfxSection = saved.vfxSection
+                        }
                         onSearchTextChanged: root.rememberTab("stickers", "search", searchText)
                         onActiveCategoryChanged: root.rememberTab("stickers", "category", activeCategory)
+                        onVfxSectionChanged: root.rememberTab("stickers", "vfxSection", vfxSection)
                     }
                 }
             }
@@ -2026,7 +2033,14 @@ PanelFrame {
                             // "assets" is Drift's own pack, which Flip Studio does not have.
                             if (saved.section && saved.section !== "assets" && Market.authenticated)
                                 section = saved.section
+                            // The kind's category (VFX › Fire…) comes back too (0.32.3, window QA: after a template
+                            // colour change Stock was back on VFX › All). Only for the kind it was picked in.
+                            const chip = saved.chip
+                            if (chip && chip.id && chip.type === Market.activeTypeId)
+                                Qt.callLater(() => chooseSubCategory(chip.id))
                         }
+                        onActiveSubCategoryChanged: root.rememberTab("market", "chip",
+                                                                     { "type": Market.activeTypeId, "id": activeSubCategory })
                         onSearchTextChanged: root.rememberTab("market", "search", searchText)
                         onSubmittedQueryChanged: root.rememberTab("market", "submittedQuery", submittedQuery)
                         onSectionChanged: root.rememberTab("market", "section", section)

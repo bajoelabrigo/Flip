@@ -20,6 +20,7 @@
 #include "engine/FrameCompositor.h"
 #include "engine/GpuCompositor.h"
 #include "engine/SceneTemplateCatalog.h"
+#include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
 #include <QMetaMethod>
@@ -44,7 +45,10 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
+#include <QRegularExpression>
 #include <QUuid>
+#include <cmath>
+#include <QLineF>
 #include <QtConcurrent>
 
 #include <limits>
@@ -81,6 +85,40 @@ drift::Clip *findClipAnywhere(drift::Project &project, const QString &clipId)
 }
 
 // The slot's box at its first frame: what a filling picture is cut to match.
+// A template text the user changed shrinks into its box, as CapCut does (0.32.3, window QA: a longer text wrapped
+// over the other texts, spilled out of a lower third's bar or was cut by the composition). A text that already fits
+// keeps its size; the box stays the template's (shrink to fit never grows it).
+void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
+{
+    if (clip.type != drift::ClipType::Text)
+        return;
+    // A box far wider than the design's own text (the drawn effects' texts are 95% of the frame wide) let any
+    // text "fit": a long name spilled out of a lower third's pill and off a Short (window QA, 2026-12-03). The box
+    // becomes the design text's width with some room, anchored where the text is aligned; only a still box.
+    if (!designText.trimmed().isEmpty() && clip.transformW.keyframes().size() == 1
+        && clip.transformX.keyframes().size() <= 1) {
+        const double boxW = clip.transformW.keyframes().first().value;
+        drift::TextStyle oneLine = clip.textStyle;
+        oneLine.wordWrap = false;
+        const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
+        if (natural.isValid() && natural.width() > 0.0 && boxW > natural.width() * 1.6) {
+            const double fitW = natural.width() * 1.25 + clip.textStyle.pixelSize * 0.5;
+            const drift::TimeUs at = clip.transformW.keyframes().firstKey();
+            const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.keyframes().first().value;
+            double newX = x + (boxW - fitW) / 2.0;
+            if (clip.textStyle.align == drift::TextAlign::Left || clip.textStyle.align == drift::TextAlign::Justify)
+                newX = x;
+            else if (clip.textStyle.align == drift::TextAlign::Right)
+                newX = x + boxW - fitW;
+            clip.transformW.setKeyframe(at, fitW);
+            if (!clip.transformX.isEmpty())
+                clip.transformX.setKeyframe(clip.transformX.keyframes().firstKey(), newX);
+        }
+    }
+    clip.textStyle.shrinkToFit = true;
+    clip.textAutoFit = false;
+}
+
 QSizeF slotSize(const drift::Clip &clip, int canvasW, int canvasH)
 {
     const double w = clip.transformW.isEmpty() ? canvasW : clip.transformW.evaluateAt(0);
@@ -89,6 +127,8 @@ QSizeF slotSize(const drift::Clip &clip, int canvasW, int canvasH)
 }
 
 // placeholderId -> the text as the template's package has it, cached by file and time.
+void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntry &entry, double frameW);
+
 QHash<QString, QString> originalTemplateTexts(const QString &templateId)
 {
     struct Cached
@@ -118,7 +158,8 @@ QHash<QString, QString> originalTemplateTexts(const QString &templateId)
                 QString text = clip.value(QStringLiteral("textContent")).toString();
                 if (text.isEmpty())
                     text = clip.value(QStringLiteral("name")).toString();
-                texts.insert(slot, text);
+                // As the package says it in the UI language: what the user sees when it goes in (0.32.3).
+                texts.insert(slot, entry->localizedTexts.value(text, text));
             }
         }
     }
@@ -355,6 +396,11 @@ QVariantList AppController::sceneTemplates() const
 {
     QVariantList out;
     for (const SceneTemplateEntry &entry : sceneTemplateCatalog()) {
+        // Stock's wide templates ship their 16:9 frame next to the 9:16 storyboard card (thumbnail-wide.png):
+        // a card the template's own shape instead of a strip in the middle of a tall black one.
+        const QString wideThumb = entry.thumbnailPath.isEmpty()
+                                      ? QString()
+                                      : QFileInfo(entry.thumbnailPath).absolutePath() + QStringLiteral("/thumbnail-wide.png");
         out.append(QVariantMap{
             {QStringLiteral("id"), entry.id},
             {QStringLiteral("name"), entry.displayName},
@@ -362,6 +408,8 @@ QVariantList AppController::sceneTemplates() const
             {QStringLiteral("categoryLabel"), sceneTemplateCategoryLabel(entry.category)},
             {QStringLiteral("thumbnail"),
              entry.thumbnailPath.isEmpty() ? QString() : QUrl::fromLocalFile(entry.thumbnailPath).toString()},
+            {QStringLiteral("thumbnailWide"),
+             !wideThumb.isEmpty() && QFileInfo::exists(wideThumb) ? QUrl::fromLocalFile(wideThumb).toString() : QString()},
             {QStringLiteral("preview"),
              entry.previewPath.isEmpty() ? QString() : QUrl::fromLocalFile(entry.previewPath).toString()},
             {QStringLiteral("slots"), entry.slotCount},
@@ -405,6 +453,81 @@ bool isOverlayTemplate(const SceneTemplateEntry &entry)
         || entry.tags.contains(QStringLiteral("tercio"));
 }
 
+// Whether a kit overlay fitted to another shape still has a piece of its design off the frame once it is all
+// there (from a quarter of the piece on): a card, a list row, a word. The backdrops, pictures behind a window and
+// boxes as big as the frame are left out (they are meant to fill it). 0.32.3 window QA: a dozen YouTube-kit end
+// screens and lists came out cut at both sides of a Short.
+bool designOffFrame(const QList<drift::Track> &tracks, const QList<drift::Track> &source, int fromW, int toW, int toH)
+{
+    drift::TimeUs first = std::numeric_limits<drift::TimeUs>::max();
+    drift::TimeUs last = 0;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips) {
+            first = qMin(first, clip.timelineStart);
+            last = qMax(last, clip.timelineStart + clip.timelineDuration);
+        }
+    if (last <= first)
+        return false;
+    const QRectF frame(-0.02 * toW, -0.02 * toH, 1.04 * toW, 1.04 * toH);
+    const auto at = [](const drift::KeyframeTrack<double> &track, drift::TimeUs t, double fallback) {
+        return track.isEmpty() ? fallback : track.evaluateAt(t);
+    };
+    for (int ti = 0; ti < tracks.size(); ++ti) {
+        const drift::Track &track = tracks.at(ti);
+        if (track.type == drift::TrackType::Audio)
+            continue;
+        for (int ci = 0; ci < track.clips.size(); ++ci) {
+            const drift::Clip &clip = track.clips.at(ci);
+            // A wall of words or a word zooming past the frame is the design: a turned text, or one that already
+            // spans most of the template's width (window QA: kinetic walls and a zoomed «THE BEST» opener).
+            if (ti < source.size() && ci < source.at(ti).clips.size()) {
+                const drift::Clip &was = source.at(ti).clips.at(ci);
+                bool turned = false;
+                for (const auto &key : was.rotation.keyframes())
+                    turned = turned || qAbs(std::remainder(key.value, 180.0)) > 3.0;
+                double widest = 0.0;
+                for (const auto &key : was.transformW.keyframes())
+                    widest = qMax(widest, qAbs(key.value));
+                if (turned || widest >= 0.8 * fromW)
+                    continue;
+            }
+            // Only words count: a decoration reaching past the edge is the design (a corner bracket, a flying
+            // shape), and falling back for those turned full-frame openers into a band (window QA).
+            if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
+                || clip.layoutRole == QLatin1String("backdrop") || clip.layoutRole == QLatin1String("cover")
+                || clip.transformW.isEmpty() || clip.transformH.isEmpty() || clip.textContent.trimmed().isEmpty())
+                continue;
+            for (const double f : {0.25, 0.4, 0.55, 0.7, 0.85, 0.95}) {
+                const drift::TimeUs t = first + drift::TimeUs(double(last - first) * f);
+                if (t < clip.timelineStart || t >= clip.timelineStart + clip.timelineDuration)
+                    continue;
+                const drift::TimeUs rel = t - clip.timelineStart;
+                if (at(clip.opacity, rel, 1.0) < 0.02)
+                    continue;
+                QRectF box = QRectF(at(clip.transformX, rel, 0.0), at(clip.transformY, rel, 0.0),
+                                    at(clip.transformW, rel, 0.0), at(clip.transformH, rel, 0.0)).normalized();
+                if (box.width() < 2.0 || box.height() < 2.0)
+                    continue;
+                // The letters, not the box (a text box is often far wider than its words).
+                drift::TextStyle oneLine = clip.textStyle;
+                const QSizeF ink = drift::text::naturalTextSize(clip.textContent, oneLine, box.width());
+                if (ink.isValid() && ink.width() > 0.0 && ink.width() < box.width()) {
+                    const double w = ink.width();
+                    if (clip.textStyle.align == drift::TextAlign::Left || clip.textStyle.align == drift::TextAlign::Justify)
+                        box.setWidth(w);
+                    else if (clip.textStyle.align == drift::TextAlign::Right)
+                        box.setLeft(box.right() - w);
+                    else
+                        box = QRectF(box.center().x() - w / 2.0, box.y(), w, box.height());
+                }
+                if (box.left() < frame.left() || box.right() > frame.right())
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
 drift::OverlayFit overlayFitFor(const SceneTemplateEntry &entry)
 {
     const bool lowerThird = entry.tags.contains(QStringLiteral("kit:lowerthirds"))
@@ -427,7 +550,9 @@ QString AppController::insertSceneTemplate(const QString &templateId)
             return {};
         }
     }
-    // A liquid / VFX transition goes on a cut when there is one to take (0.32.2), as the Transitions panel puts it.
+    // A liquid / VFX transition goes on a cut when there is one to take (0.32.2), as the Transitions panel puts it:
+    // the same cut (0.32.3: the nearest one at any distance, not only within 2 s of the playhead); the playhead only
+    // when the timeline has no cut.
     if (const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
         entry && sceneTemplateIsTransition(*entry) && m_project.activeSequenceId().isEmpty()) {
         int track = -1;
@@ -436,43 +561,6 @@ QString AppController::insertSceneTemplate(const QString &templateId)
             return placeTransitionTemplate(templateId, track, clip);
     }
     return placeSceneTemplate(templateId, true, true);
-}
-
-bool AppController::transitionTemplateCut(int *trackIndex, int *leftClip) const
-{
-    const QList<drift::Track> &tracks = m_project.tracks();
-    const auto pictureTrack = [&](int t) {
-        return t >= 0 && t < tracks.size() && tracks.at(t).type != drift::TrackType::Audio;
-    };
-    // The selected transition's cut, then the cut after the selected clip.
-    if (pictureTrack(m_selectedTransitionTrack) && transitionCutUs(m_selectedTransitionTrack,
-                                                                   m_selectedTransitionLeftClip) >= 0) {
-        *trackIndex = m_selectedTransitionTrack;
-        *leftClip = m_selectedTransitionLeftClip;
-        return true;
-    }
-    if (pictureTrack(m_selectedTrack) && transitionCutUs(m_selectedTrack, m_selectedClip) >= 0) {
-        *trackIndex = m_selectedTrack;
-        *leftClip = m_selectedClip;
-        return true;
-    }
-    // Else the cut of a video track nearest the playhead, within 2 s of it.
-    drift::TimeUs best = drift::secondsToUs(2.0) + 1;
-    bool found = false;
-    for (int t = 0; t < tracks.size(); ++t) {
-        if (tracks.at(t).type != drift::TrackType::Video || tracks.at(t).isAdjustmentLane() || isTrackLocked(t))
-            continue;
-        for (int c = 0; c < tracks.at(t).clips.size(); ++c) {
-            const drift::TimeUs cut = transitionCutUs(t, c);
-            if (cut < 0 || qAbs(cut - m_playheadUs) >= best)
-                continue;
-            best = qAbs(cut - m_playheadUs);
-            *trackIndex = t;
-            *leftClip = c;
-            found = true;
-        }
-    }
-    return found;
 }
 
 QString AppController::placeTransitionTemplate(const QString &templateId, int trackIndex, int leftClip)
@@ -500,10 +588,12 @@ QString AppController::placeTransitionTemplate(const QString &templateId, int tr
         m_marketClient->useSceneTemplate(QStringLiteral("flip:template:") + templateId);
         return {};
     }
-    // Its fullest moment on the cut; on top of the stack, so it covers both clips.
+    // Its fullest moment on the cut; right above the track with the cut, so it covers both clips and only them: the
+    // titles and lower thirds above stay over it (0.32.3, window QA: on top of the stack it wiped them too), as
+    // CapCut's transition affects only the clips at the cut.
     const QString cutClipId = m_project.tracks().at(trackIndex).clips.at(leftClip).id;
-    const QString placed =
-        placeSceneTemplate(templateId, true, true, qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)));
+    const QString placed = placeSceneTemplate(templateId, true, true,
+                                              qMax<drift::TimeUs>(0, cut - sceneTemplateCutUs(*entry)), trackIndex);
     if (!placed.isEmpty()) {
         m_lastSceneTransitionClipId = placed;
         m_lastSceneTransitionCutClipId = cutClipId;
@@ -520,7 +610,7 @@ QString AppController::insertSceneTemplateAs(const QString &templateId, const QS
 }
 
 QString AppController::placeSceneTemplate(const QString &templateId, bool recordUndo, bool allowResize,
-                                          drift::TimeUs startAt)
+                                          drift::TimeUs startAt, int aboveTrack)
 {
     const SceneTemplateEntry *entry = sceneTemplateForId(templateId);
     if (!entry) {
@@ -567,13 +657,44 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     }
 
     QList<drift::Track> tracks = content.tracks();
+    localizeTemplateTracks(tracks, *entry, content.width());
     // A kit overlay in a video of another shape is fitted by what it draws (a 16:9 one in a Short came out a
     // third of the width, in the middle: Jorge, 0.30); any other template is fitted whole.
     const double fromAspect = double(content.width()) / qMax(1, content.height());
     const double toAspect = double(m_project.width()) / qMax(1, m_project.height());
-    if (overlay && qAbs(fromAspect - toAspect) > 0.1 * toAspect)
+    // A Stock VFX is drawn in one shape clip as big as its canvas (0.32.3, Jorge: in a Short the transitions only
+    // covered a band in the middle and the lower thirds sat small in the middle): a transition grows until it covers
+    // the frame; one whose package says where its drawing is (artBox) is fitted by that box, a lower third on the
+    // lower part of the frame and the rest at their size.
+    const bool reshaped = qAbs(fromAspect - toAspect) > 0.1 * toAspect;
+    // A VFX whose drawing fills its canvas (an explosion or electricity wipe outside the transition category) is a
+    // full-screen effect too: it covers the frame like a transition.
+    const QRectF &artBox = entry->artBox;
+    const double canvasW = qMax(1, content.width());
+    const double canvasH = qMax(1, content.height());
+    const bool fullScreenArt = !artBox.isEmpty()
+        && ((artBox.width() >= 0.9 * canvasW && artBox.height() >= 0.9 * canvasH)
+            || artBox.width() * artBox.height() >= 0.85 * canvasW * canvasH);
+    if (reshaped && (sceneTemplateIsTransition(*entry) || fullScreenArt))
+        drift::coverTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
+    else if (reshaped && !entry->artBox.isEmpty())
+        drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
+                                overlayFitFor(*entry), &entry->artBox);
+    else if (overlay && reshaped) {
+        const QList<drift::Track> untouched = tracks;
         drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
                                 overlayFitFor(*entry));
+        // Fitted by what it draws, part of the design falls off the frame: the whole template goes in instead,
+        // smaller but nothing cut.
+        if (overlayFitFor(*entry) == drift::OverlayFit::Keep
+            && designOffFrame(tracks, untouched, content.width(), m_project.width(), m_project.height())) {
+            // The whole template's design in the frame, its backdrops still covering it.
+            tracks = untouched;
+            const QRectF whole(0, 0, content.width(), content.height());
+            drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
+                                    drift::OverlayFit::Keep, nullptr, &whole);
+        }
+    }
     else
         drift::scaleTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
 
@@ -736,31 +857,50 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         return {};
     }
 
-    // On top of the stack, then folded into one composition in their place.
+    // On top of the stack (or right above `aboveTrack` and its lanes), then folded into one composition there.
+    int insertAt = 0;
+    if (aboveTrack >= 0 && aboveTrack < m_project.tracks().size()) {
+        insertAt = aboveTrack;
+        for (const int lane : drift::adjustmentLaneIndexes(m_project, aboveTrack))
+            insertAt = qMin(insertAt, lane);
+    }
     for (int i = tracks.size() - 1; i >= 0; --i)
-        m_project.tracks().prepend(tracks.at(i));
+        m_project.tracks().insert(insertAt, tracks.at(i));
     const QString compositeId = buildCompositeFromClipIds(ids, entry->displayName, {});
     if (compositeId.isEmpty()) {
         m_project = before;
         setLastMessage(tr("Could not place the template"), QStringLiteral("error"));
         return {};
     }
-    if (timelineEmpty) {
+    // Into an empty video track next to it when there is one, instead of a new row each time (0.32.3, window QA).
+    // Only empty tracks between, so what covers what does not change; the nearest wins.
+    {
+        QList<drift::Track> &all = m_project.tracks();
         int own = -1;
-        int target = -1;
-        for (int t = 0; t < m_project.tracks().size(); ++t) {
-            const drift::Track &track = m_project.tracks().at(t);
-            for (const drift::Clip &clip : track.clips) {
+        for (int t = 0; t < all.size() && own < 0; ++t) {
+            for (const drift::Clip &clip : all.at(t).clips) {
                 if (clip.id == compositeId)
                     own = t;
             }
-            if (target < 0 && track.clips.isEmpty() && track.type == drift::TrackType::Video
-                && !track.isAdjustment())
-                target = t;
         }
-        if (own >= 0 && target >= 0 && m_project.tracks().at(own).clips.size() == 1) {
-            m_project.tracks()[target].clips.append(m_project.tracks().at(own).clips.first());
-            m_project.tracks().removeAt(own);
+        const auto takes = [&](int t) {
+            const drift::Track &track = all.at(t);
+            return track.type == drift::TrackType::Video && !track.isAdjustment() && track.parentTrackId.isEmpty()
+                   && !track.locked && !track.hidden && track.allowsClipType(drift::ClipType::Composite);
+        };
+        int target = -1;
+        if (own >= 0 && all.at(own).clips.size() == 1) {
+            int below = -1;
+            for (int t = own + 1; t < all.size() && all.at(t).clips.isEmpty() && below < 0; ++t)
+                below = takes(t) ? t : -1;
+            int above = -1;
+            for (int t = own - 1; t >= 0 && all.at(t).clips.isEmpty() && above < 0; --t)
+                above = takes(t) ? t : -1;
+            target = below >= 0 && (above < 0 || below - own <= own - above) ? below : above;
+        }
+        if (target >= 0) {
+            all[target].clips.append(all.at(own).clips.first());
+            all.removeAt(own);
         }
     }
     drift::Clip *composite = findClipAnywhere(m_project, compositeId);
@@ -787,6 +927,17 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         return compositeId;
     pushProjectEdit(before, tr("Add template"));
     finishEdit(QString());
+    // Where it went may be scrolled out of sight (a track far down, a cut far along): bring it into view.
+    {
+        int t = -1;
+        int c = -1;
+        drift::mcpdetail::findClipById(m_project, compositeId, &t, &c);
+        if (t >= 0) {
+            const drift::Clip &placed = m_project.tracks().at(t).clips.at(c);
+            emit revealClipRequested(t, drift::usToSeconds(placed.timelineStart),
+                                     drift::usToSeconds(placed.timelineEnd()));
+        }
+    }
     const QStringList missingFonts = missingTemplateFonts(tracks);
     if (!missingFonts.isEmpty()) {
         // It still goes in: the text falls back to another font until these are installed.
@@ -822,6 +973,485 @@ QString AppController::sceneTemplateAssetAt(int trackIndex, int clipIndex) const
     const drift::MediaAsset *asset = m_project.asset(clip.assetId);
     return asset && !sceneGenerator(*asset).isEmpty() ? asset->id : QString();
 }
+
+// --- Titles drawn letter by letter -------------------------------------------------------------
+//
+// Some Stock titles are one text clip per letter, each with its own reveal (the liquid titles, a few kit ones), often
+// in several layers (the letter, a base and a shadow, or the same ring of letters in three placements). Their letters
+// were not editable (0.32.3, Jorge: «quiero que ese cambio aparezca en esta versión»): the form now shows one field
+// per title, found from the clips themselves (no rebuilt package needed), and a new text is laid out along the old
+// letters' path, each new letter taking the layers and the reveal of the old letter at the same place in the word.
+namespace {
+
+struct LetterMember
+{
+    int track = 0;
+    QString clipId;
+    QPointF centre;
+};
+
+struct LetterCell
+{
+    QString ch;
+    double px = 0.0;
+    int order = 0;
+    QList<LetterMember> members; // the first is the topmost (the anchor)
+    const drift::TextStyle *style = nullptr;
+    QPointF centre() const { return members.first().centre; }
+};
+
+struct LetterLine
+{
+    QList<LetterCell> cells; // in reading order
+    double px = 0.0;
+    QString text;            // the letters, with a space where the gap is wide
+};
+
+struct LetterTitle
+{
+    QString key;             // the anchor clip of the first cell of the first line
+    QString text;
+    QList<LetterLine> lines; // the layers / placements of the same title
+    drift::TimeUs start = 0;
+    int track = 0;
+    double px = 0.0;
+};
+
+// Where a letter sits: the mean of its keys, so a letter that jumps or bounces (Instagram's «SWIPE UP») is placed by
+// its baseline, not by wherever its last key left it (window QA: the new word came out in a zigzag).
+double restValue(const drift::KeyframeTrack<double> &track, double fallback)
+{
+    if (track.isEmpty())
+        return fallback;
+    double sum = 0.0;
+    for (const auto &key : track.keyframes())
+        sum += key.value;
+    return sum / double(track.keyframes().size());
+}
+
+int placeholderNumber(const QString &placeholderId)
+{
+    static const QRegularExpression tail(QStringLiteral("(\\d+)$"));
+    const QRegularExpressionMatch m = tail.match(placeholderId);
+    return m.hasMatch() ? m.captured(1).toInt() : -1;
+}
+
+QString letterOf(const drift::Clip &clip)
+{
+    const QString t = clip.textContent.trimmed();
+    return t.size() == 1 || (t.size() == 2 && t.at(0).isHighSurrogate()) ? t : QString();
+}
+
+// The arc length along `pts` and the point at a given length (straight on past either end).
+QPointF pointAlong(const QList<QPointF> &pts, const QList<double> &at, double s)
+{
+    if (pts.size() == 1)
+        return pts.first();
+    int i = 0;
+    if (s <= 0.0)
+        i = 0;
+    else if (s >= at.last())
+        i = int(pts.size()) - 2;
+    else
+        while (i < pts.size() - 2 && at.at(i + 1) < s)
+            ++i;
+    const double seg = at.at(i + 1) - at.at(i);
+    const double u = seg > 1e-9 ? (s - at.at(i)) / seg : 0.0;
+    return pts.at(i) + (pts.at(i + 1) - pts.at(i)) * u;
+}
+
+QList<double> characterCentres(const QString &text, const drift::TextStyle &style);
+
+QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
+{
+    struct Item
+    {
+        int track;
+        const drift::Clip *clip;
+        QString ch;
+        double px;
+        int order;
+        QPointF centre;
+    };
+    QList<Item> items;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.type != drift::ClipType::Text || clip.placeholderId.isEmpty())
+                continue;
+            const QString ch = letterOf(clip);
+            const int order = placeholderNumber(clip.placeholderId);
+            if (ch.isEmpty() || order < 0 || clip.textStyle.pixelSize <= 0.0)
+                continue;
+            const double x = restValue(clip.transformX, 0.0);
+            const double y = restValue(clip.transformY, 0.0);
+            const double w = restValue(clip.transformW, 0.0);
+            const double h = restValue(clip.transformH, 0.0);
+            items.append({t, &clip, ch, clip.textStyle.pixelSize, order, QPointF(x + w / 2.0, y + h / 2.0)});
+        }
+    }
+    if (items.size() < 3)
+        return {};
+    std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) { return a.order < b.order; });
+    const auto samePx = [](double a, double b) { return qAbs(a - b) <= 0.03 * qMax(a, b); };
+
+    // Cells: the layers of one letter (same letter, same size, nearly the same place).
+    QList<LetterCell> cells;
+    for (const Item &it : items) {
+        bool placed = false;
+        for (LetterCell &cell : cells) {
+            if (cell.ch == it.ch && samePx(cell.px, it.px)
+                && QLineF(cell.members.first().centre, it.centre).length() < 0.3 * it.px) {
+                cell.members.append({it.track, it.clip->id, it.centre});
+                placed = true;
+                break;
+            }
+        }
+        if (!placed)
+            cells.append({it.ch, it.px, it.order, {{it.track, it.clip->id, it.centre}}, &it.clip->textStyle});
+    }
+    for (LetterCell &cell : cells)
+        std::sort(cell.members.begin(), cell.members.end(),
+                  [](const LetterMember &a, const LetterMember &b) { return a.track < b.track; });
+
+    // Lines: cells of one size, in their order, split where the next letter is far away.
+    QList<LetterLine> lines;
+    QList<bool> used(cells.size(), false);
+    for (int i = 0; i < cells.size(); ++i) {
+        if (used.at(i))
+            continue;
+        LetterLine line;
+        line.px = cells.at(i).px;
+        for (int j = i; j < cells.size(); ++j) {
+            if (used.at(j) || !samePx(cells.at(j).px, line.px))
+                continue;
+            // A new line starts where the next letter is far away, where the path turns sharply (the next line's
+            // first letter sits under this line's last, window QA: two lines read as one after an edit), or where
+            // the numbering jumps to another block (the letters a new word was laid out with).
+            bool breakHere = false;
+            if (!line.cells.isEmpty()) {
+                const QPointF step = cells.at(j).centre() - line.cells.last().centre();
+                breakHere = std::hypot(step.x(), step.y()) > 2.2 * line.px
+                            || cells.at(j).order - line.cells.last().order > 500;
+                if (!breakHere && line.cells.size() >= 2) {
+                    const QPointF prev = line.cells.last().centre() - line.cells.at(line.cells.size() - 2).centre();
+                    const double lens = std::hypot(prev.x(), prev.y()) * std::hypot(step.x(), step.y());
+                    breakHere = lens > 1e-9 && (prev.x() * step.x() + prev.y() * step.y()) / lens < 0.5; // > 60°
+                }
+            }
+            if (breakHere) {
+                if (line.cells.size() >= 3)
+                    break; // the next line of the same size starts here
+                line.cells.clear(); // a lone letter or two (a counter's digits): not a title
+            }
+            line.cells.append(cells.at(j));
+            used[j] = true;
+        }
+        if (line.cells.size() < 3)
+            continue;
+        // Reading order: left to right along the chord.
+        if (line.cells.last().centre().x() < line.cells.first().centre().x())
+            std::reverse(line.cells.begin(), line.cells.end());
+        // A space where the step between two letters is wider than those two letters need: each step against
+        // the pair measured in the letters' own font (a narrow «Í» next to a wide «U» made a plain median miss the
+        // space of «TU TÍTULO», window QA).
+        QList<double> ratios;
+        for (int k = 1; k < line.cells.size(); ++k) {
+            const LetterCell &a = line.cells.at(k - 1);
+            const LetterCell &b = line.cells.at(k);
+            const QList<double> c = characterCentres(a.ch + b.ch, *a.style);
+            const double expected = c.size() == 2 ? qMax(1e-3, c.at(1) - c.at(0)) : 0.6 * line.px;
+            ratios.append(QLineF(a.centre(), b.centre()).length() / expected);
+        }
+        QList<double> sorted = ratios;
+        std::sort(sorted.begin(), sorted.end());
+        const double median = sorted.at(sorted.size() / 2);
+        line.text = line.cells.first().ch;
+        for (int k = 1; k < line.cells.size(); ++k)
+            line.text += (ratios.at(k - 1) > 1.3 * median ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
+        lines.append(line);
+    }
+
+    // Titles: the lines that spell the same letters (the layers or placements of one title).
+    QList<LetterTitle> titles;
+    for (const LetterLine &line : std::as_const(lines)) {
+        QString letters = line.text;
+        letters.remove(QLatin1Char(' '));
+        bool joined = false;
+        for (LetterTitle &title : titles) {
+            QString theirs = title.text;
+            theirs.remove(QLatin1Char(' '));
+            if (theirs == letters && title.lines.first().cells.size() == line.cells.size()) {
+                title.lines.append(line);
+                joined = true;
+                break;
+            }
+        }
+        if (!joined) {
+            LetterTitle title;
+            title.key = line.cells.first().members.first().clipId;
+            title.text = line.text;
+            title.lines.append(line);
+            title.px = line.px;
+            titles.append(title);
+        }
+    }
+    for (LetterTitle &title : titles) {
+        title.start = std::numeric_limits<drift::TimeUs>::max();
+        title.track = std::numeric_limits<int>::max();
+        for (const LetterLine &line : std::as_const(title.lines)) {
+            for (const LetterCell &cell : line.cells) {
+                for (const LetterMember &m : cell.members) {
+                    for (const Item &it : std::as_const(items)) {
+                        if (it.clip->id == m.clipId) {
+                            title.start = qMin(title.start, it.clip->timelineStart);
+                            title.track = qMin(title.track, it.track);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return titles;
+}
+
+// Where each character's centre falls along a line of `text` in `style` (unwrapped), in px from its left edge.
+QList<double> characterCentres(const QString &text, const drift::TextStyle &style)
+{
+    drift::TextStyle oneLine = style;
+    oneLine.wordWrap = false;
+    const auto width = [&](const QString &s) {
+        if (s.isEmpty())
+            return 0.0;
+        // A trailing space is not measured by the paragraph: a sentinel letter keeps it.
+        const QSizeF withX = drift::text::naturalTextSize(s + QStringLiteral("X"), oneLine, 1.0e6);
+        const QSizeF x = drift::text::naturalTextSize(QStringLiteral("X"), oneLine, 1.0e6);
+        if (!withX.isValid() || !x.isValid())
+            return double(s.size()) * style.pixelSize * 0.6; // no Skia: an even advance
+        return withX.width() - x.width();
+    };
+    QList<double> out;
+    for (int i = 0; i < text.size(); ++i)
+        out.append((width(text.left(i)) + width(text.left(i + 1))) / 2.0);
+    return out;
+}
+
+// Lays `newText` out as `title`'s letters: every line (layer, placement) keeps its path, each new letter takes the
+// clips and the reveal of the old letter at the same place in the word. Replaces the clips and their tracks.
+bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const QString &newText, double frameW)
+{
+    QString chars;
+    for (const QChar c : newText) {
+        if (!c.isSpace() || (!chars.isEmpty() && !chars.endsWith(QLatin1Char(' '))))
+            chars += c.isSpace() ? QChar(QLatin1Char(' ')) : c;
+    }
+    chars = chars.trimmed();
+    if (chars.isEmpty())
+        return false;
+    QHash<QString, const drift::Clip *> byId;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips)
+            byId.insert(clip.id, &clip);
+    int base = 0;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips)
+            base = qMax(base, placeholderNumber(clip.placeholderId));
+    base = (base / 1000 + 1) * 1000;
+
+    QHash<int, QList<drift::Clip>> clonesByTrack;
+    QSet<QString> removed;
+    int lineNo = 0;
+    for (const LetterLine &line : title.lines) {
+        const drift::Clip *anchor = byId.value(line.cells.first().members.first().clipId);
+        if (!anchor)
+            return false;
+        // The old letters' path and where each letter sits on it.
+        QList<QPointF> pts;
+        QList<double> at;
+        for (const LetterCell &cell : line.cells) {
+            if (!pts.isEmpty())
+                at.append(at.last() + QLineF(pts.last(), cell.centre()).length());
+            else
+                at.append(0.0);
+            pts.append(cell.centre());
+        }
+        const double pathLen = at.last();
+        double bend = 0.0;
+        const QLineF chord(pts.first(), pts.last());
+        for (const QPointF &p : std::as_const(pts)) {
+            const QPointF d = chord.p2() - chord.p1();
+            const double len = qMax(1e-9, chord.length());
+            bend = qMax(bend, qAbs((p.x() - chord.x1()) * d.y() - (p.y() - chord.y1()) * d.x()) / len);
+        }
+        const bool straight = bend < 0.25 * line.px;
+        // Old text measured with the anchor's style: how its px map to the path.
+        const QList<double> oldC = characterCentres(line.text, anchor->textStyle);
+        QList<double> oldLetters;
+        for (int i = 0; i < line.text.size(); ++i)
+            if (!line.text.at(i).isSpace())
+                oldLetters.append(oldC.at(i));
+        const double oldSpan = oldLetters.last() - oldLetters.first();
+        const double scale = oldSpan > 1e-6 ? pathLen / oldSpan : 1.0;
+        const QList<double> newC = characterCentres(chars, anchor->textStyle);
+        QList<int> newIdx;
+        for (int i = 0; i < chars.size(); ++i)
+            if (!chars.at(i).isSpace())
+                newIdx.append(i);
+        const int m = int(newIdx.size());
+        const int n = int(line.cells.size());
+        const double newFirst = newC.at(newIdx.first());
+        const double newLast = newC.at(newIdx.last());
+        double span = (newLast - newFirst) * scale;
+        const double allowed = straight ? qMax(pathLen * 1.15, qMin(frameW * 0.85, pathLen * 2.0)) : pathLen * 1.15;
+        const double fit = span > allowed && span > 1e-6 ? allowed / span : 1.0;
+        const double mid = pathLen / 2.0;
+        const double newMid = (newFirst + newLast) / 2.0;
+        for (int j = 0; j < m; ++j) {
+            const int src = m > 1 ? qRound(double(j) * (n - 1) / double(m - 1)) : n / 2;
+            const LetterCell &cell = line.cells.at(src);
+            const QPointF target = pointAlong(pts, at, mid + (newC.at(newIdx.at(j)) - newMid) * scale * fit);
+            const QPointF anchorAt = cell.centre();
+            for (int k = 0; k < cell.members.size(); ++k) {
+                const LetterMember &member = cell.members.at(k);
+                const drift::Clip *source = byId.value(member.clipId);
+                if (!source)
+                    return false;
+                drift::Clip clone = *source;
+                clone.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                clone.textContent = QString(chars.at(newIdx.at(j)));
+                clone.placeholderLabel = clone.textContent;
+                clone.placeholderId = QStringLiteral("t%1").arg(base + lineNo * 1000 + j * 8 + qMin(k, 7));
+                const QPointF delta = target + (member.centre - anchorAt) * fit - member.centre;
+                const auto shift = [](drift::KeyframeTrack<double> &track, double by) {
+                    if (track.isEmpty()) {
+                        track.setKeyframe(0, by);
+                        return;
+                    }
+                    const auto keys = track.keyframes();
+                    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+                        drift::Keyframe<double> key = it.value();
+                        key.value += by;
+                        track.setKeyframe(it.key(), key);
+                    }
+                };
+                shift(clone.transformX, delta.x());
+                shift(clone.transformY, delta.y());
+                clone.textStyle.pixelSize = source->textStyle.pixelSize * fit;
+                clonesByTrack[member.track].append(clone);
+            }
+        }
+        for (const LetterCell &cell : line.cells)
+            for (const LetterMember &member : cell.members)
+                removed.insert(member.clipId);
+        ++lineNo;
+    }
+
+    QList<drift::Track> out;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (const drift::Clip &clone : clonesByTrack.value(t)) {
+            drift::Track own = tracks.at(t);
+            own.id.clear();
+            own.clips = {clone};
+            out.append(own);
+        }
+        drift::Track rest = tracks.at(t);
+        bool hadLetters = false;
+        for (int c = int(rest.clips.size()) - 1; c >= 0; --c) {
+            if (removed.contains(rest.clips.at(c).id)) {
+                rest.clips.removeAt(c);
+                hadLetters = true;
+            }
+        }
+        if (!hadLetters || !rest.clips.isEmpty())
+            out.append(rest);
+    }
+    drift::ensureTrackIds(out);
+    tracks = out;
+    return true;
+}
+
+// The composition that holds a clip, and its width.
+QString sequenceOfClip(const drift::Project &project, const QString &clipId)
+{
+    for (const QString &id : project.sequenceIds()) {
+        for (const drift::Track &track : project.sequenceTracks(id))
+            for (const drift::Clip &clip : track.clips)
+                if (clip.id == clipId)
+                    return id;
+    }
+    return {};
+}
+
+double sequenceWidth(const drift::Project &project, const QString &sequenceId)
+{
+    for (const drift::MediaAsset &asset : project.assets())
+        if (asset.sequenceId == sequenceId && asset.width > 0)
+            return asset.width;
+    return project.width() > 0 ? project.width() : 1920.0;
+}
+
+
+// A package's sample texts in the UI language (template.json "sampleTexts", 0.32.3): each text clip that says one of them
+// takes the translation and fits it into its box (a longer word shrinks instead of spilling), and a title drawn letter
+// by letter is laid out again from the translated word.
+void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntry &entry, double frameW)
+{
+    if (entry.localizedTexts.isEmpty())
+        return;
+    QHash<QString, QString> byLetters;
+    for (auto it = entry.localizedTexts.constBegin(); it != entry.localizedTexts.constEnd(); ++it) {
+        QString key = it.key();
+        key.remove(QLatin1Char(' '));
+        byLetters.insert(key, it.value());
+    }
+    QSet<QString> done;
+    for (int pass = 0; pass < 32; ++pass) {
+        bool changed = false;
+        for (const LetterTitle &title : findLetterTitles(tracks)) {
+            QString key = title.text;
+            key.remove(QLatin1Char(' '));
+            if (done.contains(title.key) || !byLetters.contains(key))
+                continue;
+            const QString word = byLetters.value(key);
+            QString compact = word;
+            compact.remove(QLatin1Char(' '));
+            if (compact == key) {
+                done.insert(title.key);
+                continue;
+            }
+            if (retitleLetters(tracks, title, word, frameW)) {
+                changed = true;
+                // The new letters' first clip: never translated twice.
+                for (const LetterTitle &again : findLetterTitles(tracks)) {
+                    QString theirs = again.text;
+                    theirs.remove(QLatin1Char(' '));
+                    if (theirs == compact)
+                        done.insert(again.key);
+                }
+                break; // the tracks changed: look again
+            }
+            done.insert(title.key);
+        }
+        if (!changed)
+            break;
+    }
+    for (drift::Track &track : tracks) {
+        for (drift::Clip &clip : track.clips) {
+            if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
+                || clip.placeholderId.isEmpty())
+                continue;
+            const QString original = clip.textContent;
+            QString localized = entry.localizedTexts.value(original);
+            if (localized.isEmpty())
+                localized = entry.localizedTexts.value(original.trimmed());
+            if (localized.isEmpty() || localized == original)
+                continue;
+            clip.textContent = localized;
+            fitEditedTemplateText(clip, original);
+        }
+    }
+}
+
+} // namespace
 
 QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) const
 {
@@ -888,6 +1518,28 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
     // a phone even after the user typed theirs), else what it says now.
     const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
+    // A title animated letter by letter is one text clip per letter (0.32.3, window QA: «LIQUID TITLES» listed 13
+    // fields «Title 1: L», «Title 2: I»…): letters of a word are not something to edit one by one.
+    texts.erase(std::remove_if(texts.begin(), texts.end(),
+                               [&](const Slot &slot) {
+                                   const QString current = slot.map.value(QStringLiteral("text")).toString();
+                                   const QString slotId = slot.map.value(QStringLiteral("slotId")).toString();
+                                   return originals.value(slotId, current).trimmed().size() == 1;
+                               }),
+                texts.end());
+    // ...each title drawn letter by letter is one field instead, written as a word (see findLetterTitles).
+    for (const LetterTitle &title : findLetterTitles(tracks)) {
+        const QString key = QStringLiteral("letters:") + title.key;
+        texts.append({title.start, title.track,
+                      QVariantMap{{QStringLiteral("clipId"), key},
+                                  {QStringLiteral("slotId"), key},
+                                  {QStringLiteral("label"), title.text},
+                                  {QStringLiteral("text"), title.text},
+                                  {QStringLiteral("letters"), true},
+                                  {QStringLiteral("pixelSize"), title.px},
+                                  {QStringLiteral("startSec"), drift::usToSeconds(title.start)}}});
+    }
+    std::sort(texts.begin(), texts.end(), byTime);
     int largest = 0;
     for (const Slot &slot : texts)
         largest = qMax(largest, slot.map.value(QStringLiteral("pixelSize")).toInt());
@@ -905,7 +1557,9 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
         const int n = ++kindCount[kind];
         slot.map.insert(QStringLiteral("kind"), kind);
         slot.map.insert(QStringLiteral("original"), original);
-        slot.map.insert(QStringLiteral("edited"), known ? current != original : !current.isEmpty());
+        slot.map.insert(QStringLiteral("edited"), slot.map.value(QStringLiteral("letters")).toBool()
+                                                        ? false
+                                                        : known ? current != original : !current.isEmpty());
         slot.map.insert(QStringLiteral("kindIndex"), n);
         textList.append(slot.map);
     }
@@ -1134,7 +1788,9 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
         return false;
     const drift::Project before = m_project.detachedCopy();
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
+    const QString design = clip->textContent;
     clip->textContent = text;
+    fitEditedTemplateText(*clip, design);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -1467,15 +2123,9 @@ namespace {
 // The tracks of a timeline wherever they live right now, writable. Null for an unknown id.
 QList<drift::Track> *writableSequenceTracks(drift::Project &project, const QString &sequenceId)
 {
-    if (!project.hasSequence(sequenceId))
-        return nullptr;
-    const QList<drift::Track> *target = &std::as_const(project).sequenceTracks(sequenceId);
-    QList<drift::Track> *found = nullptr;
-    project.forEachTrackList([&](QList<drift::Track> &tracks) {
-        if (&tracks == target)
-            found = &tracks;
-    });
-    return found;
+    // A const lookup then a non-const walk compared addresses across a detach of the shared
+    // sequence storage: they never matched on a copied project, so the first edit did nothing.
+    return project.mutableSequenceTracks(sequenceId);
 }
 
 // A picture's or a video's size as it shows (rotation applied), without importing it.
@@ -1607,6 +2257,48 @@ QVariantMap AppController::suggestSceneTemplatesForSwap(const QString &composite
     const int filled = int(slotList.size()) - info.value(QStringLiteral("emptySlots")).toInt();
     const int count = filled > 0 ? filled : int(slotList.size());
     const QString shape = drift::shapeOfSize(m_project.width(), m_project.height());
+    const QString currentId = info.value(QStringLiteral("templateId")).toString();
+    if (slotList.isEmpty()) {
+        // No photos to carry (a liquid title, a VFX): templates like it, not the photo ones (0.32.3, window QA: a
+        // title was offered "templates for your 0 photos"). Same category first, then shared tags, then the shape.
+        const SceneTemplateEntry *current = sceneTemplateForId(currentId);
+        QList<QPair<double, QVariantMap>> scored;
+        for (const QVariant &value : sceneTemplates()) {
+            QVariantMap t = value.toMap();
+            if (t.value(QStringLiteral("id")).toString() == currentId || t.value(QStringLiteral("slots")).toInt() > 0)
+                continue;
+            double score = 0.0;
+            if (current) {
+                if (t.value(QStringLiteral("category")).toString() == current->category)
+                    score += 100.0;
+                // Every drawn effect carries "vfx" and "videos-base": shared by a title and a fireball, they made any
+                // effect "like" a title (window QA). Only the telling tags count (the section, the pack).
+                static const QSet<QString> generic{QStringLiteral("vfx"), QStringLiteral("videos-base")};
+                for (const QString &tag : t.value(QStringLiteral("tags")).toStringList())
+                    score += !generic.contains(tag) && current->tags.contains(tag) ? 10.0 : 0.0;
+            }
+            if (score <= 0.0)
+                continue;
+            const QString tShape = drift::shapeOfSize(t.value(QStringLiteral("width")).toInt(),
+                                                      t.value(QStringLiteral("height")).toInt());
+            score += tShape == shape ? 25.0 : 0.0;
+            t.insert(QStringLiteral("score"), score);
+            t.insert(QStringLiteral("shape"), tShape);
+            scored.append({score, t});
+        }
+        std::stable_sort(scored.begin(), scored.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+        QVariantList similar;
+        for (int i = 0; i < scored.size() && i < 36; ++i)
+            similar.append(scored.at(i).second);
+        return QVariantMap{
+            {QStringLiteral("count"), 0},
+            {QStringLiteral("shape"), shape},
+            {QStringLiteral("stockShape"), shape},
+            {QStringLiteral("similar"), true},
+            {QStringLiteral("currentId"), currentId},
+            {QStringLiteral("installed"), similar},
+        };
+    }
     const QString bucket = drift::photoCountBucket(count);
     return QVariantMap{
         {QStringLiteral("count"), count},
@@ -1614,9 +2306,8 @@ QVariantMap AppController::suggestSceneTemplatesForSwap(const QString &composite
         {QStringLiteral("stockShape"), shape},
         {QStringLiteral("bucket"), bucket},
         {QStringLiteral("nextBucket"), drift::nextPhotoCountBucket(bucket)},
-        {QStringLiteral("currentId"), info.value(QStringLiteral("templateId"))},
-        {QStringLiteral("installed"),
-         sortedSuggestions(sceneTemplates(), count, shape, shape, info.value(QStringLiteral("templateId")).toString())},
+        {QStringLiteral("currentId"), currentId},
+        {QStringLiteral("installed"), sortedSuggestions(sceneTemplates(), count, shape, shape, currentId)},
     };
 }
 
@@ -1731,6 +2422,50 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         return {};
     }
 
+    // The old one's timing and placement (0.32.3, window QA: a title trimmed to 2 s came back 5.6 s long): its trim
+    // and length when the new template is long enough and no photo slot falls outside them, its flip and its
+    // transform keys.
+    if (drift::Clip *fresh = findClipAnywhere(m_project, newClipId)) {
+        const drift::TimeUs natural = fresh->srcOut - fresh->srcIn;
+        const drift::TimeUs length = oldClip.timelineDuration;
+        const QVariantList slotRows = sceneTemplateInfo(fresh->assetId).value(QStringLiteral("slots")).toList();
+        const auto fits = [&](drift::TimeUs in) {
+            if (in < 0 || length <= 0 || in + length > natural)
+                return false;
+            for (const QVariant &value : slotRows) {
+                const QVariantMap slot = value.toMap();
+                const drift::TimeUs start = drift::secondsToUs(slot.value(QStringLiteral("startSec")).toDouble());
+                const drift::TimeUs end =
+                    start + drift::secondsToUs(slot.value(QStringLiteral("durationSec")).toDouble());
+                if (start >= in + length || end <= in)
+                    return false;
+            }
+            return true;
+        };
+        const bool plain = qFuzzyCompare(oldClip.speed, 1.0) && !oldClip.reverse;
+        const drift::TimeUs in = !plain ? -1 : fits(oldClip.srcIn) ? oldClip.srcIn : fits(0) ? 0 : -1;
+        if (in >= 0) {
+            fresh->srcIn = in;
+            fresh->srcOut = in + length;
+            fresh->timelineDuration = length;
+        }
+        fresh->flipH = oldClip.flipH;
+        fresh->flipV = oldClip.flipV;
+        fresh->opacity = oldClip.opacity;
+        fresh->transformX = oldClip.transformX;
+        fresh->transformY = oldClip.transformY;
+        fresh->transformW = oldClip.transformW;
+        fresh->transformH = oldClip.transformH;
+        fresh->rotation = oldClip.rotation;
+        fresh->anchorX = oldClip.anchorX;
+        fresh->anchorY = oldClip.anchorY;
+        fresh->layer3d = oldClip.layer3d;
+        fresh->rotationX = oldClip.rotationX;
+        fresh->rotationY = oldClip.rotationY;
+        fresh->positionZ = oldClip.positionZ;
+        fresh->perspective = oldClip.perspective;
+    }
+
     // Back on the old one's track when there is room there, so the stack keeps its order.
     int nt = -1;
     int nc = -1;
@@ -1792,7 +2527,9 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
             continue;
         taken.insert(pick);
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
+            const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
+            fitEditedTemplateText(*clip, design);
             ++carriedTexts;
         }
     }
@@ -1845,9 +2582,17 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
     selectClipById(newClipId);
     emit sequenceTabsChanged();
     const int lost = int(pictures.size()) - fills;
-    QString message = tr("Template changed: %n photo(s) carried over", "", fills);
-    if (carriedTexts > 0)
-        message += QStringLiteral(", ") + tr("%n text(s)", "", carriedTexts);
+    // No "0 photos carried over" for a template without photos.
+    QString message;
+    if (fills > 0) {
+        message = tr("Template changed: %n photo(s) carried over", "", fills);
+        if (carriedTexts > 0)
+            message += QStringLiteral(", ") + tr("%n text(s)", "", carriedTexts);
+    } else if (carriedTexts > 0) {
+        message = tr("Template changed: %n text(s) carried over", "", carriedTexts);
+    } else {
+        message = tr("Template changed");
+    }
     if (lost > 0)
         message += QStringLiteral(". ") + tr("%n photo(s) did not fit in the new one", "", lost);
     setLastMessage(message, lost > 0 ? QStringLiteral("warning") : QStringLiteral("info"));
@@ -1859,6 +2604,28 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
 int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
 {
     int changes = 0;
+    // A title drawn letter by letter ("letters:<its first letter's clip>"): laid out again from the new word.
+    struct Retitle
+    {
+        QString sequenceId;
+        QString key;
+        QString text;
+    };
+    QList<Retitle> retitles;
+    for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
+        if (!it.key().startsWith(QLatin1String("letters:")))
+            continue;
+        const QString key = it.key().mid(8);
+        const QString sequenceId = sequenceOfClip(m_project, key);
+        if (sequenceId.isEmpty())
+            continue;
+        for (const LetterTitle &title : findLetterTitles(m_project.sequenceTracks(sequenceId))) {
+            if (title.key == key && title.text != it.value().toString().simplified()
+                && !it.value().toString().trimmed().isEmpty())
+                retitles.append({sequenceId, key, it.value().toString()});
+        }
+    }
+    changes += int(retitles.size());
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         const drift::Clip *clip = findClipAnywhere(m_project, it.key());
         changes += clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString() ? 1 : 0;
@@ -1866,10 +2633,24 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
     if (changes == 0)
         return 0;
     const drift::Project before = m_project.detachedCopy();
+    for (const Retitle &r : std::as_const(retitles)) {
+        QList<drift::Track> *tracks = m_project.mutableSequenceTracks(r.sequenceId);
+        if (!tracks)
+            continue;
+        for (const LetterTitle &title : findLetterTitles(*tracks)) {
+            if (title.key == r.key) {
+                retitleLetters(*tracks, title, r.text, sequenceWidth(m_project, r.sequenceId));
+                break;
+            }
+        }
+    }
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         drift::Clip *clip = findClipAnywhere(m_project, it.key());
-        if (clip && !clip->placeholderId.isEmpty())
+        if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
+            const QString design = clip->textContent;
             clip->textContent = it.value().toString();
+            fitEditedTemplateText(*clip, design);
+        }
     }
     pushProjectEdit(before, tr("Template texts"));
     finishEdit(QString());

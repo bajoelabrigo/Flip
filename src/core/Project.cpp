@@ -926,6 +926,16 @@ const QList<Track> &Project::sequenceTracks(const QString &id) const
     return it == m_sequences.constEnd() ? kNone : it->tracks;
 }
 
+QList<Track> *Project::mutableSequenceTracks(const QString &id)
+{
+    if (id == m_activeSequenceId)
+        return &m_tracks;
+    if (id.isEmpty())
+        return &m_rootTracks;
+    const auto it = m_sequences.find(id);
+    return it == m_sequences.end() ? nullptr : &it->tracks;
+}
+
 TimeUs Project::sequenceDurationUs(const QString &id) const
 {
     TimeUs maxEnd = 0;

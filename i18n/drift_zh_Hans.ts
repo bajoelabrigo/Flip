@@ -7132,6 +7132,16 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n 张照片未能放入新模板</numerusform>
@@ -23437,6 +23447,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>还没有你的模板</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>你使用过的 Stock 模板以及用“另存为我的模板”保存的模板会显示在这里。</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>暂无场景模板</translation>
     </message>
@@ -23636,6 +23654,10 @@ If playback stutters, try another.</source>
             <numerusform>%1 — %n 个占位</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23657,6 +23679,10 @@ If playback stutters, try another.</source>
     <message>
         <source>In Templates</source>
         <translation>位于 模板</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>

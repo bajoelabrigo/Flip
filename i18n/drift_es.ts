@@ -7177,6 +7177,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation>
+            <numerusform>Plantilla cambiada: pasó %n texto</numerusform>
+            <numerusform>Plantilla cambiada: pasaron %n textos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation>Plantilla cambiada</translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n foto no entró en la nueva</numerusform>
@@ -23533,6 +23544,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Borrar todas</translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Todavía no tienes plantillas</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Aquí aparecen las plantillas de Stock que uses y las que guardes con «Guardar como mi plantilla».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Todavía no hay plantillas de escena</translation>
     </message>
@@ -23733,6 +23752,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
             <numerusform>%1 — %n huecos</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation>Plantillas como esta. Los textos que cambiaste pasan a la que elijas; con deshacer vuelve la anterior.</translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23757,6 +23780,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>In Templates</source>
         <translation>En Plantillas</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation>No tienes instalada otra plantilla como esta.</translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>

@@ -662,9 +662,16 @@ QColor channelColourAt(const QMap<QString, KeyframeTrack<double>> &keys, const Q
 QList<TemplateColour> templateColours(const QList<const QList<Track> *> &lists, int maxCount)
 {
     QHash<QRgb, int> counts;
+    // Where each colour first turns up in the walk: the tie-break, so a swatch keeps its place in the row when
+    // the user recolours it (by RGB value, a cyan turned yellow jumped from second to last, 0.32.3).
+    QHash<QRgb, int> firstSeen;
     const auto count = [&](const QColor &c) {
-        if (c.isValid() && c.alphaF() >= 0.05)
-            counts[c.rgb() | 0xff000000u] += 1;
+        if (c.isValid() && c.alphaF() >= 0.05) {
+            const QRgb rgb = c.rgb() | 0xff000000u;
+            if (!firstSeen.contains(rgb))
+                firstSeen.insert(rgb, int(firstSeen.size()));
+            counts[rgb] += 1;
+        }
     };
     ColourVisitor visitor;
     visitor.paint = [&](QColor &c) { count(c); };
@@ -683,8 +690,8 @@ QList<TemplateColour> templateColours(const QList<const QList<Track> *> &lists, 
     QList<QPair<QRgb, int>> sorted;
     for (auto it = counts.constBegin(); it != counts.constEnd(); ++it)
         sorted.append({it.key(), it.value()});
-    std::sort(sorted.begin(), sorted.end(), [](const auto &a, const auto &b) {
-        return a.second != b.second ? a.second > b.second : a.first < b.first;
+    std::sort(sorted.begin(), sorted.end(), [&firstSeen](const auto &a, const auto &b) {
+        return a.second != b.second ? a.second > b.second : firstSeen.value(a.first) < firstSeen.value(b.first);
     });
     QList<TemplateColour> groups;
     for (const auto &entry : sorted) {

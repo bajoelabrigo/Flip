@@ -7177,6 +7177,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n foto non è entrata nel nuovo</numerusform>
@@ -23533,6 +23544,14 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Non hai ancora modelli tuoi</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Qui compaiono i modelli di Stock che usi e quelli che salvi con «Salva come mio modello».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Ancora nessun modello di scena</translation>
     </message>
@@ -23733,6 +23752,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
             <numerusform>%1 — %n spazi</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23757,6 +23780,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>In Templates</source>
         <translation>In Modelli</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>

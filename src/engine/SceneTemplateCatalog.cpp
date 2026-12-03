@@ -130,6 +130,11 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.durationUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("durationSec")).toDouble()));
     if (root.contains(QStringLiteral("cutSec")))
         entry.cutUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("cutSec")).toDouble()));
+    if (const QJsonArray box = root.value(QStringLiteral("artBox")).toArray(); box.size() == 4) {
+        const QRectF art(box.at(0).toDouble(), box.at(1).toDouble(), box.at(2).toDouble(), box.at(3).toDouble());
+        if (art.width() > 0 && art.height() > 0)
+            entry.artBox = art;
+    }
     entry.slotCount = qMax(0, root.value(QStringLiteral("slots")).toInt());
     entry.textCount = qMax(0, root.value(QStringLiteral("texts")).toInt());
     entry.premium = root.value(QStringLiteral("premium")).toBool(false);
@@ -137,6 +142,21 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.origin = root.value(QStringLiteral("origin")).toString();
     for (const QJsonValue &tag : root.value(QStringLiteral("tags")).toArray())
         entry.tags.append(tag.toString());
+    {
+        const QString locale = QLocale().name();
+        const QStringList keys{locale, locale.section(QLatin1Char('_'), 0, 0)};
+        const QJsonObject texts = root.value(QStringLiteral("sampleTexts")).toObject();
+        for (auto it = texts.constBegin(); it != texts.constEnd(); ++it) {
+            const QJsonObject byLang = it.value().toObject();
+            for (const QString &key : keys) {
+                const QString text = byLang.value(key).toString();
+                if (!text.trimmed().isEmpty()) {
+                    entry.localizedTexts.insert(it.key(), text);
+                    break;
+                }
+            }
+        }
+    }
     entry.packageDir = packageDir;
     entry.thumbnailPath = GpuPackageParse::resolvePackageAsset(packageDir, QStringLiteral("thumbnail.png"));
     const QString preview = QDir(packageDir).filePath(QStringLiteral("preview.mp4"));

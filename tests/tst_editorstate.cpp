@@ -47,6 +47,7 @@
 #include "engine/EffectTemplateCatalog.h"
 #include "engine/SceneTemplateCatalog.h"
 #include "core/SceneTemplateLayout.h"
+#include "core/SceneTemplateTools.h"
 #include "models/TimelineClipsModel.h"
 #include "timeline/TimelineLayout.h"
 #include "timeline/TimelineTrackItem.h"
@@ -246,6 +247,7 @@ private slots:
     void mogrtImportIntoExistingProject();
     void newProjectClearsEverything();
     void projectSetupOnPristineProjectStaysClean();
+    void projectSetupKeepsCentredLayersCentred();
     void projectFpsCanChangeAfterSetup();
     void darkModePreferencePersistsAcrossSessions();
     void uiScalePersistsAcrossSessions();
@@ -365,6 +367,11 @@ private slots:
     void sceneTemplateLayoutMovesLooseAdjustmentMasks();
     void sceneTemplateSwapKeepsTheFill();
     void sceneTemplateTransitionGoesOnTheCut();
+    void sceneTemplateVfxFitsAShort();
+    void sceneTemplateColourChangesFirstTime();
+    void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
+    void sceneTemplateLetterTitleIsOneField();
+    void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2009,8 +2016,29 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
     QVERIFY(state.project()->asset(standIn));
 
     const QString titleClipId = texts.first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(!clipIn(titleClipId)->textStyle.shrinkToFit);
+    // A box far wider than its text (the drawn effects' texts span the frame): the edit narrows it to the design
+    // text's width, kept centred, so a long text shrinks instead of spilling out of the design (window QA).
+    {
+        auto *wide = const_cast<drift::Clip *>(clipIn(titleClipId));
+        wide->transformX.setKeyframe(0, 0.0);
+        wide->transformW.setKeyframe(0, 1800.0);
+        wide->textStyle.pixelSize = 60.0;
+    }
+    drift::TextStyle oneLine = clipIn(titleClipId)->textStyle;
+    oneLine.wordWrap = false;
+    const bool measurable = drift::text::naturalTextSize(QStringLiteral("Hola"), oneLine, 1800.0).isValid();
     QVERIFY(state.setTemplateText(titleClipId, QStringLiteral("Feliz dia")));
+    if (measurable) {
+        const double w = clipIn(titleClipId)->transformW.evaluateAt(0);
+        const double x = clipIn(titleClipId)->transformX.evaluateAt(0);
+        QVERIFY(w < 900.0);
+        QVERIFY(qAbs(x + w / 2.0 - 900.0) < 1.0);
+    }
     QCOMPARE(clipIn(titleClipId)->textContent, QStringLiteral("Feliz dia"));
+    // An edited text shrinks into the template's box instead of spilling over the design (0.32.3).
+    QVERIFY(clipIn(titleClipId)->textStyle.shrinkToFit);
+    QVERIFY(!clipIn(titleClipId)->textAutoFit);
 }
 
 // Change template: the pictures go into the new template's slots in order, the text the user
@@ -2127,13 +2155,27 @@ void EditorStateTest::sceneTemplateSwapKeepsTheFill()
     QCOMPARE(slotList.at(0).toMap().value(QStringLiteral("assetId")).toString(), photoIds.at(0));
     QCOMPARE(slotList.at(1).toMap().value(QStringLiteral("assetId")).toString(), photoIds.at(1));
     QVERIFY(slotList.at(2).toMap().value(QStringLiteral("empty")).toBool());
-    // The phone keeps its sample; the title takes "Mi viaje".
+    // The phone keeps its sample; the title takes "Mi viaje" and shrinks into its box like any edited text.
+    const QString newSequence = state.project()->asset(newAsset)->sequenceId;
+    const auto shrinks = [&](const QString &clipId) {
+        for (const drift::Track &track : state.project()->sequenceTracks(newSequence)) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.id == clipId)
+                    return clip.textStyle.shrinkToFit;
+            }
+        }
+        return false;
+    };
     for (const QVariant &value : info.value(QStringLiteral("texts")).toList()) {
         const QVariantMap text = value.toMap();
-        if (text.value(QStringLiteral("kind")).toString() == QLatin1String("phone"))
+        const QString clipId = text.value(QStringLiteral("clipId")).toString();
+        if (text.value(QStringLiteral("kind")).toString() == QLatin1String("phone")) {
             QCOMPARE(text.value(QStringLiteral("text")).toString(), QStringLiteral("+51 999 888 777"));
-        else
+            QVERIFY(!shrinks(clipId));
+        } else {
             QCOMPARE(text.value(QStringLiteral("text")).toString(), QStringLiteral("Mi viaje"));
+            QVERIFY(shrinks(clipId));
+        }
     }
     // Only the one template on the main timeline.
     int composites = 0;
@@ -2351,7 +2393,8 @@ void EditorStateTest::sceneTemplateLayoutMovesLooseAdjustmentMasks()
 // saved, the composition becomes a package under AppData/scene-templates with the other media
 // copied in and the slot left empty; another project inserts it with that one slot; it can be deleted.
 // A liquid / VFX transition template (category "transition", cutSec 0.8) dropped on a cut as a transition kind
-// "scene:<id>" (0.32.2): no Drift transition, the template goes on top with its cutSec on the cut (5 s), in one undo
+// "scene:<id>" (0.32.2): no Drift transition, the template goes right above the cut's track (under a title above it,
+// 0.32.3) with its cutSec on the cut (5 s), in one undo
 // step; Templates' insert with the first clip selected puts it on the same cut.
 void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
 {
@@ -2412,8 +2455,17 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
         footage.clips.append(clip);
     }
     state.project()->tracks().append(footage);
+    // A title over the whole video, right above the footage: the transition goes under it (0.32.3).
+    drift::Clip caption;
+    caption.id = QStringLiteral("caption");
+    caption.type = drift::ClipType::Text;
+    caption.textContent = QStringLiteral("Title");
+    caption.timelineDuration = drift::secondsToUs(10.0);
+    state.project()->tracks().insert(state.project()->tracks().size() - 1,
+                                     drift::Track{.type = drift::TrackType::Text, .clips = {caption}});
     state.project()->ensureTrackIds();
     const QString footageId = state.project()->tracks().last().id;
+    const QString captionTrackId = state.project()->tracks().at(state.project()->tracks().size() - 2).id;
     const int trackCount = int(state.project()->tracks().size());
 
     const auto checkPlaced = [&](const QString &compositeId) {
@@ -2432,7 +2484,9 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
             }
         }
         QVERIFY(placedTrack >= 0);
-        QVERIFY(placedTrack < cutTrack); // above the footage, so it covers both clips
+        // Right above the footage, so it covers both clips, and under the title above them.
+        QCOMPARE(placedTrack, cutTrack - 1);
+        QVERIFY(state.project()->trackIndexById(captionTrackId) < placedTrack);
         QCOMPARE(placedStart, drift::secondsToUs(5.0 - 0.8));
         QCOMPARE(state.selectedTrack(), placedTrack);
     };
@@ -2448,6 +2502,532 @@ void EditorStateTest::sceneTemplateTransitionGoesOnTheCut()
     // Templates › insert with the first clip selected: the same cut, not the playhead.
     state.selectClip(state.project()->trackIndexById(footageId), 0);
     checkPlaced(state.insertSceneTemplate(QStringLiteral("liq")));
+}
+
+// Stock VFX in a Short (0.32.3): each is one shape clip as big as its 1920×1080 canvas. A transition grows until it
+// covers the frame; a lower third with an artBox sits on the lower part; another VFX keeps its size against the short
+// side; the same shape is fitted as before; and «Use» puts a transition on the nearest cut, however far.
+void EditorStateTest::sceneTemplateVfxFitsAShort()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const auto writePackage = [&](const QString &id, const QString &category, const QStringList &tags,
+                                  const QJsonArray &artBox, const QRectF &titleBox = QRectF(150, 820, 400, 100)) {
+        const QString dir = QDir(root.path()).filePath(id);
+        QVERIFY(QDir().mkpath(dir));
+        drift::Project content;
+        content.setResolution(1920, 1080);
+        content.tracks().clear();
+        drift::Clip drawing;
+        drawing.id = QStringLiteral("drawing");
+        drawing.type = drift::ClipType::Shape;
+        drawing.timelineDuration = drift::secondsToUs(2.0);
+        drawing.transformX.setKeyframe(0, 0.0);
+        drawing.transformY.setKeyframe(0, 0.0);
+        drawing.transformW.setKeyframe(0, 1920.0);
+        drawing.transformH.setKeyframe(0, 1080.0);
+        drift::Clip title;
+        title.id = QStringLiteral("title");
+        title.type = drift::ClipType::Text;
+        title.textContent = QStringLiteral("Hola");
+        title.timelineDuration = drift::secondsToUs(2.0);
+        title.transformX.setKeyframe(0, titleBox.x());
+        title.transformY.setKeyframe(0, titleBox.y());
+        title.transformW.setKeyframe(0, titleBox.width());
+        title.transformH.setKeyframe(0, titleBox.height());
+        content.tracks().append(drift::Track{.type = drift::TrackType::Text, .clips = {title}});
+        content.tracks().append(drift::Track{.type = drift::TrackType::Video, .clips = {drawing}});
+        content.ensureTrackIds();
+        QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+        QVERIFY(project.open(QIODevice::WriteOnly));
+        project.write(QJsonDocument(content.toJson(false)).toJson());
+        QJsonArray tagList;
+        for (const QString &tag : tags)
+            tagList.append(tag);
+        QJsonObject manifest{
+            {QStringLiteral("id"), id},
+            {QStringLiteral("displayName"), id},
+            {QStringLiteral("category"), category},
+            {QStringLiteral("width"), 1920},
+            {QStringLiteral("height"), 1080},
+            {QStringLiteral("durationSec"), 2.0},
+            {QStringLiteral("cutSec"), 0.8},
+            {QStringLiteral("tags"), tagList},
+        };
+        if (!artBox.isEmpty())
+            manifest.insert(QStringLiteral("artBox"), artBox);
+        QFile file(QDir(dir).filePath(QStringLiteral("template.json")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(manifest).toJson());
+    };
+    writePackage(QStringLiteral("fx-wipe"), QStringLiteral("transition"), {QStringLiteral("vfx")}, {});
+    writePackage(QStringLiteral("fx-tercio"), QStringLiteral("lowerthird"),
+                 {QStringLiteral("vfx"), QStringLiteral("tercio")}, QJsonArray{100, 800, 800, 200});
+    writePackage(QStringLiteral("fx-smoke"), QStringLiteral("vfx"), {QStringLiteral("vfx")},
+                 QJsonArray{760, 340, 400, 400});
+    writePackage(QStringLiteral("fx-blast"), QStringLiteral("vfx"), {QStringLiteral("vfx")},
+                 QJsonArray{0, 0, 1920, 1080});
+    writePackage(QStringLiteral("fx-titled-wipe"), QStringLiteral("transition"), {QStringLiteral("vfx")}, {},
+                 QRectF(160, 440, 1600, 200));
+    reloadSceneTemplateCatalog({root.path()});
+    const SceneTemplateEntry *tercio = sceneTemplateForId(QStringLiteral("fx-tercio"));
+    QVERIFY(tercio);
+    QCOMPARE(tercio->artBox, QRectF(100, 800, 800, 200));
+    QVERIFY(sceneTemplateForId(QStringLiteral("fx-wipe")));
+    QVERIFY(sceneTemplateForId(QStringLiteral("fx-wipe"))->artBox.isEmpty());
+
+    struct Placed
+    {
+        QRectF drawing;
+        QRectF title;
+        drift::TimeUs start = -1;
+    };
+    // Into a w×h project that already holds footage (so it keeps its shape): the drawing's and the title's boxes.
+    const auto place = [&](const QString &id, int w, int h, int shots, double playhead) {
+        Placed placed;
+        AssetLibrary library;
+        AppController state(&library);
+        state.project()->setResolution(w, h);
+        drift::Track footage{.type = drift::TrackType::Video};
+        for (int i = 0; i < shots; ++i) {
+            drift::Clip clip;
+            clip.id = QStringLiteral("shot%1").arg(i);
+            clip.type = drift::ClipType::Image;
+            clip.timelineStart = drift::secondsToUs(4.0 * i);
+            clip.timelineDuration = drift::secondsToUs(4.0);
+            clip.srcOut = clip.timelineDuration;
+            footage.clips.append(clip);
+        }
+        state.project()->tracks().append(footage);
+        state.project()->ensureTrackIds();
+        state.setPlayheadSeconds(playhead);
+        const QString compositeId = state.insertSceneTemplate(id);
+        if (compositeId.isEmpty())
+            return placed;
+        QString sequenceId;
+        for (const drift::Track &track : state.project()->tracks()) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.id == compositeId) {
+                    sequenceId = clip.sequenceId;
+                    placed.start = clip.timelineStart;
+                }
+            }
+        }
+        const auto box = [](const drift::Clip &clip) {
+            return QRectF(clip.transformX.evaluateAt(0), clip.transformY.evaluateAt(0), clip.transformW.evaluateAt(0),
+                          clip.transformH.evaluateAt(0));
+        };
+        for (const drift::Track &track : state.project()->sequenceTracks(sequenceId)) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.type == drift::ClipType::Shape)
+                    placed.drawing = box(clip);
+                else if (clip.type == drift::ClipType::Text)
+                    placed.title = box(clip);
+            }
+        }
+        return placed;
+    };
+    const auto about = [](double a, double b) { return qAbs(a - b) < 1.0; };
+
+    // (a) A transition covers the whole Short, centred.
+    {
+        const Placed p = place(QStringLiteral("fx-wipe"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(p.drawing.width() >= 1080.0 - 0.5 && p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(about(p.drawing.center().x(), 540.0));
+        QVERIFY(about(p.drawing.center().y(), 960.0));
+    }
+    // (b) A lower third: its art (the artBox inside the big shape) on the lower part, inside the width; the title
+    // moves with it.
+    {
+        const Placed p = place(QStringLiteral("fx-tercio"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        const double s = p.drawing.width() / 1920.0;
+        QVERIFY(about(p.drawing.height(), 1080.0 * s));
+        const QRectF art(p.drawing.x() + 100.0 * s, p.drawing.y() + 800.0 * s, 800.0 * s, 200.0 * s);
+        QVERIFY2(about(art.bottom(), 0.74 * 1920.0), qPrintable(QString::number(art.bottom())));
+        QVERIFY(art.left() >= -0.5 && art.right() <= 1080.5);
+        QVERIFY(art.width() > 1080.0 * 0.8);
+        QVERIFY(about(p.title.x(), p.drawing.x() + 150.0 * s));
+        QVERIFY(about(p.title.y(), p.drawing.y() + 820.0 * s));
+        QVERIFY(about(p.title.width(), 400.0 * s));
+    }
+    // (c) Another VFX: the same size against the short side (1080 → 1080: unscaled), still in the middle.
+    {
+        const Placed p = place(QStringLiteral("fx-smoke"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(about(p.drawing.width(), 1920.0));
+        const QRectF art(p.drawing.x() + 760.0, p.drawing.y() + 340.0, 400.0, 400.0);
+        QVERIFY(about(art.center().x(), 540.0));
+        QVERIFY(about(art.center().y(), 960.0));
+    }
+    // (d) The same shape: fitted whole, as before.
+    {
+        const Placed p = place(QStringLiteral("fx-tercio"), 1280, 720, 1, 0.0);
+        QCOMPARE(p.drawing, QRectF(0, 0, 1280, 720));
+        const Placed wipe = place(QStringLiteral("fx-wipe"), 1280, 720, 1, 0.0);
+        QCOMPARE(wipe.drawing, QRectF(0, 0, 1280, 720));
+    }
+    // (f) A VFX outside the transition category whose artBox is its whole canvas (an explosion wipe): it covers the
+    // Short like a transition.
+    {
+        const Placed p = place(QStringLiteral("fx-blast"), 1080, 1920, 1, 0.0);
+        QVERIFY(!p.drawing.isNull());
+        QVERIFY(p.drawing.width() >= 1080.0 - 0.5 && p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(about(p.drawing.center().x(), 540.0));
+        QVERIFY(about(p.drawing.center().y(), 960.0));
+    }
+    // (g) A transition's centred title 1600 px wide: the wipe covers, the title is not cut, stays centred.
+    {
+        const Placed p = place(QStringLiteral("fx-titled-wipe"), 1080, 1920, 1, 0.0);
+        QVERIFY(p.drawing.height() >= 1920.0 - 0.5);
+        QVERIFY(!p.title.isNull());
+        QVERIFY2(p.title.left() >= -0.5 && p.title.right() <= 1080.5,
+                 qPrintable(QStringLiteral("%1..%2").arg(p.title.left()).arg(p.title.right())));
+        QVERIFY(about(p.title.center().x(), 540.0));
+        QVERIFY(about(p.title.center().y(), 960.0));
+    }
+    // (e) «Use» a transition with the playhead at 0 and the cut at 4 s: its fullest moment on the cut. With no cut at
+    // all: at the playhead.
+    {
+        const Placed p = place(QStringLiteral("fx-wipe"), 1920, 1080, 2, 0.0);
+        QCOMPARE(p.start, drift::secondsToUs(4.0 - 0.8));
+        const Placed alone = place(QStringLiteral("fx-wipe"), 1920, 1080, 1, 1.0);
+        QCOMPARE(alone.start, drift::secondsToUs(1.0));
+    }
+}
+
+namespace {
+
+// A scene template package in `root`: project.json with `tracks` on a 1920×1080 canvas and its template.json.
+bool writeTestSceneTemplate(const QString &root, const QString &id, const QString &category,
+                            const QList<drift::Track> &tracks, double durationSec, QJsonObject manifest = {})
+{
+    const QString dir = QDir(root).filePath(id);
+    if (!QDir().mkpath(dir))
+        return false;
+    drift::Project content;
+    content.setResolution(1920, 1080);
+    content.tracks().clear();
+    for (const drift::Track &track : tracks)
+        content.tracks().append(track);
+    content.ensureTrackIds();
+    QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+    if (!project.open(QIODevice::WriteOnly))
+        return false;
+    project.write(QJsonDocument(content.toJson(false)).toJson());
+    manifest.insert(QStringLiteral("id"), id);
+    manifest.insert(QStringLiteral("displayName"), id);
+    manifest.insert(QStringLiteral("category"), category);
+    manifest.insert(QStringLiteral("width"), 1920);
+    manifest.insert(QStringLiteral("height"), 1080);
+    manifest.insert(QStringLiteral("durationSec"), durationSec);
+    QFile file(QDir(dir).filePath(QStringLiteral("template.json")));
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    file.write(QJsonDocument(manifest).toJson());
+    return true;
+}
+
+} // namespace
+
+// Template › Colours (0.32.3): the first pick changes the colour, also when the project's timelines are shared with a
+// copy (an undo step, a save in the background): the writable lookup used to compare addresses across a detach and
+// find nothing, so the first pick did nothing.
+void EditorStateTest::sceneTemplateColourChangesFirstTime()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip bar;
+    bar.id = QStringLiteral("bar");
+    bar.type = drift::ClipType::Shape;
+    bar.shapeStyle.setSolidFill(QColor(230, 20, 20));
+    bar.timelineDuration = drift::secondsToUs(2.0);
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("red"), QStringLiteral("lowerthird"),
+                                   {drift::Track{.type = drift::TrackType::Shape, .clips = {bar}}}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("red")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto hasColour = [&](const QString &hex) {
+        for (const QVariant &value : state.templateColours(assetId)) {
+            if (value.toMap().value(QStringLiteral("hex")).toString() == hex)
+                return true;
+        }
+        return false;
+    };
+    QVERIFY(hasColour(QStringLiteral("#e61414")));
+    QVERIFY(state.replaceTemplateColour(assetId, QStringLiteral("#e61414"), QStringLiteral("#00c800")));
+    QVERIFY(hasColour(QStringLiteral("#00c800")));
+    QVERIFY(!hasColour(QStringLiteral("#e61414")));
+
+    // With the timelines shared by a copy of the project.
+    const drift::Project shared = *state.project();
+    QVERIFY(state.replaceTemplateColour(assetId, QStringLiteral("#00c800"), QStringLiteral("#1428e6")));
+    QVERIFY(hasColour(QStringLiteral("#1428e6")));
+    // The copy keeps what it had.
+    const drift::MediaAsset *copied = shared.asset(assetId);
+    QVERIFY(copied);
+    const QList<drift::TemplateColour> kept = drift::templateColours({&shared.sequenceTracks(copied->sequenceId)});
+    QVERIFY(!kept.isEmpty());
+    QCOMPARE(kept.first().color.rgb(), QColor(0, 200, 0).rgb());
+    state.undo();
+    QVERIFY(hasColour(QStringLiteral("#00c800")));
+}
+
+// Change template on a title with no photo slots (0.32.3, window QA): the choices are templates like it (same category,
+// no photo ones), the message says nothing about 0 photos, and the new one keeps the old one's start, its trimmed
+// length (2 s, not the new template's 6 s), its flip and its position keys.
+// 0.32.3 (Jorge): a title drawn one text clip per letter (in two layers, a letter and its shadow) is one field in the
+// form, written as a word; a new word is laid out along the old letters, each in both layers, and undo brings it back.
+void EditorStateTest::sceneTemplateLetterTitleIsOneField()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    const QString word = QStringLiteral("HOLA");
+    for (int layer = 0; layer < 2; ++layer) {
+        for (int i = 0; i < word.size(); ++i) {
+            drift::Clip letter;
+            letter.id = QStringLiteral("l%1-%2").arg(layer).arg(i);
+            letter.type = drift::ClipType::Text;
+            letter.textContent = word.mid(i, 1);
+            letter.placeholderId = QStringLiteral("t%1").arg(layer * 10 + i + 1);
+            letter.placeholderLabel = letter.textContent;
+            letter.textStyle.pixelSize = 100.0;
+            letter.timelineDuration = drift::secondsToUs(3.0);
+            letter.srcOut = letter.timelineDuration;
+            const double cx = 800.0 + i * 70.0 + layer * 4.0;
+            letter.transformX.setKeyframe(0, cx - 50.0);
+            letter.transformY.setKeyframe(0, 490.0 + layer * 4.0);
+            letter.transformW.setKeyframe(0, 100.0);
+            letter.transformH.setKeyframe(0, 100.0);
+            letter.opacity.setKeyframe(0, 0.0);
+            letter.opacity.setKeyframe(drift::secondsToUs(0.2 + i * 0.1), 1.0);
+            tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+        }
+    }
+    // A lone digit (a counter) is not a title.
+    drift::Clip digit;
+    digit.id = QStringLiteral("d");
+    digit.type = drift::ClipType::Text;
+    digit.textContent = QStringLiteral("5");
+    digit.placeholderId = QStringLiteral("t40");
+    digit.textStyle.pixelSize = 40.0;
+    digit.timelineDuration = drift::secondsToUs(3.0);
+    digit.srcOut = digit.timelineDuration;
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {digit}});
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("letras"), QStringLiteral("intro"), tracks, 3.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("letras")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto letterFields = [&] {
+        QVariantList out;
+        for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList())
+            if (v.toMap().value(QStringLiteral("letters")).toBool())
+                out.append(v);
+        return out;
+    };
+    QVariantList fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+    const QString key = fields.first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(key.startsWith(QLatin1String("letters:")));
+
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{key, QStringLiteral("ADIOS")}}), 1);
+    fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("ADIOS"));
+    const QString sequenceId = state.project()->asset(assetId)->sequenceId;
+    int letters = 0;
+    bool revealKept = true;
+    for (const drift::Track &track : state.project()->sequenceTracks(sequenceId)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Text && clip.textContent.size() == 1 && clip.textContent != QStringLiteral("5")) {
+                ++letters;
+                revealKept = revealKept && clip.opacity.keyframes().size() == 2;
+            }
+        }
+    }
+    QCOMPARE(letters, 10); // five letters, two layers each
+    QVERIFY(revealKept);
+
+    state.undo();
+    fields = letterFields();
+    QCOMPARE(fields.size(), 1);
+    QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+}
+
+// 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "sampleTexts" gives each sample text in every
+// language; placed in a Spanish UI, a plain text and a title drawn letter by letter come in Spanish.
+void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const QLocale previous;
+    QLocale::setDefault(QLocale(QStringLiteral("es_CO")));
+    const auto restore = qScopeGuard([previous] {
+        QLocale::setDefault(previous);
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    drift::Clip hello;
+    hello.id = QStringLiteral("h");
+    hello.type = drift::ClipType::Text;
+    hello.textContent = QStringLiteral("HELLO");
+    hello.placeholderId = QStringLiteral("t1");
+    hello.textStyle.pixelSize = 80.0;
+    hello.timelineDuration = drift::secondsToUs(3.0);
+    hello.srcOut = hello.timelineDuration;
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {hello}});
+    const QString word = QStringLiteral("LIQUID");
+    for (int i = 0; i < word.size(); ++i) {
+        drift::Clip letter;
+        letter.id = QStringLiteral("l%1").arg(i);
+        letter.type = drift::ClipType::Text;
+        letter.textContent = word.mid(i, 1);
+        letter.placeholderId = QStringLiteral("t%1").arg(10 + i);
+        letter.textStyle.pixelSize = 100.0;
+        letter.timelineDuration = drift::secondsToUs(3.0);
+        letter.srcOut = letter.timelineDuration;
+        letter.transformX.setKeyframe(0, 700.0 + i * 70.0);
+        letter.transformY.setKeyframe(0, 600.0);
+        letter.transformW.setKeyframe(0, 100.0);
+        letter.transformH.setKeyframe(0, 100.0);
+        tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+    }
+    const QJsonObject texts{
+        {QStringLiteral("HELLO"), QJsonObject{{QStringLiteral("es"), QStringLiteral("HOLA")},
+                                              {QStringLiteral("pt"), QStringLiteral("OLÁ")}}},
+        {QStringLiteral("LIQUID"), QJsonObject{{QStringLiteral("es"), QStringLiteral("LÍQUIDO")}}},
+    };
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("idiomas"), QStringLiteral("intro"), tracks, 3.0,
+                                   QJsonObject{{QStringLiteral("sampleTexts"), texts}}));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("idiomas")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    bool plain = false;
+    QString title;
+    for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("letters")).toBool())
+            title = m.value(QStringLiteral("text")).toString();
+        else if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
+            plain = !m.value(QStringLiteral("edited")).toBool(); // the translation is the template's own text
+    }
+    QVERIFY(plain);
+    QCOMPARE(title, QStringLiteral("LÍQUIDO"));
+}
+
+void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const auto title = [](const QString &words, double seconds) {
+        drift::Clip text;
+        text.id = QStringLiteral("t");
+        text.type = drift::ClipType::Text;
+        text.textContent = words;
+        text.timelineDuration = drift::secondsToUs(seconds);
+        return QList<drift::Track>{drift::Track{.type = drift::TrackType::Text, .clips = {text}}};
+    };
+    // "vfx" and "videos-base" are on every drawn effect: a fireball sharing only those is not "like" a title.
+    const QJsonObject liquid{{QStringLiteral("tags"), QJsonArray{QStringLiteral("liquid"), QStringLiteral("vfx"),
+                                                     QStringLiteral("videos-base")}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fireball"), QStringLiteral("vfx"),
+                                   title(QStringLiteral("F"), 2.0), 2.0,
+                                   QJsonObject{{QStringLiteral("tags"), QJsonArray{QStringLiteral("vfx"),
+                                                                               QStringLiteral("videos-base")}}}));
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-a"), QStringLiteral("titles"),
+                                   title(QStringLiteral("A"), 4.0), 4.0, liquid));
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-b"), QStringLiteral("titles"),
+                                   title(QStringLiteral("B"), 6.0), 6.0, liquid));
+    drift::Clip slot;
+    slot.id = QStringLiteral("s");
+    slot.type = drift::ClipType::Image;
+    slot.placeholderId = QStringLiteral("p");
+    slot.timelineDuration = drift::secondsToUs(3.0);
+    slot.srcOut = slot.timelineDuration;
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("photo"), QStringLiteral("reels"),
+                                   {drift::Track{.type = drift::TrackType::Video, .clips = {slot}}}, 3.0,
+                                   QJsonObject{{QStringLiteral("slots"), 1}}));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.setPlayheadSeconds(1.0);
+    const QString placed = state.insertSceneTemplate(QStringLiteral("liq-a"));
+    QVERIFY(!placed.isEmpty());
+    const QString oldAsset = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!oldAsset.isEmpty());
+    {
+        drift::Clip &clip = state.project()->tracks()[state.selectedTrack()].clips[state.selectedClip()];
+        QCOMPARE(clip.id, placed);
+        // The playhead is clamped to an empty timeline, so the template starts at 0: move it to 1 s by hand.
+        clip.timelineStart = drift::secondsToUs(1.0);
+        clip.timelineDuration = drift::secondsToUs(2.0);
+        clip.srcOut = clip.srcIn + clip.timelineDuration;
+        clip.flipH = true;
+        clip.transformX.setKeyframe(0, 120.0);
+        clip.transformX.setKeyframe(drift::secondsToUs(1.0), 300.0);
+    }
+
+    const QVariantMap suggestion = state.suggestSceneTemplatesForSwap(oldAsset);
+    QVERIFY(suggestion.value(QStringLiteral("similar")).toBool());
+    QCOMPARE(suggestion.value(QStringLiteral("count")).toInt(), 0);
+    const QVariantList choices = suggestion.value(QStringLiteral("installed")).toList();
+    QCOMPARE(choices.size(), 1);
+    QCOMPARE(choices.first().toMap().value(QStringLiteral("id")).toString(), QStringLiteral("liq-b"));
+
+    const QString swapped = state.swapSceneTemplate(oldAsset, QStringLiteral("liq-b"));
+    QVERIFY(!swapped.isEmpty());
+    QVERIFY(!state.lastMessage().contains(QLatin1Char('0')));
+    const drift::Clip *fresh = nullptr;
+    for (const drift::Track &track : state.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.id == swapped)
+                fresh = &clip;
+        }
+    }
+    QVERIFY(fresh);
+    QCOMPARE(fresh->timelineStart, drift::secondsToUs(1.0));
+    QCOMPARE(fresh->timelineDuration, drift::secondsToUs(2.0));
+    QCOMPARE(fresh->srcOut - fresh->srcIn, drift::secondsToUs(2.0));
+    QVERIFY(fresh->flipH);
+    QCOMPARE(fresh->transformX.evaluateAt(drift::secondsToUs(1.0)), 300.0);
 }
 
 // Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)
@@ -6427,6 +7007,54 @@ void EditorStateTest::projectSetupOnPristineProjectStaysClean()
     state.undo();
     QCOMPARE(state.projectFile()->projectWidth(), 1080);
     QCOMPARE(state.projectFile()->projectHeight(), 1920);
+}
+
+// A change of shape keeps what sat in the middle in the middle (0.32.3): a title or lower third centred in
+// 16:9 slid to the left edge of the 9:16 frame and was cut in half, because the old frame was anchored on
+// its top-left corner.
+void EditorStateTest::projectSetupKeepsCentredLayersCentred()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Centred"), 0.0);
+    int t = -1;
+    int c = -1;
+    for (int i = 0; i < state.project()->tracks().size() && t < 0; ++i) {
+        for (int j = 0; j < state.project()->tracks().at(i).clips.size(); ++j) {
+            if (state.project()->tracks().at(i).clips.at(j).type == drift::ClipType::Text) {
+                t = i;
+                c = j;
+                break;
+            }
+        }
+    }
+    QVERIFY(t >= 0);
+    {
+        drift::Clip &clip = state.project()->tracks()[t].clips[c];
+        clip.textAutoFit = false;
+        clip.transformX = {};
+        clip.transformY = {};
+        clip.transformW = {};
+        clip.transformH = {};
+        clip.transformX.setKeyframe(0, 760.0);
+        clip.transformY.setKeyframe(0, 490.0);
+        clip.transformW.setKeyframe(0, 400.0);
+        clip.transformH.setKeyframe(0, 100.0);
+    }
+
+    state.projectFile()->setProjectSetup(1080, 1920, 30);
+
+    const drift::Clip &out = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(out.transformW.evaluateAt(0), 400.0);
+    QCOMPARE(out.transformH.evaluateAt(0), 100.0);
+    QCOMPARE(out.transformX.evaluateAt(0) + 200.0, 540.0);
+    QCOMPARE(out.transformY.evaluateAt(0) + 50.0, 960.0);
+
+    // And back: the same place it started.
+    state.projectFile()->setProjectSetup(1920, 1080, 30);
+    const drift::Clip &back = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(back.transformX.evaluateAt(0), 760.0);
+    QCOMPARE(back.transformY.evaluateAt(0), 490.0);
 }
 
 void EditorStateTest::projectFpsCanChangeAfterSetup()

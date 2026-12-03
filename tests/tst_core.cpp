@@ -64,6 +64,7 @@ private slots:
     void sceneTemplateTextFieldsAreGuessed();
     void sceneTemplateBrandKitFollowsRolesAndFallsBack();
     void sceneTemplateColoursAreListedAndReplaced();
+    void sceneTemplateColourKeepsItsPlaceWhenRecoloured();
     void cubeLutReadsTheFormatAndRefusesBrokenFiles();
     void cubeLutLooksUpTrilinearlyAndMixesByIntensity();
     void cubeLutIsFoundByNameAfterTheProjectMoves();
@@ -8091,6 +8092,40 @@ void CoreTest::sceneTemplateColoursAreListedAndReplaced()
     // QColor keeps its channels as floats: compare to a float's precision.
     QVERIFY(qAbs(keys.value(base + QStringLiteral(".g")).keyframes().value(0).value - 200 / 255.0) < 1e-6);
     QCOMPARE(keys.value(base + QStringLiteral(".b")).keyframes().value(1000000).value, 1.0);
+}
+
+// 0.32.3: two colours used as often as each other kept their order by RGB value, so the cyan swatch the user
+// turned yellow jumped from second to last in the Colours row. The order is where each first turns up.
+void CoreTest::sceneTemplateColourKeepsItsPlaceWhenRecoloured()
+{
+    drift::Clip red;
+    red.type = drift::ClipType::Shape;
+    red.shapeStyle.setSolidFill(QColor(238, 58, 79));
+    drift::Clip cyan = red;
+    cyan.shapeStyle.setSolidFill(QColor(109, 207, 249));
+    drift::Clip navy = red;
+    navy.shapeStyle.setSolidFill(QColor(30, 34, 70));
+    QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Shape, .clips = {navy, cyan, red}}};
+
+    const auto order = [&tracks] {
+        QList<QRgb> out;
+        for (const drift::TemplateColour &c : drift::templateColours({&tracks}))
+            out.append(c.color.rgb());
+        return out;
+    };
+    // Only the three fills' order matters (a shape's own default colours are listed too).
+    const auto ranks = [&](const QList<QRgb> &want) {
+        const QList<QRgb> got = order();
+        QList<qsizetype> at;
+        for (const QRgb c : want)
+            at.append(got.indexOf(c));
+        return at;
+    };
+    QList<qsizetype> before = ranks({QColor(30, 34, 70).rgb(), QColor(109, 207, 249).rgb(), QColor(238, 58, 79).rgb()});
+    QVERIFY(before.at(0) >= 0 && before.at(0) < before.at(1) && before.at(1) < before.at(2));
+    QVERIFY(drift::replaceTemplateColour({&tracks}, QColor(109, 207, 249), QColor(248, 232, 106)) >= 1);
+    const QList<qsizetype> after = ranks({QColor(30, 34, 70).rgb(), QColor(248, 232, 106).rgb(), QColor(238, 58, 79).rgb()});
+    QCOMPARE(after, before); // the recoloured swatch kept its place
 }
 
 // Ejercicio del rebote (0.30): squashing a ball with its anchor at the bottom keeps the bottom on the floor.

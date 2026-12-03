@@ -7178,6 +7178,17 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>Template changed: %n text(s) carried over</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Template changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n photo(s) did not fit in the new one</source>
         <translation>
             <numerusform>%n photo n&apos;entrait pas dans le nouveau</numerusform>
@@ -23535,6 +23546,14 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Vous n’avez pas encore de modèles</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Les modèles Stock que vous utilisez et ceux que vous enregistrez avec « Enregistrer comme mon modèle » apparaissent ici.</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Aucun modèle de scène pour l&apos;instant</translation>
     </message>
@@ -23735,6 +23754,10 @@ Si la lecture saccade, essayez une autre option.</translation>
             <numerusform>%1 — %n emplacements</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.</source>
         <translation>
@@ -23759,6 +23782,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>In Templates</source>
         <translation>Dans Modèles</translation>
+    </message>
+    <message>
+        <source>No other template like this one is installed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No installed template takes photos yet.</source>
