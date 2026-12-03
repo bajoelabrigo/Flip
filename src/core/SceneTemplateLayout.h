@@ -13,6 +13,10 @@ namespace drift {
 // one. Boxes, text sizes and shape corners scale with it; audio is left alone.
 void scaleTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH);
 
+// The same uniform scale about the middle, but until it covers the toW×toH canvas (0.32.3, a Stock transition in a
+// Short: fitted inside, its wipe left the video showing above and below): what is cut off falls outside the frame.
+void coverTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH);
+
 // A lower third drawn for one shape put in another (0.30, Jorge: a 16:9 one in a Short came out tiny in the
 // middle): sized and placed by what it draws, not by its canvas. Its art (every clip's box at every key) is made
 // as wide as most of the frame and its bottom set on the lower part of it, centred across.
@@ -22,8 +26,12 @@ void fitLowerThirdLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
 // by what it draws: LowerThird as above; Keep holds its size against the short side and its place (a corner stays
 // a corner, the middle the middle) inside the part of the frame a Short's captions and buttons leave free.
 // Backdrops that cover the canvas go on covering it.
+// artOverride (0.32.3, template.json "artBox"): what it draws, in template px, instead of measuring the clips' boxes.
+// For a Stock VFX drawn inside one shape clip as big as the canvas: then nothing is a backdrop, every clip (the big
+// shape, its titles, its logos) moves and scales with that box.
 enum class OverlayFit { LowerThird, Keep };
-void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit);
+void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit,
+                      const QRectF *artOverride = nullptr);
 
 // The part of a picture of mediaSize that fills a slot of slotSize without stretching, as a
 // normalised source rect (Clip::sourceFrame): the middle, cut on the long side. `within` is the

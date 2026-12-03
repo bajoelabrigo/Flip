@@ -130,6 +130,11 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.durationUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("durationSec")).toDouble()));
     if (root.contains(QStringLiteral("cutSec")))
         entry.cutUs = drift::secondsToUs(qMax(0.0, root.value(QStringLiteral("cutSec")).toDouble()));
+    if (const QJsonArray box = root.value(QStringLiteral("artBox")).toArray(); box.size() == 4) {
+        const QRectF art(box.at(0).toDouble(), box.at(1).toDouble(), box.at(2).toDouble(), box.at(3).toDouble());
+        if (art.width() > 0 && art.height() > 0)
+            entry.artBox = art;
+    }
     entry.slotCount = qMax(0, root.value(QStringLiteral("slots")).toInt());
     entry.textCount = qMax(0, root.value(QStringLiteral("texts")).toInt());
     entry.premium = root.value(QStringLiteral("premium")).toBool(false);

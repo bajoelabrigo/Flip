@@ -173,6 +173,14 @@ void scaleTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
     mapLayout(tracks, fromW, fromH, toW, toH, scale, (toW - fromW * scale) / 2.0, (toH - fromH * scale) / 2.0);
 }
 
+void coverTemplateLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH)
+{
+    if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0 || (fromW == toW && fromH == toH))
+        return;
+    const double scale = qMax(double(toW) / fromW, double(toH) / fromH);
+    mapLayout(tracks, fromW, fromH, toW, toH, scale, (toW - fromW * scale) / 2.0, (toH - fromH * scale) / 2.0);
+}
+
 namespace {
 
 // A box drawn over the whole canvas at every key (a backdrop, a shade, a flash): it keeps covering the canvas.
@@ -193,10 +201,56 @@ bool coversCanvas(const Clip &clip, int fromW, int fromH)
 
 } // namespace
 
-void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit)
+namespace {
+
+// Where the art (template px) goes on the toW×toH canvas: value → value * scale + offset.
+void overlayMapping(const QRectF &art, int fromW, int fromH, int toW, int toH, OverlayFit fit, double *scale,
+                    double *offsetX, double *offsetY)
+{
+    const bool tall = toH > toW;
+    if (fit == OverlayFit::LowerThird) {
+        // As wide as 92 % of the frame, never taller than a third of it, never more than twice its own size.
+        *scale = qMin(2.0, qMin(toW * 0.92 / art.width(), toH * 0.34 / art.height()));
+        *offsetX = (toW - art.width() * *scale) / 2.0 - art.x() * *scale;
+        // Its bottom on the lower part of the frame: a Short keeps clear of the captions and buttons near the
+        // bottom; a wide video sits on its usual lower third.
+        const double bottom = tall ? toH * 0.74 : toH * 0.88;
+        *offsetY = bottom - (art.y() + art.height()) * *scale;
+    } else {
+        // Same size against the short side (what reads the same on a phone and on a TV), kept where it was
+        // (a corner stays a corner, the middle the middle), inside the part of the frame nothing covers: a Short
+        // keeps clear of the captions and buttons at the bottom and on the right.
+        const QRectF safe = tall ? QRectF(toW * 0.04, toH * 0.06, toW * 0.92, toH * 0.74)
+                                 : QRectF(toW * 0.04, toH * 0.05, toW * 0.92, toH * 0.90);
+        const double shortSide = double(qMin(toW, toH)) / qMax(1, qMin(fromW, fromH));
+        *scale = qMin(qMin(2.0, shortSide), qMin(safe.width() / art.width(), safe.height() / art.height()));
+        const double w = art.width() * *scale;
+        const double h = art.height() * *scale;
+        double x = art.center().x() / fromW * toW - w / 2.0;
+        double y = art.center().y() / fromH * toH - h / 2.0;
+        x = qBound(safe.left(), x, safe.right() - w);
+        y = qBound(safe.top(), y, safe.bottom() - h);
+        *offsetX = x - art.x() * *scale;
+        *offsetY = y - art.y() * *scale;
+    }
+}
+
+} // namespace
+
+void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit,
+                      const QRectF *artOverride)
 {
     if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0)
         return;
+    if (artOverride && artOverride->width() > 0 && artOverride->height() > 0) {
+        // The package says what it draws: every clip follows that box, the canvas-sized drawing included.
+        double scale = 1.0;
+        double offsetX = 0.0;
+        double offsetY = 0.0;
+        overlayMapping(*artOverride, fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
+        mapLayout(tracks, fromW, fromH, toW, toH, scale, offsetX, offsetY);
+        return;
+    }
     const QRectF canvas(0, 0, fromW, fromH);
     // What it draws: every visual clip's box at each of its keys (and at its start), the part on the canvas (a
     // piece that slides in from outside is not drawn out there).
@@ -276,35 +330,10 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
         scaleTemplateLayout(tracks, fromW, fromH, toW, toH);
         return;
     }
-    const bool tall = toH > toW;
     double scale = 1.0;
     double offsetX = 0.0;
     double offsetY = 0.0;
-    if (fit == OverlayFit::LowerThird) {
-        // As wide as 92 % of the frame, never taller than a third of it, never more than twice its own size.
-        scale = qMin(2.0, qMin(toW * 0.92 / art.width(), toH * 0.34 / art.height()));
-        offsetX = (toW - art.width() * scale) / 2.0 - art.x() * scale;
-        // Its bottom on the lower part of the frame: a Short keeps clear of the captions and buttons near the
-        // bottom; a wide video sits on its usual lower third.
-        const double bottom = tall ? toH * 0.74 : toH * 0.88;
-        offsetY = bottom - (art.y() + art.height()) * scale;
-    } else {
-        // Same size against the short side (what reads the same on a phone and on a TV), kept where it was
-        // (a corner stays a corner, the middle the middle), inside the part of the frame nothing covers: a Short
-        // keeps clear of the captions and buttons at the bottom and on the right.
-        const QRectF safe = tall ? QRectF(toW * 0.04, toH * 0.06, toW * 0.92, toH * 0.74)
-                                 : QRectF(toW * 0.04, toH * 0.05, toW * 0.92, toH * 0.90);
-        const double shortSide = double(qMin(toW, toH)) / qMax(1, qMin(fromW, fromH));
-        scale = qMin(qMin(2.0, shortSide), qMin(safe.width() / art.width(), safe.height() / art.height()));
-        const double w = art.width() * scale;
-        const double h = art.height() * scale;
-        double x = art.center().x() / fromW * toW - w / 2.0;
-        double y = art.center().y() / fromH * toH - h / 2.0;
-        x = qBound(safe.left(), x, safe.right() - w);
-        y = qBound(safe.top(), y, safe.bottom() - h);
-        offsetX = x - art.x() * scale;
-        offsetY = y - art.y() * scale;
-    }
+    overlayMapping(art, fromW, fromH, toW, toH, fit, &scale, &offsetX, &offsetY);
     // The backdrops go on covering the frame: stretched to it, not moved with the art.
     const double sx = double(toW) / fromW;
     const double sy = double(toH) / fromH;

@@ -4,6 +4,7 @@
 
 #include <QList>
 #include <QPair>
+#include <QRectF>
 #include <QString>
 #include <QStringList>
 
@@ -17,7 +18,7 @@
 //   media/…         pictures, music and anything else the project refers to
 //
 // template.json: {id, displayName, names{<locale>: name}, category, order, width, height,
-// durationSec, cutSec, slots, texts, premium, tags[]}. `slots` and `texts` are counts for the card; the
+// durationSec, cutSec, artBox, slots, texts, premium, tags[]}. `slots` and `texts` are counts for the card; the
 // slots themselves are the clips in project.json that carry a placeholderId.
 struct SceneTemplateEntry
 {
@@ -31,6 +32,11 @@ struct SceneTemplateEntry
     // "cutSec" (0.32.2): for a transition template, the moment (from its start) when it covers the most of the frame,
     // where the cut between the two clips goes. -1 when the package does not say (sceneTemplateCutUs: the middle).
     drift::TimeUs cutUs = -1;
+    // "artBox": [x, y, w, h] in template px (0.32.3): the part of the canvas its drawing (titles and logos too) really
+    // takes over the whole piece, for a Stock VFX drawn in one shape clip as big as the canvas. Placed in a video of
+    // another shape, that box is what is fitted (a lower third on the lower part, the rest at its size). Empty when
+    // the package does not say.
+    QRectF artBox;
     int slotCount = 0;
     int textCount = 0;
     bool premium = false;

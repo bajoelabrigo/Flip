@@ -571,7 +571,17 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     // third of the width, in the middle: Jorge, 0.30); any other template is fitted whole.
     const double fromAspect = double(content.width()) / qMax(1, content.height());
     const double toAspect = double(m_project.width()) / qMax(1, m_project.height());
-    if (overlay && qAbs(fromAspect - toAspect) > 0.1 * toAspect)
+    // A Stock VFX is drawn in one shape clip as big as its canvas (0.32.3, Jorge: in a Short the transitions only
+    // covered a band in the middle and the lower thirds sat small in the middle): a transition grows until it covers
+    // the frame; one whose package says where its drawing is (artBox) is fitted by that box, a lower third on the
+    // lower part of the frame and the rest at their size.
+    const bool reshaped = qAbs(fromAspect - toAspect) > 0.1 * toAspect;
+    if (reshaped && sceneTemplateIsTransition(*entry))
+        drift::coverTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
+    else if (reshaped && !entry->artBox.isEmpty())
+        drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
+                                overlayFitFor(*entry), &entry->artBox);
+    else if (overlay && reshaped)
         drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
                                 overlayFitFor(*entry));
     else
