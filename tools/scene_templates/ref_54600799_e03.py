@@ -28,7 +28,10 @@ Not captured: the white-hot cores and cyan glow of the strands (drawn as thin bl
 circle, the white streak lines in the burst (426-430), the light cyan streaks inside the pill early in the hold
 (~448) and the lighter cyan blotches inside the pill during the exit (560-569: a lighter second tone, not drawn), and
 the blue crackles at the exit.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («Follow Me») is not copied: the titles say
+«Sígueme» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The @handle is
+kept. The line is aligned on the left under the name: its left edge is kept."""
 
 
 def S(pts, hws):
@@ -202,7 +205,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "@MYACCOUNT", "cx": 493, "cy": 283, "size_px": 13, "colour": "#ffffff", "t_in": 14.25, "t_out": 18.67,
      "front": True},
-    {"text": "Follow Me", "cx": 478, "cy": 319, "size_px": 15, "colour": "#ffffff", "t_in": 14.9, "t_out": 18.5,
+    {"text": "Sígueme", "cx": 472.0, "cy": 319, "size_px": 15, "colour": "#ffffff", "t_in": 14.9, "t_out": 18.5,
      "front": True},
 ]
 
