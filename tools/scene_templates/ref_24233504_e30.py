@@ -10,7 +10,10 @@ Teal page list is empty for 1673-1675 (E29 still plays its own teal page with sp
 filled overlays (now within ~3 px). Known misfits: the teal islands inside the white centre (1677-1680) are
 simplified to one or two holes; band edges of 1677-1680 and 1684-1691 ~5 px; a few tiny white specks left on the teal from E29 (1676-1681) are not drawn.
 Lists (back to front): DRAWINGS_teal the teal page #6ac8d6 (E29's end), DRAWINGS the white swirl #ffffff. Flat
-colours. No text."""
+colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_teal is not liquid of this element: it is the flat teal page left by E29, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a teal screen over the user's video, so
+it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -130,3 +133,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_teal", "DRAWINGS"]   # back to front: teal page (E29's end), white swirl
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_teal": "#6ac8d6"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_teal",)   # stand-in for footage, not liquid: see the docstring
