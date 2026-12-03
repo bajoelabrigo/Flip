@@ -14,7 +14,10 @@ DRAWINGS (the white), DRAWINGS_orange (the orange streaks). The shots themselves
 pockets and tunnel bumps are holes in the white.
 Not captured: the logo; the pale cream colour inside the last pockets (753-756, left as holes); the white light
 bands of the tunnel footage that touch the white waves (footage, not liquid); the motion-blur streaks on the tunnel
-bumps at 761-763; the tiniest dark specks of the crescents (only the main pieces are cut)."""
+bumps at 761-763; the tiniest dark specks of the crescents (only the main pieces are cut).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: the dark rim behind the orange streaks is part of the shot
+(footage: with the dark levels raised the picture shows inside it). Over a real clip it painted dark brown over the
+user's video, so it is in IGNORE; nothing behind it needed cutting."""
 
 
 def S(pts, hws):
@@ -615,4 +618,5 @@ DRAWINGS_black = BLACK
 DRAWINGS_orange = ORANGE
 ORDER = ["DRAWINGS_black", "DRAWINGS", "DRAWINGS_orange"]   # back to front
 COLOURS = {"DRAWINGS_black": "#120f0a", "DRAWINGS": "#ffffff", "DRAWINGS_orange": "#f2610f"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
