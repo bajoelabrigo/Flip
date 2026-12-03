@@ -289,7 +289,7 @@ void overlayMapping(const QRectF &art, int fromW, int fromH, int toW, int toH, O
 } // namespace
 
 void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit,
-                      const QRectF *artOverride)
+                      const QRectF *artOverride, const QRectF *minArt)
 {
     if (fromW <= 0 || fromH <= 0 || toW <= 0 || toH <= 0)
         return;
@@ -403,6 +403,10 @@ void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int t
         }
         scaleTemplateLayout(tracks, fromW, fromH, toW, toH);
         return;
+    }
+    if (minArt && !minArt->isEmpty()) {
+        art = art.united(*minArt);
+        settled = QRectF();
     }
     double scale = 1.0;
     double offsetX = 0.0;

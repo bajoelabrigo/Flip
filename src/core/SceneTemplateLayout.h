@@ -32,8 +32,10 @@ void fitLowerThirdLayout(QList<Track> &tracks, int fromW, int fromH, int toW, in
 // For a Stock VFX drawn inside one shape clip as big as the canvas: then nothing is a backdrop, every clip (the big
 // shape, its titles, its logos) moves and scales with that box.
 enum class OverlayFit { LowerThird, Keep };
+// minArt (0.32.3): a box the measured design is grown to (the whole canvas: the design goes in whole), with the
+// backdrops still covering the frame.
 void fitOverlayLayout(QList<Track> &tracks, int fromW, int fromH, int toW, int toH, OverlayFit fit,
-                      const QRectF *artOverride = nullptr);
+                      const QRectF *artOverride = nullptr, const QRectF *minArt = nullptr);
 
 // The part of a picture of mediaSize that fills a slot of slotSize without stretching, as a
 // normalised source rect (Clip::sourceFrame): the middle, cut on the long side. `within` is the

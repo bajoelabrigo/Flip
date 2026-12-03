@@ -457,7 +457,7 @@ bool isOverlayTemplate(const SceneTemplateEntry &entry)
 // there (from a quarter of the piece on): a card, a list row, a word. The backdrops, pictures behind a window and
 // boxes as big as the frame are left out (they are meant to fill it). 0.32.3 window QA: a dozen YouTube-kit end
 // screens and lists came out cut at both sides of a Short.
-bool designOffFrame(const QList<drift::Track> &tracks, int toW, int toH)
+bool designOffFrame(const QList<drift::Track> &tracks, const QList<drift::Track> &source, int fromW, int toW, int toH)
 {
     drift::TimeUs first = std::numeric_limits<drift::TimeUs>::max();
     drift::TimeUs last = 0;
@@ -472,10 +472,25 @@ bool designOffFrame(const QList<drift::Track> &tracks, int toW, int toH)
     const auto at = [](const drift::KeyframeTrack<double> &track, drift::TimeUs t, double fallback) {
         return track.isEmpty() ? fallback : track.evaluateAt(t);
     };
-    for (const drift::Track &track : tracks) {
+    for (int ti = 0; ti < tracks.size(); ++ti) {
+        const drift::Track &track = tracks.at(ti);
         if (track.type == drift::TrackType::Audio)
             continue;
-        for (const drift::Clip &clip : track.clips) {
+        for (int ci = 0; ci < track.clips.size(); ++ci) {
+            const drift::Clip &clip = track.clips.at(ci);
+            // A wall of words or a word zooming past the frame is the design: a turned text, or one that already
+            // spans most of the template's width (window QA: kinetic walls and a zoomed «THE BEST» opener).
+            if (ti < source.size() && ci < source.at(ti).clips.size()) {
+                const drift::Clip &was = source.at(ti).clips.at(ci);
+                bool turned = false;
+                for (const auto &key : was.rotation.keyframes())
+                    turned = turned || qAbs(std::remainder(key.value, 180.0)) > 3.0;
+                double widest = 0.0;
+                for (const auto &key : was.transformW.keyframes())
+                    widest = qMax(widest, qAbs(key.value));
+                if (turned || widest >= 0.8 * fromW)
+                    continue;
+            }
             // Only words count: a decoration reaching past the edge is the design (a corner bracket, a flying
             // shape), and falling back for those turned full-frame openers into a band (window QA).
             if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
@@ -671,9 +686,13 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
                                 overlayFitFor(*entry));
         // Fitted by what it draws, part of the design falls off the frame: the whole template goes in instead,
         // smaller but nothing cut.
-        if (overlayFitFor(*entry) == drift::OverlayFit::Keep && designOffFrame(tracks, m_project.width(), m_project.height())) {
+        if (overlayFitFor(*entry) == drift::OverlayFit::Keep
+            && designOffFrame(tracks, untouched, content.width(), m_project.width(), m_project.height())) {
+            // The whole template's design in the frame, its backdrops still covering it.
             tracks = untouched;
-            drift::scaleTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
+            const QRectF whole(0, 0, content.width(), content.height());
+            drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
+                                    drift::OverlayFit::Keep, nullptr, &whole);
         }
     }
     else
