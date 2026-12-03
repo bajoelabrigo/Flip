@@ -4,7 +4,10 @@ away, leaving a dark background), drawing by drawing: 24 drawings (every frame, 
 the grid and written by hand as outlines, strokes and drops. Sim px.
 
 Two colours: DRAWINGS_dark is the dark shadow body of the splash that grows into the dark background (#120e0a, drawn
-behind), DRAWINGS the orange liquid (#f7952a) on top."""
+behind), DRAWINGS the orange liquid (#f7952a) on top.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_dark is not ink: it is the next shot (the dark backdrop with the «FLASH FX
+ANIMATION» pattern) opening inside the splash and growing to the full frame, held to the end. Over a real clip it
+painted a dark frame over the user's video, so it is in IGNORE: the orange liquid now plays over the user's footage."""
 
 
 def S(pts, hws):
@@ -276,3 +279,4 @@ DRAWINGS = [
 ]
 
 COLOURS = {"DRAWINGS_dark": "#120e0a", "DRAWINGS": "#f7952a"}
+IGNORE = ("DRAWINGS_dark",)   # stand-in for footage, not liquid: see the docstring
