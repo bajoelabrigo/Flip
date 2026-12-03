@@ -2792,6 +2792,8 @@ void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
     {
         drift::Clip &clip = state.project()->tracks()[state.selectedTrack()].clips[state.selectedClip()];
         QCOMPARE(clip.id, placed);
+        // The playhead is clamped to an empty timeline, so the template starts at 0: move it to 1 s by hand.
+        clip.timelineStart = drift::secondsToUs(1.0);
         clip.timelineDuration = drift::secondsToUs(2.0);
         clip.srcOut = clip.srcIn + clip.timelineDuration;
         clip.flipH = true;
