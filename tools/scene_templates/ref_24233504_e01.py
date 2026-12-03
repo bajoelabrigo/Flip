@@ -3,7 +3,11 @@ Sim px. --box 0,0,640,360.
 STATUS: DRAWN -- 18 drawings, frames 0-17 on ones at 30 fps (TIMES = frame / 30, t0 = 0.0 s;
 frame 17 is empty: the last speck goes at 16). Passes: 0-2 two overlay passes; 3-5 two (the purple arm re-read off
 3x crops, the black streaks of 3 moved on the second); 6-9 one pass plus corrections off 1.8-2.5x overlays; 10-16
-(thin streaks and specks) one pass each with a full-frame overlay. Weakest: the thin black streaks and the purple
+(thin streaks and specks) one pass each with a full-frame overlay. 2026-12-02 second pass on 6-16: 6 re-set off
+filled overlays and side-by-side grid compares (purple stripe, slits, black blades, black streak, lenses, bottom black
+slab and dash, bottom purple); 7 the black streak, black lens, big black edge, lower-left white edge, small lens;
+8-16 checked side by side (within ~2 px). Still off: 7's purple stripes right of the black streak (+-5 px), 8-9's
+hook left of lens 2. Weakest: the thin black streaks and the purple
 streaks at the top left of 3-7 (+-5 px) and the bottom-left corner of 3-4.
 Read by eye off the image grids (scratch gl.py / q.sh: 2x crops of 260x185, 3x crops for detail, 0.85x full frames for
 the layout) and checked with tinted overlays (ovf.py / oq.sh: red = our white, green = our black).
