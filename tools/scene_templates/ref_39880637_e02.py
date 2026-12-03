@@ -22,7 +22,11 @@ Gloss (2026-12-01): DRAWINGS_gloss (#fcc6e8, see-through), the pink bar's light 
 from the left (434-452), covers the bar (452-463) and leaves to the right (464-476); its soft edge is drawn hard.
 Not captured: the text growing with the bars in the exit and its letter-by-letter write-on; the exact leg outline in
 front of the pink (one tapered stroke per drawing); the 1-2 px white specks over the pink in 410-416; between the
-drawn exit frames 505-515 the bars hold one frame each."""
+drawn exit frames 505-515 the bars hold one frame each.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («DESIGNER») is not copied: the titles say
+«DISEÑADORA» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The name
+(KAREN BROWN) is kept."""
 
 
 def S(pts, hws):
@@ -377,7 +381,7 @@ OPACITY_gloss = 0.7   # the pale pink light is see-through
 STYLE = "flat"
 TITLES = [{"text": "KAREN BROWN", "cx": 101.5, "cy": 275, "size_px": 12.5, "colour": "#ffffff", "t_in": 13.43,
            "t_out": 17.4, "front": True},
-          {"text": "DESIGNER", "cx": 101.5, "cy": 301, "size_px": 12.5, "colour": "#e870b8", "t_in": 13.73,
+          {"text": "DISEÑADORA", "cx": 101.5, "cy": 301, "size_px": 9.3, "colour": "#e870b8", "t_in": 13.73,
            "t_out": 17.33, "front": True}]
 
 
