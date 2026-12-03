@@ -12,7 +12,8 @@ pink-red haze round the fire = GLOW. Footage (black title shot, desert, rider) n
 
 Text: none (the «DYNAMIC» TITLE of E07 is covered by the sheet at 14.0333 s).
 
-Not captured: the orange-to-yellow gradient inside the body (one orange tone), the translucency of the red rim
+The body's yellow-to-orange shading is GRADIENT_orange (radial, per tongue).
+Not captured: the translucency of the red rim
 over the footage, the hairline glints on the front wheel."""
 
 
@@ -508,3 +509,6 @@ COLOURS = {"DRAWINGS": "#e8125a", "DRAWINGS_blue": "#5a9ee6", "DRAWINGS_red": "#
 STYLE = "flat"
 GLOW = ("#ff2a4a", 48, 0.7)   # the soft red-pink haze round the sweep, as in the original
 GLOW_red = ("#ff3a1a", 36, 0.6)
+# the body: yellow-orange in the middle of each tongue, red-orange at its edges (read off 14.07-14.2 s)
+GRADIENT_orange = ([(0.0, "#f8b40c"), (0.5, "#f6900c"), (1.0, "#f05a08")], 0.0,
+                   {"kind": "radial", "center": (0.55, 0.5), "scale": 1.0})
