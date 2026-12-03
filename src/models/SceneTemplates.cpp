@@ -1442,15 +1442,9 @@ namespace {
 // The tracks of a timeline wherever they live right now, writable. Null for an unknown id.
 QList<drift::Track> *writableSequenceTracks(drift::Project &project, const QString &sequenceId)
 {
-    if (!project.hasSequence(sequenceId))
-        return nullptr;
-    const QList<drift::Track> *target = &std::as_const(project).sequenceTracks(sequenceId);
-    QList<drift::Track> *found = nullptr;
-    project.forEachTrackList([&](QList<drift::Track> &tracks) {
-        if (&tracks == target)
-            found = &tracks;
-    });
-    return found;
+    // A const lookup then a non-const walk compared addresses across a detach of the shared
+    // sequence storage: they never matched on a copied project, so the first edit did nothing.
+    return project.mutableSequenceTracks(sequenceId);
 }
 
 // A picture's or a video's size as it shows (rotation applied), without importing it.

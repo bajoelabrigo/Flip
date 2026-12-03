@@ -47,6 +47,7 @@
 #include "engine/EffectTemplateCatalog.h"
 #include "engine/SceneTemplateCatalog.h"
 #include "core/SceneTemplateLayout.h"
+#include "core/SceneTemplateTools.h"
 #include "models/TimelineClipsModel.h"
 #include "timeline/TimelineLayout.h"
 #include "timeline/TimelineTrackItem.h"
@@ -367,6 +368,7 @@ private slots:
     void sceneTemplateSwapKeepsTheFill();
     void sceneTemplateTransitionGoesOnTheCut();
     void sceneTemplateVfxFitsAShort();
+    void sceneTemplateColourChangesFirstTime();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2625,6 +2627,92 @@ void EditorStateTest::sceneTemplateVfxFitsAShort()
         const Placed alone = place(QStringLiteral("fx-wipe"), 1920, 1080, 1, 1.0);
         QCOMPARE(alone.start, drift::secondsToUs(1.0));
     }
+}
+
+namespace {
+
+// A scene template package in `root`: project.json with `tracks` on a 1920×1080 canvas and its template.json.
+bool writeTestSceneTemplate(const QString &root, const QString &id, const QString &category,
+                            const QList<drift::Track> &tracks, double durationSec, QJsonObject manifest = {})
+{
+    const QString dir = QDir(root).filePath(id);
+    if (!QDir().mkpath(dir))
+        return false;
+    drift::Project content;
+    content.setResolution(1920, 1080);
+    content.tracks().clear();
+    for (const drift::Track &track : tracks)
+        content.tracks().append(track);
+    content.ensureTrackIds();
+    QFile project(QDir(dir).filePath(QStringLiteral("project.json")));
+    if (!project.open(QIODevice::WriteOnly))
+        return false;
+    project.write(QJsonDocument(content.toJson(false)).toJson());
+    manifest.insert(QStringLiteral("id"), id);
+    manifest.insert(QStringLiteral("displayName"), id);
+    manifest.insert(QStringLiteral("category"), category);
+    manifest.insert(QStringLiteral("width"), 1920);
+    manifest.insert(QStringLiteral("height"), 1080);
+    manifest.insert(QStringLiteral("durationSec"), durationSec);
+    QFile file(QDir(dir).filePath(QStringLiteral("template.json")));
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    file.write(QJsonDocument(manifest).toJson());
+    return true;
+}
+
+} // namespace
+
+// Template › Colours (0.32.3): the first pick changes the colour, also when the project's timelines are shared with a
+// copy (an undo step, a save in the background): the writable lookup used to compare addresses across a detach and
+// find nothing, so the first pick did nothing.
+void EditorStateTest::sceneTemplateColourChangesFirstTime()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip bar;
+    bar.id = QStringLiteral("bar");
+    bar.type = drift::ClipType::Shape;
+    bar.shapeStyle.setSolidFill(QColor(230, 20, 20));
+    bar.timelineDuration = drift::secondsToUs(2.0);
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("red"), QStringLiteral("lowerthird"),
+                                   {drift::Track{.type = drift::TrackType::Shape, .clips = {bar}}}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("red")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto hasColour = [&](const QString &hex) {
+        for (const QVariant &value : state.templateColours(assetId)) {
+            if (value.toMap().value(QStringLiteral("hex")).toString() == hex)
+                return true;
+        }
+        return false;
+    };
+    QVERIFY(hasColour(QStringLiteral("#e61414")));
+    QVERIFY(state.replaceTemplateColour(assetId, QStringLiteral("#e61414"), QStringLiteral("#00c800")));
+    QVERIFY(hasColour(QStringLiteral("#00c800")));
+    QVERIFY(!hasColour(QStringLiteral("#e61414")));
+
+    // With the timelines shared by a copy of the project.
+    const drift::Project shared = *state.project();
+    QVERIFY(state.replaceTemplateColour(assetId, QStringLiteral("#00c800"), QStringLiteral("#1428e6")));
+    QVERIFY(hasColour(QStringLiteral("#1428e6")));
+    // The copy keeps what it had.
+    const drift::MediaAsset *copied = shared.asset(assetId);
+    QVERIFY(copied);
+    const QList<drift::TemplateColour> kept = drift::templateColours({&shared.sequenceTracks(copied->sequenceId)});
+    QVERIFY(!kept.isEmpty());
+    QCOMPARE(kept.first().color.rgb(), QColor(0, 200, 0).rgb());
+    state.undo();
+    QVERIFY(hasColour(QStringLiteral("#00c800")));
 }
 
 // Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)

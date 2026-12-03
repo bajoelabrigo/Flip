@@ -175,6 +175,9 @@ public:
     // Tracks of any timeline, wherever they currently live. Empty id = the main timeline.
     const QList<Track> &sequenceTracks(const QString &id) const;
     const QList<Track> &rootTracks() const { return sequenceTracks({}); }
+    // The same list, writable (detaches shared storage first, so the pointer is the live one).
+    // Null for an unknown id.
+    QList<Track> *mutableSequenceTracks(const QString &id);
     TimeUs sequenceDurationUs(const QString &id) const;
     QStringList sequenceIds() const { return m_sequences.keys(); }
     // A copy with `id` active, for rendering that timeline through code that reads tracks().
