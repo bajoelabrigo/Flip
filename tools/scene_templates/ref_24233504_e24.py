@@ -6,7 +6,10 @@ each the full page with the white regions cut out as holes (HP, read round the w
 rim stroke (HS along each hole's edge, half-width = the blue rim width read at each point); the white page list stays
 full. Known misfits (~3-6 px): the left diagonal and the lower white channel of 1522-1524, the inner edges of the arcs; 1525-1540 had one or two overlay passes each (edges within ~4-6 px, rims ~3 px).
 Lists (back to front): DRAWINGS_white the white page #ffffff (E23's end), DRAWINGS_red E23's last red specks #f37b84,
-DRAWINGS_blue the light blue band round the curl #6595e3, DRAWINGS the navy body #375483. Flat colours. No text."""
+DRAWINGS_blue the light blue band round the curl #6595e3, DRAWINGS the navy body #375483. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the flat white page left by E23, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -347,3 +350,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_white", "DRAWINGS_red", "DRAWINGS_blue", "DRAWINGS"]   # back to front: white page (E23's end), E23's last red specks, the blue band, the navy body
 COLOURS = {"DRAWINGS": "#375483", "DRAWINGS_white": "#ffffff", "DRAWINGS_red": "#f37b84", "DRAWINGS_blue": "#6595e3"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage, not liquid: see the docstring
