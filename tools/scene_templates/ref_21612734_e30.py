@@ -9,7 +9,10 @@ to a sliver at the top right in 38 (gone at frame 1827).
 DRAWINGS white, DRAWINGS_black #0d0d0d in front (it covers the E29 text; not a hole). Not captured: the white text
 under the early spikes makes their thin edges hard to read (0-8 approximate to ~3 px); since 2026-12-01 every P
 corner sharper than 50 degrees is doubled (_sharp) so the star points and notches stay sharp; the text grows slowly under the star (text clip, not drawn). Sim px; --box
-200,50,420,290 for 0-8, 0,0,640,360 from 12."""
+200,50,420,290 for 0-8, 0,0,640,360 from 12.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: the black star is the next shot (footage: with the dark levels
+raised its «FLASH FX ANIMATION» pattern shows inside it). Over a real clip it painted black over the user's video, so
+it is in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out), so the footage shows there."""
 
 
 import math
@@ -307,4 +310,12 @@ DRAWINGS_black[26] = DRAWINGS_black[25]
 DRAWINGS_black[27] = [P([(-14, -14), (506, -14), (500, 119), (530, 149), (571, 214), (630, 285), (476, 319), (488, 374),
                          (80, 374), (89, 345), (12, 339), (-14, 336), (-14, 300), (12, 280), (71, 202), (-14, 131),
                          (-14, 75), (30, 71), (-14, 62)])]
+
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#0d0d0d"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
