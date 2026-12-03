@@ -15,7 +15,9 @@ height x 1.46, the rule checked on E01 in the window), centres (320,158.5) and (
 dark #221a14 shadow 2.5 px down-right drawn first. t_in 15.6667 / 15.70 (470/471), held to the cut at 17.1333.
 Not captured: the thin fragmented top rim of the dome at 470 (one outline with one hole), the exact lumpy teal shapes,
 the scatter of dashes at 474-480 (simplified to the main strokes), the tiny specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («KIDS / ZONE») is not copied: the titles say
+«ZONA / NIÑOS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 import math
 
@@ -159,7 +161,7 @@ STYLE = "flat"
 
 # The two lines sit behind the liquid (seen through the opening dome). Shadow first, then the letters. Amatic SC 700,
 # size_px = cap height x 1.46 (checked in the window on E01).
-_T = [("KIDS", 320, 158.5, 63, 15.6667, "#c8f4f8"), ("ZONE", 320, 207.5, 63, 15.70, "#ffe08a")]
+_T = [("ZONA", 320, 158.5, 59.8, 15.6667, "#c8f4f8"), ("NIÑOS", 320, 207.5, 47.2, 15.70, "#ffe08a")]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin, _col in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#221a14", "t_in": _tin,
