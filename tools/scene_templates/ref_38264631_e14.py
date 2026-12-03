@@ -415,4 +415,4 @@ DRAWINGS_yellow = [_CORE[i] + _HOLES.get(i, []) for i in range(len(_CORE))]
 
 COLOURS = {"DRAWINGS": "#e8281a", "DRAWINGS_yellow": "#ffe680"}
 STYLE = "flat"
-GLOW = ("#ff3a1a", 20, 0.6)
+GLOW = ("#ff2a10", 30, 0.8)
