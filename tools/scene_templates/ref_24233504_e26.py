@@ -7,7 +7,10 @@ the violet bands grow over it; 1588-1596: the violet is the full page with the w
 the salmon's shapes of four drawings before) and shrinks to specks. E27's beige star starts at 1595 (not drawn here).
 Known misfits: fine edges ~4-6 px; specks under ~2 px left out.
 Lists (back to front): DRAWINGS_salmon the salmon page #e47f76 (E25's end), DRAWINGS_white the white streaks/bands
-#ffffff, DRAWINGS the violet #877fd8 that runs inside the white bands and covers. Flat colours. No text."""
+#ffffff, DRAWINGS the violet #877fd8 that runs inside the white bands and covers. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_salmon is not liquid of this element: it is the flat salmon page left by E25, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a salmon screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -193,3 +196,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_salmon", "DRAWINGS_white", "DRAWINGS"]   # back to front: salmon page (E25's end), the white streaks, the violet
 COLOURS = {"DRAWINGS": "#877fd8", "DRAWINGS_salmon": "#e47f76", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_salmon",)   # stand-in for footage, not liquid: see the docstring
