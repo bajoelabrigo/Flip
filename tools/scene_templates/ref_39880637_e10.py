@@ -29,7 +29,11 @@ DRAWINGS_glosso (#ffc8a0, on the orange bar: in from the right 1283-1286, recede
 stays (dimming a little at 1306-1311) and goes out to the left 1322-1325). Their soft edges are drawn hard.
 Not captured: no _bands() on the bars (flat base colours under the gloss); the bar edges wobble slightly in the exit; the C's
 broken dashes and the white splash are simplified to a few short strokes; white specks under ~1 px and the letters
-already showing in the liquid at 1252-1282 are not drawn; footage (the surfer's wave and rock) is never drawn."""
+already showing in the liquid at 1252-1282 are not drawn; footage (the surfer's wave and rock) is never drawn.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («THANKS FOR / WATCHING») is not copied: the
+titles say «GRACIAS / POR VER» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 
 
 def S(pts, hws):
@@ -568,9 +572,9 @@ COLOURS = {"DRAWINGS_orange": "#f2643c", "DRAWINGS_blue": "#6394ee", "DRAWINGS":
 OPACITY_glosso = 0.7   # the light on the orange bar is see-through
 OPACITY_glossb = 0.7   # the light on the blue bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "THANKS FOR", "cx": 320, "cy": 150.5, "size_px": 22, "colour": "#ffffff", "t_in": 42.03,
+TITLES = [{"text": "GRACIAS", "cx": 320, "cy": 150.5, "size_px": 22, "colour": "#ffffff", "t_in": 42.03,
            "t_out": 46.57, "front": True},
-          {"text": "WATCHING", "cx": 320, "cy": 209, "size_px": 23, "colour": "#ffffff", "t_in": 42.43,
+          {"text": "POR VER", "cx": 320, "cy": 209, "size_px": 23, "colour": "#ffffff", "t_in": 42.43,
            "t_out": 46.53, "front": True}]
 
 
