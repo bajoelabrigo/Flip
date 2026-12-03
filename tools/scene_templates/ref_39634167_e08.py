@@ -20,7 +20,10 @@ along the arc, up to ~40 degrees; TITLE has no rotation). «LIQUID» caps ~44 si
 21.8667 (654/656), held to the cut at 24.20.
 Not captured: the lean of the letters along the arcs (upright here), the darker cyan patches, the finest specks and
 the small footage notches inside the band, the arrival of the letters (they grow in over 654-660).
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / ELEMENT») is not copied: the titles say
+«TÍTULO / EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -158,9 +161,9 @@ STYLE = "flat"
 
 # Each letter its own TITLE along the arc, upright, in front of the liquid. Shadow first. Amatic SC 700,
 # size_px = cap height x 1.46.
-_L = [("L", 274, 138), ("I", 298, 130), ("Q", 320, 126), ("U", 346, 126), ("I", 367, 130), ("D", 392, 136)]
-_E = [("E", 278, 218), ("L", 296, 224), ("E", 310, 228), ("M", 332, 230), ("E", 354, 228), ("N", 376, 220),
-      ("T", 400, 212)]
+_L = [("T", 274, 138), ("Í", 298, 130), ("T", 320, 126), ("U", 346, 126), ("L", 367, 130), ("O", 392, 136)]
+_E = [("E", 278, 218), ("J", 296, 224), ("E", 310, 228), ("M", 332, 230), ("P", 354, 228), ("L", 376, 220),
+      ("O", 400, 212)]
 TITLES = []
 for _set, _sz, _tin in ((_L, 64, 21.80), (_E, 73, 21.8667)):
     for _txt, _cx, _cy in _set:
