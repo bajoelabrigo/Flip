@@ -11,7 +11,11 @@ drawn as its own list (it is ~1 px, the glow carries it).
 Text (NOT drawn, a text clip): it is the «EXPLOSION ELEMENTS» of T4 (yellow #ffd21a hand-drawn marker caps, red-orange
 / cyan offsets, x 162-475, cap band y 184-206). Exit: the line runs through it from 52.57; from 52.67 the letters
 break up and smear along the lines and are gone at 52.77. No new text in this piece.
-Sim px."""
+Sim px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («EXPLOSION ELEMENTS») is not copied: the titles
+say «ELEMENTOS DE EXPLOSIÓN» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. The entry/exit notes describe the reference."""
 
 
 def S(pts, hws):
@@ -38,7 +42,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "EXPLOSION ELEMENTS", "cx": 318, "cy": 195, "size_px": 30, "colour": "#ffd21a",
+TITLE = {"text": "ELEMENTOS DE EXPLOSIÓN", "cx": 318, "cy": 195, "size_px": 24.7, "colour": "#ffd21a",
          "font_look": "hand-drawn wobbly marker caps (the T4 text)", "t_in": 50.23, "t_out": 52.77,
          "exit": "struck through by the line 52.57, breaks up and smears along it 52.67-52.77"}
 
