@@ -22,7 +22,10 @@ Not captured: the letters' partial shapes while they form (a letter is blue then
 fills them with blue strokes and turns them white in streaks); the letters' partial bites at the exit (each vanishes
 whole when its TITLE ends); odd frames 273-317 and 438-494 (held on twos); the liquid's inner shading and white rims
 (core style only); specks under ~1.5 px.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID TITLES») is not copied: the titles say «TU
+TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -228,9 +231,8 @@ STYLE = "core"
 # The letters come in as blue liquid (blue, in front of the head), turn white behind it, and are eaten at the exit; a
 # blue copy 1.5 px right/down behind each white letter is the flat offset shadow.
 _LETTERS = [
-    ("L", 124, 263, 268, 442), ("I", 154, 265, 272, 446), ("Q", 184, 266, 274, 448), ("U", 226, 269, 276, 452),
-    ("I", 258, 272, 280, 454), ("D", 288, 274, 284, 458), ("T", 344, 286, 292, 466), ("I", 374, 290, 296, 468),
-    ("T", 404, 293, 300, 472), ("L", 439, 297, 304, 476), ("E", 474, 300, 308, 480), ("S", 509, 303, 312, 488),
+    ("T", 179.5, 263, 268, 442), ("U", 219.0, 266, 274, 448), ("T", 274.1, 272, 280, 454), ("Í", 300.2, 274, 284, 458),
+    ("T", 326.4, 286, 292, 466), ("U", 365.9, 290, 296, 468), ("L", 405.4, 297, 304, 476), ("O", 446.3, 303, 312, 488),
 ]
 _BLUE, _WHITE = "#3ca8f0", "#ffffff"
 TITLES = []
