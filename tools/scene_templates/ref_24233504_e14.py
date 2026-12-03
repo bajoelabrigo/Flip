@@ -10,7 +10,10 @@ it), 1103 one white spike from the left, 1104-1106 it pulls back to x 130 (1106 
 Lists (back to front): DRAWINGS_pink the light pink page #fad4d8 (E13's last colour, full frame), DRAWINGS sky blue
 #c8e2f5, DRAWINGS_white #ffffff, DRAWINGS_lilac #c3bfe1 (flat colours, single pixels of flat areas).
 Not captured: the edge between the flat white liquid and the white cream of the footage (1090-1099) has no clear line
-and is read by eye to some px; 1-px lilac hairlines inside the white tips (1103) left out. No text on screen."""
+and is read by eye to some px; 1-px lilac hairlines inside the white tips (1103) left out. No text on screen.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_pink is not liquid of this element: it is the flat light pink page left by E13,
+i.e. the previous shot, which this element's liquid covers. Over a real clip it painted a pink screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -311,3 +314,4 @@ DRAWINGS_lilac = [
 ORDER = ["DRAWINGS_pink", "DRAWINGS", "DRAWINGS_white", "DRAWINGS_lilac"]   # back to front: the light pink page, sky-blue, white and lilac spikes
 COLOURS = {"DRAWINGS": "#c8e2f5", "DRAWINGS_white": "#ffffff", "DRAWINGS_lilac": "#c3bfe1", "DRAWINGS_pink": "#fad4d8"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_pink",)   # stand-in for footage, not liquid: see the docstring
