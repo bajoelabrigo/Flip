@@ -25,7 +25,11 @@ Not captured: the letters are revealed in fragments for ~30 frames (972-1035) an
 (a TITLE is whole from its in frame to its out frame; the static fragments are text, not drawn as liquid); the
 reference's uneven letter baselines; faint double lines inside the strokes (only the main slit is cut); the
 entrance between the drawn frames (on threes, the reference is on ones); specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («Easy to / change / the lenght / of animation»)
+is not copied: the titles say «Es fácil / cambiar / la duración / de la animación» (Spanish sample text the user
+edits) at the same place; sizes and letter positions refitted to the old line widths (measured with PIL on the same
+font). Everything above about the text describes the reference. Each new word takes the timing of the nearest old
+word."""
 import math
 
 
@@ -232,10 +236,9 @@ STYLE = "flat"
 
 # One TITLE per word: (word, cx, cy, size, frame in, frame out). Chewy, white, in front of the liquid.
 _WORDS = [
-    ("Easy", 302.5, 120, 64, 987, 1117), ("to", 401.0, 120, 64, 990, 1110),
-    ("change", 337.5, 182, 60, 996, 1110),
-    ("the", 279.5, 226, 40, 1005, 1111), ("lenght", 367.0, 226, 40, 1008, 1120),
-    ("of", 261.0, 268, 35, 1011, 1111), ("animation", 350.5, 268, 35, 1011, 1120),
+    ("Es", 272.4, 120, 64, 987, 1117), ("fácil", 369.6, 120, 64, 990, 1110), ("cambiar", 337.5, 182, 53.1, 996, 1110),
+    ("la", 266.3, 226, 37.6, 1005, 1111), ("duración", 353.9, 226, 37.6, 1008, 1120),
+    ("de", 259.6, 268, 28.5, 1011, 1111), ("la animación", 349.1, 268, 28.5, 1011, 1120),
 ]
 TITLES = []
 for _w, _x, _y, _s, _a, _b in _WORDS:
