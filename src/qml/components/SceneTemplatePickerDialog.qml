@@ -100,7 +100,14 @@ ThemedDialog {
                 NumberAnimation { duration: Theme.durationFast; easing.type: Theme.easing }
             }
             HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: card.picked() }
+            // A MouseArea, not a TapHandler: a TapHandler only grabs passively, so the press also went
+            // on to the preview under the dialog, and once the dialog closed on the tap the canvas took
+            // it too and selected whatever clip lay under the card instead of the new template (0.32.3).
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: card.picked()
+            }
 
             Image {
                 anchors.fill: parent
