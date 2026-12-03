@@ -26,7 +26,10 @@ Not captured: the letters' tumbling fly-in (rotation, scale) and their yellow/or
 yellow/orange edge pieces flying with the letters 1142-1160 (left out: they belong to the letters); the letters'
 letters' yellow/orange edge on the melting tops; the orange shadow streaks inside the ring (core style
 only); specks under ~1.5 px; odd frames 1149-1259 (on twos).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («CREATIVE STUFF») is not copied: the titles say
+«IDEAS CREATIVAS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference. Size
+52.9 (was 58); each new letter takes the frames of the nearest old letter."""
 
 
 def S(pts, hws):
@@ -210,11 +213,11 @@ COLOURS = {"DRAWINGS": "#ffe600", "DRAWINGS_melt": "#fff6e0"}
 STYLE = "core"
 # One TITLE per letter: (letter, cx, frame in, frame out). Oswald Bold 58, cy 263.5 (caps 237-290 on frame 1200).
 _LETTERS = [
-    ("C", 145.0, 1151, 1228), ("R", 178.5, 1143, 1229), ("E", 208.0, 1149, 1230), ("A", 236.5, 1147, 1232),
-    ("T", 266.0, 1145, 1233), ("I", 288.5, 1147, 1233), ("V", 313.0, 1149, 1234), ("E", 341.0, 1151, 1239),
-    ("S", 383.5, 1153, 1242), ("T", 412.0, 1153, 1242), ("U", 442.5, 1155, 1242), ("F", 472.0, 1155, 1242),
-    ("F", 497.0, 1157, 1242),
+    ("I", 136.3, 1151, 1228), ("D", 159.8, 1151, 1228), ("E", 187.3, 1143, 1229), ("A", 213.8, 1149, 1230),
+    ("S", 242.1, 1147, 1232), ("C", 284.6, 1147, 1233), ("R", 315.6, 1149, 1234), ("E", 343.4, 1151, 1239),
+    ("A", 369.8, 1153, 1242), ("T", 396.0, 1153, 1242), ("I", 415.6, 1153, 1242), ("V", 437.5, 1155, 1242),
+    ("A", 466.1, 1155, 1242), ("S", 494.4, 1157, 1242),
 ]
-TITLES = [{"text": _c, "cx": _x, "cy": 263.5, "size_px": 58, "colour": "#fff6e0", "t_in": round(_a / 30.0, 3),
+TITLES = [{"text": _c, "cx": _x, "cy": 263.5, "size_px": 52.9, "colour": "#fff6e0", "t_in": round(_a / 30.0, 3),
            "t_out": round(_b / 30.0, 3), "font": "Oswald", "weight": 700}
           for _c, _x, _a, _b in _LETTERS]
