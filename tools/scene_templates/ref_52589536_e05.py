@@ -27,7 +27,11 @@ Text (TITLES, front): «THERESA HALE» white brush caps with a dark purple shado
 Not captured: the white inner edges of the flames and the glowing white rim of the square (body), the soft violet
 glow round the square and the flames, the slight see-through of the bars, the looping splatter blobs and the white
 drops of the hold (one drawing, the 352 splatter), the white line under the blob-bar at 352 (kept as a dash only),
-the slight bob of the hold."""
+the slight bob of the hold.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («blogger») is not copied: the titles say
+«bloguera» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The name is
+kept."""
 
 
 def S(pts, hws):
@@ -521,7 +525,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "THERESA HALE", "cx": 200.5, "cy": 76, "size_px": 13, "colour": "#ffffff", "t_in": 14.208,
      "t_out": 16.75, "front": True},
-    {"text": "blogger", "cx": 178, "cy": 105, "size_px": 10, "colour": "#6a2a98", "t_in": 14.25,
+    {"text": "bloguera", "cx": 178, "cy": 105, "size_px": 8.7, "colour": "#6a2a98", "t_in": 14.25,
      "t_out": 16.75, "front": True},
 ]
 
