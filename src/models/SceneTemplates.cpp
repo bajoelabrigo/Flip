@@ -1371,7 +1371,7 @@ double sequenceWidth(const drift::Project &project, const QString &sequenceId)
 }
 
 
-// A package's sample texts in the UI language (template.json "texts", 0.32.3): each text clip that says one of them
+// A package's sample texts in the UI language (template.json "sampleTexts", 0.32.3): each text clip that says one of them
 // takes the translation and fits it into its box (a longer word shrinks instead of spilling), and a title drawn letter
 // by letter is laid out again from the translated word.
 void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntry &entry, double frameW)

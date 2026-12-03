@@ -2880,7 +2880,7 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
 }
 
-// 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "texts" gives each sample text in every
+// 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "sampleTexts" gives each sample text in every
 // language; placed in a Spanish UI, a plain text and a title drawn letter by letter come in Spanish.
 void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
 {
@@ -2926,7 +2926,7 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
         {QStringLiteral("LIQUID"), QJsonObject{{QStringLiteral("es"), QStringLiteral("LÍQUIDO")}}},
     };
     QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("idiomas"), QStringLiteral("intro"), tracks, 3.0,
-                                   QJsonObject{{QStringLiteral("texts"), texts}}));
+                                   QJsonObject{{QStringLiteral("sampleTexts"), texts}}));
     reloadSceneTemplateCatalog({root.path()});
 
     AssetLibrary library;
