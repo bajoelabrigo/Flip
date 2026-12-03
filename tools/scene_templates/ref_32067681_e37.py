@@ -16,7 +16,11 @@ fading out, as flat tones of what is seen.
 Not captured: the soft dark halo, the grey cel shading inside the clouds (silhouette only), the exact spikes of the
 star hole (31.80), small specks, and the fade itself (drawn as flat tones per drawing).
 
-Text: none."""
+Text: none.
+FOOTAGE AUDIT (2026-12-02): the grey tones (#909090, #d6d6d6, #363636, #6a6a6a) were the white cloud fading over
+the black next shot; over the user's video they painted grey and dark smoke. All four lists are now the cloud white
+#f6f6f4 with OPACITY_<list> (0.58 and 0.69 on top of it at 31.93, 0.22 and 0.27 on top of it at 31.97), so the
+clouds fade into the footage."""
 
 
 def S(pts, hws):
@@ -327,5 +331,10 @@ DRAWINGS_dim = _E + [
     [P([(278, 175), (282, 163), (290, 153), (300, 150), (308, 155), (315, 160), (322, 162), (327, 170), (325, 180),
         (318, 185), (305, 186), (298, 192), (288, 196), (280, 192), (276, 184)])]]
 
-COLOURS = {"DRAWINGS": "#f6f6f4", "DRAWINGS_grey": "#909090", "DRAWINGS_light": "#d6d6d6",
-           "DRAWINGS_dark": "#363636", "DRAWINGS_dim": "#6a6a6a"}
+# FOOTAGE AUDIT: the fade is the white cloud at falling opacity (the greys were it over the black next shot)
+COLOURS = {"DRAWINGS": "#f6f6f4", "DRAWINGS_grey": "#f6f6f4", "DRAWINGS_light": "#f6f6f4",
+           "DRAWINGS_dark": "#f6f6f4", "DRAWINGS_dim": "#f6f6f4"}
+OPACITY_grey = 0.58    # #909090 over black
+OPACITY_light = 0.69   # over the grey: #d6d6d6 in all
+OPACITY_dark = 0.22    # #363636
+OPACITY_dim = 0.27     # over the dark: #6a6a6a in all
