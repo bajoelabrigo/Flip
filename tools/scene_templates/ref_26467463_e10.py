@@ -16,7 +16,18 @@ Motion blur, Pixelation) whose settings change each loop. Cycle starts (the firs
    43.2333  yellow / red, glow on, pixelation on
    44.2333  yellow / red, glow on, pixelation off (the same look as 41.2167 without the blur)
 The colours flip with the panel just before each cycle starts (the panel is the pack's UI, not drawn). Same
-shapes in every loop: use COLOURS + GLOW to make the other looks. Faint «...Monster» watermark behind: not drawn."""
+shapes in every loop: use COLOURS + GLOW to make the other looks. Faint «...Monster» watermark behind: not drawn.
+
+Cycle check (2026-12-02, ref_overlay of these 18 drawings, core list and outer rim, on every cycle, all 18 drawings):
+  37.2500  (the first spark is at 37.25, not 37.22) same shapes, within ~2 px in every drawing; only the look
+           differs (white core, cyan rim and glow) -> repeat kept
+  38.2167  same shapes (checked before), only colour -> repeat kept
+  39.2167  same shapes, within ~2 px in all 18; the blue rim sits on our rim outline -> repeat kept
+  41.2167  same shapes; the glow and motion blur only soften the edge -> repeat kept
+  42.2333  same shapes; the pixelation makes stepped edges round our outline, nothing moves -> repeat kept
+  43.2333  same shapes, pixelated and glowing -> repeat kept
+  44.2333  same shapes, glowing (41.2167 without the blur) -> repeat kept
+No cycle differs by more than ~3 px anywhere, so none is redrawn: the loop is a real repeat of one cycle."""
 
 
 def S(pts, hws):
