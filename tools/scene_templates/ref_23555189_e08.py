@@ -376,6 +376,40 @@ for _i, _f in enumerate(FRAMES):
         DRAWINGS_orange[_i] = DRAWINGS_orange[_i] + [_h for _h in DRAWINGS[_i] if _h[0] == "hs"]
 
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
+
+
+# FOOTAGE AUDIT (2026-12-03, window QA): the orange is not ink: it is the orange band painted along the top of the next
+# shot's pink wall, seen through the swirl (the pink has that wall's concrete texture too); as a list of its own it
+# painted a flat orange band with a straight edge across the top of the user's video. The swirl is kept as one pink
+# liquid: the orange shapes join the pink (its holes where the pink was in front of it are dropped, the holes that
+# showed the blue wall are kept), and DRAWINGS_orange is in IGNORE.
+def _join(pink, orange):
+    import ref_draw
+    base = ref_draw.render(pink) if pink else None
+    out = list(pink)
+    for it in orange:
+        if it[0] == "hp" and base is not None:
+            sh = ref_draw.render([("p", it[1])])
+            if sh.sum() and (sh & base).sum() > 0.5 * sh.sum():
+                continue
+        out.append(it)
+    return out
+
+
+DRAWINGS = [_join(p, o) for p, o in zip(DRAWINGS, DRAWINGS_orange)]
+# The swirl ends with the frame covered (the next shot cuts in at 801): played back from there it uncovers the frame
+# again, so the element does not end on a flat pink page. Done here: y23_e08 must NOT also go in END_COVERED.
+_k = len(DRAWINGS) - 2                      # the last covered drawing (801 is empty)
+_steps = [TIMES[i + 1] - TIMES[i] for i in range(_k)]
+_t = TIMES[_k]
+_back = []
+for _d in reversed(_steps):
+    _t += _d
+    _back.append(round(_t, 4))
+TIMES = TIMES[:_k + 1] + _back
+DRAWINGS = DRAWINGS[:_k + 1] + list(reversed(DRAWINGS[:_k]))
+DRAWINGS_orange = [[] for _ in DRAWINGS]
+IGNORE = ("DRAWINGS_orange",)
 ORDER = ["DRAWINGS", "DRAWINGS_orange"]
 COLOURS = {"DRAWINGS": "#e9708f", "DRAWINGS_orange": "#f0a020"}
 STYLE = "flat"
