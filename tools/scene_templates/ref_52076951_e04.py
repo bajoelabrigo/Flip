@@ -20,8 +20,8 @@ Text (TITLES, front): «마케팅!» (Hangul, marker letters filled yellow fadin
 outline and a dark purple offset shadow), centred on the bar (x ~492-580, centre 535,63; about 25-30 px tall at full
 size, the «!» taller). It shows small inside the slab from 245 and inside the small bar (about 12 px tall, 255-270),
 grows with the pop (271-278) and shrinks with the bar on the exit: a TITLE cannot scale, so it is given at its full
-size from the pop (t_in 9.03) to the end of the exit (t_out 11.07). The yellow-to-pink gradient of the letters is not
-captured (one fill colour, the yellow).
+size from the pop (t_in 9.03) to the end of the exit (t_out 11.07). The letters' yellow-to-pink edges are approximated by a
+vertical "gradient": pale yellow in the middle, pink at the top and bottom (the side edges stay yellow).
 Not captured: the white ring swirling round the slab is drawn only where it reads against the wall (247-250; from 251
 it is white over the white wall and is left out); the soft pale swirl at 245-246 (light); the white gloss wipe across
 the bar at ~9.50-9.65 (285-290); the smallest purple specks of the splash (243-253); the text at its small sizes
@@ -291,6 +291,7 @@ ORDER = ["DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS": "#8a45e0", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "마케팅!", "cx": 535, "cy": 63, "size_px": 30, "colour": "#ffd84a", "t_in": 9.03, "t_out": 11.07,
-     "front": True, "stroke": (9.0, "#c04fa0"), "shadow": ("#4a2060", 2.1, 2.7)},
+    {"text": "마케팅!", "cx": 535, "cy": 63, "size_px": 30, "colour": "#fff085", "t_in": 9.03, "t_out": 11.07,
+     "front": True, "stroke": (9.0, "#c04fa0"), "shadow": ("#4a2060", 2.1, 2.7),
+     "gradient": ([(0.0, "#ffa8d8"), (0.25, "#fff085"), (0.75, "#fff085"), (1.0, "#ffa8d8")], 90.0)},
 ]
