@@ -387,4 +387,4 @@ DRAWINGS_white = _list("white")
 COLOURS = {"DRAWINGS_smoke": "#6e6e6e", "DRAWINGS": "#e8351c", "DRAWINGS_core": "#ffe680",
            "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
-GLOW = ("#ff8c1a", 9, 0.7)
+GLOW = ("#ff4a14", 22, 0.8)
