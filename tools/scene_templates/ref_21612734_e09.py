@@ -13,7 +13,10 @@ No text. The white wisp that rises over the bowl from 22.83 s is E10 (not drawn 
 characters are footage.
 Not captured: the white against the light-grey shot background (668-683) is hard to tell apart; its slots are read
 to about 4-6 px and the faint row blobs away from the bowl are simplified to long ellipses; the grey slot edges
-inside the tongues are smoothed; dots under 1 px are left out."""
+inside the tongues are smoothed; dots under 1 px are left out.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_navy is not liquid of this element: it is the navy page left by E08, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a navy screen over the user's video, so
+it is in IGNORE and it is cut out of the white behind it (ref_footage.cut_out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -334,5 +337,11 @@ def _navy(f):
 DRAWINGS = [_white(f) for f in FRAMES]
 DRAWINGS_navy = [_navy(f) for f in FRAMES]
 
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_navy)
+
 ORDER = ["DRAWINGS", "DRAWINGS_navy"]   # back to front
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_navy": "#0a1224"}
+IGNORE = ("DRAWINGS_navy",)   # stand-in for footage, not liquid: see the docstring
