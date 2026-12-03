@@ -24,7 +24,10 @@ letters tilting with the bar in the exit; the footage (the «GAME OVER» neon) i
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): the pale light as the bar sinks in (270-274),
 two sweeps in the hold (322-328, 342-349) and the right end in the exit (356-357). Their soft edges are drawn hard.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO USE») is not copied: the titles say «FÁCIL DE
+USAR» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -325,7 +328,7 @@ ORDER = ["DRAWINGS_orange", "DRAWINGS_gloss", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_orange": "#fbc46c", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#fff6b4"}
 OPACITY_gloss = 0.7   # the pale yellow light is see-through
 STYLE = "flat"
-TITLES = [{"text": "EASY TO USE", "cx": 535.5, "cy": 72, "size_px": 15, "colour": "#ffffff", "t_in": 10.88,
+TITLES = [{"text": "FÁCIL DE USAR", "cx": 535.5, "cy": 72, "size_px": 12.9, "colour": "#ffffff", "t_in": 10.88,
            "t_out": 14.52, "front": True}]
 
 
