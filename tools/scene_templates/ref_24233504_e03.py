@@ -17,7 +17,10 @@ away where the next shot's white shows); DRAWINGS = the pink-white sheets; DRAWI
 Colours: DRAWINGS_aqua = #a0e7e6, DRAWINGS = #fef4f5 (pink-white), DRAWINGS_orange = #f4a522.
 No text.
 Not captured: in 411 the pink-white sheet and the next shot's pure white sit side by side and their border cannot be seen,
-so all the white there is drawn as sheet; the soft blur of the moving edges; specks under ~1 px."""
+so all the white there is drawn as sheet; the soft blur of the moving edges; specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_aqua is not liquid of this element: it is the flat aqua page left by E02, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a aqua screen over the user's video, so
+it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -167,3 +170,4 @@ DRAWINGS_orange = [
 ORDER = ["DRAWINGS_aqua", "DRAWINGS", "DRAWINGS_orange"]   # back to front: the old aqua page (flat, full frame until the white covers it), the pink-white sheets, the orange sheets
 COLOURS = {"DRAWINGS_aqua": "#a0e7e6", "DRAWINGS": "#fef4f5", "DRAWINGS_orange": "#f4a522"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_aqua",)   # stand-in for footage, not liquid: see the docstring
