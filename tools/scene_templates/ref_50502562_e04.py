@@ -6,7 +6,11 @@ the blobs, then the yellow page (held full until 305, where E05 takes over). Foo
 Colours (one flat pixel each): magenta #bb1f86, black #000000 (the footage gaps turn black at 278), yellow #f6be48.
 Text: T02 «HAND-DRAWN / ANIMATIONS» (TITLES, "front": True). Font Titan One like E01's title, sized to the width read
 off the 12.4 s frame: HAND-DRAWN 160-461 (cap height 29) -> 40, ANIMATIONS 170-457 (cap height 33) -> 43; checked
-with a Titan One outline over the frame."""
+with a Titan One outline over the frame.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the footage gaps of 278-284 (the shot under the liquid
+turns black there), drawn as black specks over a full magenta page. Over a real clip it painted black over the user's
+video, so it is in IGNORE and its shapes are cut as holes in DRAWINGS_magenta (the yellow already had them): the gaps
+now show the user's footage, as 262-277 do."""
 
 
 def S(pts, hws):
@@ -309,8 +313,16 @@ DRAWINGS = [
     [P([(-14, -14), (6, -14), (25, -14), (45, -14), (65, -14), (84, -14), (104, -14), (124, -14), (143, -14), (163, -14), (182, -14), (202, -14), (222, -14), (241, -14), (261, -14), (281, -14), (300, -14), (320, -14), (340, -14), (359, -14), (379, -14), (399, -14), (418, -14), (438, -14), (458, -14), (477, -14), (497, -14), (516, -14), (536, -14), (556, -14), (575, -14), (595, -14), (615, -14), (634, -14), (654, -14), (654, 5), (654, 25), (654, 44), (654, 64), (654, 83), (654, 102), (654, 122), (654, 141), (654, 161), (654, 180), (654, 199), (654, 219), (654, 238), (654, 258), (654, 277), (654, 296), (654, 316), (654, 335), (654, 355), (654, 374), (634, 374), (615, 374), (595, 374), (575, 374), (556, 374), (536, 374), (516, 374), (497, 374), (477, 374), (458, 374), (438, 374), (418, 374), (399, 374), (379, 374), (359, 374), (340, 374), (320, 374), (300, 374), (281, 374), (261, 374), (241, 374), (222, 374), (202, 374), (182, 374), (163, 374), (143, 374), (124, 374), (104, 374), (84, 374), (65, 374), (45, 374), (25, 374), (6, 374), (-14, 374), (-14, 355), (-14, 335), (-14, 316), (-14, 296), (-14, 277), (-14, 258), (-14, 238), (-14, 219), (-14, 199), (-14, 180), (-14, 161), (-14, 141), (-14, 122), (-14, 102), (-14, 83), (-14, 64), (-14, 44), (-14, 25), (-14, 5)])],
 ]
 
+# FOOTAGE AUDIT: the stand-in's shapes become holes in the list(s) behind it, so the footage shows there
+def _as_holes(items):
+    return [("h" + it[0],) + tuple(it[1:]) for it in items if not it[0].startswith("h")]
+
+
+DRAWINGS_magenta = [_d + _as_holes(_b) for _d, _b in zip(DRAWINGS_magenta, DRAWINGS_black)]
+
 ORDER = ["DRAWINGS_magenta", "DRAWINGS_black", "DRAWINGS"]   # back to front: magenta blobs, black specks, yellow
 COLOURS = {"DRAWINGS_magenta": "#bb1f86", "DRAWINGS_black": "#000000", "DRAWINGS": "#f6be48"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 TITLES = [   # T02, white bubbly bold, letters write on left to right (line 1 from 11.46 s, done ~11.8 s; line 2 from 11.71 s, done ~12.0 s); over the last magenta pieces
     {"text": "HAND-DRAWN", "cx": 311, "cy": 156, "size_px": 40, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 11.46, "t_out": 12.85, "front": True},
