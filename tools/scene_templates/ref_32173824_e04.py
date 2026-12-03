@@ -23,7 +23,10 @@ dancers at the bottom right, white streaks and hooks). HP = footage showing thro
 the yellow flower at the top left belongs to that footage).
 Not captured: the sheet's gradient (blue -> teal -> green) and the darker green/teal streaks painted inside it
 (shading, left to the engine); the small odd-frame in-betweens; specks under ~1 px; the green spike fingers under
-the letters (960-976) are simplified (they sit behind the title)."""
+the letters (960-976) are simplified (they sit behind the title).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SUMMER / VIBES») is not copied: the titles say
+«PURO / VERANO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -754,6 +757,6 @@ STYLE = "flat"
 # letters with an orange shade, then pink-to-magenta; plain colours here). SUMMER x 180-460, y 75-160; VIBES
 # x 180-450, y 160-280 (read off the 1010 grid).
 TITLES = [
-    {"text": "SUMMER", "cx": 320, "cy": 118, "size_px": 118, "colour": "#f5b800", "t_in": 15.75, "t_out": 18.0, "front": True},
-    {"text": "VIBES", "cx": 315, "cy": 220, "size_px": 166, "colour": "#e83c9c", "t_in": 15.75, "t_out": 18.0, "front": True},
+    {"text": "PURO", "cx": 320, "cy": 118, "size_px": 118, "colour": "#f5b800", "t_in": 15.75, "t_out": 18.0, "front": True},
+    {"text": "VERANO", "cx": 315, "cy": 220, "size_px": 115.2, "colour": "#e83c9c", "t_in": 15.75, "t_out": 18.0, "front": True},
 ]
