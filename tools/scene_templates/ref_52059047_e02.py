@@ -24,7 +24,9 @@ Not captured: the soft gloss sweeps (265-268, 336-349); the hold drawing leaves 
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): the pink light on the left end as the bar
 squares off (264-269) and the one that runs along with the white flourish (339-347). Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («STYLISH LOOK») is not copied: the titles say
+«CON ESTILO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -526,7 +528,7 @@ ORDER = ["DRAWINGS_purple", "DRAWINGS_gloss", "DRAWINGS", "DRAWINGS_front"]   # 
 COLOURS = {"DRAWINGS_purple": "#b45ee8", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#b45ee8", "DRAWINGS_gloss": "#f2a6fb"}
 OPACITY_gloss = 0.65   # the pink light is see-through
 STYLE = "flat"
-TITLES = [{"text": "STYLISH LOOK", "cx": 106, "cy": 70, "size_px": 13.5, "colour": "#ffffff", "t_in": 10.72,
+TITLES = [{"text": "CON ESTILO", "cx": 106, "cy": 70, "size_px": 13.5, "colour": "#ffffff", "t_in": 10.72,
            "t_out": 14.5, "front": True}]
 
 
