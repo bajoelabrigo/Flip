@@ -28,7 +28,11 @@ to 400 (gone 16.708 s).
 Not captured: the white rim and soft orange glow round the circle and the bar's soft white edge (light); the paler
 cream inside the circle with orange streaks at 334-338 (one flat orange); the fuse blob's flicker and the drops that
 come and go above it all through the hold (one drawing, the 345 fuse); the small specks drifting off; the slight
-bob of the hold."""
+bob of the hold.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («new video») is not copied: the titles say
+«nuevo video» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. The name is
+kept. The line is aligned on the left under the name: its left edge is kept."""
 
 import math
 
@@ -412,7 +416,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "GORDON DUNN", "cx": 513, "cy": 258, "size_px": 14, "colour": "#e8508a", "t_in": 13.875,
      "t_out": 16.708, "front": True},
-    {"text": "new video", "cx": 487, "cy": 280, "size_px": 11, "colour": "#8a7f74", "t_in": 13.875,
+    {"text": "nuevo video", "cx": 487.0, "cy": 280, "size_px": 9.3, "colour": "#8a7f74", "t_in": 13.875,
      "t_out": 16.708, "front": True},
 ]
 
