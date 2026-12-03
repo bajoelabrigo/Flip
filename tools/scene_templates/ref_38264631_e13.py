@@ -15,7 +15,11 @@ shows through the fire from 18.3 s (first «CR», then «LOG...» at 18.37 s), i
 after the fire; at 19.1667 s it starts to burn from the C (E14).
 
 Not captured: the soft orange gradients inside the flame and the floor's yellow glow (only GLOW), the
-semi-transparent look of the smoke (drawn as a flat dark grey), and the finest white hairlines."""
+semi-transparent look of the smoke (drawn as a flat dark grey), and the finest white hairlines.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («CREATE / LOGO REVEALS») is not copied: the
+titles say «CREA / INTROS DE LOGO» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. The same title continues in E14 (letter by letter, same size)."""
 
 
 def S(pts, hws):
@@ -47,7 +51,7 @@ def T(pts, hw=1.0):
     return S(pts, [0.5] + [hw] * (n - 2) + [0.5])
 
 
-TITLE = {"text": "CREATE\nLOGO REVEALS", "cx": 320, "cy": 170, "size_px": 46, "colour": "#ffffff",
+TITLE = {"text": "CREA\nINTROS DE LOGO", "cx": 320, "cy": 170, "size_px": 41.6, "colour": "#ffffff",
          "t_in": 18.3, "t_out": 19.1667}
 
 FRAMES = [547, 549, 551, 553, 555, 556, 557, 559, 561, 563, 565, 566, 567, 569, 571, 573, 574, 575]
