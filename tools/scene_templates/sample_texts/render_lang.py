@@ -112,7 +112,7 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
     changed = False
     for c in texts:
         src = c.get("textContent") or ""
-        if len(src.strip()) < 2 or (split and src in FRAGMENTS):
+        if len(src.strip()) < 2 or (split and src in FRAGMENTS and lang not in (sample.get(src) or {})):
             continue
         to = (sample.get(src) or sample.get(src.strip()) or {}).get(lang)
         if not to or to == src:
