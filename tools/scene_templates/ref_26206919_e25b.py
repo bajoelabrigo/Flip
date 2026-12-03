@@ -5,7 +5,7 @@ over the head), drawing by drawing on a 30 fps timeline from 23.367 s, read by e
 as strokes and drops. Sim px. Continues E25 (its last pale discs and coral drops are lists here too).
 
 The effect is mirror-symmetric round the bust: the right side is the left side mirrored (x -> M - x, M read off each
-frame). The red blades shade to dark navy at their lower ends in the reference (a gradient); here one red colour.
+frame). The red blades shade to dark navy at their lower ends: GRADIENT, fixed to the screen (navy below y ~240).
 White rim lines along the blades are not drawn."""
 
 
@@ -276,6 +276,8 @@ fr(teal=both([S([(219, 55), (230, 68), (238, 83)], [0.5, 2.5, 0.5]),
 
 TIMES = [round(23.3667 + k / 30, 4) for k in range(len(F))]
 DRAWINGS = [f["red"] for f in F]
+
+GRADIENT = ([(0.0, "#f03c48"), (0.45, "#e2324c"), (0.56, "#9a2c58"), (0.67, "#1e2f5c"), (1.0, "#1e2f5c")], 90.0, "screen")
 DRAWINGS_navy = [f["navy"] for f in F]
 DRAWINGS_teal = [f["teal"] for f in F]
 DRAWINGS_pink = [f["pink"] for f in F]
