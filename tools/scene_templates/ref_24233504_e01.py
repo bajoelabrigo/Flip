@@ -26,7 +26,11 @@ Colours: DRAWINGS = #ffffff, DRAWINGS_black and DRAWINGS_blackf = #0a0a0a (the b
 drawn).
 No text.
 Not captured: the mister FLASH logo (yellow, on the next shot; it sits over the white: not drawn) and its black
-rounded square from frame 2; the faint logo pattern of the black page; specks under ~1 px."""
+rounded square from frame 2; the faint logo pattern of the black page; specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black (the page at 0-2) and DRAWINGS_blackf (the black in front, 3-7) are not
+ink: they are the opening shot (footage: with the dark levels raised its «FLASH FX ANIMATION» pattern shows in the
+black). Over a real clip they painted black over the user's video, so both are in IGNORE and DRAWINGS_blackf is cut
+out of the white behind it (ref_footage.cut_out), so the footage shows there."""
 
 
 def S(pts, hws):
@@ -173,6 +177,13 @@ DRAWINGS_blackf = [
     [],
 ]
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_blackf)
+
 ORDER = ["DRAWINGS_black", "DRAWINGS", "DRAWINGS_blackf"]   # back to front: the old black page under the white (0-2), the white, the old black page's remnants over the white (3 on)
 COLOURS = {"DRAWINGS_black": "#0a0a0a", "DRAWINGS": "#ffffff", "DRAWINGS_blackf": "#0a0a0a"}
+IGNORE = ("DRAWINGS_black", "DRAWINGS_blackf",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
