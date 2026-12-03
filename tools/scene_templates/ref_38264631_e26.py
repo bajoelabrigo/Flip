@@ -5,12 +5,16 @@ wide white mass, the flame swells into a red-rimmed heart over it; the smoke lif
 the fire, with a white bean at the left, a curling white arm and a crescent at the right and white dots falling;
 the hood thins and goes, the fire stretches into a tall flame, splits into a top flame, a thin middle tongue and
 a bottom double lobe, and the last red bits, a white streak and dots fade), drawing by drawing: a 55-frame loop
-(passes from 885, 940, 995; the third cut at 1030 when the catalog page changes) of 30 drawings, mostly on ones
+(passes from 884, 939, 994; the third cut at 1030 when the catalog page changes) of 30 drawings, mostly on ones
 with a few held two frames (loop offsets 0-36), read by eye off 2x / 1.6x / 1.2x grids of frames 940-976 (the
 second pass) and written by hand; empty from offset 37 until the next pass.
 Lists (back to front): DRAWINGS_smoke = the white smoke, rays, crescents and dots; DRAWINGS = the red fire body;
 DRAWINGS_core = its yellow core.
 --box 415,0,560,150. Sim px.
+
+Check (2026-12-02): side-by-side overlays of the second pass showed every drawing one frame late (the teardrop is
+frame 939, the column 940); the loop starts were moved back one frame, which lines the bodies, hearts and tongues
+up with the reference. The frame numbers in the comments below are the old ones (+1).
 
 Not captured: the pink shading inside the white smoke (drawn as white body), the orange band between the red rim
 and the yellow core (left to GLOW), the dark-red inner blobs except a few holes, the tiniest dots."""
@@ -274,11 +278,11 @@ _LOOP = [
                     S([(498, 74), (506, 76), (511, 82), (512, 88)], [1, 2.5, 2.5, 1]),
                     S([(545, 126), (551, 132), (553, 140), (549, 147)], [1, 3, 3, 1])]
                    + _dots([(498, 56, 2.5), (452, 112, 2.5), (440, 122, 1.5), (484, 131, 1.5)]),
-          "red": [P([(460, 104), (462, 92), (466, 80), (470, 68), (474, 56), (478, 48), (482, 52), (484, 62), (488, 72),
-                     (494, 80), (496, 90), (492, 100), (488, 110), (490, 120), (492, 130), (486, 134), (480, 124),
-                     (476, 114), (468, 110)])],
-          "core": [P([(466, 100), (470, 86), (474, 72), (478, 60), (482, 66), (484, 78), (488, 90), (484, 100), (478, 104),
-                      (472, 106)])]}),
+          "red": [P([(459, 103), (453, 93), (454, 80), (458, 68), (463, 56), (468, 46), (474, 42), (480, 46), (486, 52),
+                     (493, 58), (495, 72), (490, 86), (482, 96), (486, 110), (492, 122), (497, 132), (494, 143),
+                     (486, 143), (482, 130), (476, 118), (468, 108)])],
+          "core": [P([(462, 96), (460, 84), (463, 72), (468, 60), (474, 52), (480, 58), (486, 66), (488, 78), (482, 88),
+                      (474, 94), (468, 98)])]}),
     # 16 959  the arch is gone: a tall flame with a tail
     (19, {"smoke": [S([(430, 96), (426, 102), (426, 110), (429, 114)], [1.5, 2.5, 2.5, 1]), D(440, 78, 4.5, 4),
                     S([(496, 74), (504, 76), (509, 82)], [1, 2.5, 1]),
@@ -295,14 +299,14 @@ _LOOP = [
                     S([(502, 68), (508, 70), (512, 76)], [1, 2, 1]),
                     S([(545, 126), (551, 132), (553, 140), (549, 147)], [0.8, 2.5, 2.5, 0.8])]
                    + _dots([(466, 105, 1.5), (440, 110, 1.5), (480, 92, 1.5), (485, 48, 1)]),
-          "red": [P([(450, 58), (452, 46), (456, 36), (460, 30), (464, 36), (466, 48), (470, 58), (474, 66), (470, 72),
-                     (462, 70), (456, 66)]),
-                  P([(460, 72), (466, 66), (474, 68), (480, 76), (486, 84), (482, 92), (476, 96), (468, 94), (462, 86)]),
-                  D(456, 88, 3, 5),
-                  P([(480, 106), (486, 110), (490, 118), (492, 128), (490, 136), (484, 132), (480, 122)])],
-          "core": [P([(454, 56), (456, 44), (460, 36), (463, 46), (466, 58), (462, 64)]),
-                   P([(466, 74), (472, 72), (478, 80), (480, 88), (474, 90), (468, 84)]),
-                   P([(484, 114), (488, 122), (488, 130), (484, 124)])]}),
+          "red": [P([(451, 40), (456, 33), (462, 28), (467, 35), (470, 46), (473, 56), (479, 58), (486, 65), (494, 74),
+                     (495, 82), (486, 78), (479, 72), (472, 72), (471, 85), (467, 93), (464, 101), (460, 92), (456, 82),
+                     (452, 72), (449, 60), (448, 50)]),
+                  S([(479, 97), (483, 106), (487, 116), (493, 124), (496, 130), (492, 136), (482, 143)],
+                    [1, 2.5, 3, 3, 2.5, 2, 1])],
+          "core": [P([(454, 56), (455, 44), (460, 34), (464, 40), (467, 50), (466, 60), (460, 64)]),
+                   P([(464, 74), (469, 74), (470, 84), (466, 90), (463, 84)]),
+                   S([(486, 116), (492, 126), (490, 133)], [1, 1.5, 1])]}),
     # 18 961  a crown-shaped top flame, a thin middle tongue, a double lobe at the bottom
     (21, {"smoke": [S([(432, 92), (428, 96)], [1.5, 1]), D(440, 82, 2.5, 2.5),
                     S([(503, 70), (510, 72), (516, 77)], [0.8, 1.5, 0.5]),
@@ -382,7 +386,7 @@ _LOOP = [
     (36, {"red": [D(486, 102, 0.6, 0.8)]}),
 ]
 
-_STARTS = [885, 940, 995]
+_STARTS = [884, 939, 994]   # the teardrop shows at 884 / 939 / 994 (was read one frame late)
 _CUT = 1030                     # the third pass is cut when the catalog page changes
 _SEQ = []
 for _s in _STARTS:
