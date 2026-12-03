@@ -20,7 +20,10 @@ Not captured: E19's spiral arms over the bar at 1624-1630 (E19's own drawings); 
 revealed by its ragged left end with footage gaps between letter pieces (a TITLE is whole from its in frame); the
 letters' crumbling into specks at the exit (they go whole at their out frame); the speckles inside the rings; the
 frames between the drawn ones (on threes); specks under ~1 px.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND FX / INCLUDED») is not copied: the titles say
+«TÍTULO DE / EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 import math
 
 
@@ -185,12 +188,12 @@ STYLE = "flat"
 # reference's 199 and 196 read off frame 1680 at 2.4x, letter centres within 1 px). Each letter comes in when the
 # bar first covers it and goes when the exit eats it.
 _LETTERS = [  # text, cx, cy, in frame, out frame
-    ("S", 233.5, 158.5, 1624, 1714), ("O", 259.5, 158.5, 1624, 1714), ("U", 288.5, 158.5, 1627, 1715),
-    ("N", 319.0, 158.5, 1630, 1716), ("D", 348.5, 158.5, 1630, 1718), ("F", 382.5, 158.5, 1633, 1722),
-    ("X", 406.5, 158.5, 1633, 1722),
-    ("I", 228.0, 201.0, 1624, 1710), ("N", 251.0, 201.0, 1627, 1711), ("C", 279.0, 201.0, 1627, 1712),
-    ("L", 301.5, 201.0, 1630, 1714), ("U", 326.5, 201.0, 1630, 1715), ("D", 354.5, 201.0, 1633, 1717),
-    ("E", 379.5, 201.0, 1633, 1718), ("D", 403.5, 201.0, 1633, 1720),
+    ("T", 233.8, 158.5, 1624, 1714), ("Í", 253.0, 158.5, 1624, 1714), ("T", 272.1, 158.5, 1624, 1714),
+    ("U", 298.7, 158.5, 1627, 1715), ("L", 323.2, 158.5, 1630, 1716), ("O", 348.0, 158.5, 1630, 1718),
+    ("D", 384.8, 158.5, 1633, 1722), ("E", 409.0, 158.5, 1633, 1722),
+    ("E", 239.1, 201.0, 1624, 1710), ("J", 261.9, 201.0, 1627, 1711), ("E", 284.8, 201.0, 1627, 1712),
+    ("M", 314.1, 201.0, 1630, 1714), ("P", 346.1, 201.0, 1633, 1717), ("L", 370.2, 201.0, 1633, 1718),
+    ("O", 395.4, 201.0, 1633, 1720),
 ]
 TITLES = []
 for _t, _x, _y, _a, _b in _LETTERS:
