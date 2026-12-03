@@ -12,7 +12,10 @@ drawing): DRAWINGS = light grey (0-6), DRAWINGS_g2 (7-9), DRAWINGS_g3 (10-12), D
 
 Not captured: the white bubble highlights and the darker grey lines between the puffs inside the cloud while it is
 light (0-9), the thin darker rim along the bottom and right edges (10-15), the smooth frame-by-frame fade (stepped
-in six tones)."""
+in six tones).
+FOOTAGE AUDIT (2026-12-02): the darkening greys (#969696 ... #262626) were the light grey smoke fading over the
+reference's black page; over the user's video they painted dark smoke. Every tone list is now the light grey
+#bcbcbc with OPACITY_<list> = its grey / #bcbcbc (0.8, 0.62, 0.44, 0.29, 0.2), so it fades into the footage."""
 
 
 def S(pts, hws):
@@ -188,6 +191,12 @@ DRAWINGS_g4 = _list("g4")
 DRAWINGS_g5 = _list("g5")
 DRAWINGS_g6 = _list("g6")
 
-COLOURS = {"DRAWINGS": "#bcbcbc", "DRAWINGS_g2": "#969696", "DRAWINGS_g3": "#747474", "DRAWINGS_g4": "#525252",
-           "DRAWINGS_g5": "#363636", "DRAWINGS_g6": "#262626"}
+# FOOTAGE AUDIT: the fade is the light grey smoke at falling opacity (the darker greys were it over the black page)
+COLOURS = {"DRAWINGS": "#bcbcbc", "DRAWINGS_g2": "#bcbcbc", "DRAWINGS_g3": "#bcbcbc", "DRAWINGS_g4": "#bcbcbc",
+           "DRAWINGS_g5": "#bcbcbc", "DRAWINGS_g6": "#bcbcbc"}
+OPACITY_g2 = 0.8    # #969696 over black
+OPACITY_g3 = 0.62   # #747474
+OPACITY_g4 = 0.44   # #525252
+OPACITY_g5 = 0.29   # #363636
+OPACITY_g6 = 0.2    # #262626
 STYLE = "flat"
