@@ -85,13 +85,15 @@ ThemedDialog {
         property int slots: 0
         property bool fits: false
         property bool cloud: false
+        // A wide template with its 16:9 frame: a wide card (about the tall one's area), not a strip in black.
+        property bool wide: false
         signal picked()
-        width: 104
+        width: wide ? 186 : 104
         spacing: 4
 
         Rectangle {
             width: card.width
-            height: Math.round(card.width * 16 / 9)
+            height: Math.round(card.wide ? card.width * 9 / 16 : card.width * 16 / 9)
             radius: Theme.radiusSm
             color: Theme.panelAccent
             border.width: cardHover.hovered ? 2 : 1
@@ -239,7 +241,8 @@ ThemedDialog {
                     delegate: Card {
                         required property var modelData
                         name: modelData.name || ""
-                        thumbnail: modelData.thumbnail || ""
+                        wide: (modelData.thumbnailWide || "") !== "" && (modelData.width || 0) > (modelData.height || 0)
+                        thumbnail: wide ? modelData.thumbnailWide : (modelData.thumbnail || "")
                         slots: modelData.slots || 0
                         fits: (modelData.slots || 0) >= (root.suggestion.count || 0)
                         onPicked: root.pickInstalled(modelData)

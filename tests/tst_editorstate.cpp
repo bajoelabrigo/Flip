@@ -2789,7 +2789,13 @@ void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
         text.timelineDuration = drift::secondsToUs(seconds);
         return QList<drift::Track>{drift::Track{.type = drift::TrackType::Text, .clips = {text}}};
     };
-    const QJsonObject liquid{{QStringLiteral("tags"), QJsonArray{QStringLiteral("liquid")}}};
+    // "vfx" and "videos-base" are on every drawn effect: a fireball sharing only those is not "like" a title.
+    const QJsonObject liquid{{QStringLiteral("tags"), QJsonArray{QStringLiteral("liquid"), QStringLiteral("vfx"),
+                                                     QStringLiteral("videos-base")}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fireball"), QStringLiteral("vfx"),
+                                   title(QStringLiteral("F"), 2.0), 2.0,
+                                   QJsonObject{{QStringLiteral("tags"), QJsonArray{QStringLiteral("vfx"),
+                                                                               QStringLiteral("videos-base")}}}));
     QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-a"), QStringLiteral("titles"),
                                    title(QStringLiteral("A"), 4.0), 4.0, liquid));
     QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-b"), QStringLiteral("titles"),

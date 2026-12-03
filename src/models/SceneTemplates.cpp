@@ -366,6 +366,11 @@ QVariantList AppController::sceneTemplates() const
 {
     QVariantList out;
     for (const SceneTemplateEntry &entry : sceneTemplateCatalog()) {
+        // Stock's wide templates ship their 16:9 frame next to the 9:16 storyboard card (thumbnail-wide.png):
+        // a card the template's own shape instead of a strip in the middle of a tall black one.
+        const QString wideThumb = entry.thumbnailPath.isEmpty()
+                                      ? QString()
+                                      : QFileInfo(entry.thumbnailPath).absolutePath() + QStringLiteral("/thumbnail-wide.png");
         out.append(QVariantMap{
             {QStringLiteral("id"), entry.id},
             {QStringLiteral("name"), entry.displayName},
@@ -373,6 +378,8 @@ QVariantList AppController::sceneTemplates() const
             {QStringLiteral("categoryLabel"), sceneTemplateCategoryLabel(entry.category)},
             {QStringLiteral("thumbnail"),
              entry.thumbnailPath.isEmpty() ? QString() : QUrl::fromLocalFile(entry.thumbnailPath).toString()},
+            {QStringLiteral("thumbnailWide"),
+             !wideThumb.isEmpty() && QFileInfo::exists(wideThumb) ? QUrl::fromLocalFile(wideThumb).toString() : QString()},
             {QStringLiteral("preview"),
              entry.previewPath.isEmpty() ? QString() : QUrl::fromLocalFile(entry.previewPath).toString()},
             {QStringLiteral("slots"), entry.slotCount},
@@ -1651,8 +1658,11 @@ QVariantMap AppController::suggestSceneTemplatesForSwap(const QString &composite
             if (current) {
                 if (t.value(QStringLiteral("category")).toString() == current->category)
                     score += 100.0;
+                // Every drawn effect carries "vfx" and "videos-base": shared by a title and a fireball, they made any
+                // effect "like" a title (window QA). Only the telling tags count (the section, the pack).
+                static const QSet<QString> generic{QStringLiteral("vfx"), QStringLiteral("videos-base")};
                 for (const QString &tag : t.value(QStringLiteral("tags")).toStringList())
-                    score += current->tags.contains(tag) ? 10.0 : 0.0;
+                    score += !generic.contains(tag) && current->tags.contains(tag) ? 10.0 : 0.0;
             }
             if (score <= 0.0)
                 continue;
