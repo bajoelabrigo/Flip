@@ -149,6 +149,8 @@ compiló y pasó las pruebas, `qmllint` no dijo nada, y el portable se cerraba a
 property "onEntered"», visible solo con `-RedirectStandardError`). Por eso cada build se abre en ventana antes de
 seguir probando, aunque el cambio parezca de una línea.
 
+**Las vistas previas de Stock se renderizan con la app que diga `--exe`.** `build.py` tenía por defecto la portable 0.14, que no pinta las partes de forma: durante días `build_vfx.py` sin `--exe` dejó tarjetas y vistas previas de los efectos sin líquido (solo el texto), aunque la plantilla instalada se veía bien. Desde el 2026-12-03 `build_vfx` usa la 0.32-pasar, avisa «BLACK PREVIEW» y `render_gap.py` compara dibujo y render.
+
 **Python en Windows escribe CRLF.** `open(p, "w")` traduce `\n` a `\r\n`: un script que reescribe un `.qml` o `.py`
 lo deja entero como cambiado. Usar `newline=""` (o `sed -i`), y pedirlo a los agentes. (Este `CLAUDE.md`, en cambio,
 está en CRLF en la copia de trabajo: respetar el fin de línea del archivo.)
