@@ -14,7 +14,11 @@ partly hidden by the blades from 13.0 s, whole from 13.4 s, held until the fire 
 (red glow on it at 14.0 s from the fire). In 13.2-13.23 s the Y shows as a small «y» (a glitch letter swap).
 
 Not captured: the hairline cyan streaks and sparks round the blades, the thin rays of the stars (drawn as 4- and
-8-point stars), and the cyan glints inside the letters."""
+8-point stars), and the cyan glints inside the letters.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («DYNAMIC») is not copied: the titles say
+«DINÁMICO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The font_look
+note describes the reference."""
 
 
 def S(pts, hws):
@@ -59,7 +63,7 @@ def BAND(pts, hws, edge=8):
     return S(pts, [h + edge if h > 1.5 else h + 2 for h in hws])
 
 
-TITLE = {"text": "DYNAMIC", "cx": 322, "cy": 181, "size_px": 66, "colour": "#ffffff",
+TITLE = {"text": "DINÁMICO", "cx": 322, "cy": 181, "size_px": 60.3, "colour": "#ffffff",
          "font_look": "bold wide geometric sans, all caps (Montserrat ExtraBold)",
          "t_in": 13.0, "t_out": 14.0333}
 
