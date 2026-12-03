@@ -33,7 +33,7 @@ ELEMENTS = (
     ("w23", "Título: VIDEO que gotea"),
     ("w24", "Transición: remolino"),
     ("w25", "Transición: remolino 2"),
-    ("w26", "Líquido: salpicón por el título"),
+    ("w26", "Líquido: salpicón blanco que sube"),
     ("w27", "Transición: manchas blancas"),
 )
 

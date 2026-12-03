@@ -444,3 +444,12 @@ DRAWINGS = [
 ]
 
 COLOURS = {"DRAWINGS": "#ffffff"}
+
+# The title the drips run from (window QA 2026-12-03: without it the element was loose drops). The reference's
+# «USE IT ON YOUR / VIDEO» in Spanish; «VIDEO» sits on the drips' baseline (y ~188) over their span (x 234-548).
+TITLES = [
+    {"text": "ÚSALO EN TU", "cx": 391, "cy": 92, "size_px": 40, "colour": "#ffffff", "t_in": 13.4333, "t_out": 16.6,
+     "front": True},
+    {"text": "VIDEO", "cx": 391, "cy": 150, "size_px": 100, "colour": "#ffffff", "t_in": 13.4333, "t_out": 16.6,
+     "front": True},
+]
