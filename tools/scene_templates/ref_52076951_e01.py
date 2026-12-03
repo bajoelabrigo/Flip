@@ -26,7 +26,10 @@ round the crescent, 137-142 drawing by drawing (137 and 142 get their own entrie
 Re-read (third pass): the arch at 138 is bigger than first drawn (outer top y ~184, legs at x ~250 and ~389, inner
 edge y ~217), and the ring at 139 rises to y ~185.
 Not captured: the arc dashes after 125 and the finest splash streaks; the wobble of the marker
-bar's edges is only hinted (a few px); the footage is never drawn."""
+bar's edges is only hinted (a few px); the footage is never drawn.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LOWER THIRDS») is not copied: the titles say «TU
+NOMBRE» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -200,6 +203,6 @@ COLOURS = {"DRAWINGS": "#eeeefc", "DRAWINGS_spark": "#ffffff"}
 GLOW_spark = ("#cfdcff", 16, 0.85)
 STYLE = "flat"
 TITLES = [
-    {"text": "LOWER THIRDS", "cx": 317.5, "cy": 244, "size_px": 57.6, "colour": "#3ef2cf", "t_in": 4.83, "t_out": 6.97,
+    {"text": "TU NOMBRE", "cx": 317.5, "cy": 244, "size_px": 57.6, "colour": "#3ef2cf", "t_in": 4.83, "t_out": 6.97,
      "front": True, "stroke": (17.3, "#ffffff"), "shadow": ("#2f5fd0", 4.0, 5.2), "font": "Bangers", "weight": 400},
 ]
