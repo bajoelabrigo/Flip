@@ -24,7 +24,12 @@ Not captured: the reference caps are ~4 px taller (League Gothic 42 is ~1 px sho
 the slanted, morphing letters of 806-826 (upright TITLES
 moved to where each letter shape stands, keeping their own glyphs); the letters' white -> yellow fill (one step);
 odd frames (held 2-5 frames); specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («HIGH QUALITY») is not copied: the titles say
+«ALTA CALIDAD» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Same 4 + 7
+letters, so every phase and exit position (by letter index) is kept; League Gothic 40.2 (was 42). The white slashes of
+the entrance and the shuffling exit pieces were drawn after the old letters' shapes (H as a slanted M, the Q as an
+O...): they still build and break the line at the same places, now under the new letters."""
 
 
 def S(pts, hws):
@@ -195,8 +200,10 @@ COLOURS = {"DRAWINGS": "#d04848", "DRAWINGS_shadow": "#c04838", "DRAWINGS_fill":
 STYLE = "core"
 
 # One TITLE per letter: (letter, cx). League Gothic 42, cy 269 (frame 750).
-_LET = [("H", 416), ("I", 427.5), ("G", 438), ("H", 452.5), ("Q", 471), ("U", 485.5), ("A", 498.5), ("L", 511.5),
-        ("I", 520.5), ("T", 529.5), ("Y", 541)]
+_LET = [
+    ("A", 408.6), ("L", 422.5), ("T", 435.1), ("A", 449.6), ("C", 470.5), ("A", 485.4), ("L", 499.2), ("I", 509.1),
+    ("D", 520.3), ("A", 535.6), ("D", 550.9),
+]
 _C0, _C1, _C2 = (0xfc, 0xd2, 0x7a), (0xf4, 0xa0, 0x60), (0xf0, 0x80, 0x70)   # yellow, orange, salmon
 
 
@@ -206,7 +213,7 @@ def _grad(x):
     return "#%02x%02x%02x" % tuple(int(round(a[k] + (b[k] - a[k]) * v)) for k in range(3))
 
 
-_CY, _SIZE, _SH = 269, 42, 2.7
+_CY, _SIZE, _SH = 269, 40.2, 2.7
 # letter phases: (letter index, frame in, frame out, colour; None = its place on the gradient). Each letter also gets
 # its red shadow TITLE (listed before it) for the same frames.
 _PH = [
