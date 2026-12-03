@@ -16,7 +16,11 @@ and at ~59.9 the white cloud of E53 covers it; after the cloud it is white (that
 Not captured: the white inner curl lines and the darker inner shading of the puffs; specks under ~1 px; the MFX
 Monster watermark behind; the edge blobs of drawings 5-11 are simplified (their small wavy bays are not all drawn),
 drawings 6 and 10 are one frame after 5 and 9 and nearly the same.
-Note: the element list gives 58.20-59.00; the blobs really show from 58.3334 (ref_frames)."""
+Note: the element list gives 58.20-59.00; the blobs really show from 58.3334 (ref_frames).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT / OUR PORTFOLIO») is not copied: the titles
+say «MIRA / NUESTRO TRABAJO» (neutral sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 
 
 def S(pts, hws):
@@ -399,5 +403,5 @@ DRAWINGS = [
 
 COLOURS = {"DRAWINGS": "#f5b706"}
 STYLE = "flat"
-TITLE = {"text": "CHECK OUT\nOUR PORTFOLIO", "cx": 320, "cy": 181, "size_px": 48,
+TITLE = {"text": "MIRA\nNUESTRO TRABAJO", "cx": 320, "cy": 181, "size_px": 40.4,
          "colour": "#f5b706", "t_in": 58.5334, "t_out": 59.9}
