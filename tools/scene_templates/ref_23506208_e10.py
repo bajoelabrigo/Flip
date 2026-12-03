@@ -16,7 +16,11 @@ Text (a text clip, not drawn): TITLES below -- «EASY TO CUSTOMIZE / TWO EDITABL
 (positions are the settled ones, read off the 44.5-44.8 s frames: ink EASY TO 140-284, CUSTOMIZE 294-497, TWO
 120-195, EDITABLE COLORS 207-513, cap centres y 154 / 204; Montserrat Black 31 matches the widths, its caps are ~3 px
 shorter than the original's).
-Not captured: the faint dark «FLASH» pattern printed in the black; the logo; the slide-in motion of the text."""
+Not captured: the faint dark «FLASH» pattern printed in the black; the logo; the slide-in motion of the text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the black slogan screen that follows (footage: with the
+dark levels raised its «FLASH FX ANIMATION» pattern shows in the black sheet). Over a real clip it painted black over
+the user's video, so it is in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out), so the footage
+shows there."""
 
 
 def S(pts, hws):
@@ -475,8 +479,15 @@ DRAWINGS = WHITE
 DRAWINGS_purple = PURPLE
 DRAWINGS_black = BLACK
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 ORDER = ["DRAWINGS", "DRAWINGS_purple", "DRAWINGS_black"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#a87bb6", "DRAWINGS_black": "#0b0b0d"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 TITLES = [
     {"text": "EASY TO", "cx": 212, "cy": 154, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
