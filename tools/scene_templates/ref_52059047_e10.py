@@ -28,7 +28,9 @@ shading streaks inside the purple during the entry (505-506); the white bar's th
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): the pale lavender light over the purple bar
 (516-523); the lavender tint over the white bar (514-519) is not drawn. Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («PERFECT / DESIGN») is not copied: the titles
+say «DISEÑO / PERFECTO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -385,9 +387,9 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#8a4ff5", "DRAWINGS_front"
 OPACITY_gloss = 0.6   # the pale lavender light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "PERFECT", "cx": 481, "cy": 70, "size_px": 14, "colour": "#ffffff", "t_in": 20.6, "t_out": 24.28,
+    {"text": "DISEÑO", "cx": 481, "cy": 70, "size_px": 14, "colour": "#ffffff", "t_in": 20.6, "t_out": 24.28,
      "front": True},
-    {"text": "DESIGN", "cx": 479.5, "cy": 111, "size_px": 27, "colour": "#9466f5", "t_in": 20.64, "t_out": 24.04,
+    {"text": "PERFECTO", "cx": 479.5, "cy": 111, "size_px": 19.3, "colour": "#9466f5", "t_in": 20.64, "t_out": 24.04,
      "front": True},
 ]
 
