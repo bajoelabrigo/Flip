@@ -14,7 +14,11 @@ No text of its own (the TITLES of E15 are covered by the white from ~34.2 s).
 Not captured: the colour demo that shows through the black from ~1034 (the white drip with holes, the colour panel
 with the red/blue bars and the picker on the left) - it is the next element, not part of the wipe; where the panel
 covers a white bay (1040-1042) the bay's left end is a guess. Bays under the white letters (1027-1033) follow the
-letters' counters only roughly."""
+letters' counters only roughly.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the next shot, the dark vignette page of the colour demo
+(footage: with the dark levels raised its vignette rings show inside the black tongues). Over a real clip it painted
+near-black over the user's video, so it is in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out),
+so the footage shows there."""
 
 
 def S(pts, hws):
@@ -579,4 +583,12 @@ FRAMES = sorted(W)
 TIMES = [round(f / 30.0, 4) for f in FRAMES]
 DRAWINGS = [W[f] for f in FRAMES]
 DRAWINGS_black = [WB.get(f, []) for f in FRAMES]
+
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#1b1b1b"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
