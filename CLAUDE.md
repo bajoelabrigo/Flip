@@ -65,6 +65,8 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **0.32.3** en GitHub (tag v0.32.3, PR #63), **no** subida a la Store. **0.32.4** lista en la rama `flip/v0.32.4` (worktree `Flip-0322`, probada en ventana): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline` en template.json). Falta: OK de Jorge, PR, tag, MSIX; Jorge sube la 0.32.4 (no la 0.32.3) y pone el TXT.
+- **Stock en tu idioma:** `sampleTexts` en cada template.json (15 idiomas) y tarjetas `*-es` (render_lang.py en `Flip-032-vfx/tools/scene_templates/sample_texts`); tras rehacer plantillas: `inject.py` y `render_lang.py`. Subidas el 2026-12-03. El servidor que reparte las `-es` (flipstudio-api eb33e) espera el OK de Jorge para desplegar.
 - **Publicada:** 0.32.2 (2026-12-01, PR #60, tag v0.32.2): transiciones al mejor corte como CapCut (las de la app, de
   Stock y las líquidas `scene:<id>`, con `cutSec` en template.json), sección «Líquidas y VFX», borrar en Stock ›
   Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (la 0.32.1 ya estaba en Partner Center);
