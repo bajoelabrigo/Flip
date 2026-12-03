@@ -972,8 +972,12 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         if (const drift::MediaAsset *asset = m_project.asset(composite->assetId))
             fillLogoSlots(asset->sequenceId, logoSlots);
     }
-    if (recordUndo && !entry->slotFromTimeline.isEmpty())
-        fillSlotFromTimeline(compositeId, entry->slotFromTimeline);
+    // The slot that took the video under it is not one left to fill (the notice below counts the rest).
+    const int slotsLeft = slotNumber
+                          - (recordUndo && !entry->slotFromTimeline.isEmpty()
+                                     && fillSlotFromTimeline(compositeId, entry->slotFromTimeline)
+                                 ? 1
+                                 : 0);
     if (!recordUndo)
         return compositeId;
     pushProjectEdit(before, tr("Add template"));
@@ -999,7 +1003,7 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         emit sequenceTabsChanged();
         return compositeId;
     }
-    setLastMessage(slotNumber > 0 ? tr("Template added: fill its %n slot(s) in the panel on the right", "", slotNumber)
+    setLastMessage(slotsLeft > 0 ? tr("Template added: fill its %n slot(s) in the panel on the right", "", slotsLeft)
                                   : tr("Template added"),
                    QStringLiteral("info"));
     selectClipById(compositeId);
