@@ -26,7 +26,10 @@ Not captured: the letters' pop-in overshoot (they come in much bigger and settle
 letters while the paint runs through them (footage shows inside the letters, 985-1029; a TITLE cannot have holes);
 the paint clipped exactly to each letter's outline (drawn by eye as rounded blobs); the white rims between the foam's
 bubbles (core style only); drops under ~2 px; the odd frames 1000-1028 and 1087-1117 (on twos).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FLOWERS») is not copied: the titles say
+«FLORES» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. Size 78 kept;
+each new letter takes the frames of the nearest old letter."""
 
 
 def S(pts, hws):
@@ -393,8 +396,8 @@ STYLE = "core"
 # One TITLE per letter: (letter, cx, frame in, frame out). Size 78, cy 212.5 (read at 1.4x on frame 1050). Out = the
 # frame the foam has covered the letter (S first, F last).
 _LETTERS = [
-    ("F", 182.5, 968, 1093), ("L", 218.5, 972, 1090), ("O", 258, 975, 1086), ("W", 318.5, 978, 1080),
-    ("E", 372, 981, 1072), ("R", 413, 984, 1066), ("S", 459.5, 989, 1064),
+    ("F", 214.9, 972, 1090), ("L", 251.5, 975, 1086), ("O", 294.0, 978, 1080), ("R", 342.8, 978, 1080),
+    ("E", 385.3, 981, 1072), ("S", 424.7, 984, 1066),
 ]
 TITLES = [{"text": _c, "cx": _x, "cy": 212.5, "size_px": 78, "colour": "#ffffff", "t_in": round(_a / 30.0, 3),
            "t_out": round(_b / 30.0, 3), "font": "Luckiest Guy", "weight": 400}
