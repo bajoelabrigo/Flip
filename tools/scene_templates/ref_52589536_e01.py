@@ -28,7 +28,7 @@ finer dark gaps between the licks (only the main ones are holes), the hold's sli
 Second pass (2026-12-01): the entrance bodies 122-126 re-read as outlines round the whole flame (left licks, the
 S-curl, the dark footage gaps as holes, the badge's top half at 125-126 narrower: x 252-368).
 TITLE AUDIT (2026-12-03): the source promo's own English sample text («FRIENDS VISIT / our vlog») is not copied: the
-titles say «VISITA DE AMIGOS / nuestro vlog» (Spanish sample text the user edits) at the same place; sizes and letter
+titles say «VISITA DE AMIGOS / mi vlog» (Spanish sample text the user edits) at the same place; sizes and letter
 positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
 describes the reference."""
 import math
@@ -330,7 +330,7 @@ TITLES = [
      "front": True, "font": "Chewy", "weight": 400},
     {"text": "VISITA DE AMIGOS", "cx": 372, "cy": 224, "size_px": 20, "colour": "#ffffff", "t_in": 6.0, "t_out": 8.75,
      "front": True, "font": "Chewy", "weight": 400},
-    {"text": "nuestro vlog", "cx": 334, "cy": 273, "size_px": 12.4, "colour": "#4a4e6a", "font": "Fredoka", "weight": 700, "t_in": 6.0, "t_out": 8.75,
+    {"text": "mi vlog", "cx": 334, "cy": 273, "size_px": 19, "colour": "#4a4e6a", "font": "Fredoka", "weight": 700, "t_in": 6.0, "t_out": 8.75,
      "front": True},
 ]
 
