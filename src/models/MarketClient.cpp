@@ -2466,6 +2466,11 @@ void MarketClient::finishJobFile(Job *job, const QJsonObject &file, const QStrin
     request.setTransferTimeout(kFileTimeoutMs);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
+    // The file itself never comes from (or goes into) the disk cache: our packages are served with a week's
+    // max-age, so one rebuilt on the server came back with the old bytes and failed the sha256 check below
+    // («The downloaded file does not match…», 0.32.3). The cache is for cards and API pages, not for files.
+    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
     QNetworkReply *reply = m_network->get(request);
     job->reply = reply;
     const QString itemId = job->itemId;

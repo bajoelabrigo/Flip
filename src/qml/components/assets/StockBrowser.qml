@@ -795,12 +795,16 @@ Item {
             width: parent.width
             visible: !Market.searching && Market.searchError.length === 0 && root.shownItems.length === 0
                      && !root.queryIsLink && !root.showHome
-            glyph: Market.canSearch ? Theme.icons.search : Theme.icons.linkTwo
+            // My templates with none left (all deleted, or none used yet): say what goes there, not «Search this source».
+            readonly property bool emptyMine: root.mineTemplates && root.submittedQuery.length === 0
+            glyph: emptyMine ? Theme.icons.layers : Market.canSearch ? Theme.icons.search : Theme.icons.linkTwo
             compact: true
-            title: root.submittedQuery.length > 0
+            title: emptyMine ? qsTranslate("SceneTemplateBrowser", "No templates of yours yet")
+                   : root.submittedQuery.length > 0
                    ? qsTr("No results for “%1”").arg(root.submittedQuery)
                    : (Market.canSearch ? qsTr("Search this source") : qsTr("Paste a link"))
-            hint: root.submittedQuery.length > 0
+            hint: emptyMine ? qsTranslate("SceneTemplateBrowser", "The Stock templates you use and the ones you save with «Save as my template» show up here.")
+                  : root.submittedQuery.length > 0
                   ? qsTr("Try different words, another source, or clear a filter.")
                   : (Market.canSearch ? qsTr("Type above and press Enter.") : qsTr("Paste a page link above and press Enter."))
         }
@@ -847,8 +851,10 @@ Item {
                         item: modelData
                         compact: root.compact
                         current: grid.activeFocus && index === grid.currentIndex
-                        // One saved here is not Stock's: no star, and a click puts it on the timeline.
+                        // One saved here is not Stock's: no star, no flame (it is nobody's trend), and a click
+                        // puts it on the timeline.
                         showFavorite: modelData.local !== true
+                        showTrend: modelData.local !== true
                         onOpenRequested: {
                             grid.currentIndex = index
                             if (modelData.local === true)
