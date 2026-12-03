@@ -11,7 +11,11 @@ Text (NOT drawn, a text clip): «USE WITH TITLES», one line, cyan (#2ef0f0) wit
 a heavy rounded blocky sans (all caps, wide, techno/rounded look), x 182-456, cap band y 183-206 (cap height ~23
 sim px), centre ~(319,195). The letters are revealed left to right behind the spark: «U» at 46.47, «WITH» by
 47.0, «TITLES» by 47.6 (fully written 47.6); it stays until the T3 flames eat it at 49.40-49.50.
-Sim px."""
+Sim px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE WITH TITLES») is not copied: the titles say
+«ÚSALO CON TÍTULOS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference. The
+reveal/exit notes describe the reference."""
 
 
 def S(pts, hws):
@@ -38,7 +42,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "USE WITH TITLES", "cx": 319, "cy": 195, "size_px": 32, "colour": "#2ef0f0",
+TITLE = {"text": "ÚSALO CON TÍTULOS", "cx": 319, "cy": 195, "size_px": 26.5, "colour": "#2ef0f0",
          "font_look": "heavy rounded blocky sans, all caps, wide (techno look); soft olive-yellow glow",
          "t_in": 46.47, "t_out": 49.45, "reveal": "left to right behind the spark, 46.47-47.60"}
 
