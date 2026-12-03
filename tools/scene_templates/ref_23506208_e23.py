@@ -14,7 +14,9 @@ readings ran ~1-2 px outward). Holds: 1787 = 1786; black 1794 = 1793, 1799 = 179
 - 1811-1813 CREAM (#fae09a, by eye): the last dots and bottom blob turn cream and shrink; gone at 1814.
 Not captured: the faint fire / text showing through the black at 1804-1805 (our black is opaque); specks under ~1 px;
 the soft anti-aliased white edges.
-"""
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the next shot (footage: with the dark levels raised its
+«FLASH FX ANIMATION» pattern shows in the black). Over a real clip it painted black over the user's video, so it is
+in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out), so the footage shows there."""
 
 
 def S(pts, hws):
@@ -236,6 +238,14 @@ CREAM = [   # the last remnants turn cream (1811-1813)
 DRAWINGS = WHITE
 DRAWINGS_black = BLACK
 DRAWINGS_cream = CREAM
+
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+
 ORDER = ["DRAWINGS", "DRAWINGS_black", "DRAWINGS_cream"]   # back to front: the black blobs come in over the white
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_black": "#040404", "DRAWINGS_cream": "#fae09a"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
