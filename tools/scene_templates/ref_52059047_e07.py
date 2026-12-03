@@ -506,3 +506,6 @@ DRAWINGS_gloss = _gloss({
     # the pale light over the light-blue circle as it fades in (448-451)
     448: GD(L, None, 420), 449: GD(L, None, 480), 450: GD(L, None, None), 451: GB(L, None, 140), 452: [],
 })
+
+# soft edges: each gloss band fades out at both sides, as the reference's light does
+GRADIENT_gloss = ([(0.0, "#c8f2ff", 0.0), (0.5, "#c8f2ff", 1.0), (1.0, "#c8f2ff", 0.0)], 0.0)

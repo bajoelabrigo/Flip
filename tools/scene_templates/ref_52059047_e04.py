@@ -398,3 +398,6 @@ DRAWINGS_gloss = _gloss({
     # the light on the right end as the bar swells in the exit (356-357)
     356: GB(_at(_O, 356), 600, None), 357: GB(_at(_O, 357), 605, None),
 })
+
+# soft edges: each gloss band fades out at both sides, as the reference's light does
+GRADIENT_gloss = ([(0.0, "#fff6b4", 0.0), (0.5, "#fff6b4", 1.0), (1.0, "#fff6b4", 0.0)], 0.0)

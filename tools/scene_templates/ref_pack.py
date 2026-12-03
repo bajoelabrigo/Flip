@@ -77,6 +77,10 @@ def _make(video, key, seed, style, deco=None, post=None):
             op = getattr(mod, "OPACITY_" + n.split("_", 1)[1], None)   # a see-through tint over the footage
             if op is not None:
                 e["opacity"] = op
+            gr = getattr(mod, "GRADIENT_" + n.split("_", 1)[1], None)  # ([(pos, colour[, alpha]), ...], angle)
+            if gr is not None:                                          # e.g. a gloss that fades at both edges
+                from scene import gradient
+                e["paint"] = gradient(list(gr[0]), gr[1] if len(gr) > 1 else 90.0)
             # parts are listed top first: front ones are inserted at the top nearest first, back ones appended nearest first
             extras.append((j if front else -j, e))
         extras = [e for _, e in sorted(extras, key=lambda x: (not x[1]["front"], x[0]))]
@@ -100,7 +104,11 @@ def _make(video, key, seed, style, deco=None, post=None):
         c = cols.get("DRAWINGS", "#ffffff")
         st = getattr(mod, "STYLE", style)
         pal = getattr(mod, "PALETTE", None) or ((c, _shade(c, 0.72), "#ffffff", c) if st != "flat" else (c, c, c, c))
-        return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras),
+        body_gr = getattr(mod, "GRADIENT", None)                         # the body shading from one colour to another
+        if body_gr is not None:
+            from scene import gradient
+            body_gr = gradient(list(body_gr[0]), body_gr[1] if len(body_gr) > 1 else 90.0)
+        return _drawn(f"ref_{video}_{key}", pal, seed=seed, style=st, extras=tuple(extras), paint=body_gr,
                       glow=getattr(mod, "GLOW", None), decorate=d,
                       post=scallop(mod.SCALLOP) if isinstance(getattr(mod, "SCALLOP", None), (int, float)) else post)
     return make

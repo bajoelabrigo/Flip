@@ -397,6 +397,8 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_purple", "DRAWINGS_pink", "DRAWINGS_gloss", "DRAWINGS"]   # back to front
 COLOURS = {"DRAWINGS_purple": "#8f4ef0", "DRAWINGS_pink": "#f05cf0", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#fcc8fc"}
 OPACITY_gloss = 0.6   # the pale pink light is see-through
+# soft edges: the light fades out at both sides of each band, as in the reference
+GRADIENT_gloss = ([(0.0, "#fcc8fc", 0.0), (0.5, "#fcc8fc", 1.0), (1.0, "#fcc8fc", 0.0)], 0.0)
 STYLE = "flat"
 TITLES = [{"text": "NEVER", "cx": 320.5, "cy": 278.5, "size_px": 14, "colour": "#ffffff", "t_in": 10.84,
            "t_out": 14.44, "front": True},

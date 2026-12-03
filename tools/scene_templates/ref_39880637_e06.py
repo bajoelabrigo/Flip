@@ -435,3 +435,6 @@ _gloss({"DRAWINGS_gloss": {
     844: GB(H, None, 195), 845: GB(H, None, 175), 846: GB(H, None, 155), 847: GB(H, None, 135), 848: GB(H, None, 175),
     849: GB(H, None, 155), 850: [],
 }})
+
+# soft edges: each gloss band fades out at both sides, as the reference's light does
+GRADIENT_gloss = ([(0.0, "#d0a0ff", 0.0), (0.5, "#d0a0ff", 1.0), (1.0, "#d0a0ff", 0.0)], 0.0)

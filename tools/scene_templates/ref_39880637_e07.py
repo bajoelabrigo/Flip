@@ -538,3 +538,7 @@ _gloss({
         834: GB(P_, 460, None), 835: GB(P_, 490, None), 836: GB(P_, 520, None), 837: GB(P_, 535, None), 838: [],
     },
 })
+
+# soft edges: each gloss band fades out at both sides, as the reference's light does
+GRADIENT_glossc = ([(0.0, "#d0fff8", 0.0), (0.5, "#d0fff8", 1.0), (1.0, "#d0fff8", 0.0)], 0.0)
+GRADIENT_glossp = ([(0.0, "#ffa8d8", 0.0), (0.5, "#ffa8d8", 1.0), (1.0, "#ffa8d8", 0.0)], 0.0)

@@ -673,3 +673,6 @@ DRAWINGS_gloss = _gloss({
     240: GB((180, 100, 488, 240, 24), 450, None, ya=170),
     241: GB((180, 98, 490, 240, 24), 465, None, ya=190),
 })
+
+# soft edges: each gloss band fades out at both sides, as the reference's light does
+GRADIENT_gloss = ([(0.0, "#d6fbff", 0.0), (0.5, "#d6fbff", 1.0), (1.0, "#d6fbff", 0.0)], 0.0)
