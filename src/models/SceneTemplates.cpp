@@ -450,6 +450,52 @@ bool isOverlayTemplate(const SceneTemplateEntry &entry)
         || entry.tags.contains(QStringLiteral("tercio"));
 }
 
+// Whether a kit overlay fitted to another shape still has a piece of its design off the frame once it is all
+// there (from a quarter of the piece on): a card, a list row, a word. The backdrops, pictures behind a window and
+// boxes as big as the frame are left out (they are meant to fill it). 0.32.3 window QA: a dozen YouTube-kit end
+// screens and lists came out cut at both sides of a Short.
+bool designOffFrame(const QList<drift::Track> &tracks, int toW, int toH)
+{
+    drift::TimeUs first = std::numeric_limits<drift::TimeUs>::max();
+    drift::TimeUs last = 0;
+    for (const drift::Track &track : tracks)
+        for (const drift::Clip &clip : track.clips) {
+            first = qMin(first, clip.timelineStart);
+            last = qMax(last, clip.timelineStart + clip.timelineDuration);
+        }
+    if (last <= first)
+        return false;
+    const QRectF frame(-0.02 * toW, -0.02 * toH, 1.04 * toW, 1.04 * toH);
+    const auto at = [](const drift::KeyframeTrack<double> &track, drift::TimeUs t, double fallback) {
+        return track.isEmpty() ? fallback : track.evaluateAt(t);
+    };
+    for (const drift::Track &track : tracks) {
+        if (track.type == drift::TrackType::Audio)
+            continue;
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Audio || clip.type == drift::ClipType::Adjustment
+                || clip.layoutRole == QLatin1String("backdrop") || clip.layoutRole == QLatin1String("cover")
+                || clip.transformW.isEmpty() || clip.transformH.isEmpty())
+                continue;
+            for (const double f : {0.25, 0.4, 0.55, 0.7, 0.85, 0.95}) {
+                const drift::TimeUs t = first + drift::TimeUs(double(last - first) * f);
+                if (t < clip.timelineStart || t >= clip.timelineStart + clip.timelineDuration)
+                    continue;
+                const drift::TimeUs rel = t - clip.timelineStart;
+                if (at(clip.opacity, rel, 1.0) < 0.02)
+                    continue;
+                const QRectF box = QRectF(at(clip.transformX, rel, 0.0), at(clip.transformY, rel, 0.0),
+                                          at(clip.transformW, rel, 0.0), at(clip.transformH, rel, 0.0)).normalized();
+                if (box.width() < 2.0 || box.height() < 2.0 || box.width() >= 0.98 * toW || box.height() >= 0.98 * toH)
+                    continue;
+                if (!frame.contains(box))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
 drift::OverlayFit overlayFitFor(const SceneTemplateEntry &entry)
 {
     const bool lowerThird = entry.tags.contains(QStringLiteral("kit:lowerthirds"))
@@ -601,9 +647,17 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     else if (reshaped && !entry->artBox.isEmpty())
         drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
                                 overlayFitFor(*entry), &entry->artBox);
-    else if (overlay && reshaped)
+    else if (overlay && reshaped) {
+        const QList<drift::Track> untouched = tracks;
         drift::fitOverlayLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height(),
                                 overlayFitFor(*entry));
+        // Fitted by what it draws, part of the design falls off the frame: the whole template goes in instead,
+        // smaller but nothing cut.
+        if (overlayFitFor(*entry) == drift::OverlayFit::Keep && designOffFrame(tracks, m_project.width(), m_project.height())) {
+            tracks = untouched;
+            drift::scaleTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
+        }
+    }
     else
         drift::scaleTemplateLayout(tracks, content.width(), content.height(), m_project.width(), m_project.height());
 
