@@ -7,7 +7,9 @@ text are not drawn here; only the hook, two slivers and the last white corner at
 
 DRAWINGS        the white liquid (front)
 DRAWINGS_black  the black liquid (behind the white; the white has holes where the black shows)
-"""
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the end screen behind the wipe (footage: with the dark
+levels raised its «FX BOX / ANIMATION STUDIO» watermark shows in the black). Over a real clip it painted black over
+the user's video, so it is in IGNORE; nothing behind it needed cutting."""
 
 import ref_21114145_w08 as w08
 from ref_21114145_w08 import FULL, HP, P
@@ -22,6 +24,7 @@ def D(cx, cy, rx, ry, ang=0.0):
 
 
 COLOURS = {"DRAWINGS_black": "#000000"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 
 TIMES = [38.6000, 38.6667, 38.7000, 38.7333, 38.7667, 38.8333, 38.8667, 38.9000, 38.9333, 39.0000, 39.0333, 39.0667,
          39.1000, 39.1667, 39.2000, 39.2333, 39.2667, 39.3333, 39.3667, 39.4333, 39.4667, 39.5000, 39.5333, 39.6000,
