@@ -18,7 +18,10 @@ size from the cap height 27-29 sim px assuming caps ~0.7 em -- recheck in the wi
 9.3667 (273 / 277 / 281, when each first shows behind the wave), held to the cut at 10.9333 (frame 328).
 Not captured: the thin lighter streaks inside the blue bands, the small spray specks under ~1.5 px, the stretched /
 motion-blurred look of the letters as they arrive (plain text clip from t_in), the soft blur of the shadow.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («EVERY BODY / WANTS / YOU HAPPY») is not copied:
+the titles say «TODOS / QUIEREN / VERTE FELIZ» (Spanish sample text the user edits) at the same place; sizes and
+letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 import math
 
 
@@ -167,8 +170,8 @@ STYLE = "flat"
 
 # The three lines sit behind the wave (they show stretched behind it as it passes). Each line: its soft dark brown
 # shadow down-right first, then the white letters. Condensed hand-drawn caps: Amatic SC 700 (as E01).
-_T = [("EVERY BODY", 317.5, 155.5, 41.5, 9.1), ("WANTS", 319.5, 187.5, 38.5, 9.2333),
-      ("YOU HAPPY", 320, 222, 40, 9.3667)]
+_T = [("TODOS", 317.5, 155.5, 41.5, 9.1), ("QUIEREN", 319.5, 187.5, 30.2, 9.2333),
+      ("VERTE FELIZ", 320, 222, 37, 9.3667)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#2a2018", "t_in": _tin,
