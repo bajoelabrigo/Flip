@@ -25,7 +25,12 @@ Text (not drawn, already in the reference page): «THANKS FOR WATCHING!» / «CH
 through the openings until 1606; the next page (the grid of the other packs) is footage, not drawn.
 Not captured: small gaps and specks inside the bands of 1593-1602 (edges good to about 5 px); the tiny black specks
 and white glints inside the yellow drops of 1612-1620 are only the main ones; the next page's tiles are read as two
-rectangles per drawing (the thin black lines between tiles are left out)."""
+rectangles per drawing (the thin black lines between tiles are left out).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the end screen behind the wipe (footage; with the dark
+levels raised its «FX BOX / ANIMATION STUDIO» watermark shows in the black strands and sheet, the same end wipe as
+50287364 E11 and 26206919 E36). Over a real clip it painted black over the user's video, so it is in IGNORE and it is cut out of the
+yellow and white lists behind it (ref_footage.cut_out: the white blobs left in the black stay): the black now shows
+the user's footage."""
 
 
 def S(pts, hws):
@@ -1064,5 +1069,13 @@ DRAWINGS = _list("y")
 DRAWINGS_white = _list("w")
 DRAWINGS_black = _list("k")
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+DRAWINGS_white = cut_out(DRAWINGS_white, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#f7b318", "DRAWINGS_white": "#ffffff", "DRAWINGS_black": "#000000"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
