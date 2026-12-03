@@ -27,7 +27,10 @@ centred on the bar (x ~383-586, centre 484,84; about 30-37 px tall with the outl
 on the bar from 383 and grows with the pop: a TITLE cannot scale, so it is given at its full size from 397 (t_in
 13.23) to the end of the exit (t_out 15.0).
 Not captured: the tiny cream tufts on the goblet's top (367-368); the smallest specks and the light-blue/white drops
-under ~1.5 px from 390 on; the shading on the white balls; the words at their small sizes before 397."""
+under ~1.5 px from 390 on; the shading on the white balls; the words at their small sizes before 397.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («#YOURTAGLINE») is not copied: the titles say
+«#TUESLOGAN» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Size kept."""
 
 
 
@@ -697,6 +700,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_white", "DRAWINGS_blue"]   # back to front
 COLOURS = {"DRAWINGS": "#ffdcae", "DRAWINGS_white": "#ffffff", "DRAWINGS_blue": "#78d6f2"}
 STYLE = "flat"
 TITLES = [
-    {"text": "#YOURTAGLINE", "cx": 484.5, "cy": 91, "size_px": 39.4, "colour": "#8fd0ff", "t_in": 13.23, "t_out": 15.0,
+    {"text": "#TUESLOGAN", "cx": 484.5, "cy": 91, "size_px": 39.4, "colour": "#8fd0ff", "t_in": 13.23, "t_out": 15.0,
      "front": True, "stroke": (11.8, "#1b2a5a"), "shadow": ("#ffffff", 2.8, 3.5), "font": "Bangers", "weight": 400},
 ]
