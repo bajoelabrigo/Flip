@@ -356,8 +356,12 @@ void ProjectFileController::setProjectSetup(int width, int height, int fps)
         m_app->m_undoStack.count() == 0 && !m_dirty && m_currentProjectPath.isEmpty();
 
     const drift::Project before = m_app->m_project;
+    // Anchored on the centre, as CapCut does on a change of shape: a title, a lower third or a template
+    // composition that sat in the middle of the 16:9 frame stays in the middle of the 9:16 one. Anchored
+    // on the top-left corner (until 0.32.2) they all slid to the left edge and were cut in half.
     if (m_app->m_project.width() != width || m_app->m_project.height() != height)
-        drift::rebaseClipLayout(m_app->m_project, m_app->m_project.width(), m_app->m_project.height(), width, height, 0.0, 0.0,
+        drift::rebaseClipLayout(m_app->m_project, m_app->m_project.width(), m_app->m_project.height(), width, height,
+                                (m_app->m_project.width() - width) / 2.0, (m_app->m_project.height() - height) / 2.0,
                                 /*fitFullFrame=*/true);
     m_app->m_project.setResolution(width, height);
     const bool fpsChanged = m_app->m_project.fps() != fps;

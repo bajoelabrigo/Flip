@@ -246,6 +246,7 @@ private slots:
     void mogrtImportIntoExistingProject();
     void newProjectClearsEverything();
     void projectSetupOnPristineProjectStaysClean();
+    void projectSetupKeepsCentredLayersCentred();
     void projectFpsCanChangeAfterSetup();
     void darkModePreferencePersistsAcrossSessions();
     void uiScalePersistsAcrossSessions();
@@ -6603,6 +6604,54 @@ void EditorStateTest::projectSetupOnPristineProjectStaysClean()
     state.undo();
     QCOMPARE(state.projectFile()->projectWidth(), 1080);
     QCOMPARE(state.projectFile()->projectHeight(), 1920);
+}
+
+// A change of shape keeps what sat in the middle in the middle (0.32.3): a title or lower third centred in
+// 16:9 slid to the left edge of the 9:16 frame and was cut in half, because the old frame was anchored on
+// its top-left corner.
+void EditorStateTest::projectSetupKeepsCentredLayersCentred()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Centred"), 0.0);
+    int t = -1;
+    int c = -1;
+    for (int i = 0; i < state.project()->tracks().size() && t < 0; ++i) {
+        for (int j = 0; j < state.project()->tracks().at(i).clips.size(); ++j) {
+            if (state.project()->tracks().at(i).clips.at(j).type == drift::ClipType::Text) {
+                t = i;
+                c = j;
+                break;
+            }
+        }
+    }
+    QVERIFY(t >= 0);
+    {
+        drift::Clip &clip = state.project()->tracks()[t].clips[c];
+        clip.textAutoFit = false;
+        clip.transformX = {};
+        clip.transformY = {};
+        clip.transformW = {};
+        clip.transformH = {};
+        clip.transformX.setKeyframe(0, 760.0);
+        clip.transformY.setKeyframe(0, 490.0);
+        clip.transformW.setKeyframe(0, 400.0);
+        clip.transformH.setKeyframe(0, 100.0);
+    }
+
+    state.projectFile()->setProjectSetup(1080, 1920, 30);
+
+    const drift::Clip &out = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(out.transformW.evaluateAt(0), 400.0);
+    QCOMPARE(out.transformH.evaluateAt(0), 100.0);
+    QCOMPARE(out.transformX.evaluateAt(0) + 200.0, 540.0);
+    QCOMPARE(out.transformY.evaluateAt(0) + 50.0, 960.0);
+
+    // And back: the same place it started.
+    state.projectFile()->setProjectSetup(1920, 1080, 30);
+    const drift::Clip &back = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(back.transformX.evaluateAt(0), 760.0);
+    QCOMPARE(back.transformY.evaluateAt(0), 490.0);
 }
 
 void EditorStateTest::projectFpsCanChangeAfterSetup()
