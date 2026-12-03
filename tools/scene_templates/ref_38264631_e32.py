@@ -288,4 +288,4 @@ DRAWINGS_red = [list(d[2]) for _, d in _SEQ]
 
 COLOURS = {"DRAWINGS": "#ffa41c", "DRAWINGS_yellow": "#fff7a6", "DRAWINGS_red": "#f0401c"}
 STYLE = "flat"
-GLOW = ("#e8401a", 10, 0.6)
+GLOW = ("#ff2a10", 24, 0.8)
