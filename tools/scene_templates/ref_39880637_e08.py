@@ -25,7 +25,11 @@ by frame: a flash at its right end (958-959), then it washes in from the left (9
 (967), covers the bar to 996 and leaves to the right (998-1000). Its soft, blotchy edges are drawn hard.
 Not captured: the purple and white over each other at 912-916 are simplified to a few loops and swooshes (the white
 streaks inside the purple at 912 are left out); flowers poking in front of the liquid are holes only where large
-(906-910 bay); the letters already showing in the liquid at 912-930 are not holes; specks under ~1 px dropped."""
+(906-910 bay); the letters already showing in the liquid at 912-930 are not holes; specks under ~1 px dropped.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FLORIST») is not copied: the titles say
+«FLORISTA» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The name (ANITA
+HAWKINS) is kept."""
 
 
 def S(pts, hws):
@@ -429,7 +433,7 @@ OPACITY_gloss = 0.6   # the lilac light on the purple bar is see-through
 STYLE = "flat"
 TITLES = [{"text": "ANITA HAWKINS", "cx": 186, "cy": 204, "size_px": 17.5, "colour": "#ffffff", "t_in": 30.73,
            "t_out": 35.13, "front": True},
-          {"text": "FLORIST", "cx": 187.5, "cy": 239.5, "size_px": 18, "colour": "#5a40b0", "t_in": 30.87,
+          {"text": "FLORISTA", "cx": 187.5, "cy": 239.5, "size_px": 15.3, "colour": "#5a40b0", "t_in": 30.87,
            "t_out": 35.23, "front": True}]
 
 
