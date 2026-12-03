@@ -20,7 +20,10 @@ sheet's edge cannot be told from them.
 Colours: DRAWINGS and DRAWINGS_wf = #fef4f5 (pink-white), DRAWINGS_aqua = #a0e7e6.
 No text (the TRANSITIONS PACK title belongs to the catalog shot).
 Not captured: the sheet's edge where it crosses the white tiles (invisible: drawn as a guess); the soft blur of the moving
-edges; the catalog's own animation in the tiles; specks under ~1 px."""
+edges; the catalog's own animation in the tiles; specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_aqua is not liquid: it is the flat aqua page of the next shot arriving behind the
+pink-white sheets' edges. Over a real clip it painted an aqua screen over the user's video, so it is in IGNORE and it
+is cut out of the pink-white sheet behind it (ref_footage.cut_out), so the footage shows there."""
 
 
 def S(pts, hws):
@@ -155,6 +158,12 @@ DRAWINGS_wf = [
     [],
 ]
 
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_aqua)
+
 ORDER = ["DRAWINGS", "DRAWINGS_aqua", "DRAWINGS_wf"]   # back to front: the pink-white sheets, the aqua page (next shot) arriving behind their edges, the last white strokes over the aqua
 COLOURS = {"DRAWINGS": "#fef4f5", "DRAWINGS_aqua": "#a0e7e6", "DRAWINGS_wf": "#fef4f5"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_aqua",)   # stand-in for footage, not liquid: see the docstring
