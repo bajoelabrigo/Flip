@@ -10,7 +10,10 @@ White page list is empty for 1683-1691 (E30 still plays there; its white is unde
 Known misfits: 1699 is a one-frame flicker with much wider white bands; it is held from 1698 (not drawn). The white
 islands in the centre (1694) are simplified; band edges ~5-8 px.
 Lists (back to front): DRAWINGS_white the white page #ffffff (E30's end), DRAWINGS the orange swirl #ebb039. Flat
-colours. No text."""
+colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the flat white page left by E30, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -157,3 +160,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_white", "DRAWINGS"]   # back to front: white page (E30's end), orange swirl
 COLOURS = {"DRAWINGS": "#ebb039", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage, not liquid: see the docstring
