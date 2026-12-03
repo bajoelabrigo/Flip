@@ -8,7 +8,7 @@ every 1/30 s (15.1667 s on, on ones; the hanging chunks drift so little that som
 1.5x grids and written by hand. Drawings 0-25 read on --box 0,90,440,310 (A converts panel px), the ground fire of
 drawings 26-37 on --box 280,190,640,300 (R converts). Lists, back to front: DRAWINGS = grey smoke and chunks,
 DRAWINGS_white = white swipes, DRAWINGS_red = fire (red rim; also the dying E08 flakes), DRAWINGS_core = pale yellow
-core. Orange-red halo = GLOW. --box 0,90,640,310. Sim px.
+core. Orange-red halo = GLOW_red (round the fire only). --box 0,90,640,310. Sim px.
 
 Text: none.
 
@@ -496,4 +496,4 @@ DRAWINGS_core = CORE
 COLOURS = {"DRAWINGS": "#7c7f86", "DRAWINGS_white": "#ffffff", "DRAWINGS_red": "#f03212",
            "DRAWINGS_core": "#fff8b4"}
 STYLE = "flat"
-GLOW = ("#ff4a20", 14, 0.6)
+GLOW_red = ("#ff4018", 22, 0.75)   # the halo is round the fire only; the grey smoke has none
