@@ -172,4 +172,4 @@ DRAWINGS_core = _list("core")
 
 COLOURS = {"DRAWINGS": "#d8981a", "DRAWINGS_core": "#fffbf0"}
 STYLE = "flat"
-GLOW = ("#f0a020", 6, 0.6)
+GLOW = ("#ffa020", 16, 0.85)
