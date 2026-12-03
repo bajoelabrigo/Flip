@@ -11,7 +11,10 @@ Lists (back to front): DRAWINGS = navy page (E22's end, kept under everything); 
 from #7 a full page with navy HP/HD holes); DRAWINGS_red = red (P outlines #4-#11, from #12 a full page with HP/HD
 holes for the sky/navy). Accuracy about +-4-6 px on the big edges; specks +-2-3 px; the tiniest specks (under 1 px) of
 #26-#33 skipped; E22's last white specks on #0-#2 not drawn. No text.
-Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the navy page) is not liquid of this element: it is the navy page left by E22,
+i.e. the previous shot, which this element's liquid covers. Over a real clip it painted a navy screen over the user's
+video, so it is in IGNORE (kept as DRAWINGS_page; DRAWINGS is left empty), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -365,5 +368,11 @@ DRAWINGS_red = [
 
 FRAMES = list(range(1418, 1418 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
+
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 COLOURS = {"DRAWINGS": "#1e2444", "DRAWINGS_sky": "#6dcff9", "DRAWINGS_red": "#ed3b4e"}
 ORDER = ["DRAWINGS", "DRAWINGS_sky", "DRAWINGS_red"]
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
