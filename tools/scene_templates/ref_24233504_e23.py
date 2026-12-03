@@ -8,7 +8,10 @@ larger slits are drawn, specks under ~1 px are not); E22's thin navy edge accent
 White shapes that sit inside the red are cut out of the red with the same outline (white page behind the red).
 Lists (back to front): DRAWINGS_peach the peach page #f8d9c6 (E22's end), DRAWINGS_blue the last blue specks of E22
 #56a7d5 (still on screen under the red; their thin navy edge accents are not drawn), DRAWINGS_white the white page
-#ffffff, DRAWINGS the red streaks #f37b84. Flat colours. No text."""
+#ffffff, DRAWINGS the red streaks #f37b84. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_peach is not liquid of this element: it is the flat peach page left by E22, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a peach screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -197,3 +200,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_peach", "DRAWINGS_blue", "DRAWINGS_white", "DRAWINGS"]   # back to front: peach page (E22's end), E22's last blue specks, the white page, the red streaks
 COLOURS = {"DRAWINGS": "#f37b84", "DRAWINGS_peach": "#f8d9c6", "DRAWINGS_blue": "#56a7d5", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_peach",)   # stand-in for footage, not liquid: see the docstring
