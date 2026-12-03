@@ -10,7 +10,10 @@ Known misfits: the white strips inside the teal and the mint strips inside the w
 ~5-10 px off); band edges ~5-8 px; 1673-1675 keep 1671's speck positions, shrunk as seen; the tiny black marks near
 the top (x ~350, 1669-1671) are not drawn.
 Lists (back to front): DRAWINGS_mint the mint page #aaffe0 (E28's end), DRAWINGS the white band #ffffff,
-DRAWINGS_teal the teal streaks #6ac8d6. Flat colours. No text."""
+DRAWINGS_teal the teal streaks #6ac8d6. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_mint is not liquid of this element: it is the flat mint page left by E28, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a mint screen over the user's video, so
+it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -232,3 +235,4 @@ DRAWINGS_teal = [
 ORDER = ["DRAWINGS_mint", "DRAWINGS", "DRAWINGS_teal"]   # back to front: mint page (E28's end), white band, teal streaks
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_mint": "#aaffe0", "DRAWINGS_teal": "#6ac8d6"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_mint",)   # stand-in for footage, not liquid: see the docstring
