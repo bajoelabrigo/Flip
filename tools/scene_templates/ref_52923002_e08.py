@@ -17,10 +17,11 @@ Text (TITLES): «HIGH QUALITY» one TITLE per letter (League Gothic, size 42, cy
 reference line measured off a 3.3x crop of frame 750 is x 410-550 (140 sim), caps 250-285.5; Bebas 45 ran 184 sim
 wide with every glyph ~40% too wide; League Gothic, the narrowest condensed caps in the packs, measured with PIL on
 the ttf, at 42 matches each glyph's width at the letter centres (checked as outlines over the frame) with caps 31
-sim), colours along the gradient pale yellow #fcd27a -> orange -> salmon #f08070; a red shadow TITLE per
+sim), colours along the gradient pale yellow #fcd27a -> orange -> salmon #f08070 (each letter its own slice of it as a
+"gradient"); a red shadow TITLE per
 letter (#c04838) 2.7 px right and down, listed BEFORE its letter.
 Not captured: the reference caps are ~4 px taller (League Gothic 42 is ~1 px short at the top, ~3 at the bottom);
-the gradient inside each letter (one colour per letter); the slanted, morphing letters of 806-826 (upright TITLES
+the slanted, morphing letters of 806-826 (upright TITLES
 moved to where each letter shape stands, keeping their own glyphs); the letters' white -> yellow fill (one step);
 odd frames (held 2-5 frames); specks under ~1 px.
 """
@@ -200,7 +201,7 @@ _C0, _C1, _C2 = (0xfc, 0xd2, 0x7a), (0xf4, 0xa0, 0x60), (0xf0, 0x80, 0x70)   # y
 
 
 def _grad(x):
-    u = (x - 416) / (541 - 416)
+    u = min(1.0, max(0.0, (x - 416) / (541 - 416)))
     a, b, v = (_C0, _C1, u * 2) if u < 0.5 else (_C1, _C2, u * 2 - 1)
     return "#%02x%02x%02x" % tuple(int(round(a[k] + (b[k] - a[k]) * v)) for k in range(3))
 
@@ -239,3 +240,5 @@ for _i, _f0, _f1, _col, _mx, _dy in _PH:
         TITLES.append({"text": _c, "cx": _cx + _dx, "cy": _CY + _dy + _dx, "size_px": _SIZE, "colour": _cc,
                        "t_in": round(_f0 / 30.0, 3), "t_out": round(_f1 / 30.0, 3), "font": "League Gothic",
                        "weight": 400})
+        if _cc != "#c04838" and _col is None:   # each letter its own slice of the word's gradient
+            TITLES[-1]["gradient"] = ([(0.0, _grad(_x - 6)), (1.0, _grad(_x + 6))], 0.0)
