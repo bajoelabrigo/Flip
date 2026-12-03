@@ -23,6 +23,8 @@ and grow with the bar to full size at 156 (a TITLE cannot scale: t_in set at 145
 they scatter apart and shrink (204-209): approximated by t_out.
 Sparks (second pass): DRAWINGS_spark (#ffffff, glow #cfdcff) -- the white spark lines and dots of the electric burst
 round the crescent, 137-142 drawing by drawing (137 and 142 get their own entries; the body is held there).
+Re-read (third pass): the arch at 138 is bigger than first drawn (outer top y ~184, legs at x ~250 and ~389, inner
+edge y ~217), and the ring at 139 rises to y ~185.
 Not captured: the arc dashes after 125 and the finest splash streaks; the wobble of the marker
 bar's edges is only hinted (a few px); the footage is never drawn."""
 
@@ -118,9 +120,9 @@ DRAWINGS = [
     # 12  (136) it flips into a crescent opening up (a smile), streaks of splash below
     [P([(261, 221), (280, 223), (299, 224), (322, 226), (346, 227), (365, 225), (381, 221), (393, 216), (402, 212), (400, 224), (396, 233), (381, 251), (358, 262), (328, 265), (299, 259), (275, 248), (261, 230)]), S([(296, 292), (306, 288), (316, 286)], [1.5, 2.5, 1.5]), S([(330, 300), (350, 297), (372, 300), (384, 304)], [1, 2, 2, 1]), S([(318, 305), (336, 306)], [1, 1.5])],
     # 13  (138) the crescent whips round into an arch inside the electric glow (glow not drawn; 137 held from 136)
-    [P([(250, 243), (255, 228), (270, 215), (295, 206), (325, 203), (355, 205), (380, 212), (398, 222), (405, 232), (402, 238), (395, 236), (378, 228), (355, 222), (325, 220), (300, 223), (280, 230), (265, 240), (255, 246)])],
+    [P([(250, 250), (252, 238), (255, 225), (260, 212), (270, 201), (287, 192), (303, 187), (324, 184), (341, 185), (357, 190), (372, 198), (382, 208), (387, 221), (389, 233), (387, 246), (380, 249), (377, 236), (372, 226), (364, 220), (349, 217), (337, 216), (326, 217), (310, 219), (295, 224), (280, 231), (267, 241), (258, 250)])],
     # 14  (139) the arch rolls round as a ring in the glow
-    [P([(258, 240), (262, 222), (275, 207), (295, 198), (320, 193), (345, 193), (370, 197), (388, 206), (394, 220), (390, 234), (378, 243), (368, 244), (368, 236), (372, 226), (368, 216), (350, 211), (325, 211), (305, 215), (290, 223), (282, 235), (275, 243), (265, 246)])],
+    [P([(258, 240), (262, 215), (275, 200), (295, 191), (320, 186), (345, 185), (370, 190), (390, 202), (394, 220), (390, 234), (378, 243), (368, 244), (368, 236), (372, 226), (368, 216), (350, 211), (325, 211), (305, 215), (290, 223), (282, 235), (275, 243), (265, 246)])],
     # 15  (140) and drops into a crescent opening up under the letters
     [P([(262, 219), (300, 221), (340, 223), (365, 218), (387, 211), (390, 223), (382, 241), (365, 256), (340, 261), (315, 259), (290, 253), (270, 241), (261, 228)])],
     # 16  (141) it whips back into an arch opening down behind the letters (held at 142)
