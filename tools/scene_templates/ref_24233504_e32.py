@@ -16,7 +16,10 @@ DRAWINGS_black the black #000000. Flat colours. No text.
 FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the next shot (footage: with the dark levels raised its
 «FLASH FX ANIMATION» pattern shows in the black). Over a real clip it painted black over the user's video, so it is
 in IGNORE and it is cut out of DRAWINGS_orange and DRAWINGS behind it (ref_footage.cut_out), so the footage shows
-there."""
+there.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_orange is not liquid of this element: it is the flat orange page left by E31, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a orange screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -208,5 +211,5 @@ DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
 
 ORDER = ["DRAWINGS_orange", "DRAWINGS", "DRAWINGS_black"]   # back to front: orange page (E31's end), white blobs, black blobs
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_orange": "#ebb039", "DRAWINGS_black": "#000000"}
-IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
+IGNORE = ("DRAWINGS_black", "DRAWINGS_orange")   # stand-ins for footage, not liquid: see the docstring
 STYLE = "flat"
