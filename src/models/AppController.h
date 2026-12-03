@@ -2796,6 +2796,7 @@ protected:
     // composite clip's id (empty when nothing could be nested). `prepareInner` may add to the
     // inner tracks first (it gets them shifted to start at 0, plus the original start). No undo
     // step: the caller records one.
+    bool fillSlotFromTimeline(const QString &compositeId, const QString &placeholderId);
     bool fillTemplateSlotWithAsset(const QString &slotClipId, const QString &mediaAssetId, bool recordUndo,
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template

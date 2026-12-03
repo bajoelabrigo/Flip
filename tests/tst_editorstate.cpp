@@ -372,6 +372,7 @@ private slots:
     void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
     void sceneTemplateLetterTitleIsOneField();
     void sceneTemplateTextsComeInTheUiLanguage();
+    void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2964,6 +2965,73 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     }
     QVERIFY(plain);
     QCOMPARE(title, QStringLiteral("LÍQUIDO"));
+}
+
+// The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put
+// over a video on the timeline, the "your video" slot takes that video from the playhead on, silent.
+void EditorStateTest::sceneTemplateYourVideoComesFromTheTimeline()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip slot;
+    slot.id = QStringLiteral("v");
+    slot.type = drift::ClipType::Image;
+    slot.placeholderId = QStringLiteral("p1");
+    slot.placeholderLabel = QStringLiteral("Your video");
+    slot.timelineDuration = drift::secondsToUs(4.0);
+    slot.srcOut = slot.timelineDuration;
+    const QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Video, .clips = {slot}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("pagina"), QStringLiteral("ytkit"), tracks, 4.0,
+                                   QJsonObject{{QStringLiteral("slotFromTimeline"), QStringLiteral("p1")}}));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    drift::MediaAsset video;
+    video.name = QStringLiteral("mine.mp4");
+    video.kind = drift::MediaKind::Video;
+    video.path = QStringLiteral("/nonexistent/mine.mp4");
+    video.durationUs = drift::secondsToUs(30.0);
+    video.width = 1920;
+    video.height = 1080;
+    const QString videoId = state.project()->addAsset(video);
+    library.syncToProject();
+    state.setSnapEnabled(false);
+    state.addClipFromAssetAt(0, 0, 0.0);
+    QCOMPARE(state.project()->tracks().at(0).clips.size(), 1);
+    state.setPlayheadSeconds(5.0);
+
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("pagina")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const QString sequenceId = state.project()->asset(assetId)->sequenceId;
+    const drift::Clip *filled = nullptr;
+    for (const drift::Track &track : state.project()->sequenceTracks(sequenceId)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.placeholderId == QStringLiteral("p1"))
+                filled = &clip;
+        }
+    }
+    QVERIFY(filled);
+    QCOMPARE(filled->assetId, videoId);
+    QCOMPARE(filled->type, drift::ClipType::Video);
+    QVERIFY(!filled->placeholderEmpty);
+    QCOMPARE(filled->srcIn, drift::secondsToUs(5.0));
+    QCOMPARE(filled->srcOut, drift::secondsToUs(9.0));
+    QVERIFY(filled->suppressEmbeddedAudio);
+    QCOMPARE(state.sceneTemplateInfo(assetId).value(QStringLiteral("emptySlots")).toInt(), 0);
+
+    // One undo takes the template away with its fill.
+    state.undo();
+    for (const drift::Track &track : state.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips)
+            QVERIFY(clip.type != drift::ClipType::Composite);
+    }
 }
 
 void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
