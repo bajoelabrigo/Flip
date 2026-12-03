@@ -25,7 +25,11 @@ Not captured: the soft yellow / purple bloom (GLOW); the hair-thin jags on the w
 Note: the LIST says E08's star and ball «repeat E14/E15» -- E15 has no star and no ball (an arrow line and a spike
 burst), so nothing of e08 is reused here.
 Text (not drawn): TITLES below. Also seen after this element and not in the LIST: a cyan bolt that wipes over both
-lines of text at 37.57-37.90 (it is where the text leaves)."""
+lines of text at 37.57-37.90 (it is where the text leaves).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO CUSTOMIZE / EASY TO CHANGE COLOR») is not
+copied: the titles say «FÁCIL DE EDITAR / CAMBIA EL COLOR» (neutral sample text the user edits) at the same place;
+sizes and letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about
+the text describes the reference."""
 
 
 def S(pts, hws):
@@ -142,12 +146,12 @@ GLOW = ("#ffc21e", 10, 0.55)
 GLOW_mag = ("#a020e0", 10, 0.6)
 
 TITLES = [
-    {"text": "EASY TO", "cx": 245, "cy": 144, "size_px": 24, "colour": "#ffffff", "t_in": 35.9333, "t_out": 37.6667,
+    {"text": "FÁCIL DE", "cx": 272.5, "cy": 144, "size_px": 24, "colour": "#ffffff", "t_in": 35.9333, "t_out": 37.6667,
      "front": True},
-    {"text": "CUSTOMIZE", "cx": 374, "cy": 144, "size_px": 24, "colour": "#ffd21e", "t_in": 35.9333,
+    {"text": "EDITAR", "cx": 377.6, "cy": 144, "size_px": 24, "colour": "#ffd21e", "t_in": 35.9333,
      "t_out": 37.6667, "front": True},
-    {"text": "EASY TO", "cx": 223, "cy": 220, "size_px": 25, "colour": "#ffffff", "t_in": 36.4, "t_out": 37.6667,
+    {"text": "CAMBIA", "cx": 264.3, "cy": 220, "size_px": 25, "colour": "#ffffff", "t_in": 36.4, "t_out": 37.6667,
      "front": True},
-    {"text": "CHANGE COLOR", "cx": 372, "cy": 220, "size_px": 25, "colour": "#ffc62a", "t_in": 36.4,
+    {"text": "EL COLOR", "cx": 369.2, "cy": 220, "size_px": 25, "colour": "#ffc62a", "t_in": 36.4,
      "t_out": 37.6667, "front": True},
 ]
