@@ -26,7 +26,11 @@ grows during the hold, so each letter is placed three times: 336-352 (read on 34
 Not captured: the letters' rotation along the circle and the smooth turn/grow of the ring (three steps); the
 letters flying in rotated during 324-334 (drawn as coarse cyan blobs); the white rims of the crescents and blobs
 (core highlights only); the italic slant; specks under ~2 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («ANY FONT / YOU WANT») is not copied: the titles
+say «LA FUENTE / QUE QUIERAS» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. On the ring: each new letter's three placements are read off the old letters' placements at the same place
+along the line (piecewise linear between the old centres), sizes x0.829 (the new lines are longer)."""
 
 
 def S(pts, hws):
@@ -241,25 +245,20 @@ STYLE = "core"
 # One TITLE per letter, upright, at the letter's centre on the ring; three placements as the ring turns and grows.
 # (letter, phase 1 centre read on 344, phase 2 on 364, phase 3 on 390)
 _LETTERS = [
-    ("A", (398, 118), (400, 104), (410, 92)),
-    ("N", (412, 90), (417, 82), (430, 72)),
-    ("Y", (432, 70), (438, 64), (457, 57)),
-    ("F", (454, 56), (477, 55), (497, 55)),
-    ("O", (478, 56), (507, 62), (526, 68)),
-    ("N", (507, 68), (532, 79), (553, 86)),
-    ("T", (532, 85), (553, 100), (571, 103)),
-    ("Y", (431, 193), (410, 173), (395, 157)),
-    ("O", (450, 207), (422, 199), (397, 184)),
-    ("U", (477, 215), (444, 208), (422, 207)),
-    ("W", (507, 210), (487, 215), (484, 222)),
-    ("A", (535, 193), (517, 208), (510, 212)),
-    ("N", (553, 167), (536, 192), (530, 192)),
-    ("T", (567, 139), (557, 159), (552, 170)),
+    ("L", (396.0, 122.0), (397.6, 107.1), (407.1, 94.9)), ("A", (407.1, 99.7), (411.1, 89.6), (423.1, 78.9)),
+    ("F", (427.8, 74.2), (433.6, 67.8), (451.3, 60.2)), ("U", (443.9, 62.4), (459.2, 59.1), (478.7, 55.9)),
+    ("E", (462.4, 56.0), (487.5, 57.5), (507.2, 59.6)), ("N", (487.3, 59.8), (515.0, 67.4), (534.6, 73.8)),
+    ("T", (513.2, 72.2), (537.2, 84.2), (557.5, 90.2)), ("E", (533.4, 86.0), (554.2, 101.2), (572.0, 104.0)),
+    ("Q", (430.4, 192.6), (409.6, 172.2), (394.9, 156.2)), ("U", (447.0, 204.8), (420.1, 194.8), (396.7, 179.7)),
+    ("E", (465.3, 211.5), (434.5, 204.1), (411.2, 197.0)), ("Q", (488.7, 213.0), (460.8, 210.7), (446.2, 212.9)),
+    ("U", (505.6, 210.2), (485.0, 214.7), (481.1, 221.3)), ("I", (519.2, 202.6), (500.1, 211.9), (495.3, 217.6)),
+    ("E", (530.9, 195.5), (512.6, 209.0), (506.2, 213.5)), ("R", (544.2, 179.7), (526.7, 199.8), (520.2, 201.8)),
+    ("A", (557.3, 158.5), (542.4, 182.0), (536.7, 185.3)), ("S", (568.1, 136.7), (558.7, 156.3), (553.8, 168.2)),
 ]
 _PHASES = [(336, 352, 34), (352, 378, 42), (378, 396, 48)]
 TITLES = []
 for _ch, *_pos in _LETTERS:
     for (_a, _b, _sz), (_x, _y) in zip(_PHASES, _pos):
-        TITLES.append({"text": _ch, "cx": _x, "cy": _y, "size_px": _sz, "colour": "#1cc8ee",
+        TITLES.append({"text": _ch, "cx": _x, "cy": _y, "size_px": round(_sz * 0.829, 1), "colour": "#1cc8ee",
                        "t_in": round(_a / 30.0, 3), "t_out": round(_b / 30.0, 3),
                        "font": "Luckiest Guy", "weight": 400})
