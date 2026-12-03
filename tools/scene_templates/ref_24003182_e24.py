@@ -6,7 +6,10 @@ rising from below (1455) that sink (1456-1457) to low bumps at the bottom (1458)
 Lists (back to front): DRAWINGS = red page (E23's end); DRAWINGS_white = white (P outlines; from #3 one outline from
 the top down to the bottom edge, the red fingers as bays). Accuracy about +-4-5 px. E23's last two sky specks on #0
 not drawn. No text.
-Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the red page) is not liquid of this element: it is the red page left by E23, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a red screen over the user's video,
+so it is in IGNORE (kept as DRAWINGS_page; DRAWINGS is left empty), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -75,5 +78,11 @@ DRAWINGS_white = [
 
 FRAMES = list(range(1452, 1452 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
+
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 COLOURS = {"DRAWINGS": "#ed3b4e", "DRAWINGS_white": "#fffbfa"}
 ORDER = ["DRAWINGS", "DRAWINGS_white"]
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
