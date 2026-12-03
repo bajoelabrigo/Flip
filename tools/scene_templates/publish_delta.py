@@ -35,6 +35,7 @@ def entries(doc):
     return doc.get("templates", []) if isinstance(doc, dict) else doc
 
 
+ES_KEYS = ("thumbEs", "previewEs", "thumbWideEs", "previewWideEs", "thumbSquareEs", "previewSquareEs")
 upload: list[str] = []
 removed: list[str] = []
 changed = 0
@@ -55,11 +56,15 @@ for name, folder in PACKS.items():
             for key in ("thumb", "preview", "thumbWide", "previewWide", "thumbSquare", "previewSquare"):
                 if e.get(key):
                     upload.append(rel + e[key])
+        # The cards in Spanish (0.32.3) are not in the zip: they go up when the server has not got them yet.
+        for key in ES_KEYS:
+            if e.get(key) and (before is None or before.get(key) != e[key] or before.get("sha256") != e.get("sha256")):
+                upload.append(rel + e[key])
     for tid in remote:
         if tid not in local:
             e = remote[tid]
             removed.append(rel + e["zip"])
-            for key in ("thumb", "preview", "thumbWide", "previewWide", "thumbSquare", "previewSquare"):
+            for key in ("thumb", "preview", "thumbWide", "previewWide", "thumbSquare", "previewSquare") + ES_KEYS:
                 if e.get(key):
                     removed.append(rel + e[key])
             removed.append(f"{rel}{tid}")
