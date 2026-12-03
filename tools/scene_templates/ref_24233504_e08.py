@@ -15,7 +15,10 @@ No text.
 FOOTAGE AUDIT (2026-12-02): DRAWINGS_dark is not ink: the black curl bodies are the speedometer shot (footage: with
 the dark levels raised its picture shows inside them). Over a real clip it painted near-black over the user's video,
 so it is in IGNORE and it is cut out of DRAWINGS_grey and DRAWINGS behind it (ref_footage.cut_out), so the footage
-shows there."""
+shows there.
+The light grey page (DRAWINGS_grey) is no liquid either: it is a flat slide (no texture even with the light levels
+stretched) that the curls uncover and that holds at 747, i.e. the next shot; E09's curls then open the sea in it.
+It is in IGNORE too (it is the back list: nothing to cut out), so the footage shows round the white curls."""
 
 
 def S(pts, hws):
@@ -201,5 +204,5 @@ DRAWINGS = cut_out(DRAWINGS, DRAWINGS_dark)
 
 ORDER = ["DRAWINGS_grey", "DRAWINGS", "DRAWINGS_dark"]   # back to front: the light grey page (holes where the speedometer still shows), the white curls, their dark rims
 COLOURS = {"DRAWINGS_grey": "#ced9e4", "DRAWINGS": "#ffffff", "DRAWINGS_dark": "#0e1013"}
-IGNORE = ("DRAWINGS_dark",)   # stand-in for footage, not liquid: see the docstring
+IGNORE = ("DRAWINGS_dark", "DRAWINGS_grey")   # stand-ins for footage (the speedometer shot, the grey slide), not liquid: see the docstring
 STYLE = "flat"
