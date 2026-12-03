@@ -206,9 +206,35 @@ def make_template(video, prefix, key, es, name, n):
     return t
 
 
+# The app that renders the cards and previews: it has to be a 0.32 (clip groups, shape parts, the drawn-shape engine).
+# build.py's default is a 0.14 build: with it every element made of a parts group renders BLACK (no liquid at all,
+# smaller titles) -- that is how 107 packages built without --exe on 2026-12-01/03 got black previews and cards.
+EXE = build.ROOT / "pruebas" / "FlipStudio-0.32-pasar" / "Flip Studio" / "flipstudio.exe"
+
+
+def black_previews(jobs) -> list[str]:
+    """The packages whose preview-wide.mp4 came out all black (an app too old for the parts, a failed render)."""
+    import cv2
+    bad = []
+    for t, _render_path, pkg in jobs:
+        cap = cv2.VideoCapture(str(pkg / "preview-wide.mp4"))
+        peak = -1
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            peak = max(peak, int(frame.max()))
+            if peak > 20:
+                break
+        cap.release()
+        if peak <= 20:
+            bad.append(t.id)
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exe", type=Path, default=build.DEFAULTS["exe"])
+    ap.add_argument("--exe", type=Path, default=EXE)
     ap.add_argument("--out", type=Path, default=build.DEFAULTS["out"])
     ap.add_argument("--work", type=Path, default=build.DEFAULTS["work"])
     ap.add_argument("--only", default="")
@@ -243,6 +269,9 @@ def main() -> int:
     if not args.no_render and jobs:
         with renderlock.exclusive("rendering"):
             build.render_all(jobs, args.exe, args.work)
+        bad = black_previews(jobs)
+        if bad:
+            print(f"BLACK PREVIEW ({len(bad)}), render again with a 0.32 --exe: {','.join(bad)}", flush=True)
     print(f"{len(jobs)} packages")
     return 0
 
