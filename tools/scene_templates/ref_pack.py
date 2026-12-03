@@ -64,9 +64,12 @@ def _gopts(gr):
     return dict(gr[-1]) if gr and isinstance(gr[-1], dict) else {}
 
 
-def _make(video, key, seed, style, deco=None, post=None):
+def _make(video, key, seed, style, deco=None, post=None, name=None):
     def make(rng):
         mod = importlib.import_module(f"ref_{video}_{key}")
+        if name:
+            import ref_reveal
+            ref_reveal.prepare(mod, name)                      # a half transition gets its other half
         cols = getattr(mod, "COLOURS", {"DRAWINGS": "#ffffff"})
         order = list(getattr(mod, "ORDER", None) or [n for n in cols if n == "DRAWINGS" or hasattr(mod, n)])
         order += [n for n in sorted(dir(mod)) if n.startswith("DRAWINGS_") and n not in order]
@@ -129,7 +132,8 @@ def register_pack(video, prefix, elements, style="flat", seed0=0, decorations=No
     {key: (template, track, W, H, dur) -> None} for the text of a title."""
     for k, (key, es) in enumerate(elements):
         if importlib.util.find_spec(f"ref_{video}_{key}") is not None:
-            register(f"{prefix}_{key}", _make(video, key, seed0 + k, style, (decorations or {}).get(key), post), es)
+            register(f"{prefix}_{key}", _make(video, key, seed0 + k, style, (decorations or {}).get(key), post,
+                                               name=f"{prefix}_{key}"), es)
 
 
 def logo(cx, cy, size, t_in=0.0, t_out=None, sample="logo-10"):

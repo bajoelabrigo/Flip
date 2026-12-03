@@ -101,7 +101,7 @@ def best_moment(preview: Path, duration: float) -> float | None:
     return None if at is None else min(max(at, 0.0), duration - 1 / 30)
 
 
-def cut_moment(video: str, key: str) -> float | None:
+def cut_moment(video: str, key: str, name: str | None = None) -> float | None:
     """For a transition: the moment its drawings cover the most of the frame (seconds from the first drawing), which
     the app lands on the cut between the two clips (template.json cutSec). Read off the drawings themselves, not a
     preview, so a black ink counts as much as a white one."""
@@ -109,6 +109,9 @@ def cut_moment(video: str, key: str) -> float | None:
     import numpy as np
     import ref_draw
     mod = importlib.import_module(f"ref_{video}_{key}")
+    if name:
+        import ref_reveal
+        ref_reveal.prepare(mod, name)
     times = list(mod.TIMES)
     skip = set(getattr(mod, "IGNORE", ()))
     lists = [n for n in dir(mod) if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in skip
@@ -130,7 +133,7 @@ def cut_moment(video: str, key: str) -> float | None:
     return times[i] - times[0]
 
 
-def art_box(video: str, key: str, W: int = 1920, H: int = 1080) -> list | None:
+def art_box(video: str, key: str, W: int = 1920, H: int = 1080, name: str | None = None) -> list | None:
     """Where the element really draws over its whole length (template.json artBox, [x, y, w, h] in template px):
     the union of every drawing of every list plus its titles and logo slots, with a small margin. The app uses it
     to place the element in a video of another shape (a lower third near the bottom of a Short, a puff the same
@@ -139,6 +142,9 @@ def art_box(video: str, key: str, W: int = 1920, H: int = 1080) -> list | None:
     import numpy as np
     import ref_draw
     mod = importlib.import_module(f"ref_{video}_{key}")
+    if name:
+        import ref_reveal
+        ref_reveal.prepare(mod, name)
     skip = set(getattr(mod, "IGNORE", ()))
     lists = [n for n in dir(mod) if (n == "DRAWINGS" or n.startswith("DRAWINGS_")) and n not in skip]
     x0 = y0 = 1e9
@@ -190,11 +196,11 @@ def make_template(video, prefix, key, es, name, n):
     if prefix[0] == "l":
         tags.append("tercio")
     t.tags = tags
-    box = art_box(video, key, t.w, t.h)
+    box = art_box(video, key, t.w, t.h, name=name)
     if box is not None:
         t.art_box = box
     if category == "transition":
-        at = cut_moment(video, key)
+        at = cut_moment(video, key, name=name)
         if at is not None:
             t.cut_at = min(max(at, 0.0), t.duration)
     return t
