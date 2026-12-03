@@ -290,5 +290,5 @@ DRAWINGS_streak = _list("streak")
 COLOURS = {"DRAWINGS_white": "#ffffff", "DRAWINGS": "#e8351c", "DRAWINGS_core": "#ffe680",
            "DRAWINGS_streak": "#f0fdff"}
 STYLE = "flat"
-GLOW = ("#ff8c1a", 9, 0.7)
+GLOW = ("#ff5a14", 16, 0.8)
 GLOW_streak = ("#30c8f0", 8, 0.75)
