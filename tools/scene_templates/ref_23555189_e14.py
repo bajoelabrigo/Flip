@@ -23,7 +23,11 @@ thin dark lines cross them at 1232-1235 (the text has no matte; a letter is whol
 on top of letter shapes cannot be told apart from the letters and is only drawn where it leaves the letters'
 boxes; the frames between the drawn ones (on threes); specks under ~1 px. The bright dot at (265,160) is a star.
 Read at 1.6-3x grid crops; red outline checked on every drawing at 0.75-1.8x (one pass).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE ANY / FONTS») is not copied: the titles say
+«USA TUS / FUENTES» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference. Each
+new letter takes the in/out frames of the nearest old letter (the rings reveal and the block eats them at the same
+spots)."""
 import math
 
 
@@ -324,11 +328,12 @@ STYLE = "flat"
 # a bold soft-serif caps face like Cooper Black, as T03; Alfa Slab One as in E05). Letter centres and the cap height
 # read off the held frame 1258 at 2x: USE ANY x 195-440, caps 140-172 (32 px -> size 41); FONTS x 195-440, caps
 # 187-237 (50 px -> size 64).
-_LETTERS = [  # text, cx, cy, size, in frame, out frame
-    ("U", 211, 156, 41, 1190, 1274), ("S", 243, 156, 41, 1190, 1280), ("E", 277, 156, 41, 1199, 1283),
-    ("A", 337, 156, 41, 1190, 1286), ("N", 377, 156, 41, 1190, 1289), ("Y", 420, 156, 41, 1238, 1292),
-    ("F", 215, 212, 64, 1190, 1277), ("O", 262, 212, 64, 1184, 1280), ("N", 312, 212, 64, 1184, 1283),
-    ("T", 360, 212, 64, 1187, 1286), ("S", 418, 212, 64, 1214, 1289),
+_LETTERS = [
+    ("U", 231.7, 156, 41, 1190, 1280), ("S", 261.5, 156, 41, 1199, 1283), ("A", 291.8, 156, 41, 1199, 1283),
+    ("T", 336.7, 156, 41, 1190, 1286), ("U", 368.7, 156, 41, 1190, 1289), ("S", 398.4, 156, 41, 1190, 1289),
+    ("F", 207.1, 212, 46.7, 1190, 1277), ("U", 240.0, 212, 46.7, 1184, 1280), ("E", 274.8, 212, 46.7, 1184, 1280),
+    ("N", 313.4, 212, 46.7, 1184, 1283), ("T", 353.5, 212, 46.7, 1187, 1286), ("E", 388.3, 212, 46.7, 1187, 1286),
+    ("S", 420.5, 212, 46.7, 1214, 1289),
 ]
 TITLES = []
 for _t, _x, _y, _s, _a, _b in _LETTERS:
