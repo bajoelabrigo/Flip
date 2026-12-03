@@ -25,7 +25,10 @@ and are gone by 571-572 (approximated by t_out).
 Sparks (second pass): DRAWINGS_spark (#ffffff, glow #a9c8ff) -- the white bolts, blobs and dots of the bluish-white
 spark burst over the small bar, 497-507 drawing by drawing (the held bar gets its own entries).
 Not captured: the wide blue haze of the burst (only the list's glow); the letters scattering on the exit;
-the soft shading inside the bar; specks under 1 px."""
+the soft shading inside the bar; specks under 1 px.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO USE») is not copied: the titles say «FÁCIL DE
+USAR» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -266,6 +269,6 @@ GLOW_spark = ("#a9c8ff", 14, 0.9)
 STYLE = "flat"
 TITLES = [
     # one title: three separate words overlapped in our font (wider than the marker face)
-    {"text": "EASY TO USE", "cx": 478, "cy": 83, "size_px": 44.5, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
+    {"text": "FÁCIL DE USAR", "cx": 478, "cy": 83, "size_px": 39, "colour": "#f26a5e", "t_in": 16.3, "t_out": 19.0,
      "front": True, "stroke": (13.3, "#ffffff"), "shadow": ("#f39aa0", 3.1, 4.0), "font": "Bangers", "weight": 400},
 ]
