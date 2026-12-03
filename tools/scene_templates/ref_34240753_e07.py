@@ -26,7 +26,10 @@ Read at 2.4x on frame 900: EASY TO x 225-414, caps y 200-257 (cy 228.5); CUSTOMI
 Not captured: the letters' white rim and white inline stripe (plain colour TITLE); their grow-in; the darker blue
 inner folds and white rims of the water (core style only); the white-rimmed folds inside the exit wave (no holes
 drawn between its fingers); specks under ~1.5 px; 867-887 odd frames (on twos).
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO / CUSTOMIZE») is not copied: the titles say
+«FÁCIL DE / EDITAR» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -417,12 +420,13 @@ STYLE = "core"
 # in a little to the right and slide left into place (E A S Y); in front of the water on the way in, behind it from
 # the hold on (the exit wave washes over them). Line 1 Anton 63, line 2 Anton 50; centres read at 2.4x on frame 900.
 _LETTERS = [
-    ("E", 234, 228.5, 63, 841, 845, 3, 944), ("A", 255, 228.5, 63, 846, 853, 15, 944),
-    ("S", 277.5, 228.5, 63, 849, 854, 21, 943), ("Y", 299.5, 228.5, 63, 851, 855, 25, 942),
-    ("T", 373.5, 228.5, 63, 860, 860, 0, 941), ("O", 400.5, 228.5, 63, 863, 863, 0, 940),
-    ("C", 228, 290, 50, 875, 875, 0, 945), ("U", 250, 290, 50, 873, 873, 0, 945), ("S", 272.5, 290, 50, 871, 871, 0, 946),
-    ("T", 295.5, 290, 50, 869, 869, 0, 947), ("O", 319, 290, 50, 867, 867, 0, 948), ("M", 347.5, 290, 50, 864, 864, 0, 949),
-    ("I", 370.5, 290, 50, 862, 862, 0, 950), ("Z", 388.5, 290, 50, 857, 857, 0, 951), ("E", 411, 290, 50, 855, 855, 0, 951),
+    ("F", 232.8, 228.5, 58.7, 841, 845, 3, 944), ("Á", 260.6, 228.5, 58.7, 846, 853, 15, 944),
+    ("C", 290.8, 228.5, 58.7, 851, 855, 25, 942), ("I", 312.8, 228.5, 58.7, 851, 855, 25, 942),
+    ("L", 332.4, 228.5, 58.7, 851, 855, 25, 942), ("D", 375.3, 228.5, 58.7, 860, 860, 0, 941),
+    ("E", 403.7, 228.5, 58.7, 863, 863, 0, 940),
+    ("E", 266.5, 290, 50, 875, 875, 0, 945), ("D", 289.3, 290, 50, 871, 871, 0, 946),
+    ("I", 307.4, 290, 50, 869, 869, 0, 947), ("T", 323.0, 290, 50, 867, 867, 0, 948),
+    ("A", 345.1, 290, 50, 862, 862, 0, 950), ("R", 369.3, 290, 50, 855, 855, 0, 951),
 ]
 TITLES = []
 for _c, _x, _y, _s, _a, _m, _dx, _b in _LETTERS:
