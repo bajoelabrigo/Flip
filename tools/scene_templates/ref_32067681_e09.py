@@ -15,7 +15,11 @@ covered by E10 at ~13.43 s.
 
 Not captured: the parts of the puff and the cloud hidden behind the title (the cloud body is drawn as a block behind
 it), the noisy dither texture and the light-blue tint inside the white fragments, the lighter centre of the peach
-puff, specks of 1-2 px, and the hole is really a cut that shows the concert footage (drawn as a dark sheet)."""
+puff, specks of 1-2 px, and the hole is really a cut that shows the concert footage (drawn as a dark sheet).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_dark is not ink: the hole is a cut onto the concert footage (as noted above),
+drawn as a dark sheet. Over a real clip it painted that sheet over the user's video, so it is in IGNORE; the cloud
+lists already had it as holes. Lost with it: the hole no longer hides the TITLE text clip (it stays whole to its
+t_out)."""
 
 
 def S(pts, hws):
@@ -300,6 +304,7 @@ DRAWINGS_dark = [PX(_HOLE[k]) if k in _HOLE else [] for k in range(N)]
 
 COLOURS = {"DRAWINGS": "#efd2f0", "DRAWINGS_peach": "#f2c47c", "DRAWINGS_white": "#ffffff",
            "DRAWINGS_dark": "#24164f"}
+IGNORE = ("DRAWINGS_dark",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 GLOW = None
 
