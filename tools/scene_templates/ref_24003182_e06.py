@@ -1,7 +1,11 @@
 """24003182 E06 (Transición: ola blanca con manchas), drawing by drawing. STATUS: DRAWN - 27 drawings (frames 519-545, on ones at 24 fps, t0 = 21.625 s), two correction passes (pass 1 on 0.8x full-frame overlays of every drawing; pass 2 on 2-2.4x crops for 520-523, 529-533 and 1.2x halves for the rest; fixed 520 corner, 523 top-strip bottom, 524/525 lower-left strip). A white wave comes in from the RIGHT in long tongues (519-521) with dark gaps between them, covers by 523 (the woman left only in strips and drops that shrink, 523-528); the orange presentation page opens from the RIGHT EDGE in tongues from 522 (529-531 fills the right half with the thumbs-up), the white draws back LEFT as five bands (532-535) that break off the left edge into blobs (536) which shrink to specks (537-545; 546 only sub-pixel specks). 519-531 are a full-frame P with holes (HD/HP); from 532 the white is drawn as P bands and D/P blobs. Not captured: some holes show the woman while others already show the orange page (522-528) - the engine has one cut, so the cut should sit about 22.0 s; the white MEDIA letters in the 524-525 holes (text clip, under the liquid); specks under ~1 px.
 Text (TITLES, not drawn, under the liquid): T07 SOCIAL / MEDIA large at the top left until covered (the shot zooms, position approximate) and T08 PRESENTATIONS on the teal bar from 22.6 s (slides in from the right after the white has gone).
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SOCIAL / MEDIA, PRESENTATIONS») is not copied:
+the titles say «REDES / SOCIALES, PRESENTACIONES» (Spanish sample text the user edits) at the same place; sizes and
+letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -312,6 +316,6 @@ DRAWINGS = WHITE
 COLOURS = {"DRAWINGS": "#ffffff"}
 ORDER = ["DRAWINGS"]
 TITLES = [
-    {"text": "SOCIAL\nMEDIA", "cx": 143, "cy": 30, "size_px": 92, "colour": "#ffffff", "t_in": 21.5, "t_out": 22.0},
-    {"text": "PRESENTATIONS", "cx": 320, "cy": 289, "size_px": 60, "colour": "#f2ede4", "t_in": 22.6, "t_out": 25.4},
+    {"text": "REDES\nSOCIALES", "cx": 143, "cy": 30, "size_px": 69.2, "colour": "#ffffff", "t_in": 21.5, "t_out": 22.0},
+    {"text": "PRESENTACIONES", "cx": 320, "cy": 289, "size_px": 55.4, "colour": "#f2ede4", "t_in": 22.6, "t_out": 25.4},
 ]
