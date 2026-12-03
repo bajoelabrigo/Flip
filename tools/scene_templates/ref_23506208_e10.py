@@ -20,7 +20,11 @@ Not captured: the faint dark «FLASH» pattern printed in the black; the logo; t
 FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the black slogan screen that follows (footage: with the
 dark levels raised its «FLASH FX ANIMATION» pattern shows in the black sheet). Over a real clip it painted black over
 the user's video, so it is in IGNORE and it is cut out of DRAWINGS behind it (ref_footage.cut_out), so the footage
-shows there."""
+shows there.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («EASY TO CUSTOMIZE / TWO EDITABLE COLORS») is not
+copied: the titles say «FÁCIL DE EDITAR / DOS COLORES EDITABLES» (neutral sample text the user edits) at the same
+place; sizes and letter positions refitted to the old line widths (measured with PIL on the same font). Everything
+above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -490,8 +494,8 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#a87bb6", "DRAWINGS_black"
 IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
 TITLES = [
-    {"text": "EASY TO", "cx": 212, "cy": 154, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "CUSTOMIZE", "cx": 396, "cy": 154, "size_px": 31, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "TWO", "cx": 155, "cy": 204, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
-    {"text": "EDITABLE COLORS", "cx": 362, "cy": 204, "size_px": 31, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "FÁCIL DE", "cx": 247.5, "cy": 154, "size_px": 31, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "EDITAR", "cx": 400.7, "cy": 154, "size_px": 31, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "DOS", "cx": 146.4, "cy": 204, "size_px": 28.9, "colour": "#ffffff", "t_in": 43.1, "front": True, "t_out": 45.47},
+    {"text": "COLORES EDITABLES", "cx": 353.7, "cy": 204, "size_px": 28.9, "colour": "#f4c51c", "t_in": 43.1, "front": True, "t_out": 45.47},
 ]
