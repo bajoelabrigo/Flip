@@ -18,7 +18,10 @@ Not captured: the pop of the title, its black card and grey ghost letters; that 
 in 20.07-20.37 and in front of them from 20.40 (the engine puts the lists in one layer); the soft glow round the
 lime core of 20.07-20.10; the grey drop shadow under the rimmed blobs on the letters; the see-through cloud is one
 flat list (its opacity is not modelled); the white rims are drawn as a white blob behind each lime blob; specks
-under ~2 px. The pale orange blobs of 20.67 are E18."""
+under ~2 px. The pale orange blobs of 20.67 are E18.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («DANCE») is not copied: the titles say «BAILA»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -605,5 +608,5 @@ COLOURS = {"DRAWINGS": "#c3d21e", "DRAWINGS_white": "#ffffff", "DRAWINGS_gold": 
 STYLE = "flat"
 GLOW = None
 
-TITLE = {"text": "DANCE", "cx": 320, "cy": 187, "size_px": 143, "colour": "#ffffff", "t_in": 20.0333,
+TITLE = {"text": "BAILA", "cx": 320, "cy": 187, "size_px": 143, "colour": "#ffffff", "t_in": 20.0333,
          "t_out": 20.6}
