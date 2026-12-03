@@ -21,7 +21,12 @@ Read at 1.7-2.5x; red outline checked at 0.85-1x on every drawing of 1352-1457.
 Not captured: the reference's letter spacing (n sits 15 px further right, o 10 px) -- the font's own advances; the
 partial letters are approximate strokes (the E at 1379 has a hollow stem, drawn solid); E15's trailing drops at
 1352-1355 are left to E15.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («Enjoy») is not copied: the titles say «¡Goza!»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. Size 119.2 (was 132);
+each new character takes the in/out frames of the nearest old letter. The liquid here writes and rubs out the old
+letters E, n, j, o, y as strokes: those strokes are not redrawn, the new characters sit over the same stretch
+(186-443) so the writing still ends where a character shows."""
 
 
 def S(pts, hws):
@@ -260,9 +265,11 @@ STYLE = "flat"
 
 # One TITLE per letter: (letter, cx, frame in, frame out). Patrick Hand 132 px, white, in front of the liquid; cx
 # from the font advances with the word's ink starting at x 186 (width 257 = the reference's 186-443 at frame 1400).
-_LETTERS = [("E", 215.0, 1382, 1448), ("n", 274.0, 1391, 1448), ("j", 319.5, 1376, 1439), ("o", 361.5, 1379, 1436),
-            ("y", 416.0, 1388, 1454)]
+_LETTERS = [
+    ("¡", 198.6, 1382, 1448), ("G", 239.7, 1382, 1448), ("o", 292.2, 1391, 1448), ("z", 341.6, 1379, 1436),
+    ("a", 390.5, 1388, 1454), ("!", 428.7, 1388, 1454),
+]
 TITLES = []
 for _c, _x, _a, _b in _LETTERS:
-    TITLES.append({"text": _c, "cx": _x, "cy": 218, "size_px": 132, "colour": "#ffffff", "t_in": round(_a / 30.0, 3),
+    TITLES.append({"text": _c, "cx": _x, "cy": 218, "size_px": 119.2, "colour": "#ffffff", "t_in": round(_a / 30.0, 3),
                    "t_out": round(_b / 30.0, 3), "font": "Patrick Hand", "weight": 400, "front": True})
