@@ -24,7 +24,12 @@ gone at its t_out (in 21.53-22.87 s, white 21.73-23.2, out 24.43-25.23). Line wi
 Not captured: the letters breaking apart WHILE their TITLE is still on (a TITLE is whole until its out frame); the
 exit is held on fours (pieces change every 2 frames in the reference); specks under ~1 px; the inner spiral lines of
 the ring curl are one thin stroke. The red comma at 768-770 belongs to the next element.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («IN AND OUT / ANIMATION») is not copied: the
+titles say «ENTRA Y SALE / ANIMACIÓN» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. Line 1 size 46.2 (was 53: the Spanish line is wider), line 2 52.5; each new letter takes the
+timing of the nearest old letter, so the drops and broken pieces drawn where letters of the old words were stay near
+the new letters at the same spots."""
 
 
 def S(pts, hws):
@@ -316,19 +321,23 @@ ORDER = ["DRAWINGS_pink", "DRAWINGS"]
 COLOURS = {"DRAWINGS_pink": "#e8a2c8", "DRAWINGS": "#ffffff"}
 STYLE = "flat"
 
-# One TITLE per letter and colour phase: (letter, cx, cy, frame in (pink), frame white, frame out). Lilita One 53
+# One TITLE per letter and colour phase: (letter, cx, cy, size, frame in (pink), frame white, frame out). Lilita One 53
 # (cap ~37-38 sim px; the reference is a bold rounded hand-marker caps face). Letter centres read off frame 710 at
 # 1.6x; the pink->white and out frames off 2-frame sheets (648-704, 728-768), +-2-3 frames.
 _LETTERS = [
-    ("I", 180, 144, 662, 667, 748), ("N", 208, 144, 662, 668, 744), ("A", 253, 144, 663, 676, 739),
-    ("N", 288, 144, 678, 686, 754), ("D", 321, 144, 680, 688, 757), ("O", 366, 144, 680, 690, 746),
-    ("U", 404, 144, 682, 692, 738), ("T", 437, 144, 686, 696, 736),
-    ("A", 187, 193, 654, 660, 752), ("N", 222, 193, 646, 652, 742), ("I", 249, 193, 651, 658, 741),
-    ("M", 283, 193, 664, 668, 744), ("A", 323, 193, 686, 692, 755), ("T", 355, 193, 677, 681, 757),
-    ("I", 380, 193, 675, 679, 733), ("O", 405, 193, 659, 674, 739), ("N", 438, 193, 672, 676, 744),
+    ("E", 180.4, 144, 46.2, 662, 667, 748), ("N", 206.7, 144, 46.2, 662, 668, 744),
+    ("T", 233.5, 144, 46.2, 663, 676, 739), ("R", 258.9, 144, 46.2, 663, 676, 739),
+    ("A", 287.8, 144, 46.2, 678, 686, 754), ("Y", 325.9, 144, 46.2, 680, 688, 757),
+    ("S", 360.8, 144, 46.2, 680, 690, 746), ("A", 388.1, 144, 46.2, 682, 692, 738),
+    ("L", 413.5, 144, 46.2, 682, 692, 738), ("E", 435.0, 144, 46.2, 686, 696, 736),
+    ("A", 183.1, 193, 52.5, 654, 660, 752), ("N", 217.5, 193, 52.5, 646, 652, 742),
+    ("I", 245.8, 193, 52.5, 651, 658, 741), ("M", 281.0, 193, 52.5, 664, 668, 744),
+    ("A", 322.2, 193, 52.5, 686, 692, 755), ("C", 354.2, 193, 52.5, 677, 681, 757),
+    ("I", 380.2, 193, 52.5, 675, 679, 733), ("Ó", 409.9, 193, 52.5, 659, 674, 739),
+    ("N", 445.3, 193, 52.5, 672, 676, 744),
 ]
 TITLES = []
-for _c, _x, _y, _a, _w, _b in _LETTERS:
+for _c, _x, _y, _s, _a, _w, _b in _LETTERS:
     for _t0, _t1, _col in ((_a, _w, "#e8a2c8"), (_w, _b, "#ffffff")):
-        TITLES.append({"text": _c, "cx": _x, "cy": _y, "size_px": 53, "colour": _col, "t_in": round(_t0 / 30.0, 3),
+        TITLES.append({"text": _c, "cx": _x, "cy": _y, "size_px": _s, "colour": _col, "t_in": round(_t0 / 30.0, 3),
                        "t_out": round(_t1 / 30.0, 3), "font": "Lilita One", "weight": 400, "front": True})
