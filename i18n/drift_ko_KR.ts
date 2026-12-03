@@ -23446,6 +23446,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>아직 내 템플릿이 없습니다</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>사용한 Stock 템플릿과 «내 템플릿으로 저장»으로 저장한 템플릿이 여기에 표시됩니다.</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>아직 장면 템플릿이 없습니다</translation>
     </message>

@@ -23540,6 +23540,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>এখনও আপনার কোনো টেমপ্লেট নেই</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>আপনি যে Stock টেমপ্লেট ব্যবহার করেন এবং «আমার টেমপ্লেট হিসেবে সংরক্ষণ করুন» দিয়ে যেগুলো সংরক্ষণ করেন, সেগুলো এখানে দেখা যায়।</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation type="unfinished"></translation>
     </message>

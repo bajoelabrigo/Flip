@@ -23447,6 +23447,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>还没有你的模板</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>你使用过的 Stock 模板以及用“另存为我的模板”保存的模板会显示在这里。</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>暂无场景模板</translation>
     </message>

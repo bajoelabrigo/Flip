@@ -23641,6 +23641,14 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Nie masz jeszcze własnych szablonów</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Tutaj pojawiają się szablony ze Stock, których używasz, i te zapisane przez «Zapisz jako mój szablon».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Nie ma jeszcze szablonów scen</translation>
     </message>

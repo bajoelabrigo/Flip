@@ -23544,6 +23544,14 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Você ainda não tem modelos</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Aqui aparecem os modelos do Stock que você usa e os que você salva com «Salvar como meu modelo».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Ainda não há modelos de cena</translation>
     </message>

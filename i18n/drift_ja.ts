@@ -23447,6 +23447,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>まだあなたのテンプレートはありません</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>使用した Stock のテンプレートと「マイテンプレートとして保存」で保存したテンプレートがここに表示されます。</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>シーンテンプレートはまだありません</translation>
     </message>

@@ -23533,6 +23533,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Wala ka pang sariling template</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Dito lumalabas ang mga Stock template na ginagamit mo at ang mga sine-save mo gamit ang «I-save bilang aking template».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation type="unfinished"></translation>
     </message>

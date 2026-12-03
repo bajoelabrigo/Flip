@@ -23641,6 +23641,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>У вас пока нет своих шаблонов</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Здесь появляются шаблоны из Stock, которые вы используете, и те, что вы сохраняете через «Сохранить как мой шаблон».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Шаблонов сцен пока нет</translation>
     </message>

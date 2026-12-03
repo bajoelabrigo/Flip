@@ -23932,6 +23932,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>لا توجد قوالب خاصة بك بعد</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>تظهر هنا قوالب Stock التي تستخدمها والقوالب التي تحفظها بـ «حفظ كقالب خاص بي».</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>لا توجد قوالب مشاهد بعد</translation>
     </message>

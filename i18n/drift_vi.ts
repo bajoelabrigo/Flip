@@ -23447,6 +23447,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No templates of yours yet</source>
+        <translation>Bạn chưa có mẫu nào</translation>
+    </message>
+    <message>
+        <source>The Stock templates you use and the ones you save with «Save as my template» show up here.</source>
+        <translation>Các mẫu Stock bạn dùng và các mẫu bạn lưu bằng «Lưu thành mẫu của tôi» sẽ hiện ở đây.</translation>
+    </message>
+    <message>
         <source>No scene templates yet</source>
         <translation>Chưa có mẫu cảnh</translation>
     </message>
