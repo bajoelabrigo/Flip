@@ -21,7 +21,10 @@ nothing is drawn before the magenta covers (from 518 the bands of dancer are HP 
 Not captured: both shots at once (place the graffiti under, from 504 in the ring at the bottom right; the dancer bands
 then show graffiti instead); the "LIQUID STYLE" sticker forming inside the window (white bubbles
 from 533, pink-to-yellow letter fills from 537 -- the title's own animation, TITLE below) and its white rim shrinking
-onto the sticker 549-555; specks under ~1 px."""
+onto the sticker 549-555; specks under ~1 px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («LIQUID STYLE») is not copied: the titles say
+«ESTILO LÍQUIDO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -268,4 +271,4 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_mag": "#9000c0", "DRAWINGS_top": "#f
 STYLE = "flat"
 GRADIENT_mag = ([(0.0, "#e63ac4"), (0.5, "#b81cbe"), (1.0, "#8a06c0")], 17.0, "screen")   # pink-magenta at the top left to violet at the right
 # the sticker title that forms in the window (letters pink-to-yellow gradient with a white rim; plain text here)
-TITLE = {"text": "LIQUID STYLE", "cx": 300, "cy": 188, "size_px": 70, "colour": "#ff6a3d", "t_in": 8.95, "t_out": 11.45, "front": True}
+TITLE = {"text": "ESTILO LÍQUIDO", "cx": 300, "cy": 188, "size_px": 59.3, "colour": "#ff6a3d", "t_in": 8.95, "t_out": 11.45, "front": True}
