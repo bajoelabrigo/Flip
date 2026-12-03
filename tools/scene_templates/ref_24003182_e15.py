@@ -14,7 +14,10 @@ black bands and drops as holes).
 Text (TITLES below): the SOUND / FX / INCLUDED title of E14 (same words, place, size and colour as E14's TITLES) stays
 on the black page and is covered by the white stripes (under the white, not front); it shows in the black bands until
 1190 (a last bit of INCLUDED) and is gone from 1191.
-Read by eye off 2.5-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360."""
+Read by eye off 2.5-4x image grids (ref_overlay frame reader) and written by hand. Sim px. --box 0,0,640,360.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND / FX / INCLUDED») is not copied: the titles say
+«ESCRIBE / TU / TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -461,8 +464,8 @@ DRAWINGS = [
 FRAMES = list(range(1168, 1168 + len(DRAWINGS)))
 TIMES = [round(f / 24.0, 4) for f in FRAMES]
 COLOURS = {"DRAWINGS": "#ffffff"}
-TITLES = [{"text": "SOUND", "cx": 315, "cy": 130, "size_px": 25, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
-          {"text": "FX", "cx": 320, "cy": 180, "size_px": 78, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
-          {"text": "INCLUDED", "cx": 317, "cy": 235, "size_px": 25, "colour": "#ffffff", "t_in": 48.6667,
+TITLES = [{"text": "ESCRIBE", "cx": 315, "cy": 130, "size_px": 21.3, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
+          {"text": "TU", "cx": 320, "cy": 180, "size_px": 76.1, "colour": "#ffffff", "t_in": 48.6667, "t_out": 49.625},
+          {"text": "TÍTULO", "cx": 317, "cy": 235, "size_px": 25, "colour": "#ffffff", "t_in": 48.6667,
            "t_out": 49.625}]
 ORDER = ["DRAWINGS"]
