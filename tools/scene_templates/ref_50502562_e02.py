@@ -17,7 +17,10 @@ Colours (one flat pixel each): purple #c73df5, pale foam #d5f5f6, foam shadow #7
 #3c7f96.
 Text: TITLES = the same «LIQUID / TRANSITIONS» clip as in E01 (keep one of the two when assembling); in the reference it
 sits over the purple page and the dark teal water but behind the foam -- a clip can only go behind or in front of all
-the liquid, so it is left behind (no "front")."""
+the liquid, so it is left behind (no "front").
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TRANSITIONS») is not copied: the titles say
+«TÍTULO / DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -506,6 +509,6 @@ ORDER = ["DRAWINGS_page", "DRAWINGS_shade", "DRAWINGS_dark", "DRAWINGS_mid", "DR
 COLOURS = {"DRAWINGS_page": "#c73df5", "DRAWINGS_dark": "#076077", "DRAWINGS_mid": "#3c7f96", "DRAWINGS_shade": "#70d8da", "DRAWINGS": "#d5f5f6"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LIQUID", "cx": 311, "cy": 160, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
+    {"text": "TÍTULO", "cx": 311, "cy": 160, "size_px": 39.3, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
+    {"text": "DE EJEMPLO", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
