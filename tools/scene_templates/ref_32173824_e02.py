@@ -21,7 +21,11 @@ Not captured: the girl inside the window (only its shape, in a stand-in colour);
 navy, white band and pink-orange body twisting into shards 685-693 -- only the larger orange ribbons are drawn); the
 cross-dissolve of the leftover graffiti 707-715; the yellow edges of the rims (drawn only where they are wide); specks
 under ~1 px. The orange light on the girl's face and arm and the pink of her jacket are footage, not liquid (they stay
-after 735), so they are not drawn."""
+after 735), so they are not drawn.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_win is not ink: it is the window onto the girl's shot (footage), drawn in a dark
+stand-in colour and from 709 the whole screen. Over a real clip it painted that colour over the user's video, so it is
+in IGNORE, and its shapes are cut out of the purple rim and the white line under it (which are grown copies of the
+window): the rims stay rings and the window shows the user's footage."""
 
 
 def S(pts, hws):
@@ -381,7 +385,18 @@ def _grow(items, dx, dy, k):
 DRAWINGS_wht = [_grow(w, 0.0, 0.0, r[3]) for w, r in zip(DRAWINGS_win, RIM)]
 DRAWINGS = [_grow(w, r[0], r[1], r[2]) for w, r in zip(DRAWINGS_win, RIM)]
 
+
+# FOOTAGE AUDIT: the stand-in's shapes are cut out of the list(s) behind it (each shape with its sign
+# flipped), so the footage shows there
+def _as_holes(items):
+    return [(it[0][1:] if it[0].startswith("h") else "h" + it[0],) + tuple(it[1:]) for it in items]
+
+
+DRAWINGS = [_d + _as_holes(_b) for _d, _b in zip(DRAWINGS, DRAWINGS_win)]
+DRAWINGS_wht = [_d + _as_holes(_b) for _d, _b in zip(DRAWINGS_wht, DRAWINGS_win)]
+
 ORDER = ["DRAWINGS", "DRAWINGS_wht", "DRAWINGS_win", "DRAWINGS_or", "DRAWINGS_pink", "DRAWINGS_pur", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS": "#7a10e8", "DRAWINGS_wht": "#ffffff", "DRAWINGS_win": "#2a2226", "DRAWINGS_or": "#f59a1c",
            "DRAWINGS_pink": "#f0305a", "DRAWINGS_pur": "#7a10e8", "DRAWINGS_white": "#ffffff"}
+IGNORE = ("DRAWINGS_win",)   # stand-in for footage, not liquid: see the docstring
 STYLE = "flat"
