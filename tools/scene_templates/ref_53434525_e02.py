@@ -13,7 +13,10 @@ the red outline missed the fill).
   and leave to the left; pink and yellow drops are left; from 196 the E03 yellow bubbles come in from the right.
 Title: the T01 text «LIQUID / TRANSITIONS» (TITLES below). The liquid passes in front of the letters at the top
 (177-182 the pink hides the L) and behind them at the bottom (184-186, 195): we keep the text under the liquid.
-Not captured: the liquid going behind the lower letters; the soft dark shadow under the yellow; specks under ~1 px."""
+Not captured: the liquid going behind the lower letters; the soft dark shadow under the yellow; specks under ~1 px.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TRANSITIONS») is not copied: the titles say
+«TÍTULO / DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -157,6 +160,6 @@ ORDER = ["DRAWINGS_yellow", "DRAWINGS"]   # back to front: the yellow strokes an
 COLOURS = {"DRAWINGS": "#f26fe4", "DRAWINGS_yellow": "#f3c21b"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LIQUID", "cx": 312, "cy": 167, "size_px": 40, "colour": "#ffffff", "t_in": 6.79, "t_out": 8.75},
-    {"text": "TRANSITIONS", "cx": 314, "cy": 203, "size_px": 40, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.75},
+    {"text": "TÍTULO", "cx": 312, "cy": 167, "size_px": 38.6, "colour": "#ffffff", "t_in": 6.79, "t_out": 8.75},
+    {"text": "DE EJEMPLO", "cx": 314, "cy": 203, "size_px": 40, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.75},
 ]
