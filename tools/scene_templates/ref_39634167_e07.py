@@ -19,7 +19,10 @@ shadow 2.5 px down-right drawn first. t_in 19.6667 / 19.7333 (590/592; the lette
 Not captured: the blue inner bands of the sheet (the engine shades the flat body; DRAWINGS_dark left empty), the light
 rims of the drops, the finest specks, the stretched first frames of the letters; the text moves on ones while the
 liquid is on twos (593, 595, 597 hold the liquid).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («MUCH BETTER») is not copied: the titles say
+«MUCHO MEJOR» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Each word
+keeps its old centre."""
 
 
 def S(pts, hws):
@@ -132,7 +135,7 @@ STYLE = "flat"
 
 
 # One line behind the liquid. Shadow first, then the letters. Amatic SC 700, size_px = cap height x 1.46.
-_T = [("MUCH", 272, 186, 69, 19.6667), ("BETTER", 390, 186, 69, 19.7333)]
+_T = [("MUCHO", 272, 186, 55.8, 19.6667), ("MEJOR", 390, 186, 69, 19.7333)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#2a1e1a", "t_in": _tin,
