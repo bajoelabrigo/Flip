@@ -369,6 +369,7 @@ private slots:
     void sceneTemplateTransitionGoesOnTheCut();
     void sceneTemplateVfxFitsAShort();
     void sceneTemplateColourChangesFirstTime();
+    void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2743,6 +2744,84 @@ void EditorStateTest::sceneTemplateColourChangesFirstTime()
     QCOMPARE(kept.first().color.rgb(), QColor(0, 200, 0).rgb());
     state.undo();
     QVERIFY(hasColour(QStringLiteral("#00c800")));
+}
+
+// Change template on a title with no photo slots (0.32.3, window QA): the choices are templates like it (same category,
+// no photo ones), the message says nothing about 0 photos, and the new one keeps the old one's start, its trimmed
+// length (2 s, not the new template's 6 s), its flip and its position keys.
+void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const auto title = [](const QString &words, double seconds) {
+        drift::Clip text;
+        text.id = QStringLiteral("t");
+        text.type = drift::ClipType::Text;
+        text.textContent = words;
+        text.timelineDuration = drift::secondsToUs(seconds);
+        return QList<drift::Track>{drift::Track{.type = drift::TrackType::Text, .clips = {text}}};
+    };
+    const QJsonObject liquid{{QStringLiteral("tags"), QJsonArray{QStringLiteral("liquid")}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-a"), QStringLiteral("titles"),
+                                   title(QStringLiteral("A"), 4.0), 4.0, liquid));
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("liq-b"), QStringLiteral("titles"),
+                                   title(QStringLiteral("B"), 6.0), 6.0, liquid));
+    drift::Clip slot;
+    slot.id = QStringLiteral("s");
+    slot.type = drift::ClipType::Image;
+    slot.placeholderId = QStringLiteral("p");
+    slot.timelineDuration = drift::secondsToUs(3.0);
+    slot.srcOut = slot.timelineDuration;
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("photo"), QStringLiteral("reels"),
+                                   {drift::Track{.type = drift::TrackType::Video, .clips = {slot}}}, 3.0,
+                                   QJsonObject{{QStringLiteral("slots"), 1}}));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.setPlayheadSeconds(1.0);
+    const QString placed = state.insertSceneTemplate(QStringLiteral("liq-a"));
+    QVERIFY(!placed.isEmpty());
+    const QString oldAsset = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!oldAsset.isEmpty());
+    {
+        drift::Clip &clip = state.project()->tracks()[state.selectedTrack()].clips[state.selectedClip()];
+        QCOMPARE(clip.id, placed);
+        clip.timelineDuration = drift::secondsToUs(2.0);
+        clip.srcOut = clip.srcIn + clip.timelineDuration;
+        clip.flipH = true;
+        clip.transformX.setKeyframe(0, 120.0);
+        clip.transformX.setKeyframe(drift::secondsToUs(1.0), 300.0);
+    }
+
+    const QVariantMap suggestion = state.suggestSceneTemplatesForSwap(oldAsset);
+    QVERIFY(suggestion.value(QStringLiteral("similar")).toBool());
+    QCOMPARE(suggestion.value(QStringLiteral("count")).toInt(), 0);
+    const QVariantList choices = suggestion.value(QStringLiteral("installed")).toList();
+    QCOMPARE(choices.size(), 1);
+    QCOMPARE(choices.first().toMap().value(QStringLiteral("id")).toString(), QStringLiteral("liq-b"));
+
+    const QString swapped = state.swapSceneTemplate(oldAsset, QStringLiteral("liq-b"));
+    QVERIFY(!swapped.isEmpty());
+    QVERIFY(!state.lastMessage().contains(QLatin1Char('0')));
+    const drift::Clip *fresh = nullptr;
+    for (const drift::Track &track : state.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.id == swapped)
+                fresh = &clip;
+        }
+    }
+    QVERIFY(fresh);
+    QCOMPARE(fresh->timelineStart, drift::secondsToUs(1.0));
+    QCOMPARE(fresh->timelineDuration, drift::secondsToUs(2.0));
+    QCOMPARE(fresh->srcOut - fresh->srcIn, drift::secondsToUs(2.0));
+    QVERIFY(fresh->flipH);
+    QCOMPARE(fresh->transformX.evaluateAt(drift::secondsToUs(1.0)), 300.0);
 }
 
 // Templates › Delete (0.32.2): one from Stock (inside the user install folder) goes, a bundled one (anywhere else)

@@ -15,6 +15,8 @@ ThemedDialog {
     property string swapAssetId: ""
     property var suggestion: ({})
     readonly property var installed: suggestion.installed || []
+    // Swapping a template with no photo slots (a title, a VFX): templates like it, and no Stock search by photo count.
+    readonly property bool similar: !!suggestion.similar
     readonly property var stock: {
         const out = []
         const items = Market.templateSuggestions || []
@@ -57,7 +59,8 @@ ThemedDialog {
         urls = []
         swapAssetId = assetId
         suggestion = EditorState.suggestSceneTemplatesForSwap(assetId)
-        Market.fetchTemplateSuggestions(suggestion.bucket || "", suggestion.nextBucket || "", suggestion.stockShape || "")
+        if (!suggestion.similar)
+            Market.fetchTemplateSuggestions(suggestion.bucket || "", suggestion.nextBucket || "", suggestion.stockShape || "")
         open()
     }
 
@@ -204,6 +207,8 @@ ThemedDialog {
                 text: {
                     const n = root.suggestion.count || 0
                     const shape = root.shapeLabel(root.suggestion.shape || "")
+                    if (root.mode === "swap" && root.similar)
+                        return qsTr("Templates like this one. The texts you changed go into the one you choose; one undo puts the old one back.")
                     if (root.mode === "swap")
                         return qsTr("Templates for your %n photo(s). Your photos and the texts you changed go into the one you choose, in order; one undo puts the old one back.", "", n)
                     if (shape.length > 0)
@@ -223,7 +228,8 @@ ThemedDialog {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 size: "sm"
-                text: qsTr("No installed template takes photos yet.")
+                text: root.similar ? qsTr("No other template like this one is installed.")
+                                   : qsTr("No installed template takes photos yet.")
             }
             Flow {
                 width: parent.width
@@ -242,6 +248,7 @@ ThemedDialog {
             }
 
             ThemedLabel {
+                visible: !root.similar
                 text: qsTr("From Stock")
                 tone: "default"
                 size: "sm"
@@ -251,13 +258,15 @@ ThemedDialog {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 size: "sm"
-                visible: !Market.authenticated || Market.templateSuggestionsLoading || root.stock.length === 0
+                visible: !root.similar
+                         && (!Market.authenticated || Market.templateSuggestionsLoading || root.stock.length === 0)
                 text: !Market.authenticated
                       ? qsTr("Sign in (My account) to see the Stock templates that fit too.")
                       : (Market.templateSuggestionsLoading ? qsTr("Looking in Stock…")
                                                            : qsTr("Nothing else in Stock for this many photos."))
             }
             Flow {
+                visible: !root.similar
                 width: parent.width
                 spacing: Theme.spacingSm
                 Repeater {

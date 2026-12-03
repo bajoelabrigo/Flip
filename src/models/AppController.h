@@ -2035,7 +2035,8 @@ public:
     // installed}.
     Q_INVOKABLE QVariantMap suggestSceneTemplatesForMedia(const QList<QUrl> &urls) const;
     // The same for replacing a template already filled (its filled slots and the project's shape),
-    // without the template itself; adds currentId.
+    // without the template itself; adds currentId. A template with no photo slots (a title, a VFX) gets the
+    // installed ones like it instead (same category, shared tags, no slots) and similar: true.
     Q_INVOKABLE QVariantMap suggestSceneTemplatesForSwap(const QString &compositeAssetId) const;
     // Inserts the template and fills its slots with the files in order. Returns the clip id.
     Q_INVOKABLE QString insertSceneTemplateWithMedia(const QString &templateId, const QList<QUrl> &urls);

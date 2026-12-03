@@ -1596,6 +1596,45 @@ QVariantMap AppController::suggestSceneTemplatesForSwap(const QString &composite
     const int filled = int(slotList.size()) - info.value(QStringLiteral("emptySlots")).toInt();
     const int count = filled > 0 ? filled : int(slotList.size());
     const QString shape = drift::shapeOfSize(m_project.width(), m_project.height());
+    const QString currentId = info.value(QStringLiteral("templateId")).toString();
+    if (slotList.isEmpty()) {
+        // No photos to carry (a liquid title, a VFX): templates like it, not the photo ones (0.32.3, window QA: a
+        // title was offered "templates for your 0 photos"). Same category first, then shared tags, then the shape.
+        const SceneTemplateEntry *current = sceneTemplateForId(currentId);
+        QList<QPair<double, QVariantMap>> scored;
+        for (const QVariant &value : sceneTemplates()) {
+            QVariantMap t = value.toMap();
+            if (t.value(QStringLiteral("id")).toString() == currentId || t.value(QStringLiteral("slots")).toInt() > 0)
+                continue;
+            double score = 0.0;
+            if (current) {
+                if (t.value(QStringLiteral("category")).toString() == current->category)
+                    score += 100.0;
+                for (const QString &tag : t.value(QStringLiteral("tags")).toStringList())
+                    score += current->tags.contains(tag) ? 10.0 : 0.0;
+            }
+            if (score <= 0.0)
+                continue;
+            const QString tShape = drift::shapeOfSize(t.value(QStringLiteral("width")).toInt(),
+                                                      t.value(QStringLiteral("height")).toInt());
+            score += tShape == shape ? 25.0 : 0.0;
+            t.insert(QStringLiteral("score"), score);
+            t.insert(QStringLiteral("shape"), tShape);
+            scored.append({score, t});
+        }
+        std::stable_sort(scored.begin(), scored.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+        QVariantList similar;
+        for (int i = 0; i < scored.size() && i < 36; ++i)
+            similar.append(scored.at(i).second);
+        return QVariantMap{
+            {QStringLiteral("count"), 0},
+            {QStringLiteral("shape"), shape},
+            {QStringLiteral("stockShape"), shape},
+            {QStringLiteral("similar"), true},
+            {QStringLiteral("currentId"), currentId},
+            {QStringLiteral("installed"), similar},
+        };
+    }
     const QString bucket = drift::photoCountBucket(count);
     return QVariantMap{
         {QStringLiteral("count"), count},
@@ -1603,9 +1642,8 @@ QVariantMap AppController::suggestSceneTemplatesForSwap(const QString &composite
         {QStringLiteral("stockShape"), shape},
         {QStringLiteral("bucket"), bucket},
         {QStringLiteral("nextBucket"), drift::nextPhotoCountBucket(bucket)},
-        {QStringLiteral("currentId"), info.value(QStringLiteral("templateId"))},
-        {QStringLiteral("installed"),
-         sortedSuggestions(sceneTemplates(), count, shape, shape, info.value(QStringLiteral("templateId")).toString())},
+        {QStringLiteral("currentId"), currentId},
+        {QStringLiteral("installed"), sortedSuggestions(sceneTemplates(), count, shape, shape, currentId)},
     };
 }
 
@@ -1718,6 +1756,50 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         if (m_assetLibrary)
             m_assetLibrary->syncToProject();
         return {};
+    }
+
+    // The old one's timing and placement (0.32.3, window QA: a title trimmed to 2 s came back 5.6 s long): its trim
+    // and length when the new template is long enough and no photo slot falls outside them, its flip and its
+    // transform keys.
+    if (drift::Clip *fresh = findClipAnywhere(m_project, newClipId)) {
+        const drift::TimeUs natural = fresh->srcOut - fresh->srcIn;
+        const drift::TimeUs length = oldClip.timelineDuration;
+        const QVariantList slotRows = sceneTemplateInfo(fresh->assetId).value(QStringLiteral("slots")).toList();
+        const auto fits = [&](drift::TimeUs in) {
+            if (in < 0 || length <= 0 || in + length > natural)
+                return false;
+            for (const QVariant &value : slotRows) {
+                const QVariantMap slot = value.toMap();
+                const drift::TimeUs start = drift::secondsToUs(slot.value(QStringLiteral("startSec")).toDouble());
+                const drift::TimeUs end =
+                    start + drift::secondsToUs(slot.value(QStringLiteral("durationSec")).toDouble());
+                if (start >= in + length || end <= in)
+                    return false;
+            }
+            return true;
+        };
+        const bool plain = qFuzzyCompare(oldClip.speed, 1.0) && !oldClip.reverse;
+        const drift::TimeUs in = !plain ? -1 : fits(oldClip.srcIn) ? oldClip.srcIn : fits(0) ? 0 : -1;
+        if (in >= 0) {
+            fresh->srcIn = in;
+            fresh->srcOut = in + length;
+            fresh->timelineDuration = length;
+        }
+        fresh->flipH = oldClip.flipH;
+        fresh->flipV = oldClip.flipV;
+        fresh->opacity = oldClip.opacity;
+        fresh->transformX = oldClip.transformX;
+        fresh->transformY = oldClip.transformY;
+        fresh->transformW = oldClip.transformW;
+        fresh->transformH = oldClip.transformH;
+        fresh->rotation = oldClip.rotation;
+        fresh->anchorX = oldClip.anchorX;
+        fresh->anchorY = oldClip.anchorY;
+        fresh->layer3d = oldClip.layer3d;
+        fresh->rotationX = oldClip.rotationX;
+        fresh->rotationY = oldClip.rotationY;
+        fresh->positionZ = oldClip.positionZ;
+        fresh->perspective = oldClip.perspective;
     }
 
     // Back on the old one's track when there is room there, so the stack keeps its order.
@@ -1835,9 +1917,17 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
     selectClipById(newClipId);
     emit sequenceTabsChanged();
     const int lost = int(pictures.size()) - fills;
-    QString message = tr("Template changed: %n photo(s) carried over", "", fills);
-    if (carriedTexts > 0)
-        message += QStringLiteral(", ") + tr("%n text(s)", "", carriedTexts);
+    // No "0 photos carried over" for a template without photos.
+    QString message;
+    if (fills > 0) {
+        message = tr("Template changed: %n photo(s) carried over", "", fills);
+        if (carriedTexts > 0)
+            message += QStringLiteral(", ") + tr("%n text(s)", "", carriedTexts);
+    } else if (carriedTexts > 0) {
+        message = tr("Template changed: %n text(s) carried over", "", carriedTexts);
+    } else {
+        message = tr("Template changed");
+    }
     if (lost > 0)
         message += QStringLiteral(". ") + tr("%n photo(s) did not fit in the new one", "", lost);
     setLastMessage(message, lost > 0 ? QStringLiteral("warning") : QStringLiteral("info"));
