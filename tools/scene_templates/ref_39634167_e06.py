@@ -18,7 +18,9 @@ the rule checked on E01 in the window), centres (325,156) and (325,208), caps ~4
 #201c14 shadow 2.5 px down-right drawn first. t_in 17.40 / 17.4667 (522/524), held to the cut at 19.40.
 Not captured: the white highlight streaks inside the bowl (the engine shades the flat body), the small footage gaps
 in the left arm at 522-524, the finer drops and specks at 526-531, the ripple's exact thickness.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («BUBBLE / BURST») is not copied: the titles say
+«ESTALLA / LA BURBUJA» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 import math
 
@@ -151,7 +153,7 @@ STYLE = "flat"
 
 # The two lines sit behind the liquid. Shadow first, then the letters. Amatic SC 700, size_px = cap height x 1.46
 # (checked in the window on E01).
-_T = [("BUBBLE", 325, 156, 70, 17.40), ("BURST", 325, 208, 64, 17.4667)]
+_T = [("ESTALLA", 325, 156, 63.5, 17.40), ("LA BURBUJA", 325, 208, 32.3, 17.4667)]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#201c14", "t_in": _tin,
