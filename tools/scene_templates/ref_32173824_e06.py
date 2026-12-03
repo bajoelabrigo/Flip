@@ -26,7 +26,10 @@ tapered strokes; their round tips are approximate, 5-15 px off in 1271-1275); th
 (1259-1263, drawn as an ellipse); the blue and violet strips between the petals in 1273-1275 come from the gaps
 between the petal holes (drawn in the core colour); the white-filled petal tips in 1273-1277; specks under ~1 px.
 Text: T04 «SOUND FX / INCLUDED» starts on the girl at 1271 (letters animate in, «INCLUDED» first) and sits in front
-of the last streaks: TITLE with "front": True (t_out at 23.30 s, over the start of E07)."""
+of the last streaks: TITLE with "front": True (t_out at 23.30 s, over the start of E07).
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND FX / INCLUDED») is not copied: the titles say
+«TÍTULO DE / EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -403,5 +406,5 @@ COLOURS = {"DRAWINGS_arms": "#5530e2", "DRAWINGS_blue": "#1f55c8", "DRAWINGS_vio
            "DRAWINGS_navy": "#221c7e", "DRAWINGS": "#4a30e0"}
 STYLE = "flat"
 GRADIENT = ([(0.0, "#0e5cb8"), (0.25, "#2848c4"), (0.5, "#5020d2"), (0.75, "#7008e2"), (1.0, "#9000f0")], 18.0, "screen")   # the core: blue at the left to violet at the right
-TITLE = {"text": "SOUND FX\nINCLUDED", "cx": 330, "cy": 185, "size_px": 50, "colour": "#f2f2f2", "t_in": 21.18,
+TITLE = {"text": "TÍTULO DE\nEJEMPLO", "cx": 330, "cy": 185, "size_px": 49.3, "colour": "#f2f2f2", "t_in": 21.18,
          "t_out": 23.3, "front": True}
