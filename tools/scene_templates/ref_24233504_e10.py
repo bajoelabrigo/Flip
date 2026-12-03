@@ -12,7 +12,10 @@ Colour: #0b70c9 (one pixel of the tint over flat white foam, frame 801 at 600,15
 Text (not drawn): "SOUND FX INCLUDED", white bold caps, one line 88-556 x (centre x 322), cap height about 30 px
 (size_px about 42). It slides down from above the top edge without stopping: first seen at 795 (cut at the top),
 cy about 45 at 799, 78 at 803, 150 at 820; from 837 (27.9 s) it belongs to E11. Written as TITLES stretches with
-"front": True (it sits over the tint); the slide itself is not animated here."""
+"front": True (it sits over the tint); the slide itself is not animated here.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («SOUND FX INCLUDED») is not copied: the titles say
+«TÍTULO DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -90,7 +93,7 @@ COLOURS = {"DRAWINGS": "#0b70c9", "DRAWINGS_tint": "#0b70c9"}   # the blue tint 
 OPACITY_tint = 0.7   # see-through: vivid blue over the foam, navy over the dark sea and rocks
 STYLE = "flat"
 TITLES = [   # one static position per stretch of the slide (see the docstring)
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 45, "size_px": 42, "colour": "#ffffff", "t_in": 26.5, "t_out": 26.7, "front": True},
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 85, "size_px": 42, "colour": "#ffffff", "t_in": 26.7, "t_out": 27.2, "front": True},
-    {"text": "SOUND FX INCLUDED", "cx": 322, "cy": 150, "size_px": 42, "colour": "#ffffff", "t_in": 27.2, "t_out": 27.9, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 45, "size_px": 42, "colour": "#ffffff", "t_in": 26.5, "t_out": 26.7, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 85, "size_px": 42, "colour": "#ffffff", "t_in": 26.7, "t_out": 27.2, "front": True},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 322, "cy": 150, "size_px": 42, "colour": "#ffffff", "t_in": 27.2, "t_out": 27.9, "front": True},
 ]
