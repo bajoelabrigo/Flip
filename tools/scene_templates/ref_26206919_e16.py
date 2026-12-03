@@ -1,7 +1,10 @@
 """26206919 E16 (blue + white swirl transition: big swirling bands sweep round the screen from the Mars shot to the
 light-bulb shot; a pale-blue sheet fills in behind, then everything thins into blue streaks), drawing by drawing, on
 ones at 30 fps from 12.4 s, read by eye off the grid and written by hand as outlines (P), strokes and holes. Sim px.
-The planet (footage) stays in front of the swirl: each list ends with a hole of its disc while it shows."""
+The planet (footage) stays in front of the swirl: each list ends with a hole of its disc while it shows.
+FOOTAGE AUDIT (2026-12-03, window QA): DRAWINGS_pale is not ink: the flat pale grey-blue «sheet» behind the bands is
+the light-bulb room (the next shot: the same flat tone as its walls when it shows clearly at 12.87). Over a real clip
+it painted a flat sheet over the user's video, so it is in IGNORE; it is the back list, nothing behind it to cut."""
 
 
 def S(pts, hws):
@@ -335,3 +338,4 @@ DRAWINGS_orange = [[]] * 7 + [[D(327, 168, 8, 5)], [D(327, 166, 14, 9)], [D(327,
                               O12, O13, O14, O15, O16, O17, O18, O18]
 
 COLOURS = {"DRAWINGS_pale": "#c6d5e3", "DRAWINGS_orange": "#f5a300", "DRAWINGS": "#ffffff", "DRAWINGS_blue": "#2b45dd"}
+IGNORE = ("DRAWINGS_pale",)   # stand-in for footage (the next shot), not liquid: see the docstring
