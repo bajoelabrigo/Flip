@@ -29,7 +29,11 @@ each letter (switched per letter); the first letters' white moment before the wa
 letters' shrinking and melting shapes at the exit (TITLE ends, a few melted remains drawn as liquid 541-551); the
 liquid's darker cyan inner shading and white rims (core style only); specks under ~1.5 px; 563-579 odd frames
 (held on twos).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SMOOOOTH / ANIMATION») is not copied: the
+titles say «SUAAAAVE / ANIMACIÓN» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. Size 42 kept for line 1, line 2 41.6 -> 42 (the same within 0.5 px); each new letter takes the frames of
+the nearest old letter."""
 
 
 def S(pts, hws):
@@ -860,12 +864,15 @@ STYLE = "core"
 # leaves them, turn cyan again from right to left when the exit wave reaches them (behind the water from then on) and
 # end where the wave washes them away (their melted remains are drawn as liquid).
 _LETTERS = [
-    ("S", 220, 160, 429, 455, 537, 559), ("M", 249.5, 160, 432, 456, 535, 558), ("O", 280, 160, 436, 458, 533, 547),
-    ("O", 309, 160, 442, 460, 531, 543), ("O", 337.5, 160, 443, 462, 528, 541), ("O", 366, 160, 448, 465, 526, 541),
-    ("T", 392.5, 160, 451, 470, 529, 541), ("H", 422.5, 160, 455, 474, 516, 538),
-    ("A", 223.5, 201, 430, 455, 537, 558), ("N", 251, 201, 433, 456, 535, 557), ("I", 270.5, 201, 437, 457, 533, 551),
-    ("M", 293, 201, 442, 459, 531, 544), ("A", 322.5, 201, 447, 461, 529, 541), ("T", 349, 201, 450, 463, 527, 541),
-    ("I", 369, 201, 453, 465, 526, 541), ("O", 390, 201, 455, 470, 522, 540), ("N", 420.5, 201, 457, 476, 518, 539),
+    ("S", 226.3, 160, 429, 455, 537, 559), ("U", 250.4, 160, 432, 456, 535, 558),
+    ("A", 277.5, 160, 436, 458, 533, 547), ("A", 305.2, 160, 442, 460, 531, 543),
+    ("A", 332.9, 160, 443, 462, 528, 541), ("A", 360.7, 160, 448, 465, 526, 541),
+    ("V", 388.4, 160, 451, 470, 529, 541), ("E", 412.5, 160, 455, 474, 516, 538),
+    ("A", 215.8, 201, 430, 455, 537, 558), ("N", 243.1, 201, 433, 456, 535, 557),
+    ("I", 265.5, 201, 437, 457, 533, 551), ("M", 293.4, 201, 442, 459, 531, 544),
+    ("A", 326.1, 201, 447, 461, 529, 541), ("C", 351.4, 201, 450, 463, 527, 541),
+    ("I", 372.0, 201, 453, 465, 526, 541), ("Ó", 395.5, 201, 455, 470, 522, 540),
+    ("N", 423.6, 201, 457, 476, 518, 539),
 ]
 TITLES = []
 for _c, _x, _y, _a, _w, _e, _b in _LETTERS:
