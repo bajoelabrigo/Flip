@@ -102,7 +102,7 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
         const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
         if (natural.isValid() && natural.width() > 0.0 && boxW > natural.width() * 1.6) {
             const double fitW = natural.width() * 1.25 + clip.textStyle.pixelSize * 0.5;
-            const TimeUs at = clip.transformW.keyframes().firstKey();
+            const drift::TimeUs at = clip.transformW.keyframes().firstKey();
             const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.keyframes().first().value;
             double newX = x + (boxW - fitW) / 2.0;
             if (clip.textStyle.align == drift::TextAlign::Left || clip.textStyle.align == drift::TextAlign::Justify)
