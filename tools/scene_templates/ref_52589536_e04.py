@@ -24,7 +24,10 @@ centre (554,277), from 252 (10.5 s); «model» dark purple lowercase, x ~536-567
 Not captured: the white rim of the circle and the white inner edges of the flames (body), the soft lilac glow and
 halo round the circle (light), the slight see-through of the bar, the white side wisps at 221, the faint white
 frame corners at 251-252 (drawn only as the thin line), the slight bob of the hold (one drawing) and the last specks
-of 309."""
+of 309.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («model») is not copied: the titles say «modelo»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. The name is kept."""
 
 import math
 
@@ -431,7 +434,7 @@ STYLE = "flat"
 TITLES = [
     {"text": "JUDITH HARVEY", "cx": 555.5, "cy": 277, "size_px": 9, "colour": "#ffffff", "t_in": 10.5,
      "t_out": 12.75, "front": True},
-    {"text": "model", "cx": 551, "cy": 294, "size_px": 10, "colour": "#6a3aa0", "t_in": 10.542,
+    {"text": "modelo", "cx": 551, "cy": 294, "size_px": 8.3, "colour": "#6a3aa0", "t_in": 10.542,
      "t_out": 12.75, "front": True},
 ]
 
