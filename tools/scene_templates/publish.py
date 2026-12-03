@@ -80,15 +80,18 @@ def main() -> int:
         zip_path = args.out / f"{tid}.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for file in sorted(pkg.rglob("*")):
-                if file.is_file():
+                # The Spanish Stock cards (*-es) are for the catalog only, not the package.
+                if file.is_file() and not file.stem.endswith("-es"):
                     # Stored, not deflated: pictures, music and video are already compressed.
                     kind = zipfile.ZIP_STORED if file.suffix.lower() in {".png", ".mp4", ".m4a", ".jpg"} else zipfile.ZIP_DEFLATED
                     z.write(file, f"{tid}/{file.relative_to(pkg).as_posix()}", compress_type=kind)
         data = zip_path.read_bytes()
         (args.out / tid).mkdir()
         shutil.copy2(pkg / "thumbnail.png", args.out / tid / "thumbnail.png")
+        # The *-es cards (0.32.3): the same cards with the sample texts in Spanish, for Spanish users.
         for extra in ("preview.mp4", "thumbnail-wide.png", "preview-wide.mp4", "thumbnail-square.png",
-                      "preview-square.mp4"):
+                      "preview-square.mp4", "thumbnail-es.png", "preview-es.mp4", "thumbnail-wide-es.png",
+                      "preview-wide-es.mp4", "thumbnail-square-es.png", "preview-square-es.mp4"):
             if (pkg / extra).exists():
                 shutil.copy2(pkg / extra, args.out / tid / extra)
         width, height = manifest.get("width", 1080), manifest.get("height", 1920)
@@ -115,6 +118,13 @@ def main() -> int:
             "previewWide": f"{tid}/preview-wide.mp4" if (pkg / "preview-wide.mp4").exists() else None,
             "thumbSquare": f"{tid}/thumbnail-square.png" if (pkg / "thumbnail-square.png").exists() else None,
             "previewSquare": f"{tid}/preview-square.mp4" if (pkg / "preview-square.mp4").exists() else None,
+            # Spanish cards: the API serves these to a Spanish app (the plain ones are English, or the only ones).
+            **{key: f"{tid}/{name}" for key, name in (("thumbEs", "thumbnail-es.png"), ("previewEs", "preview-es.mp4"),
+                                                     ("thumbWideEs", "thumbnail-wide-es.png"),
+                                                     ("previewWideEs", "preview-wide-es.mp4"),
+                                                     ("thumbSquareEs", "thumbnail-square-es.png"),
+                                                     ("previewSquareEs", "preview-square-es.mp4"))
+               if (pkg / name).exists()},
             # The YouTube kit draws with the 0.26 shape tools (custom outlines, trim paths): older apps don't get it.
             # The lower thirds with a logo and the clean ones (llt*) lean on 0.29: the 3D turn about the anchor.
             # The rebuilt ones from llt4 on were made and checked with the 0.30 app.
