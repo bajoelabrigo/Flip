@@ -289,7 +289,8 @@ def _page_wide(theme_key, id, es, en, order, sample):
             p.block(Box(col + 192, y + dy, w, h), radius=5, name="Recomendados", lag=0.03 * i)
 
     # The video and its progress line.
-    t.photo(t.track("video", "Tu video"), sample, 0.0, DUR, V, _video_motion(V, 1920, 1080), label="Tu video")
+    # The user's own video (0.32.4): over a video on the timeline the app takes it from the playhead on.
+    t.slot_from_timeline = t.photo(t.track("video", "Tu video"), sample, 0.0, DUR, V, _video_motion(V, 1920, 1080), label="Tu video")["placeholderId"]
     rrect(t, t.track("shape", "Progreso"), CORAL, 0.0, DUR, Box(V.x, V.y + V.h - 5, V.w, 5), radius=0,
           motion=[(0, {"sx": 0.0, "dx": -V.w / 2}, "hold"), (UI_AT, {"sx": 0.0, "dx": -V.w / 2}, "linear"),
                   (DUR, {"sx": 0.5, "dx": -V.w / 4})], opacity=_ui())
@@ -357,7 +358,8 @@ def suscribete_pagina_movil():
     p = Page(t, th)
     M = 32
     V = Box(0, 142, 1080, 608)
-    t.photo(t.track("video", "Tu video"), "h-portrait-03", 0.0, DUR, V, _video_motion(V, 1080, 1920), label="Tu video")
+    # The user's own video (0.32.4): over a video on the timeline the app takes it from the playhead on.
+    t.slot_from_timeline = t.photo(t.track("video", "Tu video"), "h-portrait-03", 0.0, DUR, V, _video_motion(V, 1080, 1920), label="Tu video")["placeholderId"]
     # Progress line along the player's bottom edge, with its dot.
     rrect(t, t.track("shape", "Progreso"), "#5A5A5A", 0.0, DUR, Box(0, V.y + V.h - 3, 1080, 6), radius=0, opacity=_ui())
     rrect(t, t.track("shape", "Progreso"), CORAL, 0.0, DUR, Box(0, V.y + V.h - 3, 1080, 6), radius=0,
