@@ -24,7 +24,10 @@ Text (TITLES, front): «MOTION», dark slate-blue (#4b6290) marker caps with a t
 Sparks (second pass): DRAWINGS_spark (#ffffff, glow #cfe6ff) -- the thin white rings, arcs and little stars round
 the small bar, 499-510 drawing by drawing (501, 503, 507 get their own entries; the bar is held there).
 Not captured: the white gloss sweep across the held bar (~530) -- light, skipped; the shading inside the bar; specks under ~1 px; the letters
-arriving one by one (one TITLE with t_in at the first letter)."""
+arriving one by one (one TITLE with t_in at the first letter).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («MOTION») is not copied: the titles say «ACCIÓN»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. Size kept."""
 
 
 def S(pts, hws):
@@ -349,6 +352,6 @@ COLOURS = {"DRAWINGS": "#bfeaf6", "DRAWINGS_spark": "#ffffff"}
 GLOW_spark = ("#cfe6ff", 9, 0.7)
 STYLE = "flat"
 TITLES = [
-    {"text": "MOTION", "cx": 165.5, "cy": 266, "size_px": 73.0, "colour": "#4b6290", "t_in": 16.97, "t_out": 19.2,
+    {"text": "ACCIÓN", "cx": 165.5, "cy": 266, "size_px": 73.0, "colour": "#4b6290", "t_in": 16.97, "t_out": 19.2,
      "front": True, "stroke": (21.9, "#ffffff"), "font": "Bangers", "weight": 400},
 ]
