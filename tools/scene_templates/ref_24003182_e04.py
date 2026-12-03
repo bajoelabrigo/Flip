@@ -20,7 +20,11 @@ Text (TITLES, not drawn, under the liquid): T05 «FOR YOUR / PROJECT» yellow un
 390 (16.25 s); see ref_24003182_LIST.txt.
 Not captured: the car and city footage (holes only); the yellow text shows through its own wider matte in 380-386
 (yellow rims round the car tongues) - a text-clip matte, not drawn; specks under ~2 px; in 387-391 the many short
-white dashes on the right are only partly drawn."""
+white dashes on the right are only partly drawn.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FOR YOUR / PROJECT, SLIDESHOW») is not copied:
+the titles say «PARA TU / PROYECTO, DIAPOSITIVAS» (Spanish sample text the user edits) at the same place; sizes and
+letter positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -431,6 +435,6 @@ DRAWINGS_GREY = GREY
 ORDER = ["DRAWINGS", "DRAWINGS_GREY"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_GREY": "#bdbdbd"}
 TITLES = [
-    {"text": "FOR YOUR\nPROJECT", "cx": 265, "cy": 195, "size_px": 48, "colour": "#f5e636", "t_in": 13.8, "t_out": 16.0},
-    {"text": "SLIDESHOW", "cx": 329, "cy": 226, "size_px": 72, "colour": "#ffffff", "t_in": 16.25, "t_out": 18.6},
+    {"text": "PARA TU\nPROYECTO", "cx": 265, "cy": 195, "size_px": 45.3, "colour": "#f5e636", "t_in": 13.8, "t_out": 16.0},
+    {"text": "DIAPOSITIVAS", "cx": 329, "cy": 226, "size_px": 61, "colour": "#ffffff", "t_in": 16.25, "t_out": 18.6},
 ]
