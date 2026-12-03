@@ -20,7 +20,11 @@ page wipes over them (frames 125-130): «2D FX PACK» / «LIQUID TRANSITIONS» b
 DRAWN ANIMATION» low centre, white.
 Not captured: the straight-edged wipe of the next shot (pink page from the right, 123-133): not drawn, the lists are
 only cut at its edge; the slice offsets are drawn as seen (straight edges, slightly rounded by the smoothing); the
-2D FX logo; title letters that show as blue/white fragments over the liquid (113-123); specks under ~2 px."""
+2D FX logo; title letters that show as blue/white fragments over the liquid (113-123); specks under ~2 px.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («2D FX PACK / LIQUID TRANSITIONS / ONLY HAND DRAWN
+ANIMATION») is not copied: the titles say «TU TÍTULO / TÍTULO DE EJEMPLO / ESCRIBE AQUÍ TU SUBTÍTULO» (neutral sample
+text the user edits) at the same place; sizes and letter positions refitted to the old line widths (measured with PIL
+on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -436,9 +440,9 @@ DRAWINGS_WHITE = WHITE
 DRAWINGS_BLUE2 = BLUE2
 ORDER = ["DRAWINGS", "DRAWINGS_WHITE", "DRAWINGS_BLUE2"]
 TITLES = [
-    {"text": "2D FX PACK", "cx": 280, "cy": 147, "size_px": 24, "colour": "#ffffff", "t_in": 4.5, "t_out": 5.29},
-    {"text": "LIQUID TRANSITIONS", "cx": 325, "cy": 188, "size_px": 36, "colour": "#ffffff", "t_in": 4.5, "t_out": 5.29},
-    {"text": "ONLY HAND DRAWN ANIMATION", "cx": 320, "cy": 305, "size_px": 12, "colour": "#ffffff", "t_in": 4.5,
+    {"text": "TU TÍTULO", "cx": 280, "cy": 147, "size_px": 24, "colour": "#ffffff", "t_in": 4.5, "t_out": 5.29},
+    {"text": "TÍTULO DE EJEMPLO", "cx": 325, "cy": 188, "size_px": 36, "colour": "#ffffff", "t_in": 4.5, "t_out": 5.29},
+    {"text": "ESCRIBE AQUÍ TU SUBTÍTULO", "cx": 320, "cy": 305, "size_px": 12, "colour": "#ffffff", "t_in": 4.5,
      "t_out": 5.25},
 ]
 COLOURS = {"DRAWINGS": "#2aabf0", "DRAWINGS_WHITE": "#ffffff", "DRAWINGS_BLUE2": "#2aabf0"}
