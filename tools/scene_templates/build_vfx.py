@@ -108,7 +108,10 @@ def cut_moment(video: str, key: str, name: str | None = None) -> float | None:
     import importlib
     import numpy as np
     import ref_draw
-    mod = importlib.import_module(f"ref_{video}_{key}")
+    try:
+        mod = importlib.import_module(f"ref_{video}_{key}")
+    except ModuleNotFoundError:
+        return None     # a36/b44: procedural recipes, the app cuts at the middle
     if name:
         import ref_reveal
         ref_reveal.prepare(mod, name)
@@ -185,8 +188,10 @@ def art_box(video: str, key: str, W: int = 1920, H: int = 1080, name: str | None
 def make_template(video, prefix, key, es, name, n):
     t = g.build(name, SEED)[0]
     category, section, family, base = FAMILY[prefix[0]]
-    if prefix[0] == "y" and es.startswith("Transici"):
-        # a title pack's own transitions (23555189: swirls and blobs between the titles) go with the transitions
+    if prefix[0] != "t" and es.startswith("Transici"):
+        # a pack's own transitions (23555189: swirls between the titles; the b44/c26 wipes) go with the transitions,
+        # so the app lands them on the cut and covers a Short with them (window QA 2026-12-03: as «vfx» they stayed a
+        # 16:9 band in a Short)
         category, section, family, _ = FAMILY["t"]
     num = re.sub(r"\D", "", key) or str(n)
     t.id = f"fx-{prefix}-{key}".replace("_", "-").lower()
