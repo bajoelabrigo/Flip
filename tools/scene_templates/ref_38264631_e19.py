@@ -118,4 +118,4 @@ DRAWINGS_dark = _pick(3)
 COLOURS = {"DRAWINGS": "#e8241a", "DRAWINGS_orange": "#f7931e", "DRAWINGS_yellow": "#fff4a8",
            "DRAWINGS_dark": "#5a0d0d"}
 STYLE = "flat"
-GLOW = ("#ff3a1a", 14, 0.6)
+GLOW = ("#ff2a10", 24, 0.75)
