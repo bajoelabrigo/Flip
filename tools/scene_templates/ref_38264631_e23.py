@@ -288,5 +288,6 @@ DRAWINGS_bolt = _list("bolt")
 COLOURS = {"DRAWINGS_crown": "#fff4c8", "DRAWINGS": "#e8351c", "DRAWINGS_core": "#ffe680",
            "DRAWINGS_smoke": "#3a3a42", "DRAWINGS_bolt": "#e8fbff"}
 STYLE = "flat"
-GLOW = ("#ff8c1a", 9, 0.7)
+GLOW = ("#ff4a14", 18, 0.8)
+GLOW_crown = ("#ffa020", 16, 0.8)
 GLOW_bolt = ("#40c8ff", 6, 0.6)
