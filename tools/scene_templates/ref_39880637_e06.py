@@ -23,7 +23,11 @@ it washes over the bar from the left and leaves to the right or draws back to th
 800-812, 821-833, 836-850). Its soft, blotchy edges are drawn as straight hard edges.
 Not captured: the milky see-through middle of the white blob at 740-746 is drawn solid white; the thin purple threads
 at 744-752 are simplified to a few ribbons; the dark letters showing through the white at 748-754 are not holes;
-specks under ~1 px dropped."""
+specks under ~1 px dropped.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («TEACHER») is not copied: the titles say
+«PROFESOR» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. The name
+(MICHAEL LUCAS) is kept."""
 
 
 def S(pts, hws):
@@ -361,7 +365,7 @@ OPACITY_gloss = 0.7   # the lilac light is see-through
 STYLE = "flat"
 TITLES = [{"text": "MICHAEL LUCAS", "cx": 168, "cy": 240, "size_px": 15, "colour": "#853af7", "t_in": 25.23,
            "t_out": 29.4, "front": True},
-          {"text": "TEACHER", "cx": 165, "cy": 277.5, "size_px": 15, "colour": "#ffffff", "t_in": 25.4,
+          {"text": "PROFESOR", "cx": 165, "cy": 277.5, "size_px": 12.9, "colour": "#ffffff", "t_in": 25.4,
            "t_out": 29.35, "front": True}]
 
 
