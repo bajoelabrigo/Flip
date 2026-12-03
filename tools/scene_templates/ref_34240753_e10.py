@@ -24,7 +24,11 @@ x 100 at 1366, ~25 px per frame).
 Not captured: the letters' flight along the arcs out of the stream (they only appear in place) and the scrambled
 glyphs of the swap; their shine strokes and dark edge; the stream's darker core/white highlights (core style);
 specks under ~1.5 px; odd frames 1292-1298.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («CHECK OUT / OUR PORTFOLIO») is not copied: the titles
+say «MIRA / NUESTRO TRABAJO» (neutral sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference."""
 
 def S(pts, hws):
     return ("s", pts, hws)
@@ -144,11 +148,10 @@ STYLE = "core"
 # One TITLE per letter: (letter, cx, frame in). Fredoka Bold; CHECK OUT 61 cy 156, OUR PORTFOLIO 56 cy 207 (frame 1340).
 # Out = the frame the swap of E11 reaches the letter (x 100 at 1366, 25 px per frame).
 _LINES = [
-    (156, 61, [("C", 174.0, 1305), ("H", 213.5, 1307), ("E", 251.5, 1310), ("C", 289.0, 1312), ("K", 326.5, 1315),
-               ("O", 380.5, 1319), ("U", 423.5, 1321), ("T", 464.0, 1325)]),
-    (207, 56, [("O", 124.0, 1296), ("U", 164.0, 1294), ("R", 200.5, 1293), ("P", 247.0, 1289), ("O", 284.0, 1288),
-               ("R", 321.5, 1287), ("T", 356.5, 1286), ("F", 391.5, 1285), ("O", 429.0, 1283), ("L", 465.5, 1282),
-               ("I", 488.5, 1281), ("O", 516.0, 1280)]),
+    (156, 61, [("M", 271.8, 1307), ("I", 303.7, 1312), ("R", 329.4, 1315), ("A", 369.4, 1321)]),
+    (207, 46.5, [("N", 119.5, 1296), ("U", 151.3, 1294), ("E", 181.4, 1294), ("S", 208.3, 1293), ("T", 236.0, 1289),
+               ("R", 265.1, 1289), ("O", 296.2, 1288), ("T", 339.1, 1286), ("R", 368.3, 1286), ("A", 399.1, 1285),
+               ("B", 430.1, 1283), ("A", 461.0, 1282), ("J", 490.1, 1281), ("O", 519.4, 1280)]),
 ]
 TITLES = [{"text": _c, "cx": _x, "cy": _y, "size_px": _s, "colour": "#ffffff", "t_in": round(_a / 30.0, 3),
            "t_out": round((1366 + (_x - 100) / 25.0) / 30.0, 3), "font": "Fredoka", "weight": 700, "front": True}
