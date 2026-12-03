@@ -15,7 +15,10 @@ Not captured: the soft anti-aliased fringe of the white edges (drawn as hard edg
 bolt and "YOUR TAGLINE" (they belong to the next clip, seen through the holes); a couple of 1-2 px white specks inside
 the black (1339, 1340) and the thin white curl at (235-245, 217-220) in 1340. From 1338 on the white is one full-frame
 shape with the mint pockets and the black cut out (HP), so tongues are outlines, not strokes. Readings in 1342-1349 at the
-right (x 420-640) agree only within ~5-8 px between crops (soft edges); overlays were used to catch larger errors."""
+right (x 420-640) agree only within ~5-8 px between crops (soft edges); overlays were used to catch larger errors.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_mint is not liquid of this element: it is the flat mint page left by E17, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a mint screen over the user's video, so
+it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -162,3 +165,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_mint", "DRAWINGS"]   # back to front: the mint page, the white flames (the black is the logo page: holes)
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_mint": "#b8ede7"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_mint",)   # stand-in for footage, not liquid: see the docstring
