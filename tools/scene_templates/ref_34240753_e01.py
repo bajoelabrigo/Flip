@@ -27,7 +27,10 @@ Not captured: the letters' bounce in size as they come out (188-196, slightly bi
 seen faintly through the dome before the holes (183-187), the dark-blue base band and white highlights of the dome
 (the engine's core style stands in), the letter fragments that stay visible among the drops (294-303), bubbles and
 specks under ~3 px, and the faintest traces of the ripple ring at 191-192.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («HELLO / MY DEAR / FRIENDS») is not copied: the
+titles say «HOLA / QUERIDOS / AMIGOS» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 import math
 
 
@@ -192,10 +195,10 @@ STYLE = "core"
 
 # golden yellow chunky comic caps (reference: italic with a dark orange contour; Luckiest Guy is the closest face)
 TITLES = [
-    {"text": "HELLO", "cx": 317, "cy": 138, "size_px": 47, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
+    {"text": "HOLA", "cx": 317, "cy": 138, "size_px": 47, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
      "font": "Luckiest Guy", "weight": 400},
-    {"text": "MY DEAR", "cx": 321, "cy": 175.5, "size_px": 50, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
+    {"text": "QUERIDOS", "cx": 321, "cy": 175.5, "size_px": 43.8, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
      "font": "Luckiest Guy", "weight": 400},
-    {"text": "FRIENDS", "cx": 320, "cy": 213, "size_px": 48, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
+    {"text": "AMIGOS", "cx": 320, "cy": 213, "size_px": 48, "colour": "#f5bd00", "t_in": 6.1, "t_out": 9.7,
      "font": "Luckiest Guy", "weight": 400},
 ]
