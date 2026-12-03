@@ -12,7 +12,10 @@ Known misfits: the lace in 1618-1623 is simplified (bubbles under ~5 px and some
 ~4-6 px off); band edges ~4-6 px; the dots in 1637-1644 are ~2-6 px off and simplified; the tiny dark marks on the
 top lumps in 1641-1643 (#000019, 1-2 px) are not drawn; the E27 beige/violet corners (1614-1630) are E27's own.
 Lists (back to front): DRAWINGS_white the white page #ffffff (E27's end), DRAWINGS_mint the mint fill #aaffe0 under
-the foam, DRAWINGS the magenta foam #cc77db. Flat colours. No text."""
+the foam, DRAWINGS the magenta foam #cc77db. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the flat white page left by E27, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -246,3 +249,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_white", "DRAWINGS_mint", "DRAWINGS"]   # back to front: white page (E27's end), mint fill, magenta foam
 COLOURS = {"DRAWINGS": "#cc77db", "DRAWINGS_mint": "#aaffe0", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage, not liquid: see the docstring
