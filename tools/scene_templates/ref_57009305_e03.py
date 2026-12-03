@@ -24,7 +24,9 @@ Inner streak (second pass): DRAWINGS_vein (#6492ec, the darker crescent band alo
 Not captured: the darker and lighter blues inside the see-through wave (no clear lines over the footage), the many white specks
 of the burst and the wave under ~2 px, the thin blue crescent under the circle at 168, the see-through edges of the
 wave, the slight wobble of the hold (one drawing); the specks at 259-260 (lost in the white background).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («Nice Dance») is not copied: the titles say
+«Buen Baile» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 import math
 
 
@@ -327,7 +329,7 @@ COLOURS = {"DRAWINGS_bar": "#ffffff", "DRAWINGS": "#78a6f7", "DRAWINGS_vein": "#
            "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "Nice Dance", "cx": 564, "cy": 285, "size_px": 11, "colour": "#6d98f0", "t_in": 6.8,
+    {"text": "Buen Baile", "cx": 564, "cy": 285, "size_px": 11, "colour": "#6d98f0", "t_in": 6.8,
      "t_out": 8.2667, "front": True},
 ]
 
