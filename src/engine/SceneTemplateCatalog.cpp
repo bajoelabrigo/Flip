@@ -142,6 +142,21 @@ std::optional<SceneTemplateEntry> loadManifest(const QString &packageDir, QStrin
     entry.origin = root.value(QStringLiteral("origin")).toString();
     for (const QJsonValue &tag : root.value(QStringLiteral("tags")).toArray())
         entry.tags.append(tag.toString());
+    {
+        const QString locale = QLocale().name();
+        const QStringList keys{locale, locale.section(QLatin1Char('_'), 0, 0)};
+        const QJsonObject texts = root.value(QStringLiteral("texts")).toObject();
+        for (auto it = texts.constBegin(); it != texts.constEnd(); ++it) {
+            const QJsonObject byLang = it.value().toObject();
+            for (const QString &key : keys) {
+                const QString text = byLang.value(key).toString();
+                if (!text.trimmed().isEmpty()) {
+                    entry.localizedTexts.insert(it.key(), text);
+                    break;
+                }
+            }
+        }
+    }
     entry.packageDir = packageDir;
     entry.thumbnailPath = GpuPackageParse::resolvePackageAsset(packageDir, QStringLiteral("thumbnail.png"));
     const QString preview = QDir(packageDir).filePath(QStringLiteral("preview.mp4"));

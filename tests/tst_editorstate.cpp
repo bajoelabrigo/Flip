@@ -371,6 +371,7 @@ private slots:
     void sceneTemplateColourChangesFirstTime();
     void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
     void sceneTemplateLetterTitleIsOneField();
+    void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2877,6 +2878,73 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     fields = letterFields();
     QCOMPARE(fields.size(), 1);
     QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+}
+
+// 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "texts" gives each sample text in every
+// language; placed in a Spanish UI, a plain text and a title drawn letter by letter come in Spanish.
+void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const QLocale previous;
+    QLocale::setDefault(QLocale(QStringLiteral("es_CO")));
+    const auto restore = qScopeGuard([previous] {
+        QLocale::setDefault(previous);
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    drift::Clip hello;
+    hello.id = QStringLiteral("h");
+    hello.type = drift::ClipType::Text;
+    hello.textContent = QStringLiteral("HELLO");
+    hello.placeholderId = QStringLiteral("t1");
+    hello.textStyle.pixelSize = 80.0;
+    hello.timelineDuration = drift::secondsToUs(3.0);
+    hello.srcOut = hello.timelineDuration;
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {hello}});
+    const QString word = QStringLiteral("LIQUID");
+    for (int i = 0; i < word.size(); ++i) {
+        drift::Clip letter;
+        letter.id = QStringLiteral("l%1").arg(i);
+        letter.type = drift::ClipType::Text;
+        letter.textContent = word.mid(i, 1);
+        letter.placeholderId = QStringLiteral("t%1").arg(10 + i);
+        letter.textStyle.pixelSize = 100.0;
+        letter.timelineDuration = drift::secondsToUs(3.0);
+        letter.srcOut = letter.timelineDuration;
+        letter.transformX.setKeyframe(0, 700.0 + i * 70.0);
+        letter.transformY.setKeyframe(0, 600.0);
+        letter.transformW.setKeyframe(0, 100.0);
+        letter.transformH.setKeyframe(0, 100.0);
+        tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+    }
+    const QJsonObject texts{
+        {QStringLiteral("HELLO"), QJsonObject{{QStringLiteral("es"), QStringLiteral("HOLA")},
+                                              {QStringLiteral("pt"), QStringLiteral("OLÁ")}}},
+        {QStringLiteral("LIQUID"), QJsonObject{{QStringLiteral("es"), QStringLiteral("LÍQUIDO")}}},
+    };
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("idiomas"), QStringLiteral("intro"), tracks, 3.0,
+                                   QJsonObject{{QStringLiteral("texts"), texts}}));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("idiomas")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    bool plain = false;
+    QString title;
+    for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("letters")).toBool())
+            title = m.value(QStringLiteral("text")).toString();
+        else if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
+            plain = !m.value(QStringLiteral("edited")).toBool(); // the translation is the template's own text
+    }
+    QVERIFY(plain);
+    QCOMPARE(title, QStringLiteral("LÍQUIDO"));
 }
 
 void EditorStateTest::sceneTemplateSwapWithoutPhotosKeepsTheTiming()

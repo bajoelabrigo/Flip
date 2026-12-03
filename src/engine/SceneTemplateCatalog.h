@@ -5,6 +5,7 @@
 #include <QList>
 #include <QPair>
 #include <QRectF>
+#include <QHash>
 #include <QString>
 #include <QStringList>
 
@@ -46,6 +47,10 @@ struct SceneTemplateEntry
     // "user" for one saved from a composition in this app ("My templates"); empty for ours.
     QString origin;
     QStringList tags;
+    // "texts" (0.32.3, Jorge: every user sees the sample texts in their own language): each sample text of the
+    // package, as it is in project.json, and what it says in the UI language ("es_CO", then "es"). A title drawn
+    // letter by letter is keyed by its word. Empty when the package has none for this language.
+    QHash<QString, QString> localizedTexts;
     QString packageDir;
     QString projectPath;
     QString thumbnailPath;

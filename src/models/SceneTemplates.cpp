@@ -127,6 +127,8 @@ QSizeF slotSize(const drift::Clip &clip, int canvasW, int canvasH)
 }
 
 // placeholderId -> the text as the template's package has it, cached by file and time.
+void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntry &entry, double frameW);
+
 QHash<QString, QString> originalTemplateTexts(const QString &templateId)
 {
     struct Cached
@@ -156,7 +158,8 @@ QHash<QString, QString> originalTemplateTexts(const QString &templateId)
                 QString text = clip.value(QStringLiteral("textContent")).toString();
                 if (text.isEmpty())
                     text = clip.value(QStringLiteral("name")).toString();
-                texts.insert(slot, text);
+                // As the package says it in the UI language: what the user sees when it goes in (0.32.3).
+                texts.insert(slot, entry->localizedTexts.value(text, text));
             }
         }
     }
@@ -639,6 +642,7 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
     }
 
     QList<drift::Track> tracks = content.tracks();
+    localizeTemplateTracks(tracks, *entry, content.width());
     // A kit overlay in a video of another shape is fitted by what it draws (a 16:9 one in a Short came out a
     // third of the width, in the middle: Jorge, 0.30); any other template is fitted whole.
     const double fromAspect = double(content.width()) / qMax(1, content.height());
@@ -1364,6 +1368,68 @@ double sequenceWidth(const drift::Project &project, const QString &sequenceId)
         if (asset.sequenceId == sequenceId && asset.width > 0)
             return asset.width;
     return project.width() > 0 ? project.width() : 1920.0;
+}
+
+
+// A package's sample texts in the UI language (template.json "texts", 0.32.3): each text clip that says one of them
+// takes the translation and fits it into its box (a longer word shrinks instead of spilling), and a title drawn letter
+// by letter is laid out again from the translated word.
+void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntry &entry, double frameW)
+{
+    if (entry.localizedTexts.isEmpty())
+        return;
+    QHash<QString, QString> byLetters;
+    for (auto it = entry.localizedTexts.constBegin(); it != entry.localizedTexts.constEnd(); ++it) {
+        QString key = it.key();
+        key.remove(QLatin1Char(' '));
+        byLetters.insert(key, it.value());
+    }
+    QSet<QString> done;
+    for (int pass = 0; pass < 32; ++pass) {
+        bool changed = false;
+        for (const LetterTitle &title : findLetterTitles(tracks)) {
+            QString key = title.text;
+            key.remove(QLatin1Char(' '));
+            if (done.contains(title.key) || !byLetters.contains(key))
+                continue;
+            const QString word = byLetters.value(key);
+            QString compact = word;
+            compact.remove(QLatin1Char(' '));
+            if (compact == key) {
+                done.insert(title.key);
+                continue;
+            }
+            if (retitleLetters(tracks, title, word, frameW)) {
+                changed = true;
+                // The new letters' first clip: never translated twice.
+                for (const LetterTitle &again : findLetterTitles(tracks)) {
+                    QString theirs = again.text;
+                    theirs.remove(QLatin1Char(' '));
+                    if (theirs == compact)
+                        done.insert(again.key);
+                }
+                break; // the tracks changed: look again
+            }
+            done.insert(title.key);
+        }
+        if (!changed)
+            break;
+    }
+    for (drift::Track &track : tracks) {
+        for (drift::Clip &clip : track.clips) {
+            if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
+                || clip.placeholderId.isEmpty())
+                continue;
+            const QString original = clip.textContent;
+            QString localized = entry.localizedTexts.value(original);
+            if (localized.isEmpty())
+                localized = entry.localizedTexts.value(original.trimmed());
+            if (localized.isEmpty() || localized == original)
+                continue;
+            clip.textContent = localized;
+            fitEditedTemplateText(clip, original);
+        }
+    }
 }
 
 } // namespace
