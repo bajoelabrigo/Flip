@@ -11,7 +11,10 @@ middle (outside the stripes) were not re-read.
 1462 is E21's last white page with its light-blue wedge (E21 draws it). 1463 a small blue hook pokes up at the bottom
 centre (x 304-324); 1464 it is a C with a long white eye; 1465 a tall arc to (301, 267) with a lobe to the left.
 Lists (back to front): DRAWINGS_white the white page #ffffff (E21's end), DRAWINGS_peach #f8d9c6, DRAWINGS the blue
-#56a7d5. White gaps inside the blue are holes in the blue; peach is drawn only where it shows. Flat colours. No text."""
+#56a7d5. White gaps inside the blue are holes in the blue; peach is drawn only where it shows. Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_white is not liquid of this element: it is the flat white page left by E21, i.e.
+the previous shot, which this element's liquid covers. Over a real clip it painted a white screen over the user's
+video, so it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -204,3 +207,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_white", "DRAWINGS_peach", "DRAWINGS"]   # back to front: the white page (E21's end), the peach, the blue swirl
 COLOURS = {"DRAWINGS": "#56a7d5", "DRAWINGS_white": "#ffffff", "DRAWINGS_peach": "#f8d9c6"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_white",)   # stand-in for footage, not liquid: see the docstring
