@@ -30,7 +30,9 @@ Not captured: the lighter blotches on the ball (152-169: faint, the footage show
 shapes of 173-174 (simplified to a ring and three strokes), the white circle partly hidden by the blue arms, the
 spray specks after 178 and round the pill 214-218 (drifting specks: skipped),
 the small blue piece of the disc left at 258-260 (part of the logo: a hole), specks under ~2 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («Share My Song») is not copied: the titles say
+«Comparte mi tema» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 import math
 
 
@@ -214,7 +216,7 @@ ORDER = ["DRAWINGS_white", "DRAWINGS", "DRAWINGS_vein", "DRAWINGS_glint"]   # ba
 COLOURS = {"DRAWINGS": "#5b8ef5", "DRAWINGS_white": "#ffffff", "DRAWINGS_vein": "#4a79dd", "DRAWINGS_glint": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "Share My Song", "cx": 317, "cy": 122, "size_px": 13.5, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.433,
+    {"text": "Comparte mi tema", "cx": 317, "cy": 122, "size_px": 10.7, "colour": "#ffffff", "t_in": 7.0, "t_out": 8.433,
      "front": True},
 ]
 
