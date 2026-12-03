@@ -18,7 +18,9 @@ Text (TITLES): «perfect» Caveat 38 px (cx 107, cy 236) and «design» Caveat 3
 Not captured: the script itself (the reference is a thinner, more slanted signature script than Caveat); the words
 come in at 545 partly drawn (a few strokes missing) and break up letter by letter at 612-614 (the TITLES are whole
 until 615); the odd frames (held on twos; on threes after 548 and 623); specks under ~1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («perfect / design») is not copied: the titles
+say «diseño / perfecto» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -203,8 +205,8 @@ STYLE = "flat"
 # outlines on the frame: «perfect» 38 px (x 63-155, x-height 236-249), «design» 36 px (x 67-143, x-height 291-304).
 # They appear at once at 545 among the drops and are wiped out by the white splats on exit.
 TITLES = [
-    {"text": "perfect", "cx": 107, "cy": 236, "size_px": 38, "colour": "#6ff5d0", "t_in": round(545 / 30.0, 3),
+    {"text": "diseño", "cx": 107, "cy": 236, "size_px": 38, "colour": "#6ff5d0", "t_in": round(545 / 30.0, 3),
      "t_out": round(614 / 30.0, 3), "font": "Caveat", "weight": 400},
-    {"text": "design", "cx": 104, "cy": 294, "size_px": 36, "colour": "#6ff5d0", "t_in": round(545 / 30.0, 3),
+    {"text": "perfecto", "cx": 104, "cy": 294, "size_px": 27.4, "colour": "#6ff5d0", "t_in": round(545 / 30.0, 3),
      "t_out": round(614 / 30.0, 3), "font": "Caveat", "weight": 400},
 ]
