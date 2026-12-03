@@ -19,7 +19,12 @@ puff, specks of 1-2 px, and the hole is really a cut that shows the concert foot
 FOOTAGE AUDIT (2026-12-02): DRAWINGS_dark is not ink: the hole is a cut onto the concert footage (as noted above),
 drawn as a dark sheet. Over a real clip it painted that sheet over the user's video, so it is in IGNORE; the cloud
 lists already had it as holes. Lost with it: the hole no longer hides the TITLE text clip (it stays whole to its
-t_out)."""
+t_out).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («EXPLOSIONS / ELEMENTS») is not copied: the
+titles say «EXPLOSIONES / Y EFECTOS» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. The pixel hole was drawn eating the old block outward from the bottom centre; the new lines
+keep the same width."""
 
 
 def S(pts, hws):
@@ -308,5 +313,5 @@ IGNORE = ("DRAWINGS_dark",)   # stand-in for footage, not liquid: see the docstr
 STYLE = "flat"
 GLOW = None
 
-TITLE = {"text": "EXPLOSIONS\nELEMENTS", "cx": 335, "cy": 170, "size_px": 60, "colour": "#ffffff",
+TITLE = {"text": "EXPLOSIONES\nY EFECTOS", "cx": 335, "cy": 170, "size_px": 54.7, "colour": "#ffffff",
          "t_in": 11.2, "t_out": 13.43}
