@@ -8113,9 +8113,19 @@ void CoreTest::sceneTemplateColourKeepsItsPlaceWhenRecoloured()
             out.append(c.color.rgb());
         return out;
     };
-    QCOMPARE(order(), (QList<QRgb>{QColor(30, 34, 70).rgb(), QColor(109, 207, 249).rgb(), QColor(238, 58, 79).rgb()}));
+    // Only the three fills' order matters (a shape's own default colours are listed too).
+    const auto ranks = [&](const QList<QRgb> &want) {
+        const QList<QRgb> got = order();
+        QList<qsizetype> at;
+        for (const QRgb c : want)
+            at.append(got.indexOf(c));
+        return at;
+    };
+    QList<qsizetype> before = ranks({QColor(30, 34, 70).rgb(), QColor(109, 207, 249).rgb(), QColor(238, 58, 79).rgb()});
+    QVERIFY(before.at(0) >= 0 && before.at(0) < before.at(1) && before.at(1) < before.at(2));
     QVERIFY(drift::replaceTemplateColour({&tracks}, QColor(109, 207, 249), QColor(248, 232, 106)) >= 1);
-    QCOMPARE(order(), (QList<QRgb>{QColor(30, 34, 70).rgb(), QColor(248, 232, 106).rgb(), QColor(238, 58, 79).rgb()}));
+    const QList<qsizetype> after = ranks({QColor(30, 34, 70).rgb(), QColor(248, 232, 106).rgb(), QColor(238, 58, 79).rgb()});
+    QCOMPARE(after, before); // the recoloured swatch kept its place
 }
 
 // Ejercicio del rebote (0.30): squashing a ball with its anchor at the bottom keeps the bottom on the floor.
