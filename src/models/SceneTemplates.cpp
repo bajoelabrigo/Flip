@@ -20,6 +20,7 @@
 #include "engine/FrameCompositor.h"
 #include "engine/GpuCompositor.h"
 #include "engine/SceneTemplateCatalog.h"
+#include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
 #include <QMetaMethod>
@@ -84,10 +85,33 @@ drift::Clip *findClipAnywhere(drift::Project &project, const QString &clipId)
 // A template text the user changed shrinks into its box, as CapCut does (0.32.3, window QA: a longer text wrapped
 // over the other texts, spilled out of a lower third's bar or was cut by the composition). A text that already fits
 // keeps its size; the box stays the template's (shrink to fit never grows it).
-void fitEditedTemplateText(drift::Clip &clip)
+void fitEditedTemplateText(drift::Clip &clip, const QString &designText)
 {
     if (clip.type != drift::ClipType::Text)
         return;
+    // A box far wider than the design's own text (the drawn effects' texts are 95% of the frame wide) let any
+    // text "fit": a long name spilled out of a lower third's pill and off a Short (window QA, 2026-12-03). The box
+    // becomes the design text's width with some room, anchored where the text is aligned; only a still box.
+    if (!designText.trimmed().isEmpty() && clip.transformW.keyframes().size() == 1
+        && clip.transformX.keyframes().size() <= 1) {
+        const double boxW = clip.transformW.keyframes().first().value;
+        drift::TextStyle oneLine = clip.textStyle;
+        oneLine.wordWrap = false;
+        const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
+        if (natural.isValid() && natural.width() > 0.0 && boxW > natural.width() * 1.6) {
+            const double fitW = natural.width() * 1.25 + clip.textStyle.pixelSize * 0.5;
+            const TimeUs at = clip.transformW.keyframes().firstKey();
+            const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.keyframes().first().value;
+            double newX = x + (boxW - fitW) / 2.0;
+            if (clip.textStyle.align == drift::TextAlign::Left || clip.textStyle.align == drift::TextAlign::Justify)
+                newX = x;
+            else if (clip.textStyle.align == drift::TextAlign::Right)
+                newX = x + boxW - fitW;
+            clip.transformW.setKeyframe(at, fitW);
+            if (!clip.transformX.isEmpty())
+                clip.transformX.setKeyframe(clip.transformX.keyframes().firstKey(), newX);
+        }
+    }
     clip.textStyle.shrinkToFit = true;
     clip.textAutoFit = false;
 }
@@ -1176,8 +1200,9 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
         return false;
     const drift::Project before = m_project.detachedCopy();
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
+    const QString design = clip->textContent;
     clip->textContent = text;
-    fitEditedTemplateText(*clip);
+    fitEditedTemplateText(*clip, design);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -1914,8 +1939,9 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
             continue;
         taken.insert(pick);
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
+            const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
-            fitEditedTemplateText(*clip);
+            fitEditedTemplateText(*clip, design);
             ++carriedTexts;
         }
     }
@@ -2000,8 +2026,9 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
     for (auto it = textsByClipId.cbegin(); it != textsByClipId.cend(); ++it) {
         drift::Clip *clip = findClipAnywhere(m_project, it.key());
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
+            const QString design = clip->textContent;
             clip->textContent = it.value().toString();
-            fitEditedTemplateText(*clip);
+            fitEditedTemplateText(*clip, design);
         }
     }
     pushProjectEdit(before, tr("Template texts"));

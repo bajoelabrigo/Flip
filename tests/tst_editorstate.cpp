@@ -2015,7 +2015,24 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
 
     const QString titleClipId = texts.first().toMap().value(QStringLiteral("clipId")).toString();
     QVERIFY(!clipIn(titleClipId)->textStyle.shrinkToFit);
+    // A box far wider than its text (the drawn effects' texts span the frame): the edit narrows it to the design
+    // text's width, kept centred, so a long text shrinks instead of spilling out of the design (window QA).
+    {
+        auto *wide = const_cast<drift::Clip *>(clipIn(titleClipId));
+        wide->transformX.setKeyframe(0, 0.0);
+        wide->transformW.setKeyframe(0, 1800.0);
+        wide->textStyle.pixelSize = 60.0;
+    }
+    drift::TextStyle oneLine = clipIn(titleClipId)->textStyle;
+    oneLine.wordWrap = false;
+    const bool measurable = drift::text::naturalTextSize(QStringLiteral("Hola"), oneLine, 1800.0).isValid();
     QVERIFY(state.setTemplateText(titleClipId, QStringLiteral("Feliz dia")));
+    if (measurable) {
+        const double w = clipIn(titleClipId)->transformW.evaluateAt(0);
+        const double x = clipIn(titleClipId)->transformX.evaluateAt(0);
+        QVERIFY(w < 900.0);
+        QVERIFY(qAbs(x + w / 2.0 - 900.0) < 1.0);
+    }
     QCOMPARE(clipIn(titleClipId)->textContent, QStringLiteral("Feliz dia"));
     // An edited text shrinks into the template's box instead of spilling over the design (0.32.3).
     QVERIFY(clipIn(titleClipId)->textStyle.shrinkToFit);
