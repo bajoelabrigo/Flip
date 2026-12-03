@@ -24,7 +24,11 @@ t_out when the exit stream pulls it off (C 1426 ... F 1439; E 1440 ... F 1448).
 Not captured: the scrambled glyphs of the swap (4 frames per letter, left as a gap between the old and new TITLE);
 the letters' flight along the stream into the curl (they vanish in place); their shine strokes and dark edge;
 specks under ~1.5 px; the odd frames 1364-1384 and 1412-1450 (on twos).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FOR MORE / COOL STUFF») is not copied: the
+titles say «PARA MÁS / COSAS GENIALES» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference. Line 2 size 45.2 (was 61); each new letter takes the out frame of the nearest old letter
+(t_in still follows x)."""
 
 def S(pts, hws):
     return ("s", pts, hws)
@@ -123,10 +127,15 @@ STYLE = "core"
 # One TITLE per letter: (letter, cx, frame out). Fredoka Bold; FOR MORE 62 cy 154.5, COOL STUFF 61 cy 208.5 (frame
 # 1400). In = the swap sweep (x 100 at 1366, 25 px per frame) + 4 frames of scramble.
 _LINES = [
-    (154.5, 62, [("F", 186.5, 1448), ("O", 228.0, 1446), ("R", 269.0, 1445), ("M", 328.0, 1443), ("O", 376.0, 1442),
-                 ("R", 417.0, 1441), ("E", 454.0, 1440)]),
-    (208.5, 61, [("C", 157.5, 1426), ("O", 199.0, 1427), ("O", 243.0, 1428), ("L", 282.5, 1429), ("S", 331.0, 1432),
-                 ("T", 367.5, 1433), ("U", 408.0, 1435), ("F", 447.5, 1437), ("F", 484.5, 1439)]),
+    (154.5, 61.5, [
+        ("P", 185.9, 1448), ("A", 226.2, 1446), ("R", 266.8, 1445), ("A", 307.4, 1443), ("M", 369.2, 1442),
+        ("Á", 416.2, 1441), ("S", 455.3, 1440),
+    ]),
+    (208.5, 45.2, [
+        ("C", 152.9, 1426), ("O", 183.4, 1427), ("S", 212.1, 1427), ("A", 240.8, 1428), ("S", 269.5, 1429),
+        ("G", 309.1, 1432), ("E", 338.9, 1432), ("N", 367.6, 1433), ("I", 388.2, 1435), ("A", 409.9, 1435),
+        ("L", 439.0, 1437), ("E", 465.5, 1437), ("S", 491.5, 1439),
+    ]),
 ]
 TITLES = [{"text": _c, "cx": _x, "cy": _y, "size_px": _s, "colour": "#ffffff",
            "t_in": round((1370 + (_x - 100) / 25.0) / 30.0, 3), "t_out": round(_b / 30.0, 3), "font": "Fredoka",
