@@ -1,7 +1,11 @@
 """24003182 E05 (Transición: lenguas blancas onduladas), drawing by drawing. STATUS: DRAWN - 26 drawings (frames 438-463, on ones at 24 fps, t0 = 18.25 s), one overlay correction pass on each (438-450 checked on 2-4x overlays, 451-463 on 2x crops and 0.8x side by side). The white starts at 438 (two tongue edges at the bottom left); wavy tongues rise from the BOTTOM LEFT and run up-right with tapered city gaps between them, cover by 448-449 (the city only in slits), the next shot (the woman, grey brick) opens from the left from 444 in long tongues, the white leaves to the top right as streaks (452-457) and drops that shrink (458-463; 464 clean). From 446 slits are HS strokes; from 448 each drawing is a full-frame P, holes cut, then white tongues added back (applied in order). Not captured: the grey line art inside the white; the white letters of the titles hide the liquid edge where they overlap (448-452), read as best as possible; specks under ~1 px.
 Text (TITLES, not drawn, under the liquid): T06 SLIDESHOW until it is covered (~18.6 s) and T07 SOCIAL / MEDIA from the cut to the woman (18.5 s on, seen through the holes from 450).
 Read by eye off the image grids (ref_overlay frame reader) and written by hand; checked with the overlay. Sim px.
---box 0,0,640,360."""
+--box 0,0,640,360.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SLIDESHOW, SOCIAL / MEDIA») is not copied: the
+titles say «DIAPOSITIVAS, REDES / SOCIALES» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -342,6 +346,6 @@ DRAWINGS = WHITE
 COLOURS = {"DRAWINGS": "#ffffff"}
 ORDER = ["DRAWINGS"]
 TITLES = [
-    {"text": "SLIDESHOW", "cx": 310, "cy": 147, "size_px": 80, "colour": "#ffffff", "t_in": 16.2, "t_out": 18.6},
-    {"text": "SOCIAL\nMEDIA", "cx": 372, "cy": 143, "size_px": 62, "colour": "#ffffff", "t_in": 18.5, "t_out": 21.8},
+    {"text": "DIAPOSITIVAS", "cx": 310, "cy": 147, "size_px": 67.8, "colour": "#ffffff", "t_in": 16.2, "t_out": 18.6},
+    {"text": "REDES\nSOCIALES", "cx": 372, "cy": 143, "size_px": 46.6, "colour": "#ffffff", "t_in": 18.5, "t_out": 21.8},
 ]
