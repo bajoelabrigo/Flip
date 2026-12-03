@@ -13,7 +13,11 @@ reference (not drawn).
 Text (NOT drawn, a text clip): it is the «USE WITH TITLES» of T2 (cyan #2ef0f0, heavy rounded blocky sans, x 182-456,
 cap band y 183-206): from 49.30 it slides straight down ~15 px behind the ground line (masked at y 211) and is gone
 at 49.37, as the flames start. No new text in this piece.
-Sim px."""
+Sim px.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE WITH TITLES») is not copied: the titles say
+«ÚSALO CON TÍTULOS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the
+old line widths (measured with PIL on the same font). Everything above about the text describes the reference. The
+reveal/exit notes describe the reference."""
 
 
 def S(pts, hws):
@@ -40,7 +44,7 @@ def HP(outline):
     return ("hp", outline)
 
 
-TITLE = {"text": "USE WITH TITLES", "cx": 319, "cy": 195, "size_px": 32, "colour": "#2ef0f0",
+TITLE = {"text": "ÚSALO CON TÍTULOS", "cx": 319, "cy": 195, "size_px": 26.5, "colour": "#2ef0f0",
          "font_look": "heavy rounded blocky sans (the T2 text)", "t_in": 46.47, "t_out": 49.37,
          "exit": "slides down ~15 px behind a mask line at y 211, 49.30-49.37"}
 CLIP_BELOW_Y = 211     # ground line: nothing of the flames shows below it
