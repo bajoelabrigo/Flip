@@ -22,7 +22,11 @@ face), size 41 (cap ~32-33 sim px), line 1 cy 156.5, line 2 cy 204.5; t_in 1.93-
 Not captured: the letters are cut along the liquid's edge while it passes (approximated with each letter's
 t_in/t_out); the letter fragments that show before a letter's t_in and after its t_out are not drawn (the liquid
 round them is); the rings' fading (drawn with thinner rims); specks under ~1 px.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID TITLES / COLLECTIONS») is not copied: the
+titles say «ESCRIBE TU / TÍTULO AQUÍ» (neutral sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -349,50 +353,42 @@ STYLE = "flat"
 # is mostly eaten). Rough white hand-brush caps: Chewy is the closest face. Line 1 caps y ~140-173, line 2 ~188-221
 # (cap height ~32-33 sim px). Letter centres read off 1.9-2.5x crops of the hold (frame 100).
 TITLES = [
-    {"text": "L", "cx": 201, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.7333,
+    {"text": "E", "cx": 234.7, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.7333,
      "font": "Chewy", "weight": 400},
-    {"text": "I", "cx": 219, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.9,
+    {"text": "S", "cx": 254.1, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.9,
      "font": "Chewy", "weight": 400},
-    {"text": "Q", "cx": 243, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.9,
+    {"text": "C", "cx": 273.6, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.9,
      "font": "Chewy", "weight": 400},
-    {"text": "U", "cx": 272, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 4.9667,
+    {"text": "R", "cx": 296.7, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 5.1667,
      "font": "Chewy", "weight": 400},
-    {"text": "I", "cx": 287, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 5.1667,
+    {"text": "I", "cx": 316.9, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 5.3667,
      "font": "Chewy", "weight": 400},
-    {"text": "D", "cx": 304, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 1.9333, "t_out": 5.3667,
+    {"text": "B", "cx": 336.3, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0667, "t_out": 5.4333,
      "font": "Chewy", "weight": 400},
-    {"text": "T", "cx": 348, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0667, "t_out": 5.4333,
+    {"text": "E", "cx": 358.6, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0667, "t_out": 5.4333,
      "font": "Chewy", "weight": 400},
-    {"text": "I", "cx": 366, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0667, "t_out": 5.4333,
+    {"text": "T", "cx": 389.4, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.2, "t_out": 5.3333,
      "font": "Chewy", "weight": 400},
-    {"text": "T", "cx": 382, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.2, "t_out": 5.2667,
+    {"text": "U", "cx": 412.1, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6667, "t_out": 5.9333,
      "font": "Chewy", "weight": 400},
-    {"text": "L", "cx": 402, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.2, "t_out": 5.3333,
+    {"text": "T", "cx": 208.6, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 4.8333,
      "font": "Chewy", "weight": 400},
-    {"text": "E", "cx": 423, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.2, "t_out": 5.5667,
+    {"text": "Í", "cx": 226.7, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.1,
      "font": "Chewy", "weight": 400},
-    {"text": "S", "cx": 451, "cy": 156.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6667, "t_out": 5.9333,
+    {"text": "T", "cx": 244.8, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.1,
      "font": "Chewy", "weight": 400},
-    {"text": "C", "cx": 206, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 4.8333,
+    {"text": "U", "cx": 268.9, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.2333,
      "font": "Chewy", "weight": 400},
-    {"text": "O", "cx": 233, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.1,
+    {"text": "L", "cx": 296.0, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.3667,
      "font": "Chewy", "weight": 400},
-    {"text": "L", "cx": 256, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.1667,
+    {"text": "O", "cx": 321.5, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.3667,
      "font": "Chewy", "weight": 400},
-    {"text": "L", "cx": 276, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.2333,
+    {"text": "A", "cx": 360.4, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.1333, "t_out": 5.4333,
      "font": "Chewy", "weight": 400},
-    {"text": "E", "cx": 296, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.3667,
+    {"text": "Q", "cx": 387.7, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.1333, "t_out": 5.5,
      "font": "Chewy", "weight": 400},
-    {"text": "C", "cx": 319, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.0, "t_out": 5.3667,
+    {"text": "U", "cx": 415.8, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6, "t_out": 5.6333,
      "font": "Chewy", "weight": 400},
-    {"text": "T", "cx": 342, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.1333, "t_out": 5.3667,
-     "font": "Chewy", "weight": 400},
-    {"text": "I", "cx": 361, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.1333, "t_out": 5.4333,
-     "font": "Chewy", "weight": 400},
-    {"text": "O", "cx": 384, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.1333, "t_out": 5.5,
-     "font": "Chewy", "weight": 400},
-    {"text": "N", "cx": 415, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6, "t_out": 5.6333,
-     "font": "Chewy", "weight": 400},
-    {"text": "S", "cx": 444, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6, "t_out": 5.8667,
+    {"text": "Í", "cx": 439.4, "cy": 204.5, "size_px": 41, "colour": "#ffffff", "t_in": 2.6, "t_out": 5.8667,
      "font": "Chewy", "weight": 400},
 ]
