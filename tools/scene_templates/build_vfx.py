@@ -141,7 +141,10 @@ def art_box(video: str, key: str, W: int = 1920, H: int = 1080, name: str | None
     import importlib
     import numpy as np
     import ref_draw
-    mod = importlib.import_module(f"ref_{video}_{key}")
+    try:
+        mod = importlib.import_module(f"ref_{video}_{key}")
+    except ModuleNotFoundError:
+        return None     # a36/b44: procedural recipes (vfx_water), no drawn module -- they fill the frame anyway
     if name:
         import ref_reveal
         ref_reveal.prepare(mod, name)
