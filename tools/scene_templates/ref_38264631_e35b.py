@@ -489,4 +489,4 @@ DRAWINGS_streak = _list("streak")
 COLOURS = {"DRAWINGS": "#e8200e", "DRAWINGS_orange": "#f57a1c", "DRAWINGS_yellow": "#fff59c",
            "DRAWINGS_streak": "#f8caa8"}
 STYLE = "flat"
-GLOW = ("#e8301a", 6, 0.6)
+GLOW = ("#ff2a10", 18, 0.8)
