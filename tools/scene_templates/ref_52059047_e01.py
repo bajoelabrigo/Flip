@@ -26,7 +26,10 @@ it are approximate, about ±6 px); specks under ~1.5 px left out.
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): the pale cyan light as the bar settles
 (156-161) and the two sweeps in the hold (175-182) and into the exit (233-241). Their soft edges are drawn hard.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID LOWER / THIRDS») is not copied: the titles say
+«ESCRIBE TU / NOMBRE» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -591,9 +594,9 @@ ORDER = ["DRAWINGS_blue", "DRAWINGS", "DRAWINGS_front", "DRAWINGS_gloss"]   # ba
 COLOURS = {"DRAWINGS_blue": "#8fb4f6", "DRAWINGS": "#ffffff", "DRAWINGS_front": "#8fb4f6", "DRAWINGS_gloss": "#d6fbff"}
 OPACITY_gloss = 0.75   # the pale cyan light is see-through
 STYLE = "flat"
-TITLES = [{"text": "LIQUID LOWER", "cx": 324, "cy": 157, "size_px": 28, "colour": "#ffffff", "t_in": 6.2,
+TITLES = [{"text": "ESCRIBE TU", "cx": 324, "cy": 157, "size_px": 28, "colour": "#ffffff", "t_in": 6.2,
            "t_out": 9.78, "front": True},
-          {"text": "THIRDS", "cx": 324, "cy": 202, "size_px": 50, "colour": "#ffffff", "t_in": 6.2,
+          {"text": "NOMBRE", "cx": 324, "cy": 202, "size_px": 42, "colour": "#ffffff", "t_in": 6.2,
            "t_out": 9.78, "front": True}]
 
 
