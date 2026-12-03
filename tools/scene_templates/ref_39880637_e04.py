@@ -25,7 +25,10 @@ small flickers at its left 426, 430-431, 434, then a wash over it 437-443 that l
 blotchy edges are drawn as straight hard edges.
 Not captured: the yellow strands are simplified to one or two threads; the pale streaks of towel seen between the red
 strokes at 399-401 are left as red; the dark text glyphs appearing in the yellow at 403-409 are not holes; the red
-dotted trail is a few drops; specks under ~1 px dropped."""
+dotted trail is a few drops; specks under ~1 px dropped.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE FOR / STORIES») is not copied: the titles
+say «PARA TUS / HISTORIAS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted
+to the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -392,9 +395,9 @@ COLOURS = {"DRAWINGS_red": "#ec385c", "DRAWINGS_mid": "#f04f70", "DRAWINGS_pink"
 OPACITY_glossr = 0.7   # the pale pink light on the red bar is see-through
 OPACITY_glossy = 0.6   # the cream light on the yellow bar is see-through
 STYLE = "flat"
-TITLES = [{"text": "USE FOR", "cx": 542.5, "cy": 270, "size_px": 11, "colour": "#8a5a2c", "t_in": 13.73,
+TITLES = [{"text": "PARA TUS", "cx": 542.5, "cy": 270, "size_px": 9.3, "colour": "#8a5a2c", "t_in": 13.73,
            "t_out": 17.6, "front": True},
-          {"text": "STORIES", "cx": 551.5, "cy": 297.5, "size_px": 10.5, "colour": "#ffffff", "t_in": 13.93,
+          {"text": "HISTORIAS", "cx": 551.5, "cy": 297.5, "size_px": 8.2, "colour": "#ffffff", "t_in": 13.93,
            "t_out": 17.5, "front": True}]
 
 
