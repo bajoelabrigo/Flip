@@ -208,4 +208,4 @@ DRAWINGS_yellow = _list("yellow")
 
 COLOURS = {"DRAWINGS": "#d01a0c", "DRAWINGS_orange": "#f59a1e", "DRAWINGS_yellow": "#fff6a8"}
 STYLE = "flat"
-GLOW = ("#e83a14", 6, 0.6)
+GLOW = ("#ff3a14", 16, 0.8)
