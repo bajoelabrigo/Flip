@@ -14,7 +14,12 @@ the strands of 45-47 are strokes read to about 4 px, and the thin orange specks 
 Lists back to front: DRAWINGS (orange liquid), DRAWINGS_white (white liquid; once the screen is white, 43.633 s on,
 it is a full sheet with holes where the orange blobs show through), DRAWINGS_black (black blobs and the thin black
 line on top, from 43.533 s; before that the dark gaps are holes cut in the orange/white). The title text ("THANKS FOR WATCHING!" / "CHECK OUT OUR PORTFOLIO FOR
-MORE...", see E35) stays on top of the liquid until the flood covers it (~43.6 s)."""
+MORE...", see E35) stays on top of the liquid until the flood covers it (~43.6 s).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the end screen behind the wipe (footage; with the dark
+levels raised its «FX BOX / ANIMATION STUDIO» watermark shows in the black strands and sheet, the same end wipe as
+50287364 E11). Over a real clip it painted black over the user's video, so it is in IGNORE and it is cut out of the
+orange and white lists behind it (ref_footage.cut_out: the white blobs left in the black stay): the black now shows
+the user's footage."""
 
 
 def S(pts, hws):
@@ -1302,4 +1307,12 @@ DRAWINGS_white = _pad(WH)
 DRAWINGS = _pad(OR)
 DRAWINGS_black = _pad(BL)
 
+
+# FOOTAGE AUDIT: the stand-in is cut out of the lists behind it, so the footage shows there
+from ref_footage import cut_out  # noqa: E402
+
+DRAWINGS = cut_out(DRAWINGS, DRAWINGS_black)
+DRAWINGS_white = cut_out(DRAWINGS_white, DRAWINGS_black)
+
 COLOURS = {"DRAWINGS": "#f5b21c", "DRAWINGS_white": "#ffffff", "DRAWINGS_black": "#000000"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
