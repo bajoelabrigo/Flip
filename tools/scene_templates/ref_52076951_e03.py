@@ -23,7 +23,11 @@ centre 316,298; letters about 25-30 px tall, bouncing up and down along the line
 up, «F» drifts left) -- approximated by t_out at 330.
 Not captured: the white gloss wipe across the bar at ~289-293; the pale highlight streaks inside the pink slab
 (273-280, body); the finest white/pink specks of the splash; the letters' scatter on the exit; the footage is never
-drawn."""
+drawn.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FRIENDS») is not copied: the titles say
+«AMIGOS» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. Size 38.9 (was
+39.3), outline and shadow scaled with it."""
 
 
 def S(pts, hws):
@@ -480,6 +484,6 @@ ORDER = ["DRAWINGS_wback", "DRAWINGS", "DRAWINGS_white"]   # back to front
 COLOURS = {"DRAWINGS_wback": "#fbe0ec", "DRAWINGS": "#ee82b8", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "FRIENDS", "cx": 311.5, "cy": 298, "size_px": 39.3, "colour": "#f06aa0", "t_in": 9.03, "t_out": 11.0,
-     "front": True, "stroke": (11.8, "#ffffff"), "shadow": ("#f6dbe4", 2.8, 3.5), "font": "Bangers", "weight": 400},
+    {"text": "AMIGOS", "cx": 311.5, "cy": 298, "size_px": 38.9, "colour": "#f06aa0", "t_in": 9.03, "t_out": 11.0,
+     "front": True, "stroke": (11.7, "#ffffff"), "shadow": ("#f6dbe4", 2.8, 3.5), "font": "Bangers", "weight": 400},
 ]
