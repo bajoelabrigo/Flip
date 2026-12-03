@@ -28,7 +28,10 @@ Skipped: the white splash with a flat top at y=120 / left edge x=430 (143-150) a
 (the tiles' own animations, catalogue). 
 Not captured: the yellow (and green) drops at the bottom (147-158) -- left out; the white rims of the cyan stripes in
 the head (159-160, drawn as plain cyan holes); the darker teal shading in the cyan; specks under ~2 px; white rims round
-the black holes in the right lobe are approximate; the head ring in 160 reads ~5% small on the whole-frame check."""
+the black holes in the right lobe are approximate; the head ring in 160 reads ~5% small on the whole-frame check.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TRANSITIONS») is not copied: the titles say
+«TÍTULO / DE EJEMPLO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -536,6 +539,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_cyan", "DRAWINGS_purple", "DRAWINGS_rim", "DRAWIN
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_cyan": "#4fffe8", "DRAWINGS_purple": "#c73df5", "DRAWINGS_rim": "#ffffff", "DRAWINGS_black": "#000000", "DRAWINGS_dots": "#ffffff"}
 STYLE = "flat"
 TITLES = [
-    {"text": "LIQUID", "cx": 311, "cy": 160, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
-    {"text": "TRANSITIONS", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
+    {"text": "TÍTULO", "cx": 311, "cy": 160, "size_px": 39.3, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 6.79, "front": True, "t_out": 9.0},
+    {"text": "DE EJEMPLO", "cx": 312, "cy": 201, "size_px": 42, "font": "Titan One", "weight": 400, "colour": "#ffffff", "t_in": 7.0, "front": True, "t_out": 9.0},
 ]
