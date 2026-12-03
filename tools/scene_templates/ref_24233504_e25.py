@@ -9,7 +9,10 @@ Known misfits: fine edges ~4-8 px (1549-1556 navy fingers, 1562-1566 white flame
 the right edge in 1566 is left out.
 Lists (back to front): DRAWINGS_navy the navy page #375483 (E24's end), DRAWINGS_white the white flame tongues #ffffff,
 DRAWINGS the salmon #e47f76 that follows them and covers. Flame tongues hang from the top edge and run down the page.
-Flat colours. No text."""
+Flat colours. No text.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_navy is not liquid of this element: it is the flat navy page left by E24, i.e. the
+previous shot, which this element's liquid covers. Over a real clip it painted a navy screen over the user's video, so
+it is in IGNORE (it is the back list: nothing to cut out), and the footage shows round the liquid."""
 
 
 def S(pts, hws):
@@ -243,3 +246,4 @@ DRAWINGS = [
 ORDER = ["DRAWINGS_navy", "DRAWINGS_white", "DRAWINGS"]   # back to front: navy page (E24's end), the white tongues, the salmon
 COLOURS = {"DRAWINGS": "#e47f76", "DRAWINGS_navy": "#375483", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_navy",)   # stand-in for footage, not liquid: see the docstring
