@@ -102,6 +102,8 @@ Column {
     }
 
     function formatDuration(seconds) {
+        if (seconds > 0 && seconds < 0.95)
+            return Math.max(0.1, seconds).toLocaleString(Qt.locale(), "f", 1) + " s"
         const s = Math.max(0, Math.round(seconds))
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
     }

@@ -739,22 +739,35 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         setLastMessage(tr("Could not place the template"), QStringLiteral("error"));
         return {};
     }
-    if (timelineEmpty) {
+    // Into an empty video track next to it when there is one, instead of a new row each time (0.32.3, window QA).
+    // Only empty tracks between, so what covers what does not change; the nearest wins.
+    {
+        QList<drift::Track> &all = m_project.tracks();
         int own = -1;
-        int target = -1;
-        for (int t = 0; t < m_project.tracks().size(); ++t) {
-            const drift::Track &track = m_project.tracks().at(t);
-            for (const drift::Clip &clip : track.clips) {
+        for (int t = 0; t < all.size() && own < 0; ++t) {
+            for (const drift::Clip &clip : all.at(t).clips) {
                 if (clip.id == compositeId)
                     own = t;
             }
-            if (target < 0 && track.clips.isEmpty() && track.type == drift::TrackType::Video
-                && !track.isAdjustment())
-                target = t;
         }
-        if (own >= 0 && target >= 0 && m_project.tracks().at(own).clips.size() == 1) {
-            m_project.tracks()[target].clips.append(m_project.tracks().at(own).clips.first());
-            m_project.tracks().removeAt(own);
+        const auto takes = [&](int t) {
+            const drift::Track &track = all.at(t);
+            return track.type == drift::TrackType::Video && !track.isAdjustment() && track.parentTrackId.isEmpty()
+                   && !track.locked && !track.hidden && track.allowsClipType(drift::ClipType::Composite);
+        };
+        int target = -1;
+        if (own >= 0 && all.at(own).clips.size() == 1) {
+            int below = -1;
+            for (int t = own + 1; t < all.size() && all.at(t).clips.isEmpty() && below < 0; ++t)
+                below = takes(t) ? t : -1;
+            int above = -1;
+            for (int t = own - 1; t >= 0 && all.at(t).clips.isEmpty() && above < 0; --t)
+                above = takes(t) ? t : -1;
+            target = below >= 0 && (above < 0 || below - own <= own - above) ? below : above;
+        }
+        if (target >= 0) {
+            all[target].clips.append(all.at(own).clips.first());
+            all.removeAt(own);
         }
     }
     drift::Clip *composite = findClipAnywhere(m_project, compositeId);
@@ -781,6 +794,17 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         return compositeId;
     pushProjectEdit(before, tr("Add template"));
     finishEdit(QString());
+    // Where it went may be scrolled out of sight (a track far down, a cut far along): bring it into view.
+    {
+        int t = -1;
+        int c = -1;
+        drift::mcpdetail::findClipById(m_project, compositeId, &t, &c);
+        if (t >= 0) {
+            const drift::Clip &placed = m_project.tracks().at(t).clips.at(c);
+            emit revealClipRequested(t, drift::usToSeconds(placed.timelineStart),
+                                     drift::usToSeconds(placed.timelineEnd()));
+        }
+    }
     const QStringList missingFonts = missingTemplateFonts(tracks);
     if (!missingFonts.isEmpty()) {
         // It still goes in: the text falls back to another font until these are installed.

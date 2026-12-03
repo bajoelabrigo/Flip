@@ -2628,6 +2628,8 @@ signals:
     // Raised by the "multicam" shortcut/action. QML owns the window, as with the file actions.
     void openMulticamWindowRequested();
     void selectionChanged();
+    // The timeline scrolls so this span of that track shows (a template just placed, 0.32.3).
+    void revealClipRequested(int trackIndex, double startSeconds, double endSeconds);
     void selectedShapePartChanged();
     void editCapabilitiesChanged();
     void sequenceTabsChanged();

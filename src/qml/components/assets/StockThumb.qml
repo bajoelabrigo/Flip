@@ -63,6 +63,9 @@ Rectangle {
         const n = Number(ms)
         if (!n || n <= 0)
             return ""
+        // Under a second (a short VFX) said «0:00» (0.32.3): tenths instead, «0,8 s».
+        if (n < 950)
+            return Math.max(0.1, n / 1000).toLocaleString(Qt.locale(), "f", 1) + " s"
         const s = Math.round(n / 1000)
         return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60)
     }
