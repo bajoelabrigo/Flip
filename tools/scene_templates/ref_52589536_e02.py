@@ -27,7 +27,10 @@ y ~76-99 (bigger than the LIST's 46 px in 1080p: ~20-23 sim px, letters uneven),
 Not captured: the soft lilac glow halo round the band, the pale inner rim curve as its own colour (split between the
 faces), the white rims on the band's sides and the corner ticks (counted as body), the white inner edges of the flame
 licks, the white specks drifting round during the hold, the slight bob of the hold.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («LINK TO») is not copied: the titles say «ENLACE
+A» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. yourwebsite.com is
+kept."""
 import math
 
 
@@ -348,7 +351,7 @@ GLOW_edge = ("#b090ff", 9, 0.6)   # the soft lilac halo round the band and the l
 STYLE = "flat"
 assert len(DRAWINGS_edge) == len(DRAWINGS) == len(DRAWINGS_top) == len(TIMES)
 TITLES = [
-    {"text": "LINK TO", "cx": 320, "cy": 80, "size_px": 18, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
+    {"text": "ENLACE A", "cx": 320, "cy": 80, "size_px": 14.4, "colour": "#ffffff", "t_in": 9.35, "t_out": 12.71,
      "front": True},
     {"text": "yourwebsite.com", "cx": 321, "cy": 93, "size_px": 9, "colour": "#3a2470", "t_in": 9.42,
      "t_out": 12.71, "front": True},
