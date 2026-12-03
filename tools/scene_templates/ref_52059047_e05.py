@@ -28,7 +28,10 @@ specks under ~1.5 px; drawings 373-379 and the white strokes are about +-4-6 px.
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): four pink sweeps over the bar in the hold
 (436-443, 452-459, 469-477); none seen on the circle. Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («YOUR TAGNAME / FOLLOW!!!») is not copied: the
+titles say «TU ETIQUETA / ¡SÍGUEME!» (Spanish sample text the user edits) at the same place; sizes and letter
+positions refitted to the old line widths (measured with PIL on the same font). Everything above about the text
+describes the reference."""
 
 
 def S(pts, hws):
@@ -696,9 +699,9 @@ ORDER = ['DRAWINGS_pink', 'DRAWINGS_purple', 'DRAWINGS_gloss', 'DRAWINGS']   # b
 COLOURS = {"DRAWINGS_pink": "#ec8cf0", "DRAWINGS_purple": "#9a3cf0", "DRAWINGS": "#ffffff", "DRAWINGS_gloss": "#f0a0fa"}
 OPACITY_gloss = 0.65   # the pink light is see-through
 STYLE = "flat"
-TITLES = [{"text": "YOUR TAGNAME", "cx": 160, "cy": 76, "size_px": 11, "colour": "#ffffff", "t_in": 17.24,
+TITLES = [{"text": "TU ETIQUETA", "cx": 160, "cy": 76, "size_px": 11, "colour": "#ffffff", "t_in": 17.24,
            "t_out": 19.56, "front": True},
-          {"text": "FOLLOW!!!", "cx": 159, "cy": 100, "size_px": 19, "colour": "#ffffff", "t_in": 17.36,
+          {"text": "¡SÍGUEME!", "cx": 159, "cy": 100, "size_px": 19, "colour": "#ffffff", "t_in": 17.36,
            "t_out": 19.56, "front": True}]
 
 # The «Tu logo» slot over the X mark hole in the pink circle, until the white floods it (ref_pack.logo): centre and side in sim px, times in s.
