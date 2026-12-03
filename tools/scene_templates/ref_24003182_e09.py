@@ -24,7 +24,10 @@ user's footage.
 DRAWINGS_TEAL is footage too (the docstring above: the second swirl "shows the teal globe shot", the globe drawn as a
 solid teal blob): it is also in IGNORE and cut out of the white with its own sign flipped (its P become holes, its
 HS/HD holes give the white back), so the swirl opens onto the user's footage. The teal arm tips that ran past the
-white over the galaxy (816-819) are lost: there the footage shows anyway."""
+white over the galaxy (816-819) are lost: there the footage shows anyway.
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («AND MUCH MORE») is not copied: the titles say «Y
+MUCHO MÁS» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -838,4 +841,4 @@ DRAWINGS = [_d + [(it[0][1:] if it[0].startswith("h") else "h" + it[0],) + tuple
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_BLACK": "#000000", "DRAWINGS_TEAL": "#35a9aa"}
 IGNORE = ("DRAWINGS_BLACK", "DRAWINGS_TEAL")   # stand-in for footage, not liquid: see the docstring
 ORDER = ["DRAWINGS", "DRAWINGS_BLACK", "DRAWINGS_TEAL"]
-TITLES = [{"text": "AND MUCH MORE", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 32.7, "t_out": 33.83}]
+TITLES = [{"text": "Y MUCHO MÁS", "cx": 320, "cy": 190, "size_px": 36, "colour": "#ffffff", "t_in": 32.7, "t_out": 33.83}]
