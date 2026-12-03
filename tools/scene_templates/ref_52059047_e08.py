@@ -26,7 +26,10 @@ the drawing before; the letters' wave and their melting are not drawn (they just
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): two pale pink sweeps over the circle (392-396,
 442-445). Their soft edges are drawn hard.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («YOUR LOGO») is not copied: the titles say «TU
+LOGO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. Size 15 kept;
+the two words re-spaced round the old line centre."""
 
 
 def S(pts, hws):
@@ -277,9 +280,9 @@ COLOURS = {"DRAWINGS_purple": "#c98af2", "DRAWINGS": "#ffffff", "DRAWINGS_gloss"
 OPACITY_gloss = 0.7   # the pale pink light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "YOUR", "cx": 459, "cy": 307, "size_px": 15, "colour": "#ffffff", "t_in": 15.7, "t_out": 18.12,
+    {"text": "TU", "cx": 457.1, "cy": 307, "size_px": 15, "colour": "#ffffff", "t_in": 15.7, "t_out": 18.12,
      "front": True},
-    {"text": "LOGO", "cx": 506, "cy": 307, "size_px": 15, "colour": "#ffffff", "t_in": 15.88, "t_out": 18.2,
+    {"text": "LOGO", "cx": 495.5, "cy": 307, "size_px": 15, "colour": "#ffffff", "t_in": 15.88, "t_out": 18.2,
      "front": True},
 ]
 
