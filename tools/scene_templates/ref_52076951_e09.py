@@ -21,7 +21,10 @@ centred on the bar (x ~73-229, centre 151,95; caps ~28 px tall in sim = ~84 px i
 and centre y 285 in 1080p, not 275); shows small on the bar from 504 (16.8 s), grows with the pop, shrinks with the
 exit, gone after 572.
 Not captured: the white gloss wipe across the bar at ~527-531 (light, skipped); the soft shading inside the bar; the
-finest specks of the splat (under 1 px)."""
+finest specks of the splat (under 1 px).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («PERFECTLY») is not copied: the titles say
+«PERFECTO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference. Size kept."""
 
 
 def S(pts, hws):
@@ -361,6 +364,6 @@ ORDER = ["DRAWINGS", "DRAWINGS_peach"]
 COLOURS = {"DRAWINGS": "#f2632e", "DRAWINGS_peach": "#efb382"}
 STYLE = "flat"
 TITLES = [
-    {"text": "PERFECTLY", "cx": 153, "cy": 95, "size_px": 44.5, "colour": "#ece8e4", "t_in": 16.8, "t_out": 19.1,
+    {"text": "PERFECTO", "cx": 153, "cy": 95, "size_px": 44.5, "colour": "#ece8e4", "t_in": 16.8, "t_out": 19.1,
      "front": True, "stroke": (13.3, "#5a4a40"), "shadow": ("#f5b896", 3.1, 4.0), "font": "Bangers", "weight": 400},
 ]
