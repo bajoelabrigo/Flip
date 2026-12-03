@@ -18,7 +18,12 @@ Each letter has the vertical aqua-to-blue "gradient" (_GRAD).
 Not captured: the rounded corners of the reference glyphs; the
 letters cut off at the line 815-816 (TITLE squashed instead, glyphs about 5 px narrower); letter ripples in 813-816;
 odd frames 683/685/687-697 held; white highlights inside the liquid (the engine adds its own); specks under 1 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («FRESH») is not copied: the titles say «FRESCO»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. Anton 66.4 (was 80;
+every growth and exit size x0.83, the base line 299.5 kept); each new letter grows with the phases of the nearest old
+letter (S with E, C with S, O with H). The rising liquid was drawn as the old letters' shapes (F, R as a dome then a D, E as a
+bar then a C, S, H) under the old centres 78-241: the new letters stand over the same stretch (centres 85.8-236.2)."""
 
 
 def S(pts, hws):
@@ -158,17 +163,17 @@ STYLE = "core"
 
 # One TITLE per letter per phase: (letter, frame in, frame out, size). Bottom stays on the baseline 299.5; the cap
 # height is 57/80 of the size (frame 750: size 80, cap top 242).
-_CX = {"F": 78, "R": 120, "E": 159.5, "S": 199.5, "H": 241}
+_CX = {"F": 85.8, "R": 115.0, "E": 144.6, "S": 173.4, "C": 204.3, "O": 236.2}
 _COL = "#1ac4ee"
 _GRAD = ([(0.0, "#15ffea"), (0.5, "#12c8ef"), (1.0, "#0c94f6")], 90.0)   # aqua at the top of each letter to blue at the bottom
 _BASE = 299.5
 _PH = [
-    ("F", 688, 696, 76), ("R", 688, 696, 76), ("E", 688, 690, 72), ("E", 690, 696, 75),
-    ("S", 690, 692, 69), ("S", 692, 696, 75), ("H", 692, 694, 60), ("H", 694, 696, 73),
+    ("F", 688, 696, 63.1), ("R", 688, 696, 63.1), ("E", 688, 690, 59.8), ("E", 690, 696, 62.2), ("S", 688, 690, 59.8),
+    ("S", 690, 696, 62.2), ("C", 690, 692, 57.3), ("C", 692, 696, 62.2), ("O", 692, 694, 49.8), ("O", 694, 696, 60.6),
 ]
-_HOLD = [(c, 696, 815) for c in "FRESH"]
+_HOLD = [(c, 696, 815) for c in "FRESCO"]
 # exit: 815 dropped and cut at y 303 (cap top 252), 816 cap top 262 cut at 301 (text squashed: the glyphs cannot be clipped)
-_EXIT = [(c, 815, 816, 72, 303) for c in "FRESH"] + [(c, 816, 817, 54, 301) for c in "FRESH"]
+_EXIT = ([(c, 815, 816, 59.8, 303) for c in "FRESCO"] + [(c, 816, 817, 44.8, 301) for c in "FRESCO"])
 TITLES = []
 
 
@@ -183,6 +188,6 @@ def _title(c, f0, f1, size, cy=None, col=_COL):
 for _c, _f0, _f1, _sz in _PH:
     _title(_c, _f0, _f1, _sz)
 for _c, _f0, _f1 in _HOLD:
-    _title(_c, _f0, _f1, 80)
+    _title(_c, _f0, _f1, 66.4)
 for _c, _f0, _f1, _sz, _b in _EXIT:
     _title(_c, _f0, _f1, _sz, _b - _sz * 57.0 / 80.0 / 2.0)
