@@ -3,7 +3,11 @@ yellow, white and black bands that floods the screen, the screen goes white with
 with white holes sweeps over and breaks into white blobs that leave the next shot), drawing by drawing: 29 drawings
 (24.2000 s on, on twos), read by eye off the grid and written by hand. Sim px. COARSE in the flooded drawings (16-27):
 the main blobs and bands, not every sliver.
-Lists DRAWINGS_yellow, DRAWINGS (white), DRAWINGS_black never overlap (cut out of each other)."""
+Lists DRAWINGS_yellow, DRAWINGS (white), DRAWINGS_black never overlap (cut out of each other).
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_black is not ink: it is the end screen behind the wipe (footage; with the dark
+levels raised its «FX BOX / ANIMATION STUDIO» watermark shows in every black band, gap and sheet), so the black
+"sheet with white holes" is that screen seen round white blobs. Over a real clip it painted black over the user's
+video, so it is in IGNORE; the lists never overlap, so the gaps now show the user's footage."""
 
 
 def S(pts, hws):
@@ -33,6 +37,7 @@ def HP(outline):
 STYLE = "flat"
 
 COLOURS = {"DRAWINGS_yellow": "#f5b51c", "DRAWINGS": "#ffffff", "DRAWINGS_black": "#050505"}
+IGNORE = ("DRAWINGS_black",)   # stand-in for footage, not liquid: see the docstring
 
 TIMES = [round((726 + 2 * k) / 30, 4) for k in range(29)]
 
