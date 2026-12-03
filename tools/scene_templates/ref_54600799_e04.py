@@ -39,7 +39,9 @@ the shirt (583-586), the glyph's white plate (590), the white streaks of the bur
 under ~1 px (633/686 hold the 632/685 specks; 740) and the soft white glow round the white-hot wings; the
 lighter magenta swirl inside the capsule (faint, moving; visible at 2.5x under the words but not clearly at grid
 scale, so not drawn).
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («GAME STREAM») is not copied: the titles say
+«JUEGO EN VIVO» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -902,7 +904,7 @@ ORDER = ["DRAWINGS"]
 COLOURS = {"DRAWINGS": "#bd36a0"}
 STYLE = "flat"
 TITLES = [
-    {"text": "GAME STREAM", "cx": 346, "cy": 259, "size_px": 21, "colour": "#ffffff", "t_in": 20.13, "t_out": 24.47,
+    {"text": "JUEGO EN VIVO", "cx": 346, "cy": 259, "size_px": 19.8, "colour": "#ffffff", "t_in": 20.13, "t_out": 24.47,
      "front": True},
 ]
 
