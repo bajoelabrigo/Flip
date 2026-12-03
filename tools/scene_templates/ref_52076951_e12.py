@@ -23,7 +23,10 @@ the small bar (S 499 .. H 509), grow with the pop, and scatter and shrink on the
 Sparks (second pass): DRAWINGS_spark (#ffffff, glow #7fd8f0) -- the white spark blobs and jagged crackle ring round
 the small bar, 491-512 drawing by drawing (the held bar gets its own entries 496-510).
 Not captured: the shading inside the bar; specks under ~1 px; the letters arriving one by one and scattering on the exit
-(one TITLE with t_in at the first letter)."""
+(one TITLE with t_in at the first letter).
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («SMOOTH») is not copied: the titles say «SUAVE»
+(Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old line widths
+(measured with PIL on the same font). Everything above about the text describes the reference. Size kept."""
 
 
 def S(pts, hws):
@@ -358,6 +361,6 @@ COLOURS = {"DRAWINGS": "#c8e63c", "DRAWINGS_spark": "#ffffff"}
 GLOW_spark = ("#7fd8f0", 12, 0.85)
 STYLE = "flat"
 TITLES = [
-    {"text": "SMOOTH", "cx": 480.5, "cy": 268, "size_px": 55.9, "colour": "#ffffff", "t_in": 16.63, "t_out": 19.1,
+    {"text": "SUAVE", "cx": 480.5, "cy": 268, "size_px": 55.9, "colour": "#ffffff", "t_in": 16.63, "t_out": 19.1,
      "front": True, "stroke": (16.8, "#111111"), "shadow": ("#2fa7a0", 3.9, 5.0), "font": "Bangers", "weight": 400},
 ]
