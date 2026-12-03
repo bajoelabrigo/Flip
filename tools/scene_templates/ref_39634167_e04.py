@@ -16,7 +16,10 @@ a dark #1e2a28 shadow 2.5 px down-right drawn first. t_in 13.40 / 13.5333 (402/4
 Not captured: the many small teal-and-aqua bands inside the wave (simplified to 3-4 strokes or one inner shape per
 drawing), the light rims round each drop and the darker teal cores of the drops, small footage gaps between the
 tongues at 400-404, the stretched/blurred first frames of the letters, the soft blur of the shadow.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («LIQUID / TITLES») is not copied: the titles say «TU /
+TÍTULO» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to the old line
+widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 import math
 
@@ -159,7 +162,7 @@ STYLE = "flat"
 
 # The two lines sit behind the liquid. Each line: its soft dark shadow down-right first, then the letters. Amatic SC
 # 700 (size_px = cap height x 1.46, checked in the window on E01: cap within ~6 %, letters ~8 % wider, thinner strokes).
-_T = [("LIQUID", 316, 161, 66, 13.4, "#ffffff"), ("TITLES", 320.5, 223.5, 69, 13.5333, "#e878e8")]
+_T = [("TU", 316, 161, 66, 13.4, "#ffffff"), ("TÍTULO", 320.5, 223.5, 62.4, 13.5333, "#e878e8")]
 TITLES = []
 for _txt, _cx, _cy, _sz, _tin, _col in _T:
     TITLES.append({"text": _txt, "cx": _cx + 2.5, "cy": _cy + 2.5, "size_px": _sz, "colour": "#1e2a28", "t_in": _tin,
