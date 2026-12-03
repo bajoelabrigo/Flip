@@ -78,6 +78,10 @@ def elements(only: set[str]):
             yield video, prefix, key, es, name, n
 
 
+# Elements kept out of Stock: t21_e17 is all a stand-in for the next shot (footage audit 2026-12-02).
+NOT_IN_STOCK = {"t21_e17"}
+
+
 def best_moment(preview: Path, duration: float) -> float | None:
     """When the effect covers the most of the frame, read off an earlier preview (preview-wide.mp4): the card's moment
     for effects that are empty at 55 % of their length (a puff that has gone, specks between two bursts)."""
@@ -215,6 +219,8 @@ def main() -> int:
         return 0
     jobs = []
     for video, prefix, key, es, name, n in elements(only):
+        if name in NOT_IN_STOCK:
+            continue
         try:
             t = make_template(video, prefix, key, es, name, n)
         except Exception as e:      # one broken element must not stop the other 680
