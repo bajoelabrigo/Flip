@@ -482,4 +482,4 @@ DRAWINGS_white = _pick("white")
 COLOURS = {"DRAWINGS": "#e8241a", "DRAWINGS_yellow": "#fff4a8", "DRAWINGS_orange": "#f7931e",
            "DRAWINGS_pink": "#e3b3b6", "DRAWINGS_mauve": "#93505e", "DRAWINGS_white": "#ffffff"}
 STYLE = "flat"
-GLOW = ("#ff3a1a", 14, 0.5)
+GLOW = ("#ff3a14", 22, 0.7)
