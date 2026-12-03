@@ -16,7 +16,13 @@ Second reading (2026-12-02): the first reading drew each row as one smooth band;
 3-4x crops (two checks against side-by-side renders) as separate curls, rims and bays.
 
 Title: one TITLES entry per letter, each gone when the front passes it (linear 19.35-20.27 s). Not captured: the pink glow on the letters next to the front, the dark-red glow inside the
-charred bays, the pale highlights inside the orange curls, and the smallest flecks."""
+charred bays, the pale highlights inside the orange curls, and the smallest flecks.
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («CREATE / LOGO REVEALS») is not copied: the
+titles say «CREA / INTROS DE LOGO» (Spanish sample text the user edits) at the same place; sizes and letter positions
+refitted to the old line widths (measured with PIL on the same font). Everything above about the text describes the
+reference. Size 41.6 for both rows (as E13); each letter's t_out is again the burn front's time at its x (linear 19.35
+s at x 143 to 20.267 s at x 496). The burning plate is drawn on the old rows: row 2 keeps its width, row 1 «CREA» is
+narrower than «CREATE» (the plate's ends burn a few px of empty page past it)."""
 
 
 def S(pts, hws):
@@ -45,23 +51,22 @@ def HP(outline):
 
 # the title burns away letter by letter as the front passes left to right
 TITLES = [
-    {"text": "C", "cx": 238.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.598},
-    {"text": "R", "cx": 272.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.686},
-    {"text": "E", "cx": 305.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.771},
-    {"text": "A", "cx": 339.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.859},
-    {"text": "T", "cx": 372.5, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.946},
-    {"text": "E", "cx": 403.0, "cy": 147, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.025},
-    {"text": "L", "cx": 143.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.35},
-    {"text": "O", "cx": 176.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.437},
-    {"text": "G", "cx": 213.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.533},
-    {"text": "O", "cx": 250.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.629},
-    {"text": "R", "cx": 301.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.76},
-    {"text": "E", "cx": 333.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.845},
-    {"text": "V", "cx": 367.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.932},
-    {"text": "E", "cx": 400.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.019},
-    {"text": "A", "cx": 434.5, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.107},
-    {"text": "L", "cx": 467.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.191},
-    {"text": "S", "cx": 496.0, "cy": 193, "size_px": 46, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.267},
+    {"text": "C", "cx": 273.4, "cy": 147, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.689},
+    {"text": "R", "cx": 304.4, "cy": 147, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.769},
+    {"text": "E", "cx": 333.9, "cy": 147, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.846},
+    {"text": "A", "cx": 364.7, "cy": 147, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.926},
+    {"text": "I", "cx": 134.9, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.329},
+    {"text": "N", "cx": 158.8, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.391},
+    {"text": "T", "cx": 188.9, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.469},
+    {"text": "R", "cx": 218.1, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.545},
+    {"text": "O", "cx": 251.3, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.631},
+    {"text": "S", "cx": 282.7, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.713},
+    {"text": "D", "cx": 326.2, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.826},
+    {"text": "E", "cx": 357.4, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 19.907},
+    {"text": "L", "cx": 396.7, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.009},
+    {"text": "O", "cx": 427.3, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.089},
+    {"text": "G", "cx": 461.0, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.176},
+    {"text": "O", "cx": 494.7, "cy": 193, "size_px": 41.6, "colour": "#ffffff", "t_in": 19.1667, "t_out": 20.264},
 ]
 
 FRAMES = ([575, 576, 577, 578, 580, 581, 583] + list(range(585, 609)) + [610, 611, 613, 615, 616, 618]
