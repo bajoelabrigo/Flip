@@ -19,9 +19,9 @@ Lists: DRAWINGS (white #ffffff: dash, outline, white fill, white drops, the lett
 580) are typed once; each frame's fill is that shape cut at the level read by eye on that frame (_fill), and the
 outline frames use them scaled by the amount read on that frame (_outline).
 Text (TITLES): «VIBE», Montserrat Black (900) 42 px (cap height 29-30 sim, caps y 58-88, cy 73), one TITLE per
-letter and phase (12): white 528-540, teal #44e8dc 540-618 (the reference is a mint #5af5c8 -> cyan #30e0f0
-gradient; one main colour), white 618-628. Centres V 284, I 311.5, B 335, E 362 (the word fits x 265-373).
-Not captured: the gradient; the outline's exact shapes while it grows (504-514 drawn as a ring and stretched letters);
+letter and phase (12): white 528-540, teal 540-618 (the reference's word-wide mint #5cffd3 -> cyan #36e3f5
+left-to-right gradient: each letter its own piece of it, the teal liquid GRADIENT_teal), white 618-628. Centres V 284, I 311.5, B 335, E 362 (the word fits x 265-373).
+Not captured: the outline's exact shapes while it grows (504-514 drawn as a ring and stretched letters);
 the splashy, wavy fill surfaces (a straight level per letter); the letters' jagged break-up edges (628-631); odd
 frames (held on twos); specks under ~1 px.
 """
@@ -206,6 +206,7 @@ DRAWINGS_teal = [_T.get(f, []) for f in FRAMES]
 ORDER = ["DRAWINGS", "DRAWINGS_teal"]
 COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_teal": "#44e8dc"}
 STYLE = "flat"
+GRADIENT_teal = ([(0.0, "#5cffd3"), (1.0, "#36e3f5")], 0.0)   # mint at the left of the word to cyan at the right
 
 # One TITLE per letter and phase (Montserrat Black 42: cap height 29-30 sim, caps y 58-88, cy 73; ink centres read at
 # 3.5x on frame 580 and checked with the glyph outlines on the frame; the word's width fits, x 265-373):
@@ -213,7 +214,16 @@ STYLE = "flat"
 # cyan gradient, one main colour here), white again 618-628 (the teal drains up and off it), then the letters break
 # (their tops drawn as white liquid).
 TITLES = []
+
+
+def _mint(x):   # the word's left-to-right mint -> cyan gradient (x 265 -> 373) at x
+    k = min(1.0, max(0.0, (x - 265) / 108.0))
+    return "#%02x%02x%02x" % tuple(round(a + (b - a) * k) for a, b in ((0x5c, 0x36), (0xff, 0xe3), (0xd3, 0xf5)))
+
+
 for _c, _x in (("V", 284), ("I", 311.5), ("B", 335), ("E", 362)):
     for _t0, _t1, _col in ((528, 540, "#ffffff"), (540, 618, "#44e8dc"), (618, 628, "#ffffff")):
         TITLES.append({"text": _c, "cx": _x, "cy": 73, "size_px": 42, "colour": _col, "t_in": round(_t0 / 30.0, 3),
                        "t_out": round(_t1 / 30.0, 3), "font": "Montserrat", "weight": 900})
+        if _col != "#ffffff":   # each letter carries its own piece of the word's gradient
+            TITLES[-1]["gradient"] = ([(0.0, _mint(_x - 12)), (1.0, _mint(_x + 12))], 0.0)
