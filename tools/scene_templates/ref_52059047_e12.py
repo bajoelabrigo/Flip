@@ -33,7 +33,10 @@ flying at 542-545 (the hold starts at 542 with none); the purple letter blobs at
 Gloss (2026-12-01): DRAWINGS_gloss, a see-through pale list in front of the bar (OPACITY_gloss), bands of the bar
 shape read off the grid frame by frame (hold frames put in by _gloss): pale pink light over the purple bar (528-532,
 548-553, 587-591); the tints on the white bar are the purple letters, not drawn. Their soft edges are drawn hard.
-"""
+
+TITLE AUDIT (2026-12-02): the source promo's own marketing text («FULL COLOR / CONTROL») is not copied: the titles say
+«TU NOMBRE / PROFESIÓN» (neutral sample text the user edits) at the same place; sizes and letter positions refitted to
+the old line widths (measured with PIL on the same font). Everything above about the text describes the reference."""
 
 
 def S(pts, hws):
@@ -489,9 +492,9 @@ COLOURS = {"DRAWINGS": "#ffffff", "DRAWINGS_purple": "#a560f2", "DRAWINGS_pfront
 OPACITY_gloss = 0.65   # the pale pink light is see-through
 STYLE = "flat"
 TITLES = [
-    {"text": "FULL COLOR", "cx": 480, "cy": 252.5, "size_px": 13, "colour": "#ffffff", "t_in": 20.84, "t_out": 24.24,
+    {"text": "TU NOMBRE", "cx": 480, "cy": 252.5, "size_px": 13, "colour": "#ffffff", "t_in": 20.84, "t_out": 24.24,
      "front": True},
-    {"text": "CONTROL", "cx": 480, "cy": 294, "size_px": 22, "colour": "#9a55ee", "t_in": 20.88, "t_out": 24.1,
+    {"text": "PROFESIÓN", "cx": 480, "cy": 294, "size_px": 18.3, "colour": "#9a55ee", "t_in": 20.88, "t_out": 24.1,
      "front": True},
 ]
 
