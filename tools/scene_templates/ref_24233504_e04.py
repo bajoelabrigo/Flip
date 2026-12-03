@@ -18,7 +18,11 @@ No text.
 Not captured: over the picture the teal is a little see-through (clouds and the star show faintly through it) -- drawn
 opaque; the picture's banner plane, birds and stars stay in front of the transition (the shot's own layers, not drawn);
 in 490 the join of the tall stroke's spine and the mint pocket next to it is simplified; soft blur of the moving edges;
-specks under ~1 px."""
+specks under ~1 px.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS (the pale mint page) is not liquid: it is a flat slide (the next shot) that shows
+up under the teal band and then fills the frame; E05's strokes run over it. Over a real clip it painted a mint screen
+over the user's video, so it is kept as DRAWINGS_page in IGNORE and DRAWINGS is left empty; the footage shows round the
+teal strokes."""
 
 
 def S(pts, hws):
@@ -165,6 +169,11 @@ DRAWINGS_dark = [
     [S([(164, 167), (169, 170), (174, 172)], [0.5, 1.5, 0.5]), S([(311, 284), (316, 289), (321, 293)], [0.5, 1.5, 0.5])],
 ]
 
+# FOOTAGE AUDIT: the stand-in page is footage, not liquid (see the docstring)
+DRAWINGS_page = DRAWINGS
+DRAWINGS = [[] for _ in DRAWINGS_page]
+
 ORDER = ["DRAWINGS", "DRAWINGS_teal", "DRAWINGS_dark"]   # back to front: the pale mint page that covers, the teal strokes over it, the last specks turned dark
 COLOURS = {"DRAWINGS": "#edf9f5", "DRAWINGS_teal": "#9ecace", "DRAWINGS_dark": "#2b3a3b"}
 STYLE = "flat"
+IGNORE = ("DRAWINGS_page",)   # stand-in for footage, not liquid: see the docstring
