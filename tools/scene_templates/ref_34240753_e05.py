@@ -25,7 +25,11 @@ Not captured: the white speckle (dust-like grain) of the spray and of the meltin
 the coloured speckles round the letters' edges; the gradients inside the strokes (cyan -> blue -> violet, magenta ->
 orange: each stroke in its main colour); the offset coloured rims of the letters; the letters forming out of the
 cloud (the TITLES just start); specks under ~1.5 px.
-"""
+TITLE AUDIT (2026-12-03): the source promo's own English sample text («USE FOR BLOG») is not copied: the titles say
+«PARA TU BLOG» (Spanish sample text the user edits) at the same place; sizes and letter positions refitted to the old
+line widths (measured with PIL on the same font). Everything above about the text describes the reference. Each word
+keeps its old centre (each blob reveals one word) and size 56: PARA is wider than USE (x 43-181) but does not reach
+TU."""
 
 
 def S(pts, hws):
@@ -466,6 +470,6 @@ STYLE = "core"
 # One TITLE per word (letters white; read at 2.5x on frame 650: caps y 242-282, USE x 63-160, FOR 183-283,
 # BLOG 312-437).
 TITLES = []
-for _w, _x, _a in (("USE", 112, 613), ("FOR", 233, 617), ("BLOG", 375, 620)):
+for _w, _x, _a in (("PARA", 112, 613), ("TU", 233, 617), ("BLOG", 375, 620)):
     TITLES.append({"text": _w, "cx": _x, "cy": 262, "size_px": 56, "colour": "#ffffff", "t_in": round(_a / 30.0, 3),
                    "t_out": round(676 / 30.0, 3), "font": "Luckiest Guy", "weight": 400})
