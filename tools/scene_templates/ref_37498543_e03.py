@@ -7,7 +7,10 @@ shows) shaped like a hook / question mark: a disc on the right with a tail curli
 stays visible inside the hook (a hole in the window) and down an S-shaped channel; the pink liquid (DRAWINGS) is the
 rim of that hole and channel, with beads, drops and a pink tail that flicks off to the right (309-311). The disc grows
 past the frame and the hole shrinks up through the top edge (312-316); by 317 the drummer fills the screen.
-F(...) = an outline read by eye point by point, one closed outline (P); H(...) = the same as a hole."""
+F(...) = an outline read by eye point by point, one closed outline (P); H(...) = the same as a hole.
+FOOTAGE AUDIT (2026-12-02): DRAWINGS_window is not ink: it is the drummer shot (footage) seen through the round
+window, drawn as a dark purple sheet. Over a real clip it painted that sheet over the user's video, so it is in
+IGNORE: the window now shows the user's footage and only the pink rim, beads and tail are drawn."""
 
 
 def S(pts, hws):
@@ -297,3 +300,4 @@ DRAWINGS_window = [
 ]
 
 COLOURS = {"DRAWINGS_window": "#2a1a35", "DRAWINGS": "#e848ee"}
+IGNORE = ("DRAWINGS_window",)   # stand-in for footage, not liquid: see the docstring
