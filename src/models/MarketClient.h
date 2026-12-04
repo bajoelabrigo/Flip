@@ -278,6 +278,12 @@ public:
     // Drops an in-flight search or resolve. Distinct from cancelDownload: this is the
     // request that fills the grid, not one of the per-item jobs.
     Q_INVOKABLE void cancelSearch();
+
+    // Moving previews of our own Stock (0.32.6, Jorge: they took seconds to start). A card on screen brings its small
+    // file ahead of the pointer, over connections that stay open, and it is kept on disk. previewFile says what a
+    // player opens now: the file here, the address for what is not ours (or failed), or nothing while it is coming.
+    Q_INVOKABLE QString previewFile(const QString &url) const;
+    Q_INVOKABLE void fetchPreview(const QString &url, bool first = false);
     // {status, progress, phase, errorCode, errorMessage, delivery, filePath, assetId, installedId}.
     Q_INVOKABLE QVariantMap downloadInfo(const QString &itemId) const;
     Q_INVOKABLE QVariantMap itemById(const QString &itemId) const;
@@ -295,6 +301,7 @@ public:
     QNetworkReply *signedGet(const QString &path) { return get(apiUrl(path)); }
 
 signals:
+    void previewReady(const QString &url);
     void consentedChanged();
     void catalogLoadingChanged();
     void catalogErrorChanged();
@@ -473,6 +480,13 @@ private:
     // One token refresh and retry per failed request, so a session the server no longer accepts
     // ends in an error instead of a loop.
     bool m_authRetrying = false;
+    static QString previewCachePath(const QString &url);
+    void pumpPreviews();
+    QStringList m_previewQueue;
+    QSet<QString> m_previewsComing;
+    QSet<QString> m_previewsFailed;
+    bool m_previewCachePruned = false;
+
     QNetworkAccessManager *m_network = nullptr;
     QTimer *m_pollTimer = nullptr;
 
