@@ -65,7 +65,7 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
-- **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.4.
+- **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; Jorge lo mandó a certificación el 2026-12-04; al aprobarse, poner el TXT `version` = 0.32.4.
 - **Stock en tu idioma:** `sampleTexts` en cada template.json (15 idiomas) y tarjetas `*-es` (render_lang.py en `Flip-032-vfx/tools/scene_templates/sample_texts`); tras rehacer plantillas: `inject.py` y `render_lang.py`. Subidas y servidor (flipstudio-api eb33e) desplegado el 2026-12-03.
 - **Chequeo en ventana de todo Stock (2026-12-03):** 1624 kits y 775 fx-* (son 775, no 776) pasados por la 0.32.4 en los dos
   formatos. Textos de ejemplo en `Flip-032-vfx/tools/scene_templates/sample_texts/`: `phrases_es.txt` (frases enteras), `words_es.txt`
