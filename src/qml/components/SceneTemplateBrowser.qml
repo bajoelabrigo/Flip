@@ -545,7 +545,9 @@ Column {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.margins: 5
+                        // The check and the trash take its corner.
                         visible: card.modelData.durationSec > 0
+                                 && !(root.canDelete(card.modelData) && (root.selecting || cardHover.hovered))
                         width: durationText.implicitWidth + 10
                         height: 18
                         radius: 9
