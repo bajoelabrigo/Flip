@@ -67,6 +67,10 @@ en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su
 
 - **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.4.
 - **Stock en tu idioma:** `sampleTexts` en cada template.json (15 idiomas) y tarjetas `*-es` (render_lang.py en `Flip-032-vfx/tools/scene_templates/sample_texts`); tras rehacer plantillas: `inject.py` y `render_lang.py`. Subidas y servidor (flipstudio-api eb33e) desplegado el 2026-12-03.
+- **Chequeo en ventana de todo Stock (2026-12-03):** 1624 kits y 775 fx-* (son 775, no 776) pasados por la 0.32.4 en los dos
+  formatos. Textos de ejemplo en `Flip-032-vfx/tools/scene_templates/sample_texts/`: `phrases_es.txt` (frases enteras), `words_es.txt`
+  (palabra más corta), `fit_boxes.py` (caja tan ancha como su barra). **Tras rehacer una plantilla:** `inject.py`, `fit_boxes.py --write`,
+  `render_lang.py`. Para la próxima versión, sin compilar: rama `flip/v0.32.5` (las copias decorativas de un título siguen al texto).
 - **Publicada:** 0.32.2 (2026-12-01, PR #60, tag v0.32.2): transiciones al mejor corte como CapCut (las de la app, de
   Stock y las líquidas `scene:<id>`, con `cutSec` en template.json), sección «Líquidas y VFX», borrar en Stock ›
   Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (la 0.32.1 ya estaba en Partner Center);
@@ -150,6 +154,13 @@ clics de prueba mueven los paneles (y el espacio de trabajo queda «editado»): 
 compiló y pasó las pruebas, `qmllint` no dijo nada, y el portable se cerraba al abrir («Cannot assign to non-existent
 property "onEntered"», visible solo con `-RedirectStandardError`). Por eso cada build se abre en ventana antes de
 seguir probando, aunque el cambio parezca de una línea.
+
+**Pruebas por MCP en ventana: una sola a la vez.** `--mcp-stdio` se conecta a cualquier editor abierto: una pasada vieja que seguía viva
+metió sus plantillas en la nueva y hubo que repetirla. Antes de lanzar, mirar los procesos `bash`/`py`. Además, la app de prueba
+sobrescribe `%APPDATA%\Flip Studio\Flip Studioecoveryutosave.json`: guardar el de Jorge antes.
+
+**El texto se pinta dentro de su caja y necesita un 3 % de aire:** una caja igual de ancha que el texto le corta la última letra, y más si
+las letras se separan o crecen al animarse (`fit_boxes.needed`).
 
 **Las vistas previas de Stock se renderizan con la app que diga `--exe`.** `build.py` tenía por defecto la portable 0.14, que no pinta las partes de forma: durante días `build_vfx.py` sin `--exe` dejó tarjetas y vistas previas de los efectos sin líquido (solo el texto), aunque la plantilla instalada se veía bien. Desde el 2026-12-03 `build_vfx` usa la 0.32-pasar, avisa «BLACK PREVIEW» y `render_gap.py` compara dibujo y render.
 
