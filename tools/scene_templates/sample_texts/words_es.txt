@@ -24,3 +24,39 @@ ig3-tech|TECH=TECH
 ig2-oscuro|DARK=DARK|DESIGN=DESIGN|STYLIST=STYLIST
 tk0-promo-x|BIG=GRAN
 tit6-health|is important is important=es importante es importante
+llt12-marketing|CREATIVE MARKETING DESIGNER=DISEÑADOR CREATIVO
+llt15-logo-ficha|Live Studio Operations=Estudio en vivo
+llt16-show|ELECTRICITY SHOW=SHOW ELÉCTRICO
+llt6-etiqueta-roja|Market development manager=Gerente de mercado
+llt10-amanda|Digital Marketing Manager=Marketing digital|eCommerce Marketing Specialist=Especialista en eCommerce
+tit5-pila|LIKE=LIKE
+tit6-dynamism|MOTION GRAPHIC DESIGN=DISEÑO ANIMADO
+yp1-big-title|BIG=GRAN|TITLE=TÍTULO
+yp10-me-gusta-amarillo|Like=Like|New=Mi
+yp11-any-language|Any=Otro
+yp11-channel-name|CHANNEL NAME=TU CANAL
+yp12-lista-capsula|LIKE=LIKE|SUBSCRIBE=SUSCRIBIR|GET NOTIFIED=VER AVISOS
+yp13-insignia-click-here|GOOD=¡MUY|JOB!=BIEN!
+yp13-lista-canal-grande|Like the video=Like al video
+yp2-titulo-best|BEST=TOP|MOTION=MOTION|MARKETPLACE=MERCADO
+yp5-box-we-created|A GREAT SOLUTION FOR YOU=UNA SOLUCIÓN PARA TI|WANT TO TRY IT?=¿LO PRUEBAS?
+yp5-subscribe-to|OUR YOUTUBE CHANNEL=NUESTRO CANAL
+yp7-frase-inclinada|IT IS NOT DOWN=NO ESTÁN EN|IN ANY MAP, TRUE=NINGÚN MAPA,|PLACES NEVER ARE=LUGARES REALES
+ig12-franjas|nature=paisaje
+ig3-sport|SPORT=SPORT
+ig6-rebajas-invierno|winter sale=rebajas|XMAS=NOEL|50%off=-50%
+ig7-grid|STORY=STORY
+tk0-mision|bring joy to users=da alegría a los usuarios
+llt12-corchetes|LOWER THIRDS=TU TÍTULO
+tit6-big|QUALITY DESIGNS=DISEÑO TOP
+yp1-final-like-share|LIKE=LIKE
+yp1-strong-titles|STRONG=TÍTULO|TITLES=FUERTE
+yp1-cajas-tecleadas|LUCA'S ADVENTURE=EL VIAJE DE LUCA
+yp14-boton-redondo-me-gusta|Like the video=Like al video
+yp14-me-gusta-compartir-botones|Share=Enviar
+yp5-end-white-arrow|TO LIKE & COMMENT=LIKE Y COMENTAR
+yp5-end-circle|TO LIKE & COMMENT=LIKE Y COMENTAR
+yp5-social-circulo-yt|@channelname=@tucanal
+yp5-social-baldosa-yt|@channelname=@tucanal
+tk3-tendencia|Keep It=Siempre|Trendy=de moda
+tk0-nueva-era|IT IS REALLY A=ES REALMENTE UNA|NEW=NUEVA|VIDEO=ERA|AGE=HOY
