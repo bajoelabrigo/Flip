@@ -157,10 +157,12 @@ seguir probando, aunque el cambio parezca de una línea.
 
 **Pruebas por MCP en ventana: una sola a la vez.** `--mcp-stdio` se conecta a cualquier editor abierto: una pasada vieja que seguía viva
 metió sus plantillas en la nueva y hubo que repetirla. Antes de lanzar, mirar los procesos `bash`/`py`. Además, la app de prueba
-sobrescribe `%APPDATA%\Flip Studio\Flip Studioecoveryutosave.json`: guardar el de Jorge antes.
+sobrescribe `%APPDATA%\Flip Studio\Flip Studio\recovery\autosave.json`: guardar el de Jorge antes.
 
 **El texto se pinta dentro de su caja y necesita un 3 % de aire:** una caja igual de ancha que el texto le corta la última letra, y más si
 las letras se separan o crecen al animarse (`fit_boxes.needed`).
+
+**En los `<<'E'` de la consola Bash, `\\` llega como `\`:** un script de Python con `\\n` dentro sale roto. Escribirlo con Write.
 
 **Las vistas previas de Stock se renderizan con la app que diga `--exe`.** `build.py` tenía por defecto la portable 0.14, que no pinta las partes de forma: durante días `build_vfx.py` sin `--exe` dejó tarjetas y vistas previas de los efectos sin líquido (solo el texto), aunque la plantilla instalada se veía bien. Desde el 2026-12-03 `build_vfx` usa la 0.32-pasar, avisa «BLACK PREVIEW» y `render_gap.py` compara dibujo y render.
 
