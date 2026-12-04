@@ -2060,6 +2060,42 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
     // An edited text shrinks into the template's box instead of spilling over the design (0.32.3).
     QVERIFY(clipIn(titleClipId)->textStyle.shrinkToFit);
     QVERIFY(!clipIn(titleClipId)->textAutoFit);
+    // A short name typed on the way to a long one leaves the box as the first edit measured it (0.32.6).
+    const double settled = clipIn(titleClipId)->transformW.evaluateAt(0);
+    QVERIFY(state.setTemplateText(titleClipId, QStringLiteral("Yo")));
+    QCOMPARE(clipIn(titleClipId)->transformW.evaluateAt(0), settled);
+    // A styled word is still a whole word in the new text, and letters that come in one by one take as long as before.
+    {
+        auto *title = const_cast<drift::Clip *>(clipIn(titleClipId));
+        title->textContent = QStringLiteral("Bevan Peterson");
+        drift::TextRun bold;
+        bold.start = 6;
+        bold.end = 14;
+        title->textStyle.runs = {bold};
+        title->textStyle.animation.in.presetId = QStringLiteral("fade");
+        title->textStyle.animation.in.params.insert(QStringLiteral("stagger"), drift::VectorSlotValue::fromScalar(0.1));
+    }
+    const QString longName = QStringLiteral("Jose Antonio Fernandez Garcia");
+    QVERIFY(state.setTemplateText(titleClipId, longName));
+    QCOMPARE(clipIn(titleClipId)->textStyle.runs.size(), 1);
+    QCOMPARE(clipIn(titleClipId)->textStyle.runs.first().start, 13);
+    QCOMPARE(clipIn(titleClipId)->textStyle.runs.first().end, int(longName.size()));
+    const double stagger = clipIn(titleClipId)->textStyle.animation.in.params.value(QStringLiteral("stagger")).scalar;
+    QVERIFY(qAbs(stagger - 0.1 * 13.0 / double(longName.size() - 1)) < 1e-6);
+    // Its size: the letters and the box together, held by the side the text starts from.
+    {
+        const drift::Clip was = *clipIn(titleClipId);
+        QVERIFY(state.setTemplateTextSize(titleClipId, was.textStyle.pixelSize * 1.5));
+        const drift::Clip *now = clipIn(titleClipId);
+        QVERIFY(qAbs(now->textStyle.pixelSize - was.textStyle.pixelSize * 1.5) < 0.01);
+        const double w0 = was.transformW.evaluateAt(0);
+        const double w1 = now->transformW.evaluateAt(0);
+        QVERIFY(qAbs(w1 - w0 * 1.5) < 0.01);
+        const double part = was.textStyle.align == drift::TextAlign::Right ? 1.0
+                            : was.textStyle.align == drift::TextAlign::Center ? 0.5 : 0.0;
+        QVERIFY(qAbs((now->transformX.evaluateAt(0) + part * w1) - (was.transformX.evaluateAt(0) + part * w0)) < 0.01);
+        QVERIFY(!state.setTemplateTextSize(titleClipId, now->textStyle.pixelSize));
+    }
 }
 
 // Change template: the pictures go into the new template's slots in order, the text the user

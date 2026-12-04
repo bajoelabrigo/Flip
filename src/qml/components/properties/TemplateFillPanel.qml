@@ -236,6 +236,11 @@ Item {
                 drafts = next
                 draftCount = Object.keys(next).length
             }
+            // Typed and left for another clip: applied to the template it was typed for.
+            Connections {
+                target: root
+                function onAssetIdChanged() { textForm.apply() }
+            }
             function apply() {
                 if (draftCount === 0)
                     return
@@ -254,11 +259,14 @@ Item {
             }
 
             Repeater {
-                model: root.texts
+                // By count: an edit refreshes the rows instead of making them again, which took the focus from the
+                // field being typed in and the drag from the size being scrubbed.
+                model: root.texts.length
 
                 delegate: Column {
                     id: textRow
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: root.texts[index] || ({})
                     width: parent.width
                     spacing: 2
 
@@ -268,12 +276,39 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeXs
                     }
-                    ThemedTextField {
+                    Row {
                         width: parent.width
-                        text: textRow.modelData.text
-                        placeholderText: textRow.modelData.original || ""
-                        onTextEdited: textForm.edit(textRow.modelData.clipId, text, textRow.modelData.text)
-                        onAccepted: textForm.apply()
+                        spacing: Theme.spacingSm
+
+                        ThemedTextField {
+                            id: textField
+                            width: parent.width - (sizeField.visible ? sizeField.width + parent.spacing : 0)
+                            placeholderText: textRow.modelData.original || ""
+                            readonly property string current: textRow.modelData.text || ""
+                            readonly property string clipId: textRow.modelData.clipId || ""
+                            Component.onCompleted: text = current
+                            onCurrentChanged: if (textForm.drafts[clipId] === undefined) text = current
+                            onClipIdChanged: text = textForm.drafts[clipId] !== undefined ? textForm.drafts[clipId] : current
+                            onTextEdited: textForm.edit(clipId, text, current)
+                            // Enter, or leaving the field: the text is in, no button to look for.
+                            onEditingFinished: textForm.apply()
+                        }
+                        // Its size (0.32.6, Jorge: it meant opening the composition). A title of loose letters has none.
+                        ThemedNumberField {
+                            id: sizeField
+                            width: 78
+                            visible: textRow.modelData.letters !== true && (textRow.modelData.pixelSize || 0) > 0
+                            from: 8
+                            to: 800
+                            decimals: 0
+                            unit: "px"
+                            value: Math.round(textRow.modelData.pixelSize || 8)
+                            onEdited: v => EditorState.setTemplateTextSize(textRow.modelData.clipId, v)
+                            ThemedToolTip {
+                                visible: sizeField.hovered
+                                text: qsTranslate("MotionLinkSection", "Text size")
+                            }
+                        }
                     }
                 }
             }
@@ -359,6 +394,8 @@ Item {
             }
             ThemedCheckBox {
                 id: fitOnChange
+                // Cuts between photos: a lower third or a title has none.
+                visible: root.slots.length > 1
                 width: parent.width
                 text: qsTr("Fit the cuts to the beat of the new song")
                 checked: true
@@ -379,7 +416,8 @@ Item {
                 width: parent.width
                 variant: "ghost"
                 glyph: Theme.icons.audioLines
-                enabled: !EditorState.templateBeatFitRunning && root.slots.length > 1
+                visible: root.slots.length > 1
+                enabled: !EditorState.templateBeatFitRunning
                 text: EditorState.templateBeatFitRunning ? qsTr("Listening to the music…") : qsTr("Fit the cuts to the beat")
                 tooltip: qsTr("Moves the change from one photo to the next onto the nearest beat, keeping their order (one undo step). Without a beat, a steady 120 BPM.")
                 onClicked: EditorState.fitTemplateCutsToBeat(root.assetId)
@@ -415,10 +453,10 @@ Item {
         ThemedButton {
             width: parent.width
             variant: "ghost"
-            glyph: Theme.icons.layers
-            text: qsTr("Open the composition")
-            tooltip: qsTr("Edit the template inside: move, retime or restyle any of its layers")
-            onClicked: EditorState.openCompositeAsset(root.assetId)
+            glyph: root.info.inside === true ? Theme.icons.chevronLeft : Theme.icons.layers
+            text: root.info.inside === true ? qsTranslate("TimelineToolbar", "Main") : qsTr("Open the composition")
+            tooltip: root.info.inside === true ? "" : qsTr("Edit the template inside: move, retime or restyle any of its layers")
+            onClicked: root.info.inside === true ? EditorState.openSequence("") : EditorState.openCompositeAsset(root.assetId)
         }
 
         ThemedButton {
