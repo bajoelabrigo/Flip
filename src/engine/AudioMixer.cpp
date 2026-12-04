@@ -362,7 +362,7 @@ void accumulateClipAudio(const drift::Project &project, const drift::Clip &clip,
                 if (cycle > 0) {
                     at = ((at % cycle) + cycle) % cycle;
                     const qint64 left = ((cycle - at) * sampleRate + drift::kUsPerSecond - 1) / drift::kUsPerSecond;
-                    count = int(qBound<qint64>(1, left, count));
+                    count = int(qBound(qint64(1), left, qint64(count)));
                 }
                 nested->mix(at, count, sampleRate, dst + done * 2);
                 done += count;

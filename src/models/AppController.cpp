@@ -9085,8 +9085,8 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     if (cycle > 0 && snap && snappedEnd == rawUs) {
         const drift::TimeUs end = clip.srcIn + clip.sourceDeltaForTimelineDelta(snappedEnd - clip.timelineStart);
         const drift::TimeUs whole = ((end + cycle / 2) / cycle) * cycle;
-        const drift::TimeUs near = qMin<drift::TimeUs>(cycle / 10, 2 * drift::kUsPerSecond / qMax(1, m_project.fps()));
-        if (whole > clip.srcIn && qAbs(end - whole) <= near) {
+        const drift::TimeUs hold = qMin<drift::TimeUs>(cycle / 10, 2 * drift::kUsPerSecond / qMax(1, m_project.fps()));
+        if (whole > clip.srcIn && qAbs(end - whole) <= hold) {
             snappedEnd = clip.timelineStart
                          + static_cast<drift::TimeUs>(llround(double(whole - clip.srcIn) / clip.effectiveSpeed()));
         }
