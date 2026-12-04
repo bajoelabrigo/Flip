@@ -371,7 +371,7 @@ TextLayoutResult layoutStyledText(const QString &text, const drift::TextStyle &s
     const double wordSpacing = qFuzzyIsNull(style.wordSpacing) ? 0.0 : style.wordSpacing * renderScale;
     // Fractional sizes, not whole render pixels: a keyed size grows smoothly, and the preview's
     // scale and the export's lay out the same line breaks (auditoría D8).
-    const double basePx = qMax(4.0, style.pixelSize * renderScale);
+    const double basePx = qMax(1.0, style.pixelSize * renderScale); // a floor of 4 cut long texts in small previews
     double accentPx = basePx;
     const double accentScale = style.accent.sizeScale;
     if (style.accent.rule != drift::WordAccentRule::None && accentScale > 0.0 && !qFuzzyCompare(accentScale, 1.0))

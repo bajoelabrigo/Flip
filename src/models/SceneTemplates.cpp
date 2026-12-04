@@ -319,7 +319,7 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
             // text "fit": a long name spilled out of a lower third's pill and off a Short (window QA, 2026-12-03). The
             // box becomes the design text's width with some room, anchored where the text is aligned.
             // (The kits' own boxes, written key by key, are already as wide as their plate.)
-            const bool wide = clip.transformW.keyframes().size() == 1 && boxW > natural.width() * 1.6;
+            const bool wide = clip.transformW.keyframes().size() == 1 && boxW > 640.0 && boxW > natural.width() * 1.6;
             double target = wide ? natural.width() * 1.25 + clip.textStyle.pixelSize * 0.5 : boxW;
             // And no wider than the window it appears in, which cut the last letters of a longer one (0.32.6).
             if (reach < 0.985)
