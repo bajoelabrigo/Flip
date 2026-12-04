@@ -114,6 +114,7 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
         if c["id"] in now:
             c["textContent"] = now[c["id"]].get("textContent", "")
             c["placeholderId"] = now[c["id"]].get("placeholderId", "")
+        c["textContent"] = (c.get("textContent") or "").replace("Youtube", "YouTube")
     texts = [c for tr in doc.get("tracks", []) for c in tr.get("clips", [])
              if c.get("type") in ("text", "subtitle") and c.get("placeholderId")]
     split = sum(1 for c in texts if (c.get("textContent") or "") in FRAGMENTS) >= 2
