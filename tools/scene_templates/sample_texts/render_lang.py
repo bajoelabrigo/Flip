@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE.parent))
 import build  # noqa: E402
 from build import Bridge, payload, wide_card, square_card, wide_preview, square_preview  # noqa: E402
 from PIL import Image, ImageChops, ImageStat  # noqa: E402
-from fit_boxes import fit  # noqa: E402
+from fit_boxes import fit as fit_doc  # noqa: E402
 from one_line import unwrap  # noqa: E402
 
 ROOT = build.ROOT
@@ -116,7 +116,7 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
              if c.get("type") in ("text", "subtitle") and c.get("placeholderId")]
     split = sum(1 for c in texts if (c.get("textContent") or "") in FRAGMENTS) >= 2
     unwrap(doc)  # as the package has it: a longer word shrinks on a one-line box instead of being cut
-    fit(doc)  # and the box as wide as its bar, as in the package
+    fit_doc(doc)  # and the box as wide as its bar, as in the package
     changed = False
     for c in texts:
         src = c.get("textContent") or ""

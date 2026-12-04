@@ -60,3 +60,5 @@ yp5-social-circulo-yt|@channelname=@tucanal
 yp5-social-baldosa-yt|@channelname=@tucanal
 tk3-tendencia|Keep It=Siempre|Trendy=de moda
 tk0-nueva-era|IT IS REALLY A=ES REALMENTE UNA|NEW=NUEVA|VIDEO=ERA|AGE=HOY
+llt12-your-text|LOWER=TU|THIRDS=TÍTULO
+tit6-visuality|PROVIDES=DA
