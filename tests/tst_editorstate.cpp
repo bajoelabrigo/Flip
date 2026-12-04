@@ -2082,6 +2082,44 @@ void EditorStateTest::sceneTemplateInsertsAndFillsSlots()
     QCOMPARE(clipIn(titleClipId)->textStyle.runs.first().end, int(longName.size()));
     const double stagger = clipIn(titleClipId)->textStyle.animation.in.params.value(QStringLiteral("stagger")).scalar;
     QVERIFY(qAbs(stagger - 0.1 * 13.0 / double(longName.size() - 1)) < 1e-6);
+    // On a plate, a longer name stays on it (the template's first edit of that text).
+    {
+        auto *title = const_cast<drift::Clip *>(clipIn(titleClipId));
+        title->textContent = QStringLiteral("Emily");
+        title->textStyle.runs.clear();
+        title->textStyle.shrinkToFit = false;
+        title->textStyle.wordWrap = false;
+        title->textStyle.pixelSize = 60.0;
+        title->textStyle.align = drift::TextAlign::Left;
+        title->textStyle.valign = drift::TextVAlign::Middle;
+        title->transformX = {};
+        title->transformY = {};
+        title->transformW = {};
+        title->transformH = {};
+        title->transformX.setKeyframe(0, 120.0);
+        title->transformY.setKeyframe(0, 100.0);
+        title->transformW.setKeyframe(0, 900.0);
+        title->transformH.setKeyframe(0, 90.0);
+        auto &tracks = const_cast<QList<drift::Track> &>(state.project()->sequenceTracks(sequenceId));
+        for (drift::Track &track : tracks)
+            track.clips.removeIf([](const drift::Clip &c) { return c.id == QLatin1String("reveal-mask"); });
+        drift::Clip plate;
+        plate.id = QStringLiteral("plate");
+        plate.type = drift::ClipType::Shape;
+        plate.timelineStart = clipIn(titleClipId)->timelineStart;
+        plate.timelineDuration = clipIn(titleClipId)->timelineDuration;
+        plate.transformX.setKeyframe(0, 100.0);
+        plate.transformY.setKeyframe(0, 100.0);
+        plate.transformW.setKeyframe(0, 500.0);
+        plate.transformH.setKeyframe(0, 90.0);
+        tracks.last().clips.append(plate);
+    }
+    QVERIFY(state.setTemplateText(titleClipId, longName));
+    if (measurable) {
+        const double w = clipIn(titleClipId)->transformW.evaluateAt(0);
+        QVERIFY2(w > 440.0 && w < 480.0, qPrintable(QString::number(w)));
+        QCOMPARE(clipIn(titleClipId)->transformX.evaluateAt(0), 120.0);
+    }
     // Its size: the letters and the box together, held by the side the text starts from.
     {
         const drift::Clip was = *clipIn(titleClipId);

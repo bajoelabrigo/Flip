@@ -225,10 +225,115 @@ double revealReach(const QList<drift::Track> &tracks, const drift::Clip &text)
     return reach;
 }
 
-double revealReachIn(drift::Project &project, const drift::Clip &text)
+// The same, for the plate the design's text sits on and for the text beside it (a name and its surname): how much of
+// the box is free once the template has settled (0.32.6, window QA: a longer name ran past its plate or over the
+// surname). 1 when there is neither.
+double roomReach(const QList<drift::Track> &tracks, const drift::Clip &text, const QString &designText)
+{
+    bool here = false;
+    for (const drift::Track &track : tracks) {
+        for (const drift::Clip &clip : track.clips)
+            here = here || clip.id == text.id;
+    }
+    if (!here || text.type != drift::ClipType::Text || text.transformX.isEmpty() || text.transformY.isEmpty()
+        || text.transformW.isEmpty() || text.transformH.isEmpty() || designText.contains(QLatin1Char('\n')))
+        return 1.0;
+    const auto lineWidth = [](const drift::Clip &clip, const QString &words, double boxW) {
+        drift::TextStyle style = clip.textStyle;
+        style.wordWrap = false;
+        style.runs.clear();
+        return drift::text::naturalTextSize(words, style, boxW).width();
+    };
+    // Where a text's line is drawn at `at` (the composition's time).
+    const auto lineOf = [](const drift::Clip &clip, double width, drift::TimeUs at) {
+        const drift::TimeUs t = at - clip.timelineStart;
+        const double x = clip.transformX.evaluateAt(t);
+        const double w = clip.transformW.evaluateAt(t);
+        const double em = clip.textStyle.pixelSize;
+        const double left = clip.textStyle.align == drift::TextAlign::Right ? x + w - width
+                            : clip.textStyle.align == drift::TextAlign::Center ? x + (w - width) / 2.0 : x;
+        const double h = clip.transformH.evaluateAt(t);
+        const double line = em * qMax(0.5, clip.textStyle.lineHeight);
+        const double top = clip.transformY.evaluateAt(t)
+                           + (clip.textStyle.valign == drift::TextVAlign::Bottom ? h - line
+                              : clip.textStyle.valign == drift::TextVAlign::Middle ? (h - line) / 2.0 : 0.0);
+        return QRectF(left, top, width, line);
+    };
+    const auto turned = [](const drift::Clip &clip) {
+        return !clip.rotation.isEmpty() && qAbs(clip.rotation.evaluateAt(clip.timelineDuration / 2)) > 2.0;
+    };
+    const double boxW = text.transformW.evaluateAt(text.timelineDuration / 2);
+    const double width = lineWidth(text, designText, boxW);
+    const double em = text.textStyle.pixelSize;
+    if (boxW <= 1.0 || width <= 0.0 || width > boxW * 1.02 || turned(text))
+        return 1.0;
+    const drift::TextAlign align = text.textStyle.align;
+    double reach = 1.0;
+    for (const drift::Track &track : tracks) {
+        for (const drift::Clip &clip : track.clips) {
+            const bool plate = clip.type == drift::ClipType::Shape;
+            if ((!plate && clip.type != drift::ClipType::Text) || clip.id == text.id || clip.parentId != text.parentId
+                || clip.transformX.isEmpty() || clip.transformY.isEmpty() || clip.transformW.isEmpty()
+                || clip.transformH.isEmpty() || turned(clip))
+                continue;
+            const double otherWidth = plate ? 0.0
+                : qMin(lineWidth(clip, clip.textContent, boxW), clip.transformW.evaluateAt(clip.timelineDuration / 2));
+            int met = 0;
+            double room = 0.0; // the most it leaves: a plate still opening is not its size yet
+            for (const double f : {0.35, 0.45, 0.5, 0.55, 0.65}) {
+                const drift::TimeUs at = text.timelineStart + drift::TimeUs(double(text.timelineDuration) * f);
+                if (at < clip.timelineStart || at >= clip.timelineStart + clip.timelineDuration)
+                    continue;
+                const QRectF line = lineOf(text, width, at);
+                const double x = text.transformX.evaluateAt(at - text.timelineStart);
+                double left = -1e9;
+                double right = 1e9;
+                if (plate) {
+                    const drift::TimeUs t = at - clip.timelineStart;
+                    const QRectF box(clip.transformX.evaluateAt(t), clip.transformY.evaluateAt(t),
+                                     clip.transformW.evaluateAt(t), clip.transformH.evaluateAt(t));
+                    const double cy = line.center().y();
+                    if (box.left() > line.left() + em * 0.1 || box.right() < line.right() - em * 0.1
+                        || box.top() > cy - em * 0.25 || box.bottom() < cy + em * 0.25)
+                        continue;
+                    const double air = qBound(em * 0.12, align == drift::TextAlign::Right ? box.right() - line.right()
+                                                                                         : line.left() - box.left(),
+                                              em * 0.5);
+                    left = box.left() + air;
+                    right = box.right() - air;
+                } else {
+                    const QRectF other = lineOf(clip, otherWidth, at);
+                    if (qAbs(other.center().y() - line.center().y()) > 0.5 * qMax(em, clip.textStyle.pixelSize))
+                        continue;
+                    if (other.left() >= line.right() - em * 0.1)
+                        right = other.left() - qBound(em * 0.1, other.left() - line.right(), em * 0.3);
+                    else if (other.right() <= line.left() + em * 0.1)
+                        left = other.right() + qBound(em * 0.1, line.left() - other.right(), em * 0.3);
+                    else
+                        continue;
+                }
+                ++met;
+                const double middle = x + boxW / 2.0;
+                room = qMax(room, align == drift::TextAlign::Right ? x + boxW - left
+                                  : align == drift::TextAlign::Center ? 2.0 * qMin(middle - left, right - middle)
+                                                                       : right - x);
+            }
+            if (met >= 3 && room > 0.0)
+                reach = qMin(reach, room / boxW);
+        }
+    }
+    return reach;
+}
+
+double textReach(const QList<drift::Track> &tracks, const drift::Clip &text, const QString &designText)
+{
+    return qMin(revealReach(tracks, text), roomReach(tracks, text, designText));
+}
+
+double textReachIn(drift::Project &project, const drift::Clip &text, const QString &designText)
 {
     double reach = 1.0;
-    project.forEachTrackList([&](QList<drift::Track> &tracks) { reach = qMin(reach, revealReach(tracks, text)); });
+    project.forEachTrackList([&](QList<drift::Track> &tracks) { reach = qMin(reach, textReach(tracks, text, designText)); });
     return reach;
 }
 
@@ -319,9 +424,9 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
             // text "fit": a long name spilled out of a lower third's pill and off a Short (window QA, 2026-12-03). The
             // box becomes the design text's width with some room, anchored where the text is aligned.
             // (The kits' own boxes, written key by key, are already as wide as their plate.)
-            const bool wide = clip.transformW.keyframes().size() == 1 && boxW > 640.0 && boxW > natural.width() * 1.6;
-            double target = wide ? natural.width() * 1.25 + clip.textStyle.pixelSize * 0.5 : boxW;
-            // And no wider than the window it appears in, which cut the last letters of a longer one (0.32.6).
+            const bool wide = clip.transformW.keyframes().size() == 1 && boxW > 1000.0 && boxW > natural.width() * 1.6;
+            double target = wide ? natural.width() * 1.12 + clip.textStyle.pixelSize * 0.2 : boxW;
+            // And no wider than the window it appears in, its plate, or the room before the text beside it (0.32.6).
             if (reach < 0.985)
                 target = qMin(target, qMax(boxW * reach, natural.width() * 1.05));
             if (target < boxW * 0.99) {
@@ -1765,7 +1870,7 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
             clip.textContent = localized;
             fitEditedTemplateText(clip, original, [&](double oldX, double oldW, double newX, double newW) {
                 keepLinkedMasks(tracks, clip.id, oldX, oldW, newX, newW);
-            }, revealReach(tracks, clip));
+            }, textReach(tracks, clip, original));
         }
     }
 }
@@ -2129,7 +2234,7 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
             if (!onlyOne && (clip.timelineStart >= end || clip.timelineStart + clip.timelineDuration <= start))
                 continue;
             clip.textContent = text;
-            fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), revealReachIn(m_project, clip));
+            fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design));
         }
     }
 }
@@ -2143,7 +2248,7 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;
     clip->textContent = text;
-    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), revealReachIn(m_project, *clip));
+    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
     retypeTemplateEchoes(textClipId, design);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
@@ -2912,7 +3017,7 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
             const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
-            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), revealReachIn(m_project, *clip));
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
             ++carriedTexts;
         }
     }
@@ -3032,7 +3137,7 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
             const QString design = clip->textContent;
             clip->textContent = it.value().toString();
-            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), revealReachIn(m_project, *clip));
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
             retypeTemplateEchoes(it.key(), design);
         }
     }
