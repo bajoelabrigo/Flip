@@ -164,7 +164,7 @@ void resizeTextBox(drift::Clip &clip, double fx, double fy)
 {
     const drift::KeyframeTrack<double> w = clip.transformW;
     const drift::KeyframeTrack<double> h = clip.transformH;
-    if (w.isEmpty() || h.isEmpty())
+    if (w.isEmpty() && h.isEmpty())
         return;
     const drift::TextAlign align = clip.textStyle.align;
     const double partX = align == drift::TextAlign::Right ? 1.0 : align == drift::TextAlign::Center ? 0.5 : 0.0;
@@ -176,8 +176,8 @@ void resizeTextBox(drift::Clip &clip, double fx, double fy)
         clip.transformY.setKeyframe(0, 0.0);
     const drift::KeyframeTrack<double> rotation = clip.rotation;
     const auto moved = [&](drift::TimeUs t) {
-        const double dw = w.evaluateAt(t) * (1.0 - fx);
-        const double dh = h.evaluateAt(t) * (1.0 - fy);
+        const double dw = w.isEmpty() ? 0.0 : w.evaluateAt(t) * (1.0 - fx);
+        const double dh = h.isEmpty() ? 0.0 : h.evaluateAt(t) * (1.0 - fy);
         const double a = rotation.isEmpty() ? 0.0 : qDegreesToRadians(rotation.evaluateAt(t));
         const double lx = (partX - 0.5) * dw;
         const double ly = (partY - 0.5) * dh;
