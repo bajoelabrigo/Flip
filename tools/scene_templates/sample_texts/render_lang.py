@@ -150,6 +150,19 @@ def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> b
     return changed
 
 
+def design_render(render_json: Path, pkg: Path, out: Path) -> bool:
+    """The render copy with the texts and drawings its package has now (a typo or a shape fixed in the package)."""
+    doc = json.loads(render_json.read_text(encoding="utf-8"))
+    now = {c["id"]: c for t in json.loads((pkg / "project.json").read_text(encoding="utf-8"))["tracks"]
+           for c in t["clips"]}
+    for c in (c for t in doc.get("tracks", []) for c in t.get("clips", [])):
+        for key in ("textContent", "shapeStyle"):
+            if key in c and c["id"] in now and key in now[c["id"]]:
+                c[key] = now[c["id"]][key]
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return True
+
+
 def save_cards(shot_path: str, pkg: Path, wide: bool, square: bool, names) -> None:
     with Image.open(shot_path) as im:
         if square:
@@ -168,6 +181,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", required=True)
     ap.add_argument("--only", default="")
+    ap.add_argument("--only-file", default="", help="a file with the ids, comma separated")
+    ap.add_argument("--design", action="store_true", help="the original cards of --only again, as the packages are now")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--work", default=str(PLANT / "trabajo-idiomas"))
     args = ap.parse_args()
@@ -181,7 +196,7 @@ def main() -> int:
         tid = Path(p).parent.name
         if tid not in renders or os.path.getmtime(p) > os.path.getmtime(renders[tid]):
             renders[tid] = p
-    only = set(filter(None, args.only.split(",")))
+    only = set(filter(None, (args.only or (Path(args.only_file).read_text() if args.only_file else "")).strip().split(",")))
     jobs = []
     for f in sorted(PKGS.glob("*/template.json")):
         m = json.loads(f.read_text(encoding="utf-8"))
@@ -190,13 +205,15 @@ def main() -> int:
             continue
         sample = m.get("sampleTexts") or {}
         lang = "en" if tid.startswith("fx-") else "es"
-        if not any(v.get(lang) and v[lang] != k for k, v in sample.items()):
+        if args.design:
+            lang = "en"
+        elif not any(v.get(lang) and v[lang] != k for k, v in sample.items()):
             continue
         pkg = f.parent
         done = work / f"{tid}.{lang}.done"
         if done.exists() and not only:
             continue
-        mode = "insert" if (tid.startswith("fx-") or tid not in renders or tid == "ig6-swipe-letras") else "render"
+        mode = "insert" if tid not in renders else "render" if args.design else "insert" if (tid.startswith("fx-") or tid not in renders or tid == "ig6-swipe-letras") else "render"
         jobs.append((tid, m, pkg, lang, mode))
     if args.limit:
         jobs = jobs[:args.limit]
@@ -225,7 +242,9 @@ def main() -> int:
                     print(f"{tid} [{mode}] at {at:.2f}s", flush=True)
                     if mode == "render":
                         loc = work / f"{tid}-{lang}.json"
-                        if not localized_render(Path(renders[tid]), m.get("sampleTexts") or {}, lang, loc):
+                        if args.design:
+                            design_render(Path(renders[tid]), pkg, loc)
+                        elif not localized_render(Path(renders[tid]), m.get("sampleTexts") or {}, lang, loc):
                             print("  nothing to swap", flush=True)
                             continue
                         r = payload(bridge.call("load_project", {"path": str(loc)}, wait=120))
@@ -239,7 +258,7 @@ def main() -> int:
                             print(f"  insert failed: {r}", flush=True)
                             continue
                     # The Spanish cards of a Videos de base element keep their place as *-es first.
-                    if lang == "en":
+                    if lang == "en" and not args.design:
                         for name in CARD_FILES:
                             if (pkg / name).exists() and not (pkg / es_name(name)).exists():
                                 shutil.copy2(pkg / name, pkg / es_name(name))
