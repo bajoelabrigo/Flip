@@ -222,6 +222,54 @@ def fit(doc: dict) -> list[tuple]:
                             if dy in q:
                                 q[dy] *= scale
             done.append((c["id"], c.get("textContent"), round(old), round(old * r)))
+    for c in clips:  # one line in a box one line tall: without word wrap a longer text shrinks instead of being cut
+        st, text = c.get("textStyle") or {}, c.get("textContent") or ""
+        if c.get("type") != "text" or not c.get("placeholderId") or not st.get("wordWrap", True) or st.get("pathSvg") \
+                or "\n" in text or len(text.strip()) < 2 or not (c.get("width") or {}).get("keyframes"):
+            continue
+        w, box, h = width(text, st), c["width"]["keyframes"][0]["value"], c["height"]["keyframes"][0]["value"]
+        if w and w <= box * 0.99 and h < 1.9 * float(st.get("pixelSize", 64)) * float(st.get("lineHeight", 1) or 1):
+            st["wordWrap"] = False
+            done.append((c["id"], text, "one line", round(box)))
+    done += open_windows(clips, masks)
+    return done
+
+
+def open_windows(clips: list, masks: dict) -> list[tuple]:
+    """A reveal window a little narrower than its tight text box cut the last letter of a longer text: it opens as
+    wide as the box (a few per cent, from the side the text starts)."""
+    done = []
+    for c in clips:
+        st = c.get("textStyle") or {}
+        if c.get("type") != "text" or not c.get("placeholderId") or st.get("wordWrap", True) or not still(c, "width"):
+            continue
+        for m in masks.get(c["id"], []):
+            k = m.get("mask") or {}
+            if k.get("shape") != "rectangle" or k.get("invert"):
+                continue
+            kf = k.get("keyframes") or {}
+            best = None
+            for f in (0.3, 0.4, 0.5, 0.6, 0.7):
+                t = int(c.get("timelineDurationUs", 0) * f)
+                x, w = at(kf, "x", t, k.get("x", 0.5)), at(kf, "w", t, k.get("w", 1.0))
+                if best is None or w > best[1]:
+                    best = (x, w)
+            left, right = best[0] - best[1] / 2, best[0] + best[1] / 2
+            align = st.get("align", "center")
+            pivot = 0.0 if align in ("left", "justify") else 1.0 if align == "right" else 0.5
+            reach = right if pivot == 0.0 else 1 - left if pivot == 1.0 else 2 * min(0.5 - left, right - 0.5)
+            if not 0.85 <= reach < 0.995:
+                continue
+            f = 1.0 / reach
+            k["x"] = pivot + (k.get("x", 0.5) - pivot) * f
+            k["w"] = k.get("w", 1.0) * f
+            for key, about in (("x", pivot), ("w", 0.0)):
+                for q in (kf.get(key) or {}).get("keyframes", []):
+                    q["value"] = about + (q["value"] - about) * f
+                    for dy in ("inDy", "outDy"):
+                        if dy in q:
+                            q[dy] *= f
+            done.append((c["id"], c.get("textContent"), "window", round(reach, 3)))
     return done
 
 

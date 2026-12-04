@@ -106,12 +106,14 @@ def keep_masks(doc: dict, clip_id, old_x: float, old_w: float, new_x: float, new
 def localized_render(render_json: Path, sample: dict, lang: str, out: Path) -> bool:
     """The render copy with its sample texts in `lang`; False when nothing changes."""
     doc = json.loads(render_json.read_text(encoding="utf-8"))
-    # The copies of a title that became editable in the package after the render copy was made.
+    # As the package has them now: a typo fixed, a copy of the title made editable after the render copy was made.
     package = PKGS / render_json.parent.name / "project.json"
-    editable = {c["id"]: c["placeholderId"] for t in json.loads(package.read_text(encoding="utf-8"))["tracks"]
-                for c in t["clips"] if c.get("type") == "text" and c.get("placeholderId")}
+    now = {c["id"]: c for t in json.loads(package.read_text(encoding="utf-8"))["tracks"] for c in t["clips"]
+           if c.get("type") == "text"}
     for c in (c for tr in doc.get("tracks", []) for c in tr.get("clips", []) if c.get("type") == "text"):
-        c.setdefault("placeholderId", editable.get(c["id"], ""))
+        if c["id"] in now:
+            c["textContent"] = now[c["id"]].get("textContent", "")
+            c["placeholderId"] = now[c["id"]].get("placeholderId", "")
     texts = [c for tr in doc.get("tracks", []) for c in tr.get("clips", [])
              if c.get("type") in ("text", "subtitle") and c.get("placeholderId")]
     split = sum(1 for c in texts if (c.get("textContent") or "") in FRAGMENTS) >= 2

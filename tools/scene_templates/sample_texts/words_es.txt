@@ -59,6 +59,16 @@ yp5-end-circle|TO LIKE & COMMENT=LIKE Y COMENTAR
 yp5-social-circulo-yt|@channelname=@tucanal
 yp5-social-baldosa-yt|@channelname=@tucanal
 tk3-tendencia|Keep It=Siempre|Trendy=de moda
-tk0-nueva-era|IT IS REALLY A=ES REALMENTE UNA|NEW=NUEVA|VIDEO=ERA|AGE=HOY
 llt12-your-text|LOWER=TU|THIRDS=TÍTULO
 tit6-visuality|PROVIDES=DA
+tit7-dynamic|dynamic=título|title concept=dinámico
+yp1-bold-titles|BOLD=TÍTULO|TITLES=AUDAZ
+tk0-nueva-era|IT IS REALLY A=ES REALMENTE|NEW=UN|VIDEO=VIDEO|AGE=TOP
+ig5-design-passion|DESIGN=CREAR|IS=ES
+yp1-pila-botones|LIKE=LIKE|LIKED=LIKE
+yp13-post-muro|Like=Like
+yp7-suscribirse-banda-foto|LIKE=LIKE
+yp7-suscribirse-tarjeta|LIKE=LIKE
+ig11-comenta|Comment below if you agree=Comenta tu opinión
+yp14-lista-suscribirse|Like the video=Like al video
+ig5-gentle-soft|GENTLE=DULCE
