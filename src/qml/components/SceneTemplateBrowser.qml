@@ -32,7 +32,10 @@ Column {
         return out
     }
     readonly property var catalog: installed.concat(cloud)
-    // Stock's templates here too (0.22): Trending first, the most used of them.
+    // The person's own first (0.32.5, Jorge looked for his templates here and the panel opened on Stock's Trending):
+    // everything they got from Stock or saved, in one list.
+    readonly property string allId: "__all__"
+    // Stock's templates here too (0.22): Trending, the most used of them.
     readonly property string trendsId: "__trends__"
     readonly property bool showingTrends: root.activeCategory === root.trendsId && root.query.length === 0
     readonly property var stockFavorites: {
@@ -50,7 +53,9 @@ Column {
         EditorState.insertSceneTemplate(Market.sceneTemplateIdForItem(item.id))
     }
     readonly property var categories: {
-        const out = Market.configured ? [{ id: root.trendsId, label: qsTr("Trending") }] : []
+        const out = root.catalog.length > 0 ? [{ id: root.allId, label: qsTranslate("FontPicker", "All") }] : []
+        if (Market.configured)
+            out.push({ id: root.trendsId, label: qsTr("Trending") })
         for (const c of EditorState.sceneTemplateCategoryList())
             out.push(c)
         for (let i = 0; i < cloud.length; ++i) {
@@ -78,6 +83,59 @@ Column {
         function onSceneTemplatesChanged() { root.reload() }
     }
 
+    // Deleting, as in Stock › Templates › My templates (back here in 0.32.5: this panel is called «My templates» too):
+    // what came from Stock or was made here («deletable»; the app's own cannot go), and what is only in the account.
+    // One by one from the card, several in selection mode, or all of the list shown, after a confirmation.
+    function canDelete(t) { return t.deletable === true || t.cloud === true }
+    property bool selecting: false
+    property var selectedIds: []
+    property var pendingDeleteIds: []
+    readonly property var deletableShown: root.visibleTemplates.filter(t => root.canDelete(t))
+    onSelectingChanged: if (!root.selecting) root.selectedIds = []
+    onActiveCategoryChanged: root.selecting = false
+    function isSelected(id) { return root.selectedIds.indexOf(id) >= 0 }
+    function toggleSelected(id) {
+        const next = root.selectedIds.slice()
+        const at = next.indexOf(id)
+        if (at >= 0)
+            next.splice(at, 1)
+        else
+            next.push(id)
+        root.selectedIds = next
+    }
+    function askDelete(ids) {
+        if (ids.length === 0)
+            return
+        root.pendingDeleteIds = ids
+        confirmDelete.open()
+    }
+
+    ThemedDialog {
+        id: confirmDelete
+        title: root.pendingDeleteIds.length === 1 ? qsTr("Delete this template?")
+                                                  : qsTr("Delete %n templates?", "", root.pendingDeleteIds.length)
+        acceptText: qsTr("Delete")
+        acceptVariant: "destructive"
+        preferredWidth: Theme.dialogWidthSm
+        // Enter must not commit a destructive action.
+        acceptOnReturn: false
+
+        contentItem: ThemedLabel {
+            width: parent ? parent.width : Theme.dialogWidthSm
+            wrapMode: Text.WordWrap
+            size: "sm"
+            text: qsTr("%n template(s) will be deleted from this computer. This cannot be undone. The ones from Stock can be downloaded again from Stock.",
+                       "", root.pendingDeleteIds.length)
+        }
+
+        onAccepted: {
+            EditorState.deleteSceneTemplates(root.pendingDeleteIds)
+            root.pendingDeleteIds = []
+            root.selecting = false
+        }
+        onRejected: root.pendingDeleteIds = []
+    }
+
     function use(t) {
         if (t.cloud)
             Market.useSceneTemplate(t.itemId, t.name)
@@ -96,6 +154,8 @@ Column {
         }
         if (root.activeCategory === root.favoritesId)
             return root.catalog.filter(t => EditorState.isAssetFavorite("sceneTemplates", t.id))
+        if (root.activeCategory === root.allId)
+            return root.catalog
         if (root.activeCategory === root.trendsId)
             return []
         return root.catalog.filter(t => t.category === root.activeCategory)
@@ -139,6 +199,30 @@ Column {
             text: qsTr("My brand")
             tooltip: qsTr("Your logo, colours and font for Business templates")
             onClicked: EditorState.requestBrandKitDialog()
+        }
+        ThemedButton {
+            visible: root.selecting || root.deletableShown.length > 0
+            variant: "ghost"
+            glyph: root.selecting ? Theme.icons.x : Theme.icons.check
+            text: root.selecting ? qsTr("Cancel") : qsTr("Select")
+            tooltip: qsTr("Pick several templates to delete them")
+            onClicked: root.selecting = !root.selecting
+        }
+        ThemedButton {
+            visible: root.selecting
+            enabled: root.selectedIds.length > 0
+            variant: "destructive"
+            glyph: Theme.icons.trash
+            text: qsTr("Delete selected (%1)").arg(root.selectedIds.length)
+            onClicked: root.askDelete(root.selectedIds)
+        }
+        ThemedButton {
+            // Not while picking: «Delete selected» would push it under the pointer.
+            visible: !root.selecting && root.deletableShown.length > 0
+            variant: "ghost"
+            glyph: Theme.icons.trash
+            text: qsTr("Delete all")
+            onClicked: root.askDelete(root.deletableShown.map(t => t.id))
         }
     }
 
@@ -336,7 +420,69 @@ Column {
                         payload: card.modelData.id
                         label: card.modelData.name
                         glyph: Theme.icons.layers
-                        onTapped: root.use(card.modelData)
+                        onTapped: {
+                            if (root.selecting) {
+                                if (root.canDelete(card.modelData))
+                                    root.toggleSelected(card.modelData.id)
+                            } else {
+                                root.use(card.modelData)
+                            }
+                        }
+                    }
+
+                    // Selection mode: a check on what can be deleted.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: 5
+                        z: 3
+                        visible: root.selecting && root.canDelete(card.modelData)
+                        width: 22
+                        height: 22
+                        radius: 11
+                        color: root.isSelected(card.modelData.id) ? Theme.primary : Qt.rgba(0, 0, 0, 0.55)
+                        border.width: 2
+                        border.color: "white"
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            visible: root.isSelected(card.modelData.id)
+                            glyph: Theme.icons.check
+                            iconSize: 13
+                            iconColor: Theme.primaryForeground
+                        }
+                    }
+
+                    // Delete, on hover, for one from Stock or made here.
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: 5
+                        z: 3
+                        visible: !root.selecting && root.canDelete(card.modelData)
+                                 && (cardHover.hovered || deleteMouse.containsMouse)
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: deleteMouse.containsMouse ? Theme.destructive : Qt.rgba(0, 0, 0, 0.62)
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            glyph: Theme.icons.trash
+                            iconSize: 13
+                            iconColor: "white"
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Delete template")
+                        ThemedToolTip {
+                            visible: deleteMouse.containsMouse
+                            text: qsTr("Delete template")
+                        }
+                        MouseArea {
+                            id: deleteMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.askDelete([card.modelData.id])
+                        }
                     }
 
                     ThemedContextMenu {
@@ -353,6 +499,13 @@ Column {
                             text: cardMenu.favorited ? qsTr("Remove from favorites") : qsTr("Add to favorites")
                             icon.name: Theme.icons.star
                             onTriggered: EditorState.toggleAssetFavorite("sceneTemplates", card.modelData.id)
+                        }
+                        ThemedMenuItem {
+                            // From Stock or made here; the app's own cannot be deleted.
+                            visible: root.canDelete(card.modelData)
+                            text: qsTr("Delete template")
+                            icon.name: Theme.icons.trash
+                            onTriggered: root.askDelete([card.modelData.id])
                         }
                     }
 
@@ -392,7 +545,9 @@ Column {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.margins: 5
+                        // The check and the trash take its corner.
                         visible: card.modelData.durationSec > 0
+                                 && !(root.canDelete(card.modelData) && (root.selecting || cardHover.hovered))
                         width: durationText.implicitWidth + 10
                         height: 18
                         radius: 9

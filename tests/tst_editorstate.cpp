@@ -373,6 +373,7 @@ private slots:
     void sceneTemplateLetterTitleIsOneField();
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
+    void sceneTemplateRepeatsWhenStretched();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2924,6 +2925,11 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     hello.timelineDuration = drift::secondsToUs(3.0);
     hello.srcOut = hello.timelineDuration;
     tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {hello}});
+    // Its echo behind it, not editable (0.32.5): it follows the title.
+    drift::Clip echo = hello;
+    echo.id = QStringLiteral("e");
+    echo.placeholderId.clear();
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {echo}});
     const QString word = QStringLiteral("LIQUID");
     for (int i = 0; i < word.size(); ++i) {
         drift::Clip letter;
@@ -2954,7 +2960,17 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     QVERIFY(!state.insertSceneTemplate(QStringLiteral("idiomas")).isEmpty());
     const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
     QVERIFY(!assetId.isEmpty());
+    const auto saying = [&state, &assetId](const QString &text) {
+        int n = 0;
+        for (const drift::Track &track : state.project()->sequenceTracks(state.project()->asset(assetId)->sequenceId)) {
+            for (const drift::Clip &clip : track.clips)
+                n += clip.textContent == text ? 1 : 0;
+        }
+        return n;
+    };
+    QCOMPARE(saying(QStringLiteral("HOLA")), 2);
     bool plain = false;
+    QString helloId;
     QString title;
     for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
         const QVariantMap m = v.toMap();
@@ -2962,9 +2978,59 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
             title = m.value(QStringLiteral("text")).toString();
         else if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
             plain = !m.value(QStringLiteral("edited")).toBool(); // the translation is the template's own text
+        if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
+            helloId = m.value(QStringLiteral("clipId")).toString();
     }
     QVERIFY(plain);
+    QVERIFY(state.setTemplateText(helloId, QStringLiteral("BUENAS")));
+    QCOMPARE(saying(QStringLiteral("BUENAS")), 2);
     QCOMPARE(title, QStringLiteral("LÍQUIDO"));
+}
+
+// 0.32.5 (Jorge: «al estirar una plantilla de fuego esta se repita una y otra vez»): pulled past its end, a template
+// plays again from its start; pulled back, it is a plain clip again.
+void EditorStateTest::sceneTemplateRepeatsWhenStretched()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip fire;
+    fire.id = QStringLiteral("f");
+    fire.type = drift::ClipType::Text;
+    fire.textContent = QStringLiteral("fire");
+    fire.timelineDuration = drift::secondsToUs(2.0);
+    fire.srcOut = fire.timelineDuration;
+    const QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Text, .clips = {fire}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fuego"), QStringLiteral("intro"), tracks, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.setSnapEnabled(false);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("fuego")).isEmpty());
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    const auto clip = [&state, t, c] { return state.project()->tracks().at(t).clips.at(c); };
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(2.0));
+    QVERIFY(!clip().repeat);
+
+    state.trimClipRight(t, c, 7.0);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(7.0));
+    QVERIFY(clip().repeat);
+    QCOMPARE(drift::nestedTimeUs(*state.project(), clip(), clip().timelineToSourceUs(drift::secondsToUs(4.5))),
+             drift::secondsToUs(0.5));
+
+    state.trimClipRight(t, c, 1.5);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(1.5));
+    QVERIFY(!clip().repeat);
+
+    state.setClipDuration(t, c, 5.0);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(5.0));
+    QVERIFY(clip().repeat);
 }
 
 // The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put

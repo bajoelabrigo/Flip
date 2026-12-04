@@ -394,6 +394,8 @@ QJsonObject clipToJson(const Clip &clip)
         json.insert(QStringLiteral("posterizeFps"), clip.posterizeFps);
     if (clip.passThrough)
         json.insert(QStringLiteral("passThrough"), true);
+    if (clip.repeat)
+        json.insert(QStringLiteral("repeat"), true);
     if (clip.matteMode != Clip::TrackMatte::None && !clip.matteClipId.isEmpty()) {
         static const char *const modes[] = {"none", "alpha", "alphaInverted", "luma", "lumaInverted"};
         QJsonObject matte{{QStringLiteral("clip"), clip.matteClipId},
@@ -567,6 +569,7 @@ Clip clipFromJsonV2(const QJsonObject &object, int canvasW = 1920, int canvasH =
     clip.motionBlur = object.value(QStringLiteral("motionBlur")).toBool(false);
     clip.posterizeFps = qBound(0.0, object.value(QStringLiteral("posterizeFps")).toDouble(0.0), 240.0);
     clip.passThrough = object.value(QStringLiteral("passThrough")).toBool(false);
+    clip.repeat = object.value(QStringLiteral("repeat")).toBool(false);
     if (object.contains(QStringLiteral("matte"))) {
         const QJsonObject matte = object.value(QStringLiteral("matte")).toObject();
         const QString mode = matte.value(QStringLiteral("mode")).toString();

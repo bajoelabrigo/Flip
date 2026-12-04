@@ -259,6 +259,8 @@ int insertTrackAboveForClipType(Project &project, int trackIndex, ClipType type)
 TimeUs clipDurationForAsset(const MediaAsset *asset);
 
 TimeUs sourceDurationForClip(const Project &project, const Clip &clip);
+// Where in its nested timeline a composite (or its separated audio) is at `sourceUs`: the same time, unless it repeats.
+TimeUs nestedTimeUs(const Project &project, const Clip &clip, TimeUs sourceUs);
 
 // Split `head` at `offset` from its timeline start into head + tail (same reverse/speed).
 // Caller assigns `tail.id`. Returns false if the offset is too close to either end. The cut

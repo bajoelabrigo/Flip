@@ -110,6 +110,20 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.5)**. Lo nuevo desde la 0.32.4 (en la Store desde el 2026-12-04).
+
+> Novedades de la 0.32.5
+> - Estira una plantilla y se repite: un fuego, un humo o cualquier plantilla de Stock vuelve a empezar las veces que
+>   haga falta, con su sonido.
+> - Mis plantillas: se abre con todas las tuyas, y ahí mismo puedes borrar una, varias o todas.
+> - Las copias decorativas de un título siguen al texto que escribes.
+
+> What's new in 0.32.5
+> - Stretch a template and it repeats: a fire, smoke or any Stock template starts again as often as needed, with its
+>   sound.
+> - My templates: opens with all of yours, and you can delete one, several or all right there.
+> - The decorative copies of a title follow the text you type.
+
 **Notas para la Store (0.32.4)**. Lo nuevo desde la 0.32.2 (la 0.32.3 no se subió a la Store).
 
 > Novedades de la 0.32.4
