@@ -1,7 +1,8 @@
 """Phrases split over several text boxes, translated whole (phrases_<lang>.txt: id|piece=translation|...).
 
 Word by word they came out half English («SIGUE YOUR DREAM», 0.32.4 QA). In a language without the phrase, the whole
-display phrase stays as designed; the small lines (handles, taglines) keep their translation."""
+display phrase stays as designed; the small lines (handles, taglines) keep their translation.
+words_<lang>.txt (same format): only a better or shorter word for that language, the others are left alone."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,10 +10,10 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 
-def load() -> dict[str, dict[str, dict[str, str]]]:
+def load(kind: str = "phrases") -> dict[str, dict[str, dict[str, str]]]:
     """{template id: {lang: {piece: translation}}}"""
     out: dict[str, dict[str, dict[str, str]]] = {}
-    for f in sorted(HERE.glob("phrases_*.txt")):
+    for f in sorted(HERE.glob(f"{kind}_*.txt")):
         lang = f.stem.split("_", 1)[1]
         for line in f.read_text(encoding="utf-8").splitlines():
             if not line.strip():
@@ -22,7 +23,19 @@ def load() -> dict[str, dict[str, dict[str, str]]]:
     return out
 
 
+WORDS = load("words")
+
+
 def apply(tid: str, doc: dict, sample: dict, phrases: dict, langs) -> int:
+    n = whole(tid, doc, sample, phrases, langs)
+    for lang, own in WORDS.get(tid, {}).items():
+        for piece, to in own.items():
+            sample.setdefault(piece, {})[lang] = to
+            n += 1
+    return n
+
+
+def whole(tid: str, doc: dict, sample: dict, phrases: dict, langs) -> int:
     by_lang = phrases.get(tid)
     if not by_lang:
         return 0

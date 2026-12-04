@@ -24,7 +24,7 @@ whole = 0
 for tid, r in rows.items():
     split = sum(1 for t in r['texts'] if t in fragments) >= 2
     texts = [t for t in r['texts'] if not (split and t in fragments)] + r['letters']
-    if not texts and tid not in phrases:
+    if not texts and tid not in phrases and tid not in whole_phrases.WORDS:
         continue
     sample = {}
     for t in texts:

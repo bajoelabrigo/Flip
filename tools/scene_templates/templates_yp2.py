@@ -1248,7 +1248,9 @@ def turning_stripes():
     def polys(text):
         return [[tuple(int(v) for v in pt.split(",")) for pt in poly.split()] for poly in text.split(";") if poly]
     for i, colour, name in ((2, DARK, "Franjas grises"), (0, WHITE, "Franjas blancas"), (1, RED, "Franjas rojas")):
-        framed(s, name, colour, {fr: polys(row[i]) for fr, row in STRIPES.items()})
+        # The first frames of the grey ones traced the person of the reference's footage, not a stripe.
+        first = min(STRIPES) + (13 if colour == DARK else 0)
+        framed(s, name, colour, {fr: polys(row[i]) if fr >= first else [] for fr, row in STRIPES.items()})
     return t
 
 

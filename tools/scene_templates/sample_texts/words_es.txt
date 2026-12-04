@@ -1,0 +1,20 @@
+tit5-no-pierdas|W A S T E=P I E R D A S
+tit2-ciudad|NEW YORK CITY=NUEVA YORK
+tit6-never-give-up|Always stand tall.=Siempre en pie.|never give up!=¡no te rindas!
+yp10-me-gusta-amarillo|Like=Like|New=Este
+yp11-share|SHARE=ENVÍA
+yp11-like-heart|Like=Like
+yp13-casilla-marcada|CHECKED=LISTO
+yp12-lista-botones|LIKE=LIKE
+yp12-lista-capsula|LIKE=LIKE
+ig4-sale75|UP TO 75% OFF=HASTA 75% DTO.
+ig4-shopping-week|FOR SALE=OFERTA
+ig3-music|EXCLUSIVE=EXCLUSIVA
+tk8-apple-pie|SWEET=DULCE|APPLE=PIE DE|PIE=MANZANA
+tit5-etiqueta|YOUTUBECHANNEL=TUCANAL
+tit3-circulo|AUTOGRAPH SESSION=FIRMA DE LIBROS
+yp7-frase-inclinada|IT IS NOT DOWN=NO ESTÁN EN|IN ANY MAP, TRUE=NINGÚN MAPA,|PLACES NEVER ARE=LOS LUGARES REALES
+tk3-estilo-de-vida|Lifestyle=Tu estilo
+yp5-callout-product|TO FIND IT.=HALLARLO.
+yp14-comentario-no-me-gusta|Too hard lesson! I can not do it ((  I began to hiccup with=¡Qué lección tan difícil! No puedo hacerla (( Me dio hipo de la|tension. Need more information!=tensión. ¡Necesito más información!
+yp13-post-noticia|Top 3 news sources for fashion lovers=Las 3 mejores webs de moda

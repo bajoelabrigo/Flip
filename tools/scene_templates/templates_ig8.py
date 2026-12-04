@@ -224,7 +224,7 @@ def mega_sale():
         s.say(txt, ink, POP, 800, WHITE, f"Precio (cambio {i + 1})", editable=False,
               geom=lambda fr, u, a=a: (0, 260 * (1 - back(lin(fr, 30, 9), 0.8)), 1.0, 0,
                                        1.0 if a <= fr < a + 3 else 0.0))
-    s.slide("%50", ink, WHITE, "Precio", enter=(0, 260, 30, 9), leave=(1100, 0, 186, 9))
+    s.slide("50%", ink, WHITE, "Precio", enter=(0, 260, 30, 9), leave=(1100, 0, 186, 9))
     price = s.t.tracks[-1].clips[0]
     price["opacity"] = keys([(0.0, 0.0, "hold"), (54 / FPS, 1.0, "hold")])
     return finish(t)

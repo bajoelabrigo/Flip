@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 from functools import lru_cache
 from pathlib import Path
@@ -77,34 +78,53 @@ def still(c: dict, key: str) -> bool:
     return not v or max(v) - min(v) <= max(1.0, abs(v[0]) * 0.004)
 
 
+def scaled(c: dict) -> bool:
+    """Width and height move together (a zoom of the whole title): the kits' boxes are 1.6 sizes tall at scale 1."""
+    w, h = (c.get("width") or {}).get("keyframes") or [], (c.get("height") or {}).get("keyframes") or []
+    if len(w) != len(h) or not w:
+        return False
+    r = [a["value"] / b["value"] for a, b in zip(w, h) if b["value"] > 1]
+    return bool(r) and max(r) - min(r) <= 0.03 * max(r)
+
+
 def fit(doc: dict) -> list[tuple]:
     clips = [c for t in doc.get("tracks", []) for c in t.get("clips", [])]
     shapes = [c for c in clips if c.get("type") == "shape"]
+    W, H = float(doc.get("width", 1920)), float(doc.get("height", 1080))
     masks: dict = {}
     for c in clips:
         if c.get("type") == "adjustment" and c.get("adjustmentKind") == "mask" and c.get("linkedClipId"):
             masks.setdefault(c["linkedClipId"], []).append(c)
     done = []
-    plan: dict = {}
+    plan: dict = {}  # clip id -> new width / old width
     for c in clips:
         text, st = c.get("textContent") or "", c.get("textStyle") or {}
         if c.get("type") != "text" or not c.get("placeholderId") or "\n" in text or len(text.strip()) < 2:
             continue
-        if st.get("pathSvg") or st.get("boxEnabled") or not still(c, "width") or not still(c, "rotation") \
-                or abs(at(c, "rotation", 0)) > 0.5 or not (c.get("width") or {}).get("keyframes"):
+        px, align = float(st.get("pixelSize", 64)), st.get("align", "center")
+        if st.get("pathSvg") or st.get("boxEnabled") or not (c.get("width") or {}).get("keyframes") \
+                or not (still(c, "width") or scaled(c)):
             continue
+        turned = not still(c, "rotation") or abs(at(c, "rotation", 0)) > 0.5
+        if turned and align != "center":
+            continue  # a narrower box would turn about another point
+        zoom = not still(c, "width")
         old = c["width"]["keyframes"][0]["value"]
+        if zoom:
+            old *= px * 1.6 / max(1.0, c["height"]["keyframes"][0]["value"])
         w = width(text, st)
-        if not w or w > old * 0.97:
-            continue  # it wraps, or the box is already about the text
-        align = st.get("align", "center")
+        if not w or w > old * (0.97 if st.get("wordWrap") else 1.0):
+            continue  # it wraps
         dur = c.get("timelineDurationUs", 0)
-        best = None  # the room [left, right] measured from the box's left edge
+        lo = 0.0 if align in ("left", "justify") else old - w if align == "right" else (old - w) / 2
+        hi = lo + w
+        best = None  # the room [left, right] measured from the box's left edge, at scale 1
         for f in (0.3, 0.4, 0.5, 0.6, 0.7):
             t = int(dur * f)
-            x, y, h = at(c, "x", t), at(c, "y", t), at(c, "height", t)
-            lo = 0.0 if align in ("left", "justify") else old - w if align == "right" else (old - w) / 2
-            hi = lo + w
+            x, y, h, bw, rot = (at(c, k, t) for k in ("x", "y", "height", "width", "rotation"))
+            S = bw / old
+            if S <= 0.05:
+                continue
             rooms = []
             for m in masks.get(c["id"], []):
                 k = m.get("mask") or {}
@@ -113,16 +133,23 @@ def fit(doc: dict) -> list[tuple]:
                 kf = k.get("keyframes") or {}
                 mx = at(kf, "x", t, k.get("x", 0.5)); mw = at(kf, "w", t, k.get("w", 1.0))
                 rooms.append(((mx - mw / 2) * old, (mx + mw / 2) * old))
-            px, cy, now = float(st.get("pixelSize", 64)), y + h / 2, c.get("timelineStartUs", 0) + t
-            for s in shapes:
-                t2 = now - s.get("timelineStartUs", 0)
-                if t2 < 0 or t2 > s.get("timelineDurationUs", 0) or not still(s, "rotation") \
-                        or abs(at(s, "rotation", 0)) > 0.5 or at(s, "opacity", t2, 1.0) < 0.3:
-                    continue
-                sx, sy, sw, sh = at(s, "x", t2), at(s, "y", t2), at(s, "width", t2), at(s, "height", t2)
-                if sh < px * 0.8 or sh > px * 5 or sw > w * 3.5 or not (sy <= cy <= sy + sh):
-                    continue
-                rooms.append((sx - x, sx + sw - x))
+            cx, cy, now = x + bw / 2, y + h / 2, c.get("timelineStartUs", 0) + t
+            if abs(rot) <= 0.5:
+                for s in shapes:
+                    t2 = now - s.get("timelineStartUs", 0)
+                    if t2 < 0 or t2 > s.get("timelineDurationUs", 0) or abs(at(s, "rotation", t2)) > 0.5 \
+                            or at(s, "opacity", t2, 1.0) < 0.3:
+                        continue
+                    sx, sy, sw, sh = at(s, "x", t2), at(s, "y", t2), at(s, "width", t2), at(s, "height", t2)
+                    if sh < px * S * 0.8 or sh > px * S * 30 or sw > w * S * 3.5 or not (sy <= cy <= sy + sh):
+                        continue
+                    rooms.append(((sx - x) / S, (sx + sw - x) / S))
+                rooms.append(((W * 0.015 - x) / S, (W * 0.985 - x) / S))  # the screen
+            else:
+                a = math.radians(rot)
+                half = min([min(p, q - p) / abs(d) for p, q, d in ((cx, W, math.cos(a)), (cy, H, math.sin(a)))
+                            if abs(d) > 0.02]) * 0.97 / S
+                rooms.append((old / 2 - half, old / 2 + half))
             # Only rooms the sample text is really in (the rest hide it at this moment, or are somebody else's).
             rooms = [r for r in rooms if r[0] <= lo + w * 0.04 and r[1] >= hi - w * 0.04]
             if rooms:
@@ -132,16 +159,16 @@ def fit(doc: dict) -> list[tuple]:
         if best is None:
             continue
         left, right, lo, hi = best
-        pad = max(0.0, min(lo - left, right - hi))
+        pad = min(max(0.0, min(lo - left, right - hi)), px * 0.6)
         left, right = left + pad, right - pad
-        need = w * 1.08  # room for the 3 % air shrink to fit keeps, and for the measure
+        need = w * 1.01  # the sample text itself is not shrunk: only a longer one is
         if align in ("left", "justify"):
             new = max(need, right)
         elif align == "right":
             new = max(need, old - left)
         else:
             new = max(need, 2 * min(old / 2 - left, right - old / 2))
-        plan[c["id"]] = min(new, old)
+        plan[c["id"]] = min(new, old) / old
     # The layers of one title (outline, fill, shadow; a copy without its mask) shrink together or they come apart.
     group: dict = {}
     for c in clips:
@@ -151,22 +178,23 @@ def fit(doc: dict) -> list[tuple]:
                               round(c["width"]["keyframes"][0]["value"])), []).append(c)
     for members in group.values():
         got = [plan[c["id"]] for c in members if c["id"] in plan]
-        if not got or min(got) >= members[0]["width"]["keyframes"][0]["value"] * 0.97:
+        if not got or min(got) >= 0.985:
             continue
-        if any(not still(c, "width") or not still(c, "rotation") or abs(at(c, "rotation", 0)) > 0.5 for c in members):
+        if any(not (still(c, "width") or scaled(c)) or ((c.get("textStyle") or {}).get("align", "center") != "center"
+               and (not still(c, "rotation") or abs(at(c, "rotation", 0)) > 0.5)) for c in members):
             continue  # a layer that cannot take the same box: all stay
-        new = min(got)
+        r = min(got)
         for c in members:
             st = c["textStyle"]; align = st.get("align", "center"); old = c["width"]["keyframes"][0]["value"]
-            shift = 0.0 if align in ("left", "justify") else old - new if align == "right" else (old - new) / 2
-            for k in c["width"]["keyframes"]:
-                k["value"] = new
-            if shift:
+            part = 0.0 if align in ("left", "justify") else 1 - r if align == "right" else (1 - r) / 2
+            if part:
                 for k in (c.get("x") or {}).get("keyframes") or []:
-                    k["value"] += shift
+                    k["value"] += part * (old if still(c, "width") else between(c, "width", k["timeUs"]))
+            for k in c["width"]["keyframes"]:
+                k["value"] *= r
             st["wordWrap"] = False
             for m in masks.get(c["id"], []):
-                k = m["mask"]; scale, off = old / new, -shift / new
+                k = m["mask"]; scale, off = 1 / r, -part / r
                 k["x"] = k.get("x", 0.5) * scale + off
                 k["w"] = k.get("w", 1.0) * scale
                 for key, add in (("x", off), ("w", 0.0)):
@@ -175,8 +203,16 @@ def fit(doc: dict) -> list[tuple]:
                         for dy in ("inDy", "outDy"):
                             if dy in q:
                                 q[dy] *= scale
-            done.append((c["id"], c.get("textContent"), round(old), round(new)))
+            done.append((c["id"], c.get("textContent"), round(old), round(old * r)))
     return done
+
+
+def between(c: dict, key: str, t: int) -> float:
+    kf = c[key]["keyframes"]
+    for a, b in zip(kf, kf[1:]):
+        if a["timeUs"] <= t <= b["timeUs"] and b["timeUs"] > a["timeUs"]:
+            return a["value"] + (b["value"] - a["value"]) * (t - a["timeUs"]) / (b["timeUs"] - a["timeUs"])
+    return kf[0]["value"] if t < kf[0]["timeUs"] else kf[-1]["value"]
 
 
 def main() -> None:
