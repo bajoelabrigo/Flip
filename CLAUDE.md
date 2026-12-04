@@ -65,12 +65,13 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
-- **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; Jorge lo mandó a certificación el 2026-12-04; al aprobarse, poner el TXT `version` = 0.32.4.
+- **Publicada 0.32.5** (2026-12-04, PR #65, tag v0.32.5): una plantilla estirada se repite (`Clip::repeat`, `nestedTimeUs`), Plantillas › Mis plantillas abre con todas y borra, y las copias decorativas de un título siguen al texto. MSIX en `tienda\FlipStudio-Store\paquete-0.32.5` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.5.
+- **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; en la Store desde el 2026-12-04, TXT `version` = 0.32.4 en vivo.
 - **Stock en tu idioma:** `sampleTexts` en cada template.json (15 idiomas) y tarjetas `*-es` (render_lang.py en `Flip-032-vfx/tools/scene_templates/sample_texts`); tras rehacer plantillas: `inject.py` y `render_lang.py`. Subidas y servidor (flipstudio-api eb33e) desplegado el 2026-12-03.
 - **Chequeo en ventana de todo Stock (2026-12-03):** 1624 kits y 775 fx-* (son 775, no 776) pasados por la 0.32.4 en los dos
   formatos. Textos de ejemplo en `Flip-032-vfx/tools/scene_templates/sample_texts/`: `phrases_es.txt` (frases enteras), `words_es.txt`
   (palabra más corta), `fit_boxes.py` (caja tan ancha como su barra). **Tras rehacer una plantilla:** `inject.py`, `fit_boxes.py --write`,
-  `render_lang.py`. Para la próxima versión, sin compilar: rama `flip/v0.32.5` (las copias decorativas de un título siguen al texto).
+  `render_lang.py`.
 - **Publicada:** 0.32.2 (2026-12-01, PR #60, tag v0.32.2): transiciones al mejor corte como CapCut (las de la app, de
   Stock y las líquidas `scene:<id>`, con `cutSec` en template.json), sección «Líquidas y VFX», borrar en Stock ›
   Plantillas › Mis plantillas. MSIX en `tienda\FlipStudio-Store\paquete-0.32.2` (la 0.32.1 ya estaba en Partner Center);
@@ -161,6 +162,8 @@ sobrescribe `%APPDATA%\Flip Studio\Flip Studio\recovery\autosave.json`: guardar 
 
 **El texto se pinta dentro de su caja y necesita un 3 % de aire:** una caja igual de ancha que el texto le corta la última letra, y más si
 las letras se separan o crecen al animarse (`fit_boxes.needed`).
+
+**`tools/precheck.ps1` da «Acceso denegado»:** `lupdate` no puede escribir si se lanza desde dentro del repo. Hay una copia fuera, en `E:\FlipStudio\pruebas\lupdate-fuera`: correrla con las mismas opciones sobre copias de `i18n\*.ts`.
 
 **En los `<<'E'` de la consola Bash, `\\` llega como `\`:** un script de Python con `\\n` dentro sale roto. Escribirlo con Write.
 
