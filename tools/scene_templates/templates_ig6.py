@@ -375,8 +375,8 @@ def _gift(s, at=0):
 
 def winter_sale():
     D = dur_for(75, 1.8)
-    t = _p("rebajas-invierno", "Historia navideña: regalo que se abre en «winter sell XMAS 50%off»",
-           "Christmas story: gift opening into «winter sell XMAS 50%off»", 15803, D,
+    t = _p("rebajas-invierno", "Historia navideña: regalo que se abre en «winter sale XMAS 50%off»",
+           "Christmas story: gift opening into «winter sale XMAS 50%off»", 15803, D,
            ["navidad", "christmas", "rebajas", "descuento"], thumb=3.6)
     s = T(t, D)
     bg(s, vgrad("#BAB29E", "#A39A83"))
@@ -404,7 +404,7 @@ def winter_sale():
              ("ballstar", 905, 340, 120, 60), ("ballstar", 460, 1780, 115, -30),
              ("cane", 535, 110, 210, 200), ("cane", 225, 1720, 230, 215)]
     scatter_decor(s, items, WHITE, GOLD, IN, 36)
-    letters(s.say("winter sell", (178, 540, 1000, 700), CK, 400, WHITE, "Título"), 30, stagger=0.05)
+    letters(s.say("winter sale", (178, 540, 1000, 700), CK, 400, WHITE, "Título"), 30, stagger=0.05)
     letters(s.say("XMAS", (195, 730, 1000, 1040), CK, 400, GOLD, "Título 2"), 33, stagger=0.06)
     letters(s.say("50%off", (180, 1075, 1000, 1395), CK, 400, WHITE, "Descuento"), 36, stagger=0.06)
     return t

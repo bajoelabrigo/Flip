@@ -666,7 +666,7 @@ def life_box():
         return 960, 534, w * sc(fr), 133 * a * sc(fr), 0, 1
     s.obj("Caja", solid("#1E1E1E"), box)
     ink = (540, 505, 1380, 563)
-    c = s.say("LIFE IS BEAUTIFULL", ink, P, 800, WHITE, geom=lambda fr, u: (*s.about(ink, 960, 534, sc(fr)), sc(fr), 0, 1))
+    c = s.say("LIFE IS BEAUTIFUL", ink, P, 800, WHITE, geom=lambda fr, u: (*s.about(ink, 960, 534, sc(fr)), sc(fr), 0, 1))
     s.typed(c, 33, stagger=0.06, duration=0.08, preset="fade")
     s.spacing(c, lambda fr: 18 * (1 - k(fr, 45, 24)))
     s.clipped(c, lambda fr: (960 - box(fr, 0)[2] / 2, 0, 960 + box(fr, 0)[2] / 2, 1080))

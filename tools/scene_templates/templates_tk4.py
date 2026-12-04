@@ -629,7 +629,7 @@ def typo():
     plain(1863, 1884, "JUST", 800)
     tex(1884, 1896, "USE", 700)
     r.pic(1896, 1899, "fx-woman-02")
-    plain(1899, 1911, "AE", 560, exit=(-400, 0, 3))
+    plain(1899, 1911, "FLIP", 900, exit=(-400, 0, 3))
     r.bg(1911, 1923, DK)
     r.word(1911, 1923, "TO", 470, weight=900)
     photo(1923, 1947, "MAKE IT", 980, "fx-dancer-03", enter=(-900, 0, 5))

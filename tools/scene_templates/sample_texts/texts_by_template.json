@@ -5550,7 +5550,7 @@
 "texts": [
 "50%off",
 "XMAS",
-"winter sell"
+"winter sale"
 ],
 "letters": []
 },
@@ -6791,7 +6791,7 @@
 },
 "llt3-barra-dentro": {
 "texts": [
-"produser",
+"producer",
 "Jacob Stewart"
 ],
 "letters": []
@@ -6805,7 +6805,7 @@
 },
 "llt3-barra-inclinada": {
 "texts": [
-"produser",
+"producer",
 "Cornelius Rose"
 ],
 "letters": []
@@ -9410,7 +9410,7 @@
 "texts": [
 "SUBSCRIBED",
 "SUBSCRIBE",
-"Youtube/Channel"
+"YouTube/Channel"
 ],
 "letters": []
 },
@@ -11570,7 +11570,7 @@
 "yp14-suscribirse-casilla": {
 "texts": [
 "Channel",
-"Youtube",
+"YouTube",
 "Subscribe"
 ],
 "letters": []
@@ -11883,7 +11883,7 @@
 "yp16-burbuja-canal": {
 "texts": [
 "Channel",
-"Youtube"
+"YouTube"
 ],
 "letters": []
 },
@@ -11905,7 +11905,7 @@
 "yp16-pildora-canal": {
 "texts": [
 "Channel",
-"Youtube"
+"YouTube"
 ],
 "letters": []
 },
@@ -11953,7 +11953,7 @@
 "Subscribed",
 "Subscribe",
 "Channel",
-"Youtube"
+"YouTube"
 ],
 "letters": []
 },
@@ -12031,7 +12031,7 @@
 "yp2-apertura": {
 "texts": [
 "Pack",
-"Youtube"
+"YouTube"
 ],
 "letters": []
 },
@@ -12136,7 +12136,7 @@
 },
 "yp2-redes-barras": {
 "texts": [
-"Youtube.com/Channel",
+"YouTube.com/Channel",
 "Twitter.com/Channel",
 "Periscope.com/Channel",
 "Facebook.com/Channel",
@@ -12153,7 +12153,7 @@
 },
 "yp2-redes-iconos": {
 "texts": [
-"Youtube.com/Channel",
+"YouTube.com/Channel",
 "Twitter.com/Channel",
 "Skype.com/Channel",
 "Linkedin.com/Channel",
@@ -13639,7 +13639,7 @@
 },
 "yp7-caja-negra": {
 "texts": [
-"LIFE IS BEAUTIFULL"
+"LIFE IS BEAUTIFUL"
 ],
 "letters": []
 },

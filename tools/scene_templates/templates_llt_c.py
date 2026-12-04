@@ -283,7 +283,7 @@ def cornelius():
     point = t.solid(t.track("shape", "Punta"), YELLOW, 0.0, 6.0, Box(614, 846, 61, 66), motion, kind="custom")
     point["shapeStyle"].update(customPath="M 0 0 L 100 0 L 0 100 Z", customEvenOdd=False)
     point["name"] = "Punta"
-    p.text("produser", 220, 860, 893, role_width("produser"), 600, INK, "Cargo",
+    p.text("producer", 220, 860, 893, role_width("producer"), 600, INK, "Cargo",
            reveal=lambda fr: (194, 846, max(194, low(fr) - 4), 912))
     return t
 
@@ -311,7 +311,7 @@ def jacob():
     bar = Measured("lt3-jacob-bar")
     r = held(bar.series("bar", ("yellow",), right_of(), lo=28), 194)
     p.rect("Barra", YELLOW, (194, 838, 848, 897), lambda fr: (194, 838, max(194, r(fr)), 897))
-    p.text("produser", 252, 846, 879, 223, 600, INK, "Cargo", reveal=lambda fr: (194, 838, max(194, r(fr)), 897))
+    p.text("producer", 252, 846, 879, 223, 600, INK, "Cargo", reveal=lambda fr: (194, 838, max(194, r(fr)), 897))
     return t
 
 

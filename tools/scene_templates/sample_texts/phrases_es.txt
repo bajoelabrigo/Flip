@@ -199,7 +199,7 @@ tk2-suscriptores|Get new=Consigue|Subscribers=Suscriptores
 tk3-diseno|Fashion=Diseño|Design=de moda
 tk3-rebajas|Fashion=Rebajas|Sale=de moda
 tk3-tendencia|Keep It=Siempre|Trendy=A la moda
-tk4-typo|THE=LA|BEST=MEJOR|WAY=FORMA|TO=PARA|SHOW=DESTACAR|UP=HOY|IS=ES EL|YOU=TÚ|CAN=PUEDES|CREATE=CREAR|ONE=HOY|YOUR=TU|JUST=SOLO|USE=USA|AE=FLIP|MAKE IT=HACERLO
+tk4-typo|THE=LA|BEST=MEJOR|WAY=FORMA|TO=PARA|SHOW=DESTACAR|UP=HOY|IS=ES EL|YOU=TÚ|CAN=PUEDES|CREATE=CREAR|ONE=HOY|YOUR=TU|JUST=SOLO|USE=USA|FLIP=FLIP|MAKE IT=HACERLO
 tk6-flower|FLOWER=BELLEZA|BEAUTY=FLORAL
 tk6-modern|MODERN=HISTORIAS|STORIES=MODERNAS
 tk7-characters|COLORFUL=PERSONAJES|CHARACTERS=COLORIDOS
@@ -240,12 +240,12 @@ yp14-compartir-esto|Share=Comparte|This=Esto
 yp14-logo-tarjeta|Channel=Nombre|Name=del canal
 yp14-logo-tarjeta-vertical|Channel=Nombre|Name=del canal
 yp17-foto-arriba|Channel=Nombre|Name=del canal
-yp14-suscribirse-casilla|Subscribe=Suscríbete|Youtube=al canal|Channel=de YouTube
+yp14-suscribirse-casilla|Subscribe=Suscríbete|YouTube=al canal|Channel=de YouTube
 yp14-suscribirse-hecho|Subscribe=Suscríbete|Channel=al canal
 yp14-youtube-channel|YOUTUBE=CANAL DE|CHANNEL=YOUTUBE
-yp16-burbuja-canal|Youtube=Canal de|Channel=YouTube
-yp16-pildora-canal|Youtube=Canal de|Channel=YouTube
-yp17-barra-canal|Youtube=Canal de|Channel=YouTube
+yp16-burbuja-canal|YouTube=Canal de|Channel=YouTube
+yp16-pildora-canal|YouTube=Canal de|Channel=YouTube
+yp17-barra-canal|YouTube=Canal de|Channel=YouTube
 yp15-una-linea|Studio=Estudio de|Architect=arquitectura
 yp16-stay-tuned|Stay=No te lo|Tuned=Pierdas
 yp17-barra-titulo|Advanced=Edición|Editing=Avanzada

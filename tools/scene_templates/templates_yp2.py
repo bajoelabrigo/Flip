@@ -219,7 +219,7 @@ def opening():
            "button", 12300, D, "aperturas", ["apertura", "logo", "aro"], thumb=2.4)
     s = P(t, D, plain=True)
     s.rect("Fondo", solid(BLACK), lambda fr, u: (-10, -10, 1930, 1090))
-    ring_intro(s, BLACK, 162, 651, (("Youtube", (753, 519, 1117, 587), WHITE, 700, 41),
+    ring_intro(s, BLACK, 162, 651, (("YouTube", (753, 519, 1117, 587), WHITE, 700, 41),
                                     ("Pack", (1147, 519, 1363, 587), RED, 700, 50)))
     return t
 
@@ -987,7 +987,7 @@ def net_icon(s, net, geom, size=80, name=None):
 # --- 15. Social bars: diamonds pop in, turn into rounded squares, slide left and pull out a white bar ------------
 SOC_LABEL = {"behance": "Behance", "instagram": "Instagram", "pinterest": "Pinterest", "vimeo": "Vimeo",
              "blogger": "Blogger", "linkedin": "Linkedin", "skype": "Skype", "whatsapp": "Whatsapp",
-             "facebook": "Facebook", "periscope": "Periscope", "twitter": "Twitter", "youtube": "Youtube"}
+             "facebook": "Facebook", "periscope": "Periscope", "twitter": "Twitter", "youtube": "YouTube"}
 
 
 def social_bars():

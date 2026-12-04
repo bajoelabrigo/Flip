@@ -325,7 +325,7 @@ def card_name():
              lambda v: (0, co(v)[1], 0.35 + 0.65 * E(v, 0.12, 0.45), E(v, 0.15, 0.5), E(v, 0.12, 0.06), 0))
     s.badge(440, 753, 68, 46, lambda v: (140 * (1 - E(v, 0.25, 0.4)), co(v)[1], 1, 35 * (1 - E(v, 0.25, 0.4)),
                                          E(v, 0.25, 0.08)), tri_at=0.7)
-    s.txt("Youtube/Channel", (200, 805, 530, 831), ROBOTO, 700, INK, "Nombre del canal",
+    s.txt("YouTube/Channel", (200, 805, 530, 831), ROBOTO, 700, INK, "Nombre del canal",
           g=lambda v: (0, co(v)[1] + 32 * (1 - E(v, 0.3, 0.5)), 1, 0, E(v, 0.35, 0.5)))
     s.button((253, 848, 478, 905), (866, 888), 2.32,
              lambda v: (0, co(v)[1] + 91 * (1 - E(v, 0.38, 0.42)), 1.0), radius=10, clip=cr)
