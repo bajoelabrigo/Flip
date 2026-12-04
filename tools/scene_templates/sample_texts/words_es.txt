@@ -1,5 +1,5 @@
 tit5-no-pierdas|W A S T E=P I E R D A S
-tit2-ciudad|NEW YORK CITY=NUEVA YORK
+tit2-ciudad|NEW YORK CITY=NUEVA YORK|US Post Office Museum=Museo Postal
 tit6-never-give-up|Always stand tall.=Siempre en pie.|never give up!=¡no te rindas!
 yp10-me-gusta-amarillo|Like=Like|New=Este
 yp11-share|SHARE=ENVÍA
@@ -18,3 +18,9 @@ tk3-estilo-de-vida|Lifestyle=Tu estilo
 yp5-callout-product|TO FIND IT.=HALLARLO.
 yp14-comentario-no-me-gusta|Too hard lesson! I can not do it ((  I began to hiccup with=¡Qué lección tan difícil! No puedo hacerla (( Me dio hipo de la|tension. Need more information!=tensión. ¡Necesito más información!
 yp13-post-noticia|Top 3 news sources for fashion lovers=Las 3 mejores webs de moda
+tit7-colorful|scenes=scenes
+yp1-cita-circulo|will make others=hará a otros
+ig3-tech|TECH=TECH
+ig2-oscuro|DARK=DARK|DESIGN=DESIGN|STYLIST=STYLIST
+tk0-promo-x|BIG=GRAN
+tit6-health|is important is important=es importante es importante

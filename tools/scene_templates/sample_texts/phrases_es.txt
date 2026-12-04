@@ -192,7 +192,7 @@ tit7-create|CREATE=CREATIVO|AND=Y|AESTHETIC=ESTÉTICO
 tit7-dynamic|dynamic=concepto|title concept=de título dinámico
 tit7-easy-editing|EASY=EDICIÓN|EDITING=FÁCIL
 tit7-modern|modern=tipografía|typography=moderna
-tk0-mision|OUR=NUESTRA|MISSION=MISIÓN
+tk0-mision|OUR=MI|MISSION=MISIÓN
 tk0-trendy|TRENDY=ESTILO|STYLE=DE MODA
 tk2-belleza|About=Todo sobre|Beauty=Belleza|for You=para ti
 tk2-suscriptores|Get new=Consigue|Subscribers=Suscriptores
@@ -212,7 +212,7 @@ yp1-big-text|BIG=TEXTO|TEXT=GRANDE
 yp1-big-title|BIG=TÍTULO|TITLE=GRANDE
 yp1-bold-titles|BOLD=TÍTULOS|TITLES=AUDACES
 yp1-final-gracias|CLICK HERE TO=HAZ CLIC Y|SUBSCRIBE=SUSCRÍBETE
-yp1-frase-ondas-rojas|The world's=El mejor motion|best motion=del mundo
+yp1-frase-ondas-rojas|The world's=El mejor|best motion=diseño motion|graphic design.=del mundo.
 yp1-liquid-title|LIQUID=TÍTULO|TITLE=LÍQUIDO
 yp1-modern-bold|MODERN=TÍTULO|BOLD=AUDAZ Y|TITLE=MODERNO
 yp1-modern-title|MODERN=TÍTULO|TITLE=MODERNO
@@ -223,13 +223,13 @@ yp10-boton-suscribete|SUBSCRIBE=SUSCRÍBETE|MY CHANNEL=A MI CANAL
 yp10-check|Check=Mira el|New=Nuevo|Video=Video
 yp10-social-media|SOCIAL=TÍTULO DE|MEDIA TITLE=REDES SOCIALES
 yp11-brand-new-year|Brand=Año|New=Nuevo
-yp11-follow-me|FOLLOW=SIGUE|ME=MI CANAL
+yp11-follow-me|FOLLOW=SIGUE|ME=YA
 yp11-looking-perfect|Looking=Te ves|Perfect=Perfecto
 yp11-rate-us|Rate=Danos|Us=Tu nota
 yp11-thanks-watching|Thanks=Gracias|for=por|Watching=Ver
 yp13-insignia-camara|JOIN=ÚNETE|US!=¡YA!
 yp13-insignia-unete|JOIN=ÚNETE|US!=¡YA!
-yp13-insignia-click-here|GOOD=¡BUEN|JOB!=TRABAJO!
+yp13-insignia-click-here|GOOD=¡BIEN|JOB!=HECHO!
 yp13-insignia-get-ready|GET=¿YA|READY=LISTO?
 yp13-insignia-like-this|LIKE=DALE|THIS!=¡LIKE!
 yp13-interruptor-on-off|ON=ON|OFF=OFF
@@ -251,7 +251,7 @@ yp16-stay-tuned|Stay=No te lo|Tuned=Pierdas
 yp17-barra-titulo|Advanced=Edición|Editing=Avanzada
 yp17-join-us|Join=Únete|Us=Ya
 yp17-tarjeta-nombre|Your=Nombre|Channel=de tu|Name=Canal
-yp2-titulo-best|BEST=EL MEJOR|MOTION=MOTION
+yp2-titulo-best|BEST=EL MEJOR|MOTION=MERCADO|MARKETPLACE=DE MOTION
 yp2-titulo-rendering|VERY FAST=RENDER|RENDERING=MUY RÁPIDO
 yp2-titulo-simple|SIMPLE TITLES=ANIMACIÓN DE|ANIMATION=TÍTULOS SIMPLES
 yp3-final-anillos-blancos|Click to=Haz clic y|Subscribe=Suscríbete

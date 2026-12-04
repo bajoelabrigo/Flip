@@ -51,6 +51,24 @@ def font(family: str, weight: int):
     return ImageFont.truetype(fam[min(fam, key=lambda w: abs(w - weight))], 200)
 
 
+# The text is painted inside its box: letters that spread, grow or fly sideways while they animate need their room.
+INSIDE = {"fade", "typewriter", "wipe", "rise", "slide-up", "slide-down", "fade-up-char", "drop", "rise-by-word", "pulse"}
+
+
+def needed(text: str, st: dict, w: float) -> float:
+    """The width the animated text really takes."""
+    kf = st.get("keyframes") or {}
+    px = float(st.get("pixelSize", 64) or 64)
+    sizes = [k["value"] for k in (kf.get("pixelSize") or {}).get("keyframes", [])]
+    spaces = [k["value"] for k in (kf.get("letterSpacing") or {}).get("keyframes", [])]
+    grown = {**st, "pixelSize": max(sizes + [px]), "letterSpacing": max(spaces + [float(st.get("letterSpacing", 0) or 0)])}
+    need = (width(text, grown) or w) * 1.05 + 4  # the app keeps 3 % air inside the box
+    an = st.get("animation") or {}
+    if any((an.get(k) or {}) and (an[k].get("preset") or "custom") not in INSIDE for k in ("in", "out", "loop")):
+        need += px * 1.2
+    return need
+
+
 def width(text: str, st: dict) -> float | None:
     f = font(st.get("fontFamily", "Inter"), int(st.get("fontWeight", 400) or 400))
     if f is None:
@@ -161,7 +179,7 @@ def fit(doc: dict) -> list[tuple]:
         left, right, lo, hi = best
         pad = min(max(0.0, min(lo - left, right - hi)), px * 0.6)
         left, right = left + pad, right - pad
-        need = w * 1.01  # the sample text itself is not shrunk: only a longer one is
+        need = needed(text, st, w)  # the sample text itself is not shrunk: only a longer one is
         if align in ("left", "justify"):
             new = max(need, right)
         elif align == "right":
@@ -215,12 +233,49 @@ def between(c: dict, key: str, t: int) -> float:
     return kf[0]["value"] if t < kf[0]["timeUs"] else kf[-1]["value"]
 
 
+def save(pj: Path, raw: str, doc: dict) -> None:
+    nl = "
+" if "
+" in raw else "
+"
+    second = raw.split("
+", 2)[1] if "
+" in raw else ""
+    indent = len(second) - len(second.lstrip(" ")) or None
+    pj.write_bytes(json.dumps(doc, ensure_ascii=False, indent=indent).replace("
+", nl).encode("utf-8"))
+
+
+def restore(backup: str) -> int:
+    """The boxes (and linked masks) of before the first fit, to fit again with another rule."""
+    n = 0
+    for old in Path(backup).glob("*/project.json"):
+        pj = PKG / old.parent.name / "project.json"
+        was = {c["id"]: c for t in json.loads(old.read_text(encoding="utf-8"))["tracks"] for c in t["clips"]}
+        raw = pj.read_bytes().decode("utf-8")
+        doc = json.loads(raw)
+        changed = False
+        for c in (c for t in doc["tracks"] for c in t["clips"] if c["id"] in was):
+            keys = ("x", "width") if c.get("type") == "text" else                 ("mask",) if c.get("adjustmentKind") == "mask" and c.get("linkedClipId") else ()
+            for k in keys:
+                if k in was[c["id"]] and c.get(k) != was[c["id"]][k]:
+                    c[k] = was[c["id"]][k]
+                    changed = True
+        if changed:
+            save(pj, raw, doc)
+            n += 1
+    return n
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--backup", default="E:/FlipStudio/pruebas/paquetes-antes-fit-boxes")
+    ap.add_argument("--restore", action="store_true", help="put the boxes of the backup back first")
     a = ap.parse_args()
+    if a.restore:
+        print("restored", restore(a.backup))
     only = set(filter(None, a.only.split(",")))
     n = k = 0
     for tj in sorted(PKG.glob("*/template.json")):
@@ -242,10 +297,7 @@ def main() -> None:
             b.mkdir(parents=True, exist_ok=True)
             if not (b / "project.json").exists():
                 shutil.copy2(pj, b / "project.json")
-            nl = "\r\n" if "\r\n" in raw else "\n"
-            second = raw.split("\n", 2)[1] if "\n" in raw else ""
-            indent = len(second) - len(second.lstrip(" ")) or None
-            pj.write_bytes(json.dumps(doc, ensure_ascii=False, indent=indent).replace("\n", nl).encode("utf-8"))
+            save(pj, raw, doc)
     print(k, "text boxes in", n, "templates", "written" if a.write else "(dry run)")
 
 
