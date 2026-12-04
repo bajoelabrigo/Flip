@@ -234,16 +234,10 @@ def between(c: dict, key: str, t: int) -> float:
 
 
 def save(pj: Path, raw: str, doc: dict) -> None:
-    nl = "
-" if "
-" in raw else "
-"
-    second = raw.split("
-", 2)[1] if "
-" in raw else ""
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    second = raw.split("\n", 2)[1] if "\n" in raw else ""
     indent = len(second) - len(second.lstrip(" ")) or None
-    pj.write_bytes(json.dumps(doc, ensure_ascii=False, indent=indent).replace("
-", nl).encode("utf-8"))
+    pj.write_bytes(json.dumps(doc, ensure_ascii=False, indent=indent).replace("\n", nl).encode("utf-8"))
 
 
 def restore(backup: str) -> int:
@@ -256,7 +250,8 @@ def restore(backup: str) -> int:
         doc = json.loads(raw)
         changed = False
         for c in (c for t in doc["tracks"] for c in t["clips"] if c["id"] in was):
-            keys = ("x", "width") if c.get("type") == "text" else                 ("mask",) if c.get("adjustmentKind") == "mask" and c.get("linkedClipId") else ()
+            keys = ("x", "width") if c.get("type") == "text" else \
+                ("mask",) if c.get("adjustmentKind") == "mask" and c.get("linkedClipId") else ()
             for k in keys:
                 if k in was[c["id"]] and c.get(k) != was[c["id"]][k]:
                     c[k] = was[c["id"]][k]
