@@ -2924,6 +2924,11 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     hello.timelineDuration = drift::secondsToUs(3.0);
     hello.srcOut = hello.timelineDuration;
     tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {hello}});
+    // Its echo behind it, not editable (0.32.5): it follows the title.
+    drift::Clip echo = hello;
+    echo.id = QStringLiteral("e");
+    echo.placeholderId.clear();
+    tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {echo}});
     const QString word = QStringLiteral("LIQUID");
     for (int i = 0; i < word.size(); ++i) {
         drift::Clip letter;
@@ -2954,7 +2959,17 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     QVERIFY(!state.insertSceneTemplate(QStringLiteral("idiomas")).isEmpty());
     const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
     QVERIFY(!assetId.isEmpty());
+    const auto saying = [&state, &assetId](const QString &text) {
+        int n = 0;
+        for (const drift::Track &track : state.project()->sequenceTracks(state.project()->asset(assetId)->sequenceId)) {
+            for (const drift::Clip &clip : track.clips)
+                n += clip.textContent == text ? 1 : 0;
+        }
+        return n;
+    };
+    QCOMPARE(saying(QStringLiteral("HOLA")), 2);
     bool plain = false;
+    QString helloId;
     QString title;
     for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
         const QVariantMap m = v.toMap();
@@ -2962,8 +2977,12 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
             title = m.value(QStringLiteral("text")).toString();
         else if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
             plain = !m.value(QStringLiteral("edited")).toBool(); // the translation is the template's own text
+        if (m.value(QStringLiteral("text")).toString() == QStringLiteral("HOLA"))
+            helloId = m.value(QStringLiteral("clipId")).toString();
     }
     QVERIFY(plain);
+    QVERIFY(state.setTemplateText(helloId, QStringLiteral("BUENAS")));
+    QCOMPARE(saying(QStringLiteral("BUENAS")), 2);
     QCOMPARE(title, QStringLiteral("LÍQUIDO"));
 }
 

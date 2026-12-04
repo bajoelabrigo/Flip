@@ -2797,6 +2797,8 @@ protected:
     // inner tracks first (it gets them shifted to start at 0, plus the original start). No undo
     // step: the caller records one.
     bool fillSlotFromTimeline(const QString &compositeId, const QString &placeholderId);
+    // The decorative copies of a template text (the same words behind it, not editable) say what it says now.
+    void retypeTemplateEchoes(const QString &textClipId, const QString &design);
     bool fillTemplateSlotWithAsset(const QString &slotClipId, const QString &mediaAssetId, bool recordUndo,
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template

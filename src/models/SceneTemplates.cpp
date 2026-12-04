@@ -1558,10 +1558,18 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
         if (!changed)
             break;
     }
+    // A title's echoes (the same word behind or around it, not editable) are translated with it.
+    QSet<QString> editable;
+    for (const drift::Track &track : std::as_const(tracks)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (!clip.placeholderId.isEmpty())
+                editable.insert(clip.textContent);
+        }
+    }
     for (drift::Track &track : tracks) {
         for (drift::Clip &clip : track.clips) {
             if ((clip.type != drift::ClipType::Text && clip.type != drift::ClipType::Subtitle)
-                || clip.placeholderId.isEmpty())
+                || (clip.placeholderId.isEmpty() && !editable.contains(clip.textContent)))
                 continue;
             const QString original = clip.textContent;
             QString localized = entry.localizedTexts.value(original);
@@ -1907,6 +1915,32 @@ int AppController::fillTemplateSlotsFromUrls(const QString &compositeAssetId, co
     return count;
 }
 
+void AppController::retypeTemplateEchoes(const QString &textClipId, const QString &design)
+{
+    QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceOfClip(m_project, textClipId));
+    const drift::Clip *source = findClipAnywhere(m_project, textClipId);
+    if (!tracks || !source || design.trimmed().isEmpty())
+        return;
+    const QString text = source->textContent;
+    const drift::TimeUs start = source->timelineStart;
+    const drift::TimeUs end = start + source->timelineDuration;
+    bool onlyOne = true; // another editable text still says it: only the echoes on screen with this one are its own
+    for (const drift::Track &track : std::as_const(*tracks)) {
+        for (const drift::Clip &clip : track.clips)
+            onlyOne = onlyOne && (clip.placeholderId.isEmpty() || clip.textContent != design);
+    }
+    for (drift::Track &track : *tracks) {
+        for (drift::Clip &clip : track.clips) {
+            if (clip.type != drift::ClipType::Text || !clip.placeholderId.isEmpty() || clip.textContent != design)
+                continue;
+            if (!onlyOne && (clip.timelineStart >= end || clip.timelineStart + clip.timelineDuration <= start))
+                continue;
+            clip.textContent = text;
+            fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id));
+        }
+    }
+}
+
 bool AppController::setTemplateText(const QString &textClipId, const QString &text)
 {
     drift::Clip *probe = findClipAnywhere(m_project, textClipId);
@@ -1917,6 +1951,7 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     const QString design = clip->textContent;
     clip->textContent = text;
     fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
+    retypeTemplateEchoes(textClipId, design);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
     return true;
@@ -2776,6 +2811,7 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
             const QString design = clip->textContent;
             clip->textContent = it.value().toString();
             fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id));
+            retypeTemplateEchoes(it.key(), design);
         }
     }
     pushProjectEdit(before, tr("Template texts"));
