@@ -18,7 +18,7 @@ def load() -> dict[str, dict[str, dict[str, str]]]:
             if not line.strip():
                 continue
             tid, *pairs = line.split("|")
-            out.setdefault(tid, {})[lang] = dict(p.replace("\n", "\n").split("=", 1) for p in pairs)
+            out.setdefault(tid, {})[lang] = dict(p.replace("\\n", "\n").split("=", 1) for p in pairs)
     return out
 
 

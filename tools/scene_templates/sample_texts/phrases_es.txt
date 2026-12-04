@@ -62,7 +62,6 @@ tk4-fast|TRENDY=MODERNA|FAST=VELOZ|CLEAN=LIMPIA|COLORFUL=COLORIDA|STYLE=MODA|EAS
 tk4-modern|THE=LA|BEST=MEJOR|WAY=FORMA|TO BE=DE SER|BLOW=DÉJALOS|THEM=SIN|AWAY=PALABRAS
 tk4-rhythm|EFFECTS=Y EFECTOS|LIVE=VIVE|TO=DE|USE=USAR|YOUR=TU|CAN BE=PUEDE SER|BUT=PERO|BLOW=SORPRENDE|THEM=A|AWAY=TODOS|TRENDY=ACTUAL|MIND=MENTE|GOOD=IDEAL|FOR=PARA|STORY=HISTORIAS|LOOKING=LOOK|EDIT=EDICIÓN|THIS=ESTA|MAKE=HAZ|DREAMS=SUEÑO|COME=HOY|TRUE=REALIDAD
 tk4-stomp|CREATE=CREA|YOUR=TU|BEST=MEJOR|· CAPTURE ·=· CAPTURA ·|EVERY=CADA|MOMENT=MOMENTO|OF=DE|LIFE=VIDA|YOU=TÚ|CAN=PUEDES|DO IT=LOGRARLO|WITH=CON
-tk4-typo|THE=LA|BEST=MEJOR|WAY=FORMA|TO=PARA|SHOW=DESTACAR|UP=HOY|IS=ES EL|YOU=TÚ|CAN=PUEDES|CREATE=CREAR|ONE=HOY|YOUR=TU|JUST=SOLO|USE=USA|MAKE IT=HACERLO
 tk5-endless|ENDLESS=LARGAS|LOVING=DULCES|CONVERSATIONS=CONVERSACIONES
 tk5-find|FIND=HALLA|HIDDEN=JOYAS|GEMS=ÚNICAS
 tk5-follow|FOLLOW=SIGUE|YOUR=TUS|DREAM=SUEÑOS
@@ -108,3 +107,165 @@ yp4-social-media|Social=Redes|Media=sociales
 yp7-apertura-palabras|YOU=TÚ|ARE=ERES|AWESOME=LO MEJOR|GET=TODO|READY=LISTO|FOR=PARA
 yp7-be-happy|BE=SÉ|HAPPY=FELIZ|FOR=POR|THIS=ESTE|MOMENT=MOMENTO
 lt-kerry|WEB=DEV|DEVELOPER=WEB
+ig1-beautiful|All you=Todo lo que|need is love.=necesitas es amor.
+ig1-elegant|ELEGANT=DISEÑO|TYPO=TYPO|DESIGN=ELEGANTE
+ig1-heart|happy=ideas|thoughts=felices
+ig1-neon|NEON=CIUDAD|CITY=NEÓN
+ig1-seek|SEEK=BUSCA|THE=AL|SEEKER=BUSCADOR
+ig1-spring-sale|Spring=Oferta|Sale=primavera
+ig1-stylish-design|STYLISH=DISEÑO|DESIGN=CON ESTILO
+ig14-moda|The best way=La mejor forma|to be cool=de ser genial|Displace=Destaca
+ig2-cocina|Perfect=Historias|Cooking=de tu|Show=programa|Stories=de cocina
+ig2-interior|MODERN=DISEÑO|INTERIOR=INTERIOR|DESIGN=MODERNO|PERFECT=ESTILO|STYLE=PERFECTO
+ig3-ciencia|MODERN=CIENCIA|SCIENCE=MODERNA
+ig3-city-life|CITY=VIDA|LIFE=URBANA
+ig3-introducing|INTRODUCING=PRESENTAMOS|OUR NEW=NUESTRAS NUEVAS|STORIES=HISTORIAS
+ig3-perfil-degradado|JESSICA=JESSICA|BROWN=BROWN
+ig3-portfolio|PORTFOLIO=PORTAFOLIO|MARK=MARK|STONE=STONE
+ig4-amazing-dream|Amazing=Sueño|dream=increíble
+ig4-audacious|LET'S DO=HAGAMOS|WHAT=LO QUE|WE LOVE=AMAMOS
+ig4-brand-new-day|brand new=un nuevo|day=día
+ig4-clear|CLEAR=INTERIOR|INTERIOR=CLARO
+ig6-interior|CLEAR=INTERIOR|INTERIOR=CLARO
+ig4-cold-wave|COLD=OLA|WAVE=FRÍA|WARM=SOL|SUN=CÁLIDO
+ig4-culinary|CULINARY=ARTE|ART=CULINARIO
+ig4-fitness|FITNESS=CUERPO|BODY=FITNESS
+ig4-life-good|LIFE IS=LA VIDA ES|SO GOOD=TAN BUENA|JUST BE=SOLO SÉ
+ig4-look-deep|LOOK DEEP=MIRA A FONDO|INTO NATURE=LA NATURALEZA
+ig4-masterpiece|MAKE EACH=HAZ DE CADA|DAY YOUR=DÍA TU|MASTERPIECE=OBRA MAESTRA
+ig4-never-easier|IT NEVER=NUNCA|GETS EASIER,=ES MÁS FÁCIL,|YOU JUST=TÚ SOLO|GET BETTER=MEJORAS
+ig4-summer-event|summer=evento|event=de verano
+ig4-tropical|FEELING=ME SIENTO|TROPICAL=TROPICAL
+ig5-best-look|YOUR BEST=TU MEJOR|LOOK=LOOK
+ig5-cold-water|COLD DEEP=AGUA FRÍA|WATER=PROFUNDA
+ig5-creative-studio|CREATIVE=ESTUDIO|DESIGN STUDIO=DE DISEÑO CREATIVO
+ig5-daring-style|DARING=ESTILO|STYLE=ATREVIDO|BUT STAY SOFT=PERO SUAVE
+ig5-design-passion|DESIGN=EL DISEÑO|IS=ES|MY PASSION=MI PASIÓN
+ig5-flexible-body|SHAPE YOUR=DALE FORMA|BODY=A TU CUERPO
+ig5-focus-breathe|FOCUS=ENFÓCATE|ON THE=EN TU|BREATHE=RESPIRACIÓN
+ig5-happy-weekends|Happy=Feliz|weekends=fin de semana
+ig5-light-easy|LIGHT&=LIGERO Y|EASY=FÁCIL
+ig5-look-deep|LOOK DEEP=MIRA|INTO YOURSELF=DENTRO DE TI
+ig5-modern-office|MODERN=OFICINA|OFFICE SPACE=MODERNA
+ig5-sunny-day|SUNNY=DÍA|DAY=SOLEADO
+ig5-titulo-art-design|ART&=FORO DE|DESIGN=ARTE Y|FORUM=DISEÑO
+ig5-titulo-big-sale|BIG=GRANDES|SALE=REBAJAS
+ig5-titulo-bold-fashion|BOLD=ESTILO|FASHION=DE MODA|STYLE=AUDAZ
+ig5-titulo-chicle|BUBBLEGUM=ESTILO|STYLE=CHICLE
+ig5-titulo-formas-abstractas|ABSTRACT=DISEÑO|SHAPES=DE FORMAS|DESIGN=ABSTRACTAS
+ig5-titulo-glitch|GLITCH=ESTILO|STYLE=GLITCH
+ig5-titulo-never-give-up|NEVER=NUNCA|GIVE UP=TE RINDAS
+ig6-feliz-brillante|Merry=Feliz|Bright=Brillante
+ig6-pino-rojo|Merry=Feliz|Christmas=Navidad
+ig7-easy-project|STORIES=HISTORIAS|EASY=FÁCILES
+ig7-typo|TYPO=HISTORIA|STORY=TYPO
+ig8-best-sellers|Best=Los más|Sellers=Vendidos|click=clic|now=aquí
+ig8-city-vibes|city=vibras|vibes=urbanas
+llt11-3|Television=Reportero|Reporter=de televisión
+llt11-8|Television=Reportero|reporter=de televisión
+llt12-suzanna|SHARP=SHARP|SUZANNA=SUZANNA
+llt5-adam|Adam=Adam|Driver=Driver
+llt5-kris|Kris=Kris|Force=Force
+tit1-creative|CREATIVE=TÍTULOS|TITLES=CREATIVOS
+tit1-likenew|LIKE=DALE LIKE|NEW=AL NUEVO|VIDEO=VIDEO
+tit1-likethis|LIKE=DALE LIKE|THIS=A ESTE|VIDEO=VIDEO
+tit1-subscribe|SUBSCRIBE=SUSCRÍBETE|my channel=a mi canal
+tit2-big-black|BIG=GRAN|BLACK=NEGRO
+tit2-creative-pack|Creative=Pack|Pack=Creativo
+tit2-event-music|EVENT=EVENTO|MUSIC=MUSICAL
+tit2-new-typography|NEW=NUEVA|TYPOGRAPHY=TIPOGRAFÍA
+tit2-typo-slide|TYPO=NUEVO|NEW=SLIDE|SLIDE.=TYPO.
+tit3-best-day|BEST DAY TO=EL MEJOR DÍA|CHANGES=PARA CAMBIAR
+tit3-design-success|DESIGN=DISEÑO|FOR=PARA EL|SUCCESS=ÉXITO
+tit3-globo|TODAY=HOY ES|GREAT DAY=UN GRAN DÍA
+tit3-rombo|CITY EVENT=TÍTULOS DE|TITLES=EVENTO URBANO
+tit3-titles-pack|20 UNIQUE=PACK DE 20|TITLES PACK=TÍTULOS ÚNICOS
+tit3-unique-animated|20 UNIQUE=PACK DE 20|ANIMATED=TÍTULOS|TITLES PACK=ANIMADOS
+tit4-ubicacion|YOUR CURRENT=TU UBICACIÓN|LOCATION=ACTUAL
+tit5-verano|THIS=ESTE|SUMMER=VERANO
+tit6-color-change|Color=Cambio|change=de color
+tit6-corporate|corporate=marca|brand=corporativa
+tit6-fashion|UNIVERSAL=SENTIDO|FASHION=UNIVERSAL|SENSE=DE MODA
+tit7-fashion|UNIVERSAL=SENTIDO|FASHION=UNIVERSAL|SENSE=DE MODA
+tit6-health|Health=La salud|is important=es importante
+tit7-create|CREATE=CREATIVO|AND=Y|AESTHETIC=ESTÉTICO
+tit7-dynamic|dynamic=concepto|title concept=de título dinámico
+tit7-easy-editing|EASY=EDICIÓN|EDITING=FÁCIL
+tit7-modern|modern=tipografía|typography=moderna
+tk0-mision|OUR=NUESTRA|MISSION=MISIÓN
+tk0-trendy|TRENDY=ESTILO|STYLE=DE MODA
+tk2-belleza|About=Todo sobre|Beauty=Belleza|for You=para ti
+tk2-suscriptores|Get new=Consigue|Subscribers=Suscriptores
+tk3-diseno|Fashion=Diseño|Design=de moda
+tk3-rebajas|Fashion=Rebajas|Sale=de moda
+tk3-tendencia|Keep It=Siempre|Trendy=A la moda
+tk4-typo|THE=LA|BEST=MEJOR|WAY=FORMA|TO=PARA|SHOW=DESTACAR|UP=HOY|IS=ES EL|YOU=TÚ|CAN=PUEDES|CREATE=CREAR|ONE=HOY|YOUR=TU|JUST=SOLO|USE=USA|AE=FLIP|MAKE IT=HACERLO
+tk6-flower|FLOWER=BELLEZA|BEAUTY=FLORAL
+tk6-modern|MODERN=HISTORIAS|STORIES=MODERNAS
+tk7-characters|COLORFUL=PERSONAJES|CHARACTERS=COLORIDOS
+tk8-bbq|SMOKE=HUMO|RISING=EN EL AIRE
+tk8-big-sale|BIG=GRANDES|SALE=REBAJAS
+tk8-discover-flavors|DISCOVER=DESCUBRE|NEW=NUEVOS|FLAVORS=SABORES
+tk8-new-york-pizza|NEW=PIZZA|YORK=NUEVA|PIZZA=YORK
+yp1-best-video|BEST=EL MEJOR|VIDEO=VIDEO
+yp1-big-text|BIG=TEXTO|TEXT=GRANDE
+yp1-big-title|BIG=TÍTULO|TITLE=GRANDE
+yp1-bold-titles|BOLD=TÍTULOS|TITLES=AUDACES
+yp1-final-gracias|CLICK HERE TO=HAZ CLIC Y|SUBSCRIBE=SUSCRÍBETE
+yp1-frase-ondas-rojas|The world's=El mejor motion|best motion=del mundo
+yp1-liquid-title|LIQUID=TÍTULO|TITLE=LÍQUIDO
+yp1-modern-bold|MODERN=TÍTULO|BOLD=AUDAZ Y|TITLE=MODERNO
+yp1-modern-title|MODERN=TÍTULO|TITLE=MODERNO
+yp1-strong-titles|STRONG=TÍTULOS|TITLES=FUERTES
+yp1-ver-siguiente-caja|WATCH=MIRA EL|NEXT=SIGUIENTE
+yp1-ver-siguiente-dos-colores|WATCH=¡MIRA EL|NEXT!=SIGUIENTE!
+yp10-boton-suscribete|SUBSCRIBE=SUSCRÍBETE|MY CHANNEL=A MI CANAL
+yp10-check|Check=Mira el|New=Nuevo|Video=Video
+yp10-social-media|SOCIAL=TÍTULO DE|MEDIA TITLE=REDES SOCIALES
+yp11-brand-new-year|Brand=Año|New=Nuevo
+yp11-follow-me|FOLLOW=SIGUE|ME=MI CANAL
+yp11-looking-perfect|Looking=Te ves|Perfect=Perfecto
+yp11-rate-us|Rate=Danos|Us=Tu nota
+yp11-thanks-watching|Thanks=Gracias|for=por|Watching=Ver
+yp13-insignia-camara|JOIN=ÚNETE|US!=¡YA!
+yp13-insignia-unete|JOIN=ÚNETE|US!=¡YA!
+yp13-insignia-click-here|GOOD=¡BUEN|JOB!=TRABAJO!
+yp13-insignia-get-ready|GET=¿YA|READY=LISTO?
+yp13-insignia-like-this|LIKE=DALE|THIS!=¡LIKE!
+yp13-interruptor-on-off|ON=ON|OFF=OFF
+yp13-mensaje-abrir|MESSAGE=ABRIENDO|OPENING=MENSAJE
+yp13-volumen|MAKE SOME=HAZ|NOISE=RUIDO
+yp14-canal-tarjeta-vertical|Riley's=Canal|Channel=de Riley
+yp14-compartir-esto|Share=Comparte|This=Esto
+yp14-logo-tarjeta|Channel=Nombre|Name=del canal
+yp14-logo-tarjeta-vertical|Channel=Nombre|Name=del canal
+yp17-foto-arriba|Channel=Nombre|Name=del canal
+yp14-suscribirse-casilla|Subscribe=Suscríbete|Youtube=al canal|Channel=de YouTube
+yp14-suscribirse-hecho|Subscribe=Suscríbete|Channel=al canal
+yp14-youtube-channel|YOUTUBE=CANAL DE|CHANNEL=YOUTUBE
+yp16-burbuja-canal|Youtube=Canal de|Channel=YouTube
+yp16-pildora-canal|Youtube=Canal de|Channel=YouTube
+yp17-barra-canal|Youtube=Canal de|Channel=YouTube
+yp15-una-linea|Studio=Estudio de|Architect=arquitectura
+yp16-stay-tuned|Stay=No te lo|Tuned=Pierdas
+yp17-barra-titulo|Advanced=Edición|Editing=Avanzada
+yp17-join-us|Join=Únete|Us=Ya
+yp17-tarjeta-nombre|Your=Nombre|Channel=de tu|Name=Canal
+yp2-titulo-best|BEST=EL MEJOR|MOTION=MOTION
+yp2-titulo-rendering|VERY FAST=RENDER|RENDERING=MUY RÁPIDO
+yp2-titulo-simple|SIMPLE TITLES=ANIMACIÓN DE|ANIMATION=TÍTULOS SIMPLES
+yp3-final-anillos-blancos|Click to=Haz clic y|Subscribe=Suscríbete
+yp3-final-hexagono|Click to=Haz clic y|Subscribe=Suscríbete
+yp3-final-banda-azul|Click here to=Haz clic y|Subscribe=Suscríbete
+yp4-por-ejemplo|For=Por|instance=ejemplo|a business=un negocio|small=pequeño
+yp5-best-show|BEST SHOW=EL MEJOR SHOW|ON YOUTUBE.=DE YOUTUBE.
+yp5-best-video|BEST VIDEO=EL MEJOR VIDEO|ON YOUTUBE=DE YOUTUBE
+yp5-box-best-choice|BEST CHOICE=LA MEJOR ELECCIÓN|FOR YOUR=PARA TUS|IDEAS=IDEAS
+yp5-clean-modern|CLEAN AND=TÍTULOS LIMPIOS|MODERN TITLES=Y MODERNOS
+yp5-clean-titles|CLEAN=TÍTULOS|TITLES=LIMPIOS|FOR YOUR=PARA TU|CHANNEL=CANAL
+yp5-click-channel|YOUR YOUTUBE=TU CANAL|CHANNEL=DE YOUTUBE
+yp5-how-do-i|HOW DO=¿CÓMO|I MAKE A=HAGO UN|GOOD VIDEO?=BUEN VIDEO?
+yp5-stacked-channel|YOUR=TU CANAL|YOUTUBE=DE|CHANNEL=YOUTUBE
+yp7-super-awesome-life|SUPER=UNA VIDA|AWESOME=SÚPER|LIFE=GENIAL
+yp9-live-stream-blanco|LIVE=EN|STREAM=VIVO
+yp9-live-stream-rojo|LIVE=EN|STREAM=VIVO
