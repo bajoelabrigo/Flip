@@ -373,6 +373,7 @@ private slots:
     void sceneTemplateLetterTitleIsOneField();
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
+    void sceneTemplateRepeatsWhenStretched();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -2984,6 +2985,52 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     QVERIFY(state.setTemplateText(helloId, QStringLiteral("BUENAS")));
     QCOMPARE(saying(QStringLiteral("BUENAS")), 2);
     QCOMPARE(title, QStringLiteral("LÍQUIDO"));
+}
+
+// 0.32.5 (Jorge: «al estirar una plantilla de fuego esta se repita una y otra vez»): pulled past its end, a template
+// plays again from its start; pulled back, it is a plain clip again.
+void EditorStateTest::sceneTemplateRepeatsWhenStretched()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip fire;
+    fire.id = QStringLiteral("f");
+    fire.type = drift::ClipType::Text;
+    fire.textContent = QStringLiteral("fire");
+    fire.timelineDuration = drift::secondsToUs(2.0);
+    fire.srcOut = fire.timelineDuration;
+    const QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Text, .clips = {fire}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fuego"), QStringLiteral("intro"), tracks, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.setSnapEnabled(false);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("fuego")).isEmpty());
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    const auto clip = [&state, t, c] { return state.project()->tracks().at(t).clips.at(c); };
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(2.0));
+    QVERIFY(!clip().repeat);
+
+    state.trimClipRight(t, c, 7.0);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(7.0));
+    QVERIFY(clip().repeat);
+    QCOMPARE(drift::nestedTimeUs(*state.project(), clip(), clip().timelineToSourceUs(drift::secondsToUs(4.5))),
+             drift::secondsToUs(0.5));
+
+    state.trimClipRight(t, c, 1.5);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(1.5));
+    QVERIFY(!clip().repeat);
+
+    state.setClipDuration(t, c, 5.0);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(5.0));
+    QVERIFY(clip().repeat);
 }
 
 // The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put

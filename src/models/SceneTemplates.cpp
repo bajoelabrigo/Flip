@@ -1915,6 +1915,14 @@ int AppController::fillTemplateSlotsFromUrls(const QString &compositeAssetId, co
     return count;
 }
 
+drift::TimeUs AppController::templateCycleUs(const drift::Clip &clip) const
+{
+    const drift::MediaAsset *asset = clip.sequenceId.isEmpty() ? nullptr : m_project.asset(clip.assetId);
+    if (!asset || sceneGenerator(*asset).isEmpty() || clip.reverse || clip.hasSpeedCurve())
+        return 0;
+    return m_project.sequenceDurationUs(clip.sequenceId);
+}
+
 void AppController::retypeTemplateEchoes(const QString &textClipId, const QString &design)
 {
     QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceOfClip(m_project, textClipId));

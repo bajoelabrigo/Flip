@@ -1202,7 +1202,7 @@ TimeUs sourceDurationForClip(const Project &project, const Clip &clip)
 {
     // A composite's source is its nested timeline, which grows as content is added inside it.
     if (!clip.sequenceId.isEmpty())
-        return project.sequenceDurationUs(clip.sequenceId);
+        return clip.repeat ? secondsToUs(86400.0) : project.sequenceDurationUs(clip.sequenceId);
 
     if (!clip.assetId.isEmpty()) {
         if (const MediaAsset *asset = project.asset(clip.assetId)) {
@@ -1217,6 +1217,12 @@ TimeUs sourceDurationForClip(const Project &project, const Clip &clip)
         return kImageClipDurationUs;
 
     return qMax(clip.srcOut, clip.timelineDuration);
+}
+
+TimeUs nestedTimeUs(const Project &project, const Clip &clip, TimeUs sourceUs)
+{
+    const TimeUs cycle = clip.repeat ? project.sequenceDurationUs(clip.sequenceId) : 0;
+    return cycle > 0 ? ((sourceUs % cycle) + cycle) % cycle : sourceUs;
 }
 
 bool splitClipAtOffset(Clip &head, Clip &tail, TimeUs offset)
@@ -1489,6 +1495,7 @@ void syncLinkedTiming(Clip &dst, const Clip &src)
     dst.timelineDuration = src.timelineDuration;
     dst.srcIn = src.srcIn;
     dst.srcOut = src.srcOut;
+    dst.repeat = src.repeat && !dst.sequenceId.isEmpty();
     dst.speed = src.speed;
     dst.speedCurve = src.speedCurve;
     dst.reverse = src.reverse;

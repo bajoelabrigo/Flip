@@ -353,8 +353,20 @@ void accumulateClipAudio(const drift::Project &project, const drift::Clip &clip,
             state.nestedSerial = snapshotSerial;
         }
         AudioMixer *nested = state.nestedMixer.get();
-        source = [nested, sampleRate](drift::TimeUs sourceStartUs, int frames, float *dst) {
-            nested->mix(sourceStartUs, frames, sampleRate, dst);
+        // A repeating template (0.32.5): a block that crosses its end goes on from its start.
+        const drift::TimeUs cycle = clip.repeat ? project.sequenceDurationUs(clip.sequenceId) : 0;
+        source = [nested, sampleRate, cycle](drift::TimeUs sourceStartUs, int frames, float *dst) {
+            for (int done = 0; done < frames;) {
+                drift::TimeUs at = sourceStartUs + framesToUs(done, sampleRate);
+                int count = frames - done;
+                if (cycle > 0) {
+                    at = ((at % cycle) + cycle) % cycle;
+                    const qint64 left = ((cycle - at) * sampleRate + drift::kUsPerSecond - 1) / drift::kUsPerSecond;
+                    count = int(qBound<qint64>(1, left, count));
+                }
+                nested->mix(at, count, sampleRate, dst + done * 2);
+                done += count;
+            }
             return frames;
         };
     }

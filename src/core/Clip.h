@@ -193,6 +193,10 @@ struct Clip
     // what is under the composite. Only while the composite sits as it is (fills the frame, unmoved, opaque, no
     // effects, masks, matte or blend of its own); otherwise it is drawn as a plain composite.
     bool passThrough = false;
+    // A template stretched past its end plays again from the start, as often as it takes (0.32.5). The source range
+    // just keeps counting (srcOut goes past the nested timeline), so cutting, trimming and speed work as ever; whoever
+    // reads the nested timeline folds the time back into it (nestedTimeUs).
+    bool repeat = false;
     // After Effects' Track Matte (0.26): this clip shows only where `matteClipId` (any clip on
     // the same timeline) covers it, by its alpha or its luma, straight or inverted. The matte
     // clip itself is not drawn while it is one. Empty id = no matte.

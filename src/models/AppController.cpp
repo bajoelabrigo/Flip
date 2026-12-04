@@ -4492,6 +4492,7 @@ drift::Clip makeAudioCompanionFromVideo(const drift::Clip &videoClip, const QStr
     audio.timelineDuration = videoClip.timelineDuration;
     audio.srcIn = videoClip.srcIn;
     audio.srcOut = videoClip.srcOut;
+    audio.repeat = videoClip.repeat;
     audio.speed = videoClip.speed;
     // Mirror the whole retiming, not just the scalar: a curve supersedes `speed` outright, so a
     // companion without it plays the ramped source at a constant rate and drifts against the
@@ -9078,12 +9079,24 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
         const QSet<QString> exclude{clip.id};
         snappedEnd = drift::clampClipEndNoOverlap(track, exclude, clip.timelineEnd(), snappedEnd);
     }
+    // A template stretched past its end repeats (0.32.5, Jorge: a fire that keeps burning). The edge holds on to the
+    // end of each pass, so stopping exactly there is easy.
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    if (cycle > 0 && snap && snappedEnd == rawUs) {
+        const drift::TimeUs end = clip.srcIn + clip.sourceDeltaForTimelineDelta(snappedEnd - clip.timelineStart);
+        const drift::TimeUs whole = ((end + cycle / 2) / cycle) * cycle;
+        const drift::TimeUs near = qMin<drift::TimeUs>(cycle / 10, 2 * drift::kUsPerSecond / qMax(1, m_project.fps()));
+        if (whole > clip.srcIn && qAbs(end - whole) <= near) {
+            snappedEnd = clip.timelineStart
+                         + static_cast<drift::TimeUs>(llround(double(whole - clip.srcIn) / clip.effectiveSpeed()));
+        }
+    }
     const drift::TimeUs oldEnd = clip.timelineEnd();
     const drift::TimeUs oldDuration = clip.timelineDuration;
     drift::TimeUs newDuration = snappedEnd - clip.timelineStart;
 
     const bool syntheticVisual = isSyntheticTimelineClip(clip.type);
-    const drift::TimeUs maxSource = sourceDurationForClip(clip);
+    const drift::TimeUs maxSource = cycle > 0 ? syntheticClipMaxDurationUs() : sourceDurationForClip(clip);
     const drift::TimeUs maxSourceSpan =
         clip.reverse ? clip.srcOut : (maxSource > clip.srcIn ? maxSource - clip.srcIn : 0);
     const drift::TimeUs mediaMaxDuration =
@@ -9112,6 +9125,8 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     } else {
         clip.srcOut = qMin(clip.srcIn + span, maxSrcOut);
     }
+    if (cycle > 0)
+        clip.repeat = clip.srcOut > cycle + 1000;
     clip.syncDurationFromSpeedCurve();
     if (m_rippleEnabled) {
         out.rippleFrom = oldEnd;
@@ -17872,7 +17887,8 @@ void AppController::setClipDuration(int trackIndex, int clipIndex, double durati
 
     const drift::Project before = m_project;
     drift::Clip &clip = track.clips[clipIndex];
-    const drift::TimeUs maxSource = sourceDurationForClip(clip);
+    const drift::TimeUs cycle = templateCycleUs(clip); // a template given a longer duration repeats
+    const drift::TimeUs maxSource = cycle > 0 ? syntheticClipMaxDurationUs() : sourceDurationForClip(clip);
     const bool syntheticVisual = isSyntheticTimelineClip(clip.type);
     const drift::TimeUs maxSourceSpan =
         syntheticVisual ? syntheticClipMaxDurationUs()
@@ -17893,6 +17909,8 @@ void AppController::setClipDuration(int trackIndex, int clipIndex, double durati
             clip.srcIn = qMax<drift::TimeUs>(0, clip.srcOut - span);
         else
             clip.srcOut = qMin(clip.srcIn + span, maxSource);
+        if (cycle > 0)
+            clip.repeat = clip.srcOut > cycle + 1000;
     }
     pushProjectEdit(before, tr("Duration updated"));
     finishEdit(tr("Duration updated"));
@@ -22270,10 +22288,25 @@ bool AppController::flattenComposite(int trackIndex, int clipIndex)
 
     // Exactly the part of the composite this clip plays. A file cannot carry the transparency
     // around the composite's content, so the project background fills it.
-    const drift::Project source = m_project.sequenceView(clip.sequenceId);
+    drift::Project source = m_project.sequenceView(clip.sequenceId);
     ExportSettings settings = Exporter::defaultSettings();
     settings.startUs = clip.srcIn;
     settings.endUs = clip.srcOut;
+    if (clip.repeat) { // past its nested timeline there is only its repetition: render the clip itself, plain
+        drift::Clip plain;
+        plain.id = clip.id;
+        plain.type = clip.type;
+        plain.assetId = clip.assetId;
+        plain.sequenceId = clip.sequenceId;
+        plain.srcIn = clip.srcIn;
+        plain.srcOut = clip.srcOut;
+        plain.timelineDuration = clip.srcOut - clip.srcIn;
+        plain.repeat = true;
+        source = m_project;
+        source.tracks() = {drift::Track{.type = drift::TrackType::Video, .clips = {plain}}};
+        settings.startUs = 0;
+        settings.endUs = plain.timelineDuration;
+    }
     const QString clipId = clip.id;
     const QString sequenceId = clip.sequenceId;
     const QString name = clip.name;
@@ -22395,7 +22428,7 @@ QString AppController::ungroupCompositeAt(int trackIndex, int clipIndex, const Q
 
     // The part of the group this instance plays, moved back to where it plays. The sequence may
     // be shared by other instances, so everything gets ids of its own.
-    const drift::TimeUs offsetUs = group.timelineStart - group.srcIn;
+    const drift::TimeUs offsetUs = group.timelineStart - drift::nestedTimeUs(m_project, group, group.srcIn);
     QHash<QString, QString> clipIds;
     QHash<QString, QString> linkIds;
     QHash<QString, QString> trackIds;
@@ -22540,6 +22573,7 @@ void AppController::finishFlatten(const QString &clipId, const QString &sequence
         clip.assetId = assetId;
         clip.path = path;
         clip.sequenceId.clear();
+        clip.repeat = false;
         clip.srcOut -= clip.srcIn;
         clip.srcIn = 0;
     };
