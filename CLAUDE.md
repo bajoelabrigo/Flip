@@ -65,6 +65,7 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **0.32.6 lista, SIN publicar** (2026-12-04, rama `flip/v0.32.6`, worktree `Flip-0322`; compilada, pruebas en verde y vista en ventana): textos largos en tercios y títulos, tamaño del texto en el panel Plantilla, «Principal» en Medios y vistas previas de Stock en caché. Falta el sí de Jorge. Las vistas previas de Stock ya están aligeradas en el servidor.
 - **Publicada 0.32.5** (2026-12-04, PR #65, tag v0.32.5): una plantilla estirada se repite (`Clip::repeat`, `nestedTimeUs`), Plantillas › Mis plantillas abre con todas y borra, y las copias decorativas de un título siguen al texto. MSIX en `tienda\FlipStudio-Store\paquete-0.32.5` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.5.
 - **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; en la Store desde el 2026-12-04, TXT `version` = 0.32.4 en vivo.
 - **Stock en tu idioma:** `sampleTexts` en cada template.json (15 idiomas) y tarjetas `*-es` (render_lang.py en `Flip-032-vfx/tools/scene_templates/sample_texts`); tras rehacer plantillas: `inject.py` y `render_lang.py`. Subidas y servidor (flipstudio-api eb33e) desplegado el 2026-12-03.
@@ -155,6 +156,12 @@ clics de prueba mueven los paneles (y el espacio de trabajo queda «editado»): 
 compiló y pasó las pruebas, `qmllint` no dijo nada, y el portable se cerraba al abrir («Cannot assign to non-existent
 property "onEntered"», visible solo con `-RedirectStandardError`). Por eso cada build se abre en ventana antes de
 seguir probando, aunque el cambio parezca de una línea.
+
+**Un menú QML hecho con `createObject(null)` se borra solo estando abierto** (el menú de composiciones se cerraba): darle siempre un padre.
+
+**El resultado de una compilación se mira con `gh run view <id> --json conclusion`,** no con el código de salida de la tarea que la espera: una salió «bien» con una prueba en rojo.
+
+**Vistas previas de Stock: mp4 con `-movflags +faststart` y menos de ~500 KB;** sin eso tardan en empezar.
 
 **Pruebas por MCP en ventana: una sola a la vez.** `--mcp-stdio` se conecta a cualquier editor abierto: una pasada vieja que seguía viva
 metió sus plantillas en la nueva y hubo que repetirla. Antes de lanzar, mirar los procesos `bash`/`py`. Además, la app de prueba
