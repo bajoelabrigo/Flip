@@ -200,6 +200,8 @@ signals:
     // to dismiss a "pick a project" screen) needs this rather than lastMessageChanged,
     // which fires for that progress message too.
     void projectLoadFinished(bool ok, const QString &message);
+    // An agent made a new project (MCP new_project): the window leaves the home screen to show it (0.32.7).
+    void agentProjectCreated();
     void projectLoadPendingChanged();
     void projectLoadProgressChanged();
     void backgroundChanged();

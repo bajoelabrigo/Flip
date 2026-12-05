@@ -701,6 +701,7 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
                                          hasSize ? height : projectFile->projectHeight(),
                                          hasFps ? fps : projectFile->projectFps());
         m_controller->markProjectLayoutChosen();
+        emit projectFile->agentProjectCreated();
         return ok({{QStringLiteral("w"), projectFile->projectWidth()},
                    {QStringLiteral("h"), projectFile->projectHeight()},
                    {QStringLiteral("fps"), projectFile->projectFps()}});

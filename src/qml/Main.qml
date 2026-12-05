@@ -1844,6 +1844,7 @@ ApplicationWindow {
         // safe to treat as "the open is done" rather than mistaking progress for success.
         // rejectIfProjectOpenPending() keeps at most one load in flight at a time, so
         // whichever request this is, it's the one the start screen (if up) is waiting on.
+        function onAgentProjectCreated() { window.showStartScreen = false }
         function onProjectLoadFinished(ok) {
             if (ok)
                 window.showStartScreen = false
