@@ -38,3 +38,5 @@ buscado y bajado desde Stock en la app). Generador `gen2.py`; MCP nuevo: `templa
 | 10 | r51 | `market_download` no decía con qué id quedó instalado un efecto, transición, look o estilo de Stock. | corregido (`installedId` en el trabajo) |
 | 11 | k02 | «Título: muro de palabras en diagonal» (tit7-health-wall) no tenía ningún texto editable en su panel; tampoco las fechas de «r-dump-fecha». | corregido en los paquetes (`placeholderId`); falta subirlos |
 | 12 | k03 | Un título largo en una caja de tamaño fijo (tit3-best-day) se achica mucho. Es lo previsto (cabe y se lee). | mejora posible |
+| 13 | k41 | «Tercio inclinado gris» (llt3-inclinada-gris) guarda una copia del nombre (t900) que sale en la barra amarilla al salir: el panel la listaba como otro campo sin nombre y seguía diciendo «Leona Goodwin». Pasa en 44 paquetes. | corregido (las copias t9xx con el mismo texto siguen al campo y no se listan) |
+| 14 | — | (Prueba) en proyectos verticales y 4:5 la vista previa va a la derecha y el panel en el medio: el generador escribía en la vista previa. Verticales de kits repetidos. | arreglado en el generador |
