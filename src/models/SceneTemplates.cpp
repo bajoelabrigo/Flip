@@ -1897,6 +1897,33 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
     }
 }
 
+// Templates made from a reference keep extra copies of a text numbered t900 and up (the same name in
+// the bar of an exit wipe, a word repeated across a wall). One with the same text as a lower-numbered
+// field is that field's copy: not a field of its own, and it follows what the user types (0.32.7,
+// llt3-inclinada-gris kept «Leona Goodwin» in its exit bar).
+int templateSlotNumber(const QString &placeholderId)
+{
+    bool ok = false;
+    const int n = placeholderId.startsWith(QLatin1Char('t')) ? placeholderId.mid(1).toInt(&ok) : -1;
+    return ok ? n : -1;
+}
+
+bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+{
+    const int number = templateSlotNumber(clip.placeholderId);
+    if (clip.type != drift::ClipType::Text || number < 900)
+        return false;
+    for (const drift::Track &track : tracks) {
+        for (const drift::Clip &other : track.clips) {
+            const int otherNumber = templateSlotNumber(other.placeholderId);
+            if (other.id != clip.id && other.type == drift::ClipType::Text && otherNumber >= 0
+                && otherNumber < number && other.textContent == text)
+                return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) const
@@ -1928,6 +1955,8 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 {QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart)},
                 {QStringLiteral("durationSec"), drift::usToSeconds(clip.timelineDuration)},
             };
+            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent))
+                continue;
             if (isText) {
                 map.insert(QStringLiteral("text"), clip.textContent);
                 map.insert(QStringLiteral("pixelSize"), clip.textStyle.pixelSize);
@@ -2244,13 +2273,29 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
     const QString text = source->textContent;
     const drift::TimeUs start = source->timelineStart;
     const drift::TimeUs end = start + source->timelineDuration;
+    const int sourceNumber = templateSlotNumber(source->placeholderId);
+    // Numbered copies of this field (t900 and up, same text as it had): they say what it says now.
+    QSet<QString> copies;
+    for (const drift::Track &track : std::as_const(*tracks)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.id != textClipId && clip.type == drift::ClipType::Text && clip.textContent == design
+                && templateSlotNumber(clip.placeholderId) >= 900 && sourceNumber >= 0
+                && sourceNumber < templateSlotNumber(clip.placeholderId))
+                copies.insert(clip.id);
+        }
+    }
     bool onlyOne = true; // another editable text still says it: only the echoes on screen with this one are its own
     for (const drift::Track &track : std::as_const(*tracks)) {
         for (const drift::Clip &clip : track.clips)
-            onlyOne = onlyOne && (clip.placeholderId.isEmpty() || clip.textContent != design);
+            onlyOne = onlyOne && (clip.placeholderId.isEmpty() || copies.contains(clip.id) || clip.textContent != design);
     }
     for (drift::Track &track : *tracks) {
         for (drift::Clip &clip : track.clips) {
+            if (copies.contains(clip.id)) {
+                clip.textContent = text;
+                fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design));
+                continue;
+            }
             if (clip.type != drift::ClipType::Text || !clip.placeholderId.isEmpty() || clip.textContent != design)
                 continue;
             if (!onlyOne && (clip.timelineStart >= end || clip.timelineStart + clip.timelineDuration <= start))
