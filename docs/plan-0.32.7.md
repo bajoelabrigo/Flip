@@ -19,9 +19,11 @@ corriges y al final subes todo».
 
 | # | Proyecto | Qué pasa | Estado |
 |---|---|---|---|
-| 1 | p01 | Crear un proyecto por MCP (`new_project`) con la app en Inicio deja la ventana en Inicio: el usuario no ve lo que se está editando. | pendiente |
-| 2 | p02, p03 | Acelerar un clip deja un hueco negro en la pista principal; frenarlo empuja los siguientes. CapCut cierra el hueco. | por revisar |
+| 1 | p01 | Crear un proyecto por MCP (`new_project`) con la app en Inicio deja la ventana en Inicio: el usuario no ve lo que se está editando. | corregido (`agentProjectCreated`) |
+| 2 | p02, p03, p05 | Acelerar un clip deja un hueco negro en la pista principal; frenarlo empuja los siguientes. CapCut cierra el hueco. | corregido (`retimeKeepingSource`, prueba en `tst_editorstate`) |
 | 3 | p01 | Al abrir un proyecto guardado, la vista previa mostró un instante un cuadro equivocado (nubes y «¡COMENTA!» grandes). No se repitió. | vigilar |
 | 4 | p01 | `add_emoji` responde `ok` sin poner nada cuando falta el paquete de emojis (el aviso sí sale). | menor |
 | 5 | — | `market_download` solo encuentra los resultados de la última búsqueda. | menor (MCP) |
 | 6 | p01, p03 | Varios títulos de Stock traen fondo opaco a pantalla completa: tapan el video del usuario. Es el diseño copiado. | consultar a Jorge |
+| 7 | p04 | Título «Like con contador» (caja que crece con la animación): «TRUCOS DE SKATE» se partía en dos líneas y tapaba el contador. | corregido (una línea en el diseño = una línea, también en cajas animadas) |
+| 8 | p04, p05 | (Prueba) el clic que cerraba el diálogo de exportar cancelaba la exportación en curso. | arreglado en el generador |
