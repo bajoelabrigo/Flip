@@ -872,6 +872,22 @@ const QList<Op> &ops()
           "{clip_id} (empty when nothing was placed; read notice in inspect).",
           objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Template id (e.g. fx-t21-e01)"))}},
                        {QStringLiteral("id")}) },
+        { "template_info", "effects", "A template's photo slots and texts",
+          "The slots (photos / videos to put in) and texts of a template on the timeline, as its panel shows them: "
+          "{slots:[{clipId, slotId, label, ...}], texts:[{clipId, text, original, pixelSize}], ...}.",
+          objectSchema(clipRefProps()) },
+        { "fill_template_slot", "effects", "Put a photo or video in a template slot",
+          "Fill one slot of a template (clipId from template_info) with a bin asset, as dropping it on the slot does.",
+          objectSchema({{QStringLiteral("slot"), stringProp(QStringLiteral("Slot clipId from template_info"))},
+                        {QStringLiteral("asset"), stringProp(QStringLiteral("Asset id, bin index or exact name"))}},
+                       {QStringLiteral("slot"), QStringLiteral("asset")}) },
+        { "set_template_text", "effects", "Change a template's text or its size",
+          "Change one of a template's texts (clipId from template_info) as its panel does: the box fits the new text. "
+          "size sets the letters' size in px, growing from where the text is anchored.",
+          objectSchema({{QStringLiteral("text_clip"), stringProp(QStringLiteral("Text clipId from template_info"))},
+                        {QStringLiteral("text"), stringProp(QStringLiteral("New text"))},
+                        {QStringLiteral("size"), numberProp(QStringLiteral("Letter size in px (8-800)"))}},
+                       {QStringLiteral("text_clip")}) },
         { "remove_transition", "effects", "Remove a transition",
           "Remove a transition by id from a track. Transition ids are unique within a track only, so "
           "track is required. Ids come from add_transition or inspect({clips:true,detail:true}).",
