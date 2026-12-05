@@ -23,8 +23,6 @@
 #include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
-#include <QtMath>
-#include <cmath>
 #include <functional>
 #include <QMetaMethod>
 #include <QDateTime>
