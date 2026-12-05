@@ -837,6 +837,19 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         info.insert(QStringLiteral("asset"), assetId);
         return ok(info);
     }
+    if (tool == QLatin1String("apply_effect_preset")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return err("not_found", QStringLiteral("clip required"));
+        const QString preset = args.value(QStringLiteral("preset")).toString().trimmed();
+        bool known = false;
+        for (const QVariant &row : m_controller->userEffectPresets())
+            known = known || row.toMap().value(QStringLiteral("id")).toString() == preset;
+        if (!known)
+            return err("not_found", QStringLiteral("No effect preset %1 in My effects").arg(preset));
+        m_controller->applyEffectPreset(ref.track, ref.clip, preset);
+        return ok({{QStringLiteral("preset"), preset}});
+    }
     if (tool == QLatin1String("remove_transition"))
         return opRemoveTransition(args);
     if (tool == QLatin1String("set_project_setup"))

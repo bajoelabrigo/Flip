@@ -888,6 +888,11 @@ const QList<Op> &ops()
                         {QStringLiteral("text"), stringProp(QStringLiteral("New text"))},
                         {QStringLiteral("size"), numberProp(QStringLiteral("Letter size in px (8-800)"))}},
                        {QStringLiteral("text_clip")}) },
+        { "apply_effect_preset", "effects", "Apply a saved effect stack (a look)",
+          "Apply one of My effects (a Stock look installs there; its id is market_download's installed) to a clip, "
+          "as clicking it in Effects › My effects does.",
+          objectSchema(mergeProps({{QStringLiteral("preset"), stringProp(QStringLiteral("Effect preset id"))}}, clipRefProps()),
+                       {QStringLiteral("preset")}) },
         { "remove_transition", "effects", "Remove a transition",
           "Remove a transition by id from a track. Transition ids are unique within a track only, so "
           "track is required. Ids come from add_transition or inspect({clips:true,detail:true}).",
