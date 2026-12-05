@@ -546,6 +546,12 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                         if (fy > 1.0)
                             resizeTextBox(clip, 1.0, fy);
                         clip.textStyle.wordWrap = true;
+                    } else if (twoSize.isValid() && !clear) {
+                        // No room to grow (tit2-big-black: «BIG» over «BLACK»): two lines inside the box as it is,
+                        // when that is still larger than one (0.32.8, a sentence in «BIG» came out at a third).
+                        const double inBox = qMin(twoScale, boxH / (twoSize.height() * 1.08));
+                        if (inBox > oneScale * 1.2)
+                            clip.textStyle.wordWrap = true;
                     }
                 }
             }
@@ -2031,16 +2037,41 @@ int templateSlotNumber(const QString &placeholderId)
     return ok ? n : -1;
 }
 
-bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+// Whether two texts sit on the same spot while both show: the centre of one inside the other's box.
+bool sameTemplateSpot(const drift::Clip &a, const drift::Clip &b)
+{
+    const drift::TimeUs from = qMax(a.timelineStart, b.timelineStart);
+    const drift::TimeUs to = qMin(a.timelineStart + a.timelineDuration, b.timelineStart + b.timelineDuration);
+    if (to <= from || a.transformX.isEmpty() || a.transformY.isEmpty() || a.transformW.isEmpty() || a.transformH.isEmpty()
+        || b.transformX.isEmpty() || b.transformY.isEmpty() || b.transformW.isEmpty() || b.transformH.isEmpty())
+        return false;
+    const drift::TimeUs at = from + (to - from) / 2;
+    const auto rect = [at](const drift::Clip &c) {
+        const drift::TimeUs t = at - c.timelineStart;
+        return QRectF(c.transformX.evaluateAt(t), c.transformY.evaluateAt(t), c.transformW.evaluateAt(t),
+                      c.transformH.evaluateAt(t));
+    };
+    const QRectF ra = rect(a), rb = rect(b);
+    return rb.contains(ra.center()) || ra.contains(rb.center());
+}
+
+// A copy of a lower-numbered field: numbered t900 and up with its text, or any field with its text on the same spot
+// (0.32.8, tit2-creative-relieve: a smaller «creative» in relief over the big one stayed when the title changed).
+bool isCopyOfField(const drift::Clip &clip, const drift::Clip &field, const QString &text)
 {
     const int number = templateSlotNumber(clip.placeholderId);
-    if (clip.type != drift::ClipType::Text || number < 900)
+    const int fieldNumber = templateSlotNumber(field.placeholderId);
+    if (clip.id == field.id || clip.type != drift::ClipType::Text || field.type != drift::ClipType::Text
+        || number < 0 || fieldNumber < 0 || fieldNumber >= number || clip.textContent != text)
         return false;
+    return number >= 900 || sameTemplateSpot(clip, field);
+}
+
+bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+{
     for (const drift::Track &track : tracks) {
         for (const drift::Clip &other : track.clips) {
-            const int otherNumber = templateSlotNumber(other.placeholderId);
-            if (other.id != clip.id && other.type == drift::ClipType::Text && otherNumber >= 0
-                && otherNumber < number && other.textContent == text)
+            if (other.textContent == text && isCopyOfField(clip, other, text))
                 return true;
         }
     }
@@ -2407,14 +2438,13 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
     const QString text = source->textContent;
     const drift::TimeUs start = source->timelineStart;
     const drift::TimeUs end = start + source->timelineDuration;
-    const int sourceNumber = templateSlotNumber(source->placeholderId);
-    // Numbered copies of this field (t900 and up, same text as it had): they say what it says now.
+    // Copies of this field (t900 and up, or on its spot, with the text it had): they say what it says now.
     QSet<QString> copies;
     for (const drift::Track &track : std::as_const(*tracks)) {
         for (const drift::Clip &clip : track.clips) {
-            if (clip.id != textClipId && clip.type == drift::ClipType::Text && clip.textContent == design
-                && templateSlotNumber(clip.placeholderId) >= 900 && sourceNumber >= 0
-                && sourceNumber < templateSlotNumber(clip.placeholderId))
+            drift::Clip field = *source; // as it was: its design text
+            field.textContent = design;
+            if (isCopyOfField(clip, field, design))
                 copies.insert(clip.id);
         }
     }
