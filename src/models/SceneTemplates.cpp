@@ -23,6 +23,8 @@
 #include "engine/TextLayout.h"
 
 #include <QCryptographicHash>
+#include <QtMath>
+#include <cmath>
 #include <functional>
 #include <QMetaMethod>
 #include <QDateTime>
@@ -344,6 +346,7 @@ struct TwoLineRoom
 {
     bool allowed = false;
     QList<QRectF> others; // the other texts' boxes at the text's middle time
+    double visibleW = 0.0; // how much of the box's line the frame shows, around its centre (0: all of it)
 };
 
 TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
@@ -360,10 +363,37 @@ TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
                     sequenceId = id;
     }
     const SceneTemplateEntry *entry = nullptr;
+    QSizeF frame(project.width(), project.height());
     for (const drift::MediaAsset &asset : project.assets()) {
         if (!sequenceId.isEmpty() && asset.sequenceId == sequenceId
-            && asset.generator.value(QStringLiteral("kind")).toString() == kSceneTemplateKind)
+            && asset.generator.value(QStringLiteral("kind")).toString() == kSceneTemplateKind) {
             entry = sceneTemplateForId(asset.generator.value(QStringLiteral("templateId")).toString());
+            if (asset.width > 0 && asset.height > 0)
+                frame = QSizeF(asset.width, asset.height);
+        }
+    }
+    // A box larger than the frame (tit6-look's giant «look», tit2-creative-inclinado's slanted word): the design's
+    // word may be cropped on purpose, a longer title must not be (0.32.8, «Receta fácil…» showed «para toda»).
+    if (text.parentId.isEmpty() && frame.width() > 0.0 && frame.height() > 0.0) {
+        const drift::TimeUs at = text.timelineDuration / 2;
+        const QRectF b(text.transformX.evaluateAt(at), text.transformY.evaluateAt(at), text.transformW.evaluateAt(at),
+                       text.transformH.evaluateAt(at));
+        const double angle = text.rotation.isEmpty() ? 0.0 : qDegreesToRadians(text.rotation.evaluateAt(at));
+        const double dx = std::cos(angle), dy = std::sin(angle);
+        const QPointF c = b.center();
+        // From the centre along the line, the distance to the frame's edge on the nearer side.
+        double edge = b.width() / 2.0;
+        const auto limit = [&](double from, double d, double size) {
+            if (std::abs(d) < 1e-6)
+                return;
+            edge = qMin(edge, qMin(std::abs((size - from) / d), std::abs(from / d)));
+        };
+        if (QRectF(QPointF(0, 0), frame).contains(c)) {
+            limit(c.x(), dx, frame.width());
+            limit(c.y(), dy, frame.height());
+            if (edge * 2.0 < b.width() * 0.98)
+                out.visibleW = edge * 2.0;
+        }
     }
     if (!entry || entry->category == QLatin1String("lowerthird"))
         return out;
@@ -493,6 +523,9 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
             // And no wider than the window it appears in, its plate, or the room before the text beside it (0.32.6).
             if (reach < 0.985)
                 target = qMin(target, qMax(boxW * reach, natural.width() * 1.05));
+            // A text the user wrote stays inside the frame, even where the design's word runs off it.
+            if (twoLines.visibleW > 0.0 && clip.textContent != designText)
+                target = qMin(target, twoLines.visibleW * 0.94);
             if (target < boxW * 0.99) {
                 const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.evaluateAt(0);
                 resizeTextBox(clip, target / boxW, 1.0);
