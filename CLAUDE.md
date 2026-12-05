@@ -60,11 +60,12 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 ---
 
 
-## Estado (actualizado 2026-11-17)
+## Estado (actualizado 2026-12-05)
 
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **Publicada 0.32.7** (2026-12-05, PR #67, tag v0.32.7; worktree `codigo\Flip-0322`): 100 proyectos de prueba en ventana (`docs/plan-0.32.7.md`): acelerar cierra el hueco, títulos largos dentro de su placa (también cajas animadas), copias t9xx siguen al campo, MCP de plantillas (`template_info`, `fill_template_slot`, `set_template_text`, `apply_effect_preset`). Servidor 4ae9d (búsqueda por raíz) y paquetes tit7-health-wall / r-dump-fecha subidos. Falta MSIX a Partner Center y TXT `version` = 0.32.7 (Jorge). **Consultar a Jorge:** fx-y92-e04/e05/e08 (título horneado letra a letra, no se reescribe bien), fondos opacos en títulos, cajas fijas que achican mucho.
 - **Publicada 0.32.6** (2026-12-05, PR #66, tag v0.32.6; MSIX en `tienda\FlipStudio-Store\paquete-0.32.6` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.6): textos largos en tercios y títulos, tamaño del texto en el panel Plantilla, «Principal» en Medios y vistas previas de Stock en caché. Las vistas previas de Stock ya están aligeradas en el servidor.
 - **Publicada 0.32.5** (2026-12-04, PR #65, tag v0.32.5): una plantilla estirada se repite (`Clip::repeat`, `nestedTimeUs`), Plantillas › Mis plantillas abre con todas y borra, y las copias decorativas de un título siguen al texto. MSIX en `tienda\FlipStudio-Store\paquete-0.32.5` y OneDrive; Jorge lo subió a Partner Center (2026-12-04).
 - **Publicada 0.32.4** (2026-12-03, PR #64, tag v0.32.4; incluye la 0.32.3, que nunca fue a la Store): máscaras de revelado que no cortan un texto más largo y las plantillas «Suscríbete en la página» toman el video de la línea de tiempo (`slotFromTimeline`). MSIX en `tienda\FlipStudio-Store\paquete-0.32.4` y OneDrive; en la Store desde el 2026-12-04, TXT `version` = 0.32.4 en vivo.
