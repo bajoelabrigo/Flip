@@ -1,8 +1,15 @@
-# Plan 0.32.7 — 40 proyectos como un usuario
+# Plan 0.32.7 — 100 proyectos como un usuario
 
 Jorge (2026-12-05): «vas a crear 40 proyectos como si fueras un usuario común, en cada proyecto debes usar títulos,
 tercios, transiciones, efectos vfx… videos, shorts para Instagram, YouTube y TikTok… si vas encontrando problemas,
 corriges y al final subes todo».
+
+Jorge (2026-12-05, después): «en total son 100 proyectos: 50 con los kits de YouTube, Instagram, TikTok y VFX y 50
+con todo lo demás de la Store, misma fórmula, en ventana… y chequeas los que tuvieron fallas hasta que no queden errores».
+k01–k50: kits; r51–r100: el resto de Stock (plantillas de negocio, fiesta, conteo, fotos, antes y después, canal;
+transiciones, efectos, looks, música, sonidos, superposiciones, animaciones, estilos y animaciones de texto, todo
+buscado y bajado desde Stock en la app). Generador `gen2.py`; MCP nuevo: `template_info`, `fill_template_slot`,
+`set_template_text`, `apply_effect_preset`, y `market_download` devuelve `installed`.
 
 ## Cómo se hacen
 
@@ -28,3 +35,6 @@ corriges y al final subes todo».
 | 7 | p04 | Título «Like con contador» (caja que crece con la animación): «TRUCOS DE SKATE» se partía en dos líneas y tapaba el contador. | corregido (una línea en el diseño = una línea, también en cajas animadas) |
 | 8 | p04, p05 | (Prueba) el clic que cerraba el diálogo de exportar cancelaba la exportación en curso. | arreglado en el generador |
 | 9 | p08 | Tras escribir un título y pulsar Tab (foco en su tamaño), elegir un tercio y escribir el nombre: el tamaño del título (1091) se aplicaba al nombre (800 px, «DIEG» gigante). Pasaba en todo campo de número: al salir enviaba su valor viejo aunque no se hubiera escrito nada. | corregido (`ThemedNumberField._typed`, `typedFor`) |
+| 10 | r51 | `market_download` no decía con qué id quedó instalado un efecto, transición, look o estilo de Stock. | corregido (`installedId` en el trabajo) |
+| 11 | k02 | «Título: muro de palabras en diagonal» (tit7-health-wall) no tenía ningún texto editable en su panel; tampoco las fechas de «r-dump-fecha». | corregido en los paquetes (`placeholderId`); falta subirlos |
+| 12 | k03 | Un título largo en una caja de tamaño fijo (tit3-best-day) se achica mucho. Es lo previsto (cabe y se lee). | mejora posible |
