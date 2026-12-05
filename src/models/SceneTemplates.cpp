@@ -337,6 +337,69 @@ double textReachIn(drift::Project &project, const drift::Clip &text, const QStri
     return reach;
 }
 
+// Whether a long title may go to two lines (0.32.8, Jorge: «prefiero que la caja sea más grande para que entre todo el
+// texto»): only in a title, not a lower third (a name stays on one line, 0.32.6), not on a plate or shape made for one
+// line (the second line would leave it), and the other texts of the template, where the taller box must not land.
+struct TwoLineRoom
+{
+    bool allowed = false;
+    QList<QRectF> others; // the other texts' boxes at the text's middle time
+};
+
+TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
+{
+    TwoLineRoom out;
+    if (text.type != drift::ClipType::Text || text.transformX.isEmpty() || text.transformY.isEmpty()
+        || text.transformW.isEmpty() || text.transformH.isEmpty())
+        return out;
+    QString sequenceId;
+    for (const QString &id : project.sequenceIds()) {
+        for (const drift::Track &track : project.sequenceTracks(id))
+            for (const drift::Clip &clip : track.clips)
+                if (clip.id == text.id)
+                    sequenceId = id;
+    }
+    const SceneTemplateEntry *entry = nullptr;
+    for (const drift::MediaAsset &asset : project.assets()) {
+        if (!sequenceId.isEmpty() && asset.sequenceId == sequenceId
+            && asset.generator.value(QStringLiteral("kind")).toString() == kSceneTemplateKind)
+            entry = sceneTemplateForId(asset.generator.value(QStringLiteral("templateId")).toString());
+    }
+    if (!entry || entry->category == QLatin1String("lowerthird"))
+        return out;
+    for (const QString &tag : entry->tags) {
+        if (tag.startsWith(QLatin1String("kit:lowerthirds")) || tag == QLatin1String("kit:tercios")
+            || tag == QLatin1String("tercio") || tag == QLatin1String("vfx:tercios"))
+            return out;
+    }
+    const drift::TimeUs mid = text.timelineStart + text.timelineDuration / 2;
+    const auto rectAt = [](const drift::Clip &clip, drift::TimeUs at) {
+        const drift::TimeUs t = at - clip.timelineStart;
+        return QRectF(clip.transformX.evaluateAt(t), clip.transformY.evaluateAt(t), clip.transformW.evaluateAt(t),
+                      clip.transformH.evaluateAt(t));
+    };
+    const QRectF box = rectAt(text, mid);
+    const double line = text.textStyle.pixelSize * qMax(0.5, text.textStyle.lineHeight);
+    for (const drift::Track &track : project.sequenceTracks(sequenceId)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.id == text.id || clip.parentId != text.parentId || mid < clip.timelineStart
+                || mid >= clip.timelineStart + clip.timelineDuration || clip.transformX.isEmpty()
+                || clip.transformY.isEmpty() || clip.transformW.isEmpty() || clip.transformH.isEmpty())
+                continue;
+            const QRectF r = rectAt(clip, mid);
+            if (clip.type == drift::ClipType::Shape) {
+                // A plate under the text about one line tall: the title stays on one line, smaller.
+                if (r.contains(box.center()) && r.height() < line * 2.6)
+                    return out;
+            } else if (clip.type == drift::ClipType::Text && !clip.textContent.trimmed().isEmpty()) {
+                out.others.append(r);
+            }
+        }
+    }
+    out.allowed = true;
+    return out;
+}
+
 // The words of a text as [start, end).
 QList<QPair<int, int>> wordSpans(const QString &text)
 {
@@ -404,7 +467,8 @@ void keepAnimationLength(drift::TextAnimationSlot &slot, const QString &before, 
 }
 
 void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
-                           const std::function<void(double, double, double, double)> &narrowed, double reach)
+                           const std::function<void(double, double, double, double)> &narrowed, double reach,
+                           const TwoLineRoom &twoLines = {})
 {
     if (clip.type != drift::ClipType::Text)
         return;
@@ -442,8 +506,49 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
             const double lines = lineH > 0.0 ? boxH / lineH : 0.0;
             if (!designText.contains(QLatin1Char('\n')) && !clip.textContent.contains(QLatin1Char('\n'))
                 && natural.width() <= boxW * 1.02
-                && (lines < 2.05 || (wide && lines < 2.75)))
+                && (lines < 2.05 || (wide && lines < 2.75))) {
                 clip.textStyle.wordWrap = false;
+                // A title that would keep less than three quarters of its size on one line goes to two, split at a
+                // space, and its box grows to hold them: on a phone a title at half size is hard to read (CapCut and
+                // Canva wrap long titles too). Only where twoLineRoom allows it.
+                const QString words = clip.textContent.simplified();
+                const double nowW = clip.transformW.evaluateAt(0);
+                const double room = nowW - qMax(2.0, nowW * 0.03);
+                const double oneW = drift::text::naturalTextSize(words, oneLine, 1.0e6).width();
+                const double oneScale = oneW > 0.0 ? qMin(1.0, room / oneW) : 1.0;
+                if (twoLines.allowed && words.contains(QLatin1Char(' ')) && oneScale < 0.75 && boxH > 0.0) {
+                    double best = 1.0e18;
+                    QString split;
+                    for (int at = words.indexOf(QLatin1Char(' ')); at > 0; at = words.indexOf(QLatin1Char(' '), at + 1)) {
+                        const QString two = words.left(at) + QLatin1Char('\n') + words.mid(at + 1);
+                        const double w = drift::text::naturalTextSize(two, oneLine, 1.0e6).width();
+                        if (w > 0.0 && w < best) {
+                            best = w;
+                            split = two;
+                        }
+                    }
+                    const double twoScale = best < 1.0e17 ? qMin(1.0, room / best) : 0.0;
+                    const QSizeF twoSize = drift::text::naturalTextSize(split, oneLine, 1.0e6);
+                    const double needH = twoSize.height() * twoScale * 1.08;
+                    const double fy = qMax(1.0, needH / boxH);
+                    // The taller box, where it would be: not over another text of the template.
+                    const QRectF now(clip.transformX.evaluateAt(0), clip.transformY.evaluateAt(0), nowW, boxH);
+                    const double partY = clip.textStyle.valign == drift::TextVAlign::Bottom   ? 1.0
+                                         : clip.textStyle.valign == drift::TextVAlign::Middle ? 0.5
+                                                                                               : 0.0;
+                    const QRectF grown(now.x(), now.y() - (fy - 1.0) * boxH * partY, nowW, boxH * fy);
+                    const QRectF lines2 = grown.adjusted(0.0, (grown.height() - needH) / 2.0, 0.0,
+                                                         -(grown.height() - needH) / 2.0);
+                    bool clear = true;
+                    for (const QRectF &other : twoLines.others)
+                        clear = clear && !lines2.adjusted(nowW * 0.1, 0.0, -nowW * 0.1, 0.0).intersects(other);
+                    if (twoSize.isValid() && twoScale > oneScale * 1.2 && clear) {
+                        if (fy > 1.0)
+                            resizeTextBox(clip, 1.0, fy);
+                        clip.textStyle.wordWrap = true;
+                    }
+                }
+            }
         }
     }
     // A box that grows or shrinks with the template (its keys scale it): one line in the design is one line here too,
@@ -2322,7 +2427,8 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
         for (drift::Clip &clip : track.clips) {
             if (copies.contains(clip.id)) {
                 clip.textContent = text;
-                fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design));
+                fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design),
+                                      twoLineRoom(m_project, clip));
                 continue;
             }
             if (clip.type != drift::ClipType::Text || !clip.placeholderId.isEmpty() || clip.textContent != design)
@@ -2330,13 +2436,17 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
             if (!onlyOne && (clip.timelineStart >= end || clip.timelineStart + clip.timelineDuration <= start))
                 continue;
             clip.textContent = text;
-            fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design));
+            fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design),
+                                      twoLineRoom(m_project, clip));
         }
     }
 }
 
 bool AppController::setTemplateText(const QString &textClipId, const QString &text)
 {
+    // A title drawn letter by letter: the form's own path lays the new word out along its letters.
+    if (textClipId.startsWith(QLatin1String("letters:")))
+        return setTemplateTexts({{textClipId, text}}) > 0;
     drift::Clip *probe = findClipAnywhere(m_project, textClipId);
     if (!probe || probe->placeholderId.isEmpty() || probe->textContent == text)
         return false;
@@ -2344,7 +2454,8 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;
     clip->textContent = text;
-    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
+    fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design),
+                                  twoLineRoom(m_project, *clip));
     retypeTemplateEchoes(textClipId, design);
     pushProjectEdit(before, tr("Template text"));
     finishEdit(QString());
@@ -3113,7 +3224,8 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
         if (drift::Clip *clip = findClipAnywhere(m_project, newTexts.at(pick).toMap().value(QStringLiteral("clipId")).toString())) {
             const QString design = clip->textContent;
             clip->textContent = old.value(QStringLiteral("text")).toString();
-            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design),
+                                  twoLineRoom(m_project, *clip));
             ++carriedTexts;
         }
     }
@@ -3233,7 +3345,8 @@ int AppController::setTemplateTexts(const QVariantMap &textsByClipId)
         if (clip && !clip->placeholderId.isEmpty() && clip->textContent != it.value().toString()) {
             const QString design = clip->textContent;
             clip->textContent = it.value().toString();
-            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design));
+            fitEditedTemplateText(*clip, design, keepMasksIn(m_project, clip->id), textReachIn(m_project, *clip, design),
+                                  twoLineRoom(m_project, *clip));
             retypeTemplateEchoes(it.key(), design);
         }
     }
