@@ -1962,7 +1962,18 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 map.insert(QStringLiteral("pixelSize"), clip.textStyle.pixelSize);
                 texts.append({clip.timelineStart, t, map});
             } else if (seenSlots.contains(clip.placeholderId)) {
-                continue; // a repeat of a slot already listed: one fill fills them all
+                // A repeat of a slot already listed: one fill fills them all. The slot is numbered by
+                // where it shows first, as its stand-in picture is (0.32.7: «Intro fitness» showed «1» on
+                // the canvas and «4» in the panel, its p1 being on screen at 0 s and again at 2 s).
+                for (Slot &listed : media) {
+                    if (listed.map.value(QStringLiteral("slotId")).toString() == clip.placeholderId
+                        && (clip.timelineStart < listed.start || (clip.timelineStart == listed.start && t > listed.track))) {
+                        listed.start = clip.timelineStart;
+                        listed.track = t;
+                        listed.map.insert(QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart));
+                    }
+                }
+                continue;
             } else {
                 seenSlots.insert(clip.placeholderId);
                 const drift::MediaAsset *media_ = m_project.asset(clip.assetId);
