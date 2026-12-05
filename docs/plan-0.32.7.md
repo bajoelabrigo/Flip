@@ -1,0 +1,27 @@
+# Plan 0.32.7 — 40 proyectos como un usuario
+
+Jorge (2026-12-05): «vas a crear 40 proyectos como si fueras un usuario común, en cada proyecto debes usar títulos,
+tercios, transiciones, efectos vfx… videos, shorts para Instagram, YouTube y TikTok… si vas encontrando problemas,
+corriges y al final subes todo».
+
+## Cómo se hacen
+
+- Portable 0.32.6-d en ventana, manejada por MCP (`mcp_e2e.py --attach`) y con clics y teclas en la ventana.
+- Material: `E:\FlipStudio\pruebas\proyectos-0327\material` (videos propios y 24 videos de Pexels bajados desde la app).
+- Generador: `gen.py` (scratchpad de la sesión) arma cada proyecto: clips recortados, cambio de velocidad, 3
+  transiciones (una líquida de Stock), un efecto, animación de entrada, música con fundido, título, tercio, VFX y
+  cierre de Stock, texto propio con animación, sticker; escribe en el panel Plantilla el título y un nombre en el
+  tercio; guarda el `.drift`, saca una hoja de cuadros, una captura de la ventana y exporta a 480p.
+- Proyectos: p01–p14 YouTube (16:9), p15–p27 Shorts/TikTok (9:16), p28–p40 Instagram (9:16 y 4:5).
+  Cada uno en `E:\FlipStudio\pruebas\proyectos-0327\pNN` (`pNN.drift` y `pNN.mp4`).
+
+## Hallazgos
+
+| # | Proyecto | Qué pasa | Estado |
+|---|---|---|---|
+| 1 | p01 | Crear un proyecto por MCP (`new_project`) con la app en Inicio deja la ventana en Inicio: el usuario no ve lo que se está editando. | pendiente |
+| 2 | p02, p03 | Acelerar un clip deja un hueco negro en la pista principal; frenarlo empuja los siguientes. CapCut cierra el hueco. | por revisar |
+| 3 | p01 | Al abrir un proyecto guardado, la vista previa mostró un instante un cuadro equivocado (nubes y «¡COMENTA!» grandes). No se repitió. | vigilar |
+| 4 | p01 | `add_emoji` responde `ok` sin poner nada cuando falta el paquete de emojis (el aviso sí sale). | menor |
+| 5 | — | `market_download` solo encuentra los resultados de la última búsqueda. | menor (MCP) |
+| 6 | p01, p03 | Varios títulos de Stock traen fondo opaco a pantalla completa: tapan el video del usuario. Es el diseño copiado. | consultar a Jorge |

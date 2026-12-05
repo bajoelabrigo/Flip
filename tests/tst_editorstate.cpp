@@ -6127,6 +6127,12 @@ void EditorStateTest::slowingAClipKeepsItsMaterial()
     QCOMPARE(track.clips.at(0).srcOut, srcOut);
     QCOMPARE(track.clips.at(0).timelineDuration, drift::secondsToUs(8.0));
     QVERIFY(track.clips.at(1).timelineStart >= track.clips.at(0).timelineEnd());
+
+    // Faster (0.32.7, as CapCut): the next clip closes up behind it, no black gap.
+    QVERIFY(state.setClipSpeed(t, 0, 2.0));
+    const drift::Track &faster = state.project()->tracks().at(t);
+    QCOMPARE(faster.clips.at(0).timelineDuration, drift::secondsToUs(2.0));
+    QCOMPARE(faster.clips.at(1).timelineStart, faster.clips.at(0).timelineEnd());
 }
 
 void EditorStateTest::addClipsFromAssetsPutsPhotosOnTheVideoTrack()
