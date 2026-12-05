@@ -27,3 +27,4 @@ corriges y al final subes todo».
 | 6 | p01, p03 | Varios títulos de Stock traen fondo opaco a pantalla completa: tapan el video del usuario. Es el diseño copiado. | consultar a Jorge |
 | 7 | p04 | Título «Like con contador» (caja que crece con la animación): «TRUCOS DE SKATE» se partía en dos líneas y tapaba el contador. | corregido (una línea en el diseño = una línea, también en cajas animadas) |
 | 8 | p04, p05 | (Prueba) el clic que cerraba el diálogo de exportar cancelaba la exportación en curso. | arreglado en el generador |
+| 9 | p08 | Tras escribir un título y pulsar Tab (foco en su tamaño), elegir un tercio y escribir el nombre: el tamaño del título (1091) se aplicaba al nombre (800 px, «DIEG» gigante). Pasaba en todo campo de número: al salir enviaba su valor viejo aunque no se hubiera escrito nada. | corregido (`ThemedNumberField._typed`, `typedFor`) |

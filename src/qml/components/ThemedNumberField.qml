@@ -147,11 +147,28 @@ ThemedTextField {
         }
     }
 
-    onActiveFocusChanged: if (!activeFocus)
-        parseAndCommit()
-    onEditingFinished: parseAndCommit()
+    // Typed into since it got the focus or since its last commit. A value that changes under a field that only has the
+    // focus (Tab passed through it, then another clip was picked) is shown, not sent back: leaving the field sent the
+    // old clip's number to the new one (0.32.7: a lower third's name went to 800 px with the title's size).
+    property bool _typed: false
+    onTextEdited: _typed = true
 
-    onValueChanged: if (!activeFocus)
+    onActiveFocusChanged: {
+        if (!activeFocus) {
+            if (_typed)
+                parseAndCommit()
+            else
+                text = format(value)
+        }
+        _typed = false
+    }
+    onEditingFinished: {
+        if (_typed)
+            parseAndCommit()
+        _typed = false
+    }
+
+    onValueChanged: if (!activeFocus || !_typed)
         text = format(value)
 
     Component.onCompleted: text = format(value)
