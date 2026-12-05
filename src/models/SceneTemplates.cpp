@@ -446,6 +446,28 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                 clip.textStyle.wordWrap = false;
         }
     }
+    // A box that grows or shrinks with the template (its keys scale it): one line in the design is one line here too,
+    // at its widest key. Wrapped, a longer title stacked a second line over the text under it (0.32.7, «LIKE» →
+    // «TRUCOS DE SKATE» over the counter).
+    if (!clip.textStyle.shrinkToFit && clip.textStyle.wordWrap && !designText.trimmed().isEmpty()
+        && !designText.contains(QLatin1Char('\n')) && !clip.textContent.contains(QLatin1Char('\n'))
+        && clip.transformW.keyframes().size() > 1 && !stillTrack(clip.transformW) && !clip.transformH.isEmpty()) {
+        drift::TimeUs widest = clip.transformW.keyframes().firstKey();
+        for (auto it = clip.transformW.keyframes().constBegin(); it != clip.transformW.keyframes().constEnd(); ++it) {
+            if (it.value().value > clip.transformW.evaluateAt(widest))
+                widest = it.key();
+        }
+        const double boxW = clip.transformW.evaluateAt(widest);
+        const double boxH = clip.transformH.evaluateAt(widest);
+        drift::TextStyle oneLine = clip.textStyle;
+        oneLine.wordWrap = false;
+        oneLine.runs.clear();
+        const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
+        const double lineH = clip.textStyle.pixelSize * qMax(0.5, clip.textStyle.lineHeight);
+        if (natural.isValid() && natural.width() > 0.0 && natural.width() <= boxW * 1.02 && lineH > 0.0
+            && boxH / lineH < 2.05)
+            clip.textStyle.wordWrap = false;
+    }
     clip.textStyle.shrinkToFit = true;
     clip.textAutoFit = false;
 }
