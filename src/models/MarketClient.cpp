@@ -230,6 +230,78 @@ MarketClient::MarketClient(QObject *parent)
 
 MarketClient::~MarketClient() = default;
 
+// Where the preview of one of our own templates is kept, or empty for anything else (Pexels and Pixabay footage is
+// large and plays from its own servers). The address carries the package's version, so a rebuilt one is a new file.
+QString MarketClient::previewCachePath(const QString &url)
+{
+    const QUrl parsed(url);
+    if (!parsed.scheme().startsWith(QLatin1String("http")) || parsed.host() != QUrl(apiBase()).host()
+        || !parsed.path().endsWith(QLatin1String(".mp4")))
+        return {};
+    return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/stock-previews/")
+           + QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex())
+           + QStringLiteral(".mp4");
+}
+
+QString MarketClient::previewFile(const QString &url) const
+{
+    const QString path = previewCachePath(url);
+    if (path.isEmpty() || m_previewsFailed.contains(url))
+        return url;
+    return QFileInfo::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
+}
+
+void MarketClient::fetchPreview(const QString &url, bool first)
+{
+    const QString path = previewCachePath(url);
+    if (path.isEmpty() || m_previewsComing.contains(url) || m_previewsFailed.contains(url) || QFileInfo::exists(path))
+        return;
+    m_previewQueue.removeAll(url);
+    if (first)
+        m_previewQueue.prepend(url);
+    else
+        m_previewQueue.append(url);
+    // Scrolled past: the cards on screen now come before the ones of a while ago.
+    while (!first && m_previewQueue.size() > 48)
+        m_previewQueue.removeFirst();
+    pumpPreviews();
+}
+
+void MarketClient::pumpPreviews()
+{
+    if (!m_previewCachePruned) {
+        m_previewCachePruned = true;
+        // Newest first; what is past 300 MB goes.
+        const QDir dir(QFileInfo(previewCachePath(apiBase() + QStringLiteral("/x.mp4"))).absolutePath());
+        dir.mkpath(QStringLiteral("."));
+        qint64 total = 0;
+        for (const QFileInfo &file : dir.entryInfoList({QStringLiteral("*.mp4")}, QDir::Files, QDir::Time)) {
+            total += file.size();
+            if (total > qint64(300) * 1024 * 1024)
+                QFile::remove(file.absoluteFilePath());
+        }
+    }
+    while (m_previewsComing.size() < 4 && !m_previewQueue.isEmpty()) {
+        const QString url = m_previewQueue.takeFirst();
+        m_previewsComing.insert(url);
+        QNetworkRequest request{QUrl(url)};
+        request.setTransferTimeout(kApiTimeoutMs);
+        request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+        QNetworkReply *reply = m_network->get(request);
+        connect(reply, &QNetworkReply::finished, this, [this, reply, url] {
+            reply->deleteLater();
+            m_previewsComing.remove(url);
+            const QByteArray data = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
+            QSaveFile out(previewCachePath(url));
+            // Failed: the player opens the address itself, as before.
+            if (data.isEmpty() || !out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit())
+                m_previewsFailed.insert(url);
+            emit previewReady(url);
+            pumpPreviews();
+        });
+    }
+}
+
 void MarketClient::acceptTerms()
 {
     if (m_consented)

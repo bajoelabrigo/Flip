@@ -22,6 +22,7 @@
 #include <QHash>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QRegularExpression>
 #include <QTextBoundaryFinder>
 #include <QtMath>
 
@@ -370,7 +371,7 @@ TextLayoutResult layoutStyledText(const QString &text, const drift::TextStyle &s
     const double wordSpacing = qFuzzyIsNull(style.wordSpacing) ? 0.0 : style.wordSpacing * renderScale;
     // Fractional sizes, not whole render pixels: a keyed size grows smoothly, and the preview's
     // scale and the export's lay out the same line breaks (auditoría D8).
-    const double basePx = qMax(4.0, style.pixelSize * renderScale);
+    const double basePx = qMax(1.0, style.pixelSize * renderScale); // a floor of 4 cut long texts in small previews
     double accentPx = basePx;
     const double accentScale = style.accent.sizeScale;
     if (style.accent.rule != drift::WordAccentRule::None && accentScale > 0.0 && !qFuzzyCompare(accentScale, 1.0))
@@ -1290,13 +1291,38 @@ std::shared_ptr<const FragmentSet> fragmentsFor(const QString &text, const drift
         // by the box when the line measured exactly its width (0.30 Academy).
         const double airX = qMax(2.0, wrapWidth * 0.03);
         const double airY = qMax(1.0, blockHeight * 0.02);
-        const auto overflows = [&](const TextLayoutResult &r) {
+        // A word wider than the box was broken in two («VILLAVICENCI / O», 0.32.6): it gets smaller instead. Not in
+        // the scripts that write without spaces, where a whole sentence would be one word.
+        double wordScale = 1.0;
+        if (style.wordWrap) {
+            QString longest;
+            for (const QString &word : text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts)) {
+                const bool spaceless = std::any_of(word.cbegin(), word.cend(), [](QChar c) {
+                    const ushort u = c.unicode();
+                    return (u >= 0x0E00 && u < 0x10A0) || (u >= 0x1780 && u < 0x1800) || u >= 0x2E80;
+                });
+                if (!spaceless && word.size() > longest.size())
+                    longest = word;
+            }
+            if (longest.size() > 1) {
+                drift::TextStyle alone = style;
+                alone.wordWrap = false;
+                alone.runs.clear();
+                const TextLayoutResult r = layoutStyledText(longest, alone, renderScale, wrapWidth, blockHeight, -1,
+                                                            split);
+                if (r.paragraph && r.paragraph->contentWidth > wrapWidth)
+                    wordScale = qMax(0.05, (wrapWidth - airX) / double(r.paragraph->contentWidth));
+            }
+        }
+        const auto overflows = [&](const TextLayoutResult &r, double scale) {
             if (!r.paragraph)
                 return false;
+            if (scale > wordScale)
+                return true;
             return r.paragraph->contentHeight > blockHeight - airY
                    || (!style.wordWrap && r.paragraph->contentWidth > wrapWidth - airX);
         };
-        if (overflows(laid)) {
+        if (overflows(laid, 1.0)) {
             double lo = 0.05, hi = 1.0;
             TextLayoutResult best;
             for (int pass = 0; pass < 8; ++pass) {
@@ -1307,7 +1333,7 @@ std::shared_ptr<const FragmentSet> fragmentsFor(const QString &text, const drift
                 trial.wordSpacing = style.wordSpacing * mid;
                 TextLayoutResult r = layoutStyledText(text, trial, renderScale, wrapWidth, blockHeight, activeWordIndex,
                                                       split);
-                if (overflows(r)) {
+                if (overflows(r, mid)) {
                     hi = mid;
                 } else {
                     lo = mid;

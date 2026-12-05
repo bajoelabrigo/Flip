@@ -124,7 +124,8 @@ Rectangle {
                     audioOutput: AudioOutput {}
                     videoOutput: out
                     loops: MediaPlayer.Infinite
-                    source: root.shown && !root.isImage ? (root.item.preview_url || "") : ""
+                    source: root.shown && !root.isImage && root.item.preview_url
+                            ? (Market.previewFile(root.item.preview_url) || root.item.preview_url) : ""
                     onSourceChanged: if (source.toString().length > 0) play()
                 }
             }

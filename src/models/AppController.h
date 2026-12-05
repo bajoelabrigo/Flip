@@ -2010,6 +2010,9 @@ public:
     Q_INVOKABLE int fillTemplateSlotsFromUrls(const QString &compositeAssetId, const QString &firstSlotClipId,
                                               const QList<QUrl> &urls);
     Q_INVOKABLE bool setTemplateText(const QString &textClipId, const QString &text);
+    // The size of one of a template's texts (0.32.6): the letters, their outlines and their box grow together from
+    // where the text is anchored, and so do its other layers (outline, shadow, a copy without its mask).
+    Q_INVOKABLE bool setTemplateTextSize(const QString &textClipId, double pixelSize);
     // Templates of one's own. Inside a composition a photo or video can be made a slot and a text
     // made editable: {kind: "media"|"text", marked, label}, empty when the clip can be neither.
     Q_INVOKABLE QVariantMap clipPlaceholderState(int trackIndex, int clipIndex) const;

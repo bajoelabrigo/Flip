@@ -110,6 +110,22 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.6)**. Lo nuevo desde la 0.32.5 (en Partner Center el 2026-12-04).
+
+> Novedades de la 0.32.6
+> - Tercios y títulos: un nombre largo se queda dentro de su caja, y el tamaño del texto se cambia en el panel
+>   Plantilla, sin entrar a la composición.
+> - La composición «Principal» aparece en Medios, y el botón «‹ Principal» te lleva de vuelta. El menú de
+>   composiciones ya no se cierra solo.
+> - Las vistas previas de Stock empiezan mucho antes.
+
+> What's new in 0.32.6
+> - Lower thirds and titles: a long name stays inside its box, and the text size is changed in the Template panel,
+>   without opening the composition.
+> - The «Main» composition appears in Media, and the «‹ Main» button takes you back. The compositions menu no longer
+>   closes by itself.
+> - Stock previews start much sooner.
+
 **Notas para la Store (0.32.5)**. Lo nuevo desde la 0.32.4 (en la Store desde el 2026-12-04).
 
 > Novedades de la 0.32.5

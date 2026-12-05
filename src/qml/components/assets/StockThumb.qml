@@ -48,6 +48,32 @@ Rectangle {
     // overlays, transitions, animated texts and stickers ship a preview.mp4 too (Jorge, 2026-10-18).
     readonly property bool hasMotion: !isAudio && /\.(mp4|webm|mov)(\?|$)/i.test(previewSource)
 
+    // What the player opens: the preview kept on this computer, brought ahead while the card is on screen (0.32.6).
+    property string motionSource: ""
+    function refreshMotion() {
+        motionSource = (isVideo || hasMotion) && previewSource.length > 0 ? Market.previewFile(previewSource) : ""
+    }
+    onPreviewSourceChanged: {
+        refreshMotion()
+        prefetch.restart()
+    }
+    Component.onCompleted: {
+        refreshMotion()
+        prefetch.restart()
+    }
+    Connections {
+        target: Market
+        function onPreviewReady(url) {
+            if (url === root.previewSource)
+                root.refreshMotion()
+        }
+    }
+    Timer {
+        id: prefetch
+        interval: 350 // not while scrolling past
+        onTriggered: if (root.hasMotion && !root.compact && root.visible) Market.fetchPreview(root.previewSource)
+    }
+
     radius: Theme.radiusSm
     color: Theme.panelAccent
     clip: true
@@ -79,6 +105,8 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onHoveredChanged: {
             root.audioArmed = false
+            if (hovered && root.hasMotion && !root.compact)
+                Market.fetchPreview(root.previewSource, true)
             if (hovered && root.isAudio)
                 audioDelay.restart()
             else
@@ -129,7 +157,7 @@ Rectangle {
     // One player at a time: only the hovered tile creates one.
     Loader {
         anchors.fill: parent
-        active: (root.isVideo || root.hasMotion) && hover.hovered && !root.busy && !!root.previewSource
+        active: (root.isVideo || root.hasMotion) && hover.hovered && !root.busy && root.motionSource.length > 0
                 && !root.compact
         sourceComponent: Item {
             VideoOutput {
@@ -138,7 +166,7 @@ Rectangle {
                 fillMode: VideoOutput.PreserveAspectCrop
             }
             MediaPlayer {
-                source: root.previewSource
+                source: root.motionSource
                 videoOutput: out
                 loops: MediaPlayer.Infinite
                 Component.onCompleted: play()

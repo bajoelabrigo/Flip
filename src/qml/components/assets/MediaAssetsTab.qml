@@ -478,6 +478,39 @@ Item {
         return items
     }
 
+    // The main composition (0.32.6, Jorge: «que aparezca en medios como en After Effects, para poder entrar desde
+    // ahí»): a row of its own before the folders, once the project has another composition to go and come from.
+    // Not a folder of the bin: nothing is dropped, renamed or deleted on it.
+    readonly property string mainId: "__main__"
+    readonly property bool mainShown: {
+        void root._refreshTick
+        return EditorState.bin.currentFolderId === "" && root.assetVisibleFn("composite")
+               && (root.query.length === 0 || qsTranslate("TimelineToolbar", "Main").toLowerCase().indexOf(root.query) >= 0)
+               && EditorState.compositeSequences().length > 0
+    }
+    readonly property var mainRow: ({
+        isFolder: true,
+        folderId: root.mainId,
+        assetId: "",
+        name: qsTranslate("TimelineToolbar", "Main"),
+        assetIndex: -1,
+        kind: "",
+        duration: "",
+        durationSeconds: 0,
+        path: "",
+        thumbnailPath: "",
+        filmstripPath: "",
+        depth: 0,
+        expanded: false,
+        expandable: false
+    })
+    function openFolderRow(folderId) {
+        if (folderId === root.mainId)
+            EditorState.openSequence("")
+        else
+            EditorState.bin.currentFolderId = folderId
+    }
+
     // Single source of truth for what's shown: folders in the current bin folder first, then
     // its media, one flat array — not two separately-scrolling views. Every entry carries the
     // same set of keys regardless of kind (folder rows get placeholder asset fields and vice
@@ -491,8 +524,10 @@ Item {
         const items = []
 
         if (root.treeMode)
-            return root._buildTree(currentFolder, q, root.expandedFolderIds,
-                                   BinFolderModel.count, AssetLibrary.count)
+            return (root.mainShown ? [root.mainRow] : []).concat(
+                root._buildTree(currentFolder, q, root.expandedFolderIds, BinFolderModel.count, AssetLibrary.count))
+        if (root.mainShown)
+            items.push(root.mainRow)
 
         for (let j = 0; j < BinFolderModel.count; ++j) {
             const folder = BinFolderModel.folderAt(j)
@@ -665,7 +700,7 @@ Item {
                 DropArea {
                     anchors.fill: parent
                     z: 20
-                    enabled: cardRoot.isFolder
+                    enabled: cardRoot.isFolder && cardRoot.folderId !== root.mainId
                     keys: ["text/plain"]
                     onEntered: drag => drag.accept(Qt.CopyAction)
                     onDropped: drop => {
@@ -748,7 +783,7 @@ Item {
                 IconGlyph {
                     visible: cardRoot.isFolder
                     anchors.centerIn: parent
-                    glyph: Theme.icons.folder
+                    glyph: cardRoot.folderId === root.mainId ? Theme.icons.film : Theme.icons.folder
                     iconSize: Theme.spacing3xl
                     iconColor: Theme.mutedForeground
                 }
@@ -976,7 +1011,7 @@ Item {
                     }
                     onDoubleTapped: {
                         if (cardRoot.isFolder)
-                            EditorState.bin.currentFolderId = cardRoot.folderId
+                            root.openFolderRow(cardRoot.folderId)
                         else if (kind === "composite")
                             EditorState.openCompositeAsset(cardRoot.assetId)
                     }
@@ -1008,7 +1043,8 @@ Item {
                     acceptedButtons: Qt.RightButton
                     onTapped: {
                         if (cardRoot.isFolder) {
-                            folderMenu.popup()
+                            if (cardRoot.folderId !== root.mainId)
+                                folderMenu.popup()
                             return
                         }
                         // Right-clicking a card that's part of the current multi-selection
@@ -1043,7 +1079,8 @@ Item {
                             : Theme.icons.film
                     onLiftTapped: {
                         if (cardRoot.isFolder) {
-                            folderMenu.popup()
+                            if (cardRoot.folderId !== root.mainId)
+                                folderMenu.popup()
                             return
                         }
                         // Touch has no modifier-key multi-select, so a lift-tap always means
@@ -1344,7 +1381,7 @@ Item {
             DropArea {
                 anchors.fill: parent
                 z: 20
-                enabled: listRow.isFolder
+                enabled: listRow.isFolder && listRow.folderId !== root.mainId
                 keys: ["text/plain"]
                 onEntered: drag => drag.accept(Qt.CopyAction)
                 onDropped: drop => {
@@ -1454,7 +1491,7 @@ Item {
                         visible: listRow.isFolder
                                     || (kind !== "solid"
                                         && (listRow._liveThumbnailPath.length === 0 || listThumb.status === Image.Error))
-                        glyph: listRow.isFolder ? Theme.icons.folder
+                        glyph: listRow.folderId === root.mainId ? Theme.icons.film : listRow.isFolder ? Theme.icons.folder
                                : (kind === "audio" ? Theme.icons.music
                                   : kind === "vector" ? Theme.icons.layers
                                   : kind === "pdf" ? Theme.icons.fileText
@@ -1562,7 +1599,7 @@ Item {
                     }
                     Repeater {
                         model: [
-                            { key: "kind", text: listRow.isFolder ? qsTr("Folder") : root.kindLabel(kind) },
+                            { key: "kind", text: listRow.folderId === root.mainId ? root.kindLabel("composite") : listRow.isFolder ? qsTr("Folder") : root.kindLabel(kind) },
                             { key: "size", text: root.sizeLabel(rowColumns.asset) },
                             { key: "duration", text: listRow.isFolder ? "" : duration },
                             { key: "uses", text: listRow.isFolder ? "" : String((void EditorState.tracksRevision,
@@ -1618,7 +1655,7 @@ Item {
                     }
                     onDoubleTapped: {
                     if (listRow.isFolder)
-                        EditorState.bin.currentFolderId = listRow.folderId
+                        root.openFolderRow(listRow.folderId)
                     else if (kind === "composite")
                         EditorState.openCompositeAsset(listRow.assetId)
                 }
@@ -1644,7 +1681,8 @@ Item {
                     acceptedButtons: Qt.RightButton
                     onTapped: {
                         if (listRow.isFolder) {
-                            folderRowMenu.popup()
+                            if (listRow.folderId !== root.mainId)
+                                folderRowMenu.popup()
                             return
                         }
                         root.forceActiveFocus()
@@ -1670,7 +1708,8 @@ Item {
                             : Theme.icons.film
                     onLiftTapped: {
                         if (listRow.isFolder) {
-                            folderRowMenu.popup()
+                            if (listRow.folderId !== root.mainId)
+                                folderRowMenu.popup()
                             return
                         }
                         root.ensureAssetSelected(listRow.assetId)
