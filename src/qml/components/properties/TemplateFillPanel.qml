@@ -303,7 +303,10 @@ Item {
                             decimals: 0
                             unit: "px"
                             value: Math.round(textRow.modelData.pixelSize || 8)
-                            onEdited: v => EditorState.setTemplateTextSize(textRow.modelData.clipId, v)
+                            // The clip it was typed for, even if the selection moved on before the field was left.
+                            property string typedFor: ""
+                            onTextEdited: typedFor = textRow.modelData.clipId || ""
+                            onEdited: v => EditorState.setTemplateTextSize(typedFor || textRow.modelData.clipId, v)
                             ThemedToolTip {
                                 visible: sizeField.hovered
                                 text: qsTranslate("MotionLinkSection", "Text size")

@@ -446,6 +446,46 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                 clip.textStyle.wordWrap = false;
         }
     }
+    // A box that grows or shrinks with the template (its keys scale it): one line in the design is one line here too,
+    // at its widest key. Wrapped, a longer title stacked a second line over the text under it (0.32.7, «LIKE» →
+    // «TRUCOS DE SKATE» over the counter).
+    if (!clip.textStyle.shrinkToFit && clip.textStyle.wordWrap && !designText.trimmed().isEmpty()
+        && !designText.contains(QLatin1Char('\n')) && !clip.textContent.contains(QLatin1Char('\n'))
+        && clip.transformW.keyframes().size() > 1 && !stillTrack(clip.transformW) && !clip.transformH.isEmpty()) {
+        drift::TimeUs widest = clip.transformW.keyframes().firstKey();
+        for (auto it = clip.transformW.keyframes().constBegin(); it != clip.transformW.keyframes().constEnd(); ++it) {
+            if (it.value().value > clip.transformW.evaluateAt(widest))
+                widest = it.key();
+        }
+        double boxW = clip.transformW.evaluateAt(widest);
+        const double boxH = clip.transformH.evaluateAt(widest);
+        drift::TextStyle oneLine = clip.textStyle;
+        oneLine.wordWrap = false;
+        oneLine.runs.clear();
+        const auto size = clip.textStyle.keyframes.constFind(QStringLiteral("pixelSize"));
+        if (size != clip.textStyle.keyframes.constEnd() && !size->isEmpty())
+            oneLine.pixelSize = size->evaluateAt(widest);
+        const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
+        const double lineH = oneLine.pixelSize * qMax(0.5, clip.textStyle.lineHeight);
+        // A keyed box far wider than its own word (tit5-rombo: «GROW» in a box 2.6 times as wide, its diamond
+        // much narrower) let a longer title run off the plate at full size (0.32.7). Like the still boxes: the
+        // design text's width with some room, at every key.
+        if (natural.isValid() && natural.width() > 0.0 && boxW > natural.width() * 1.6) {
+            double target = natural.width() * 1.12 + oneLine.pixelSize * 0.2;
+            if (reach < 0.985)
+                target = qMin(target, qMax(boxW * reach, natural.width() * 1.05));
+            if (target < boxW * 0.99) {
+                const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.evaluateAt(widest);
+                resizeTextBox(clip, target / boxW, 1.0);
+                if (narrowed)
+                    narrowed(x, boxW, clip.transformX.evaluateAt(widest), target);
+                boxW = target;
+            }
+        }
+        if (natural.isValid() && natural.width() > 0.0 && natural.width() <= boxW * 1.02 && lineH > 0.0
+            && boxH / lineH < 2.05)
+            clip.textStyle.wordWrap = false;
+    }
     clip.textStyle.shrinkToFit = true;
     clip.textAutoFit = false;
 }
@@ -1875,6 +1915,33 @@ void localizeTemplateTracks(QList<drift::Track> &tracks, const SceneTemplateEntr
     }
 }
 
+// Templates made from a reference keep extra copies of a text numbered t900 and up (the same name in
+// the bar of an exit wipe, a word repeated across a wall). One with the same text as a lower-numbered
+// field is that field's copy: not a field of its own, and it follows what the user types (0.32.7,
+// llt3-inclinada-gris kept «Leona Goodwin» in its exit bar).
+int templateSlotNumber(const QString &placeholderId)
+{
+    bool ok = false;
+    const int n = placeholderId.startsWith(QLatin1Char('t')) ? placeholderId.mid(1).toInt(&ok) : -1;
+    return ok ? n : -1;
+}
+
+bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+{
+    const int number = templateSlotNumber(clip.placeholderId);
+    if (clip.type != drift::ClipType::Text || number < 900)
+        return false;
+    for (const drift::Track &track : tracks) {
+        for (const drift::Clip &other : track.clips) {
+            const int otherNumber = templateSlotNumber(other.placeholderId);
+            if (other.id != clip.id && other.type == drift::ClipType::Text && otherNumber >= 0
+                && otherNumber < number && other.textContent == text)
+                return true;
+        }
+    }
+    return false;
+}
+
 } // namespace
 
 QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) const
@@ -1906,12 +1973,25 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 {QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart)},
                 {QStringLiteral("durationSec"), drift::usToSeconds(clip.timelineDuration)},
             };
+            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent))
+                continue;
             if (isText) {
                 map.insert(QStringLiteral("text"), clip.textContent);
                 map.insert(QStringLiteral("pixelSize"), clip.textStyle.pixelSize);
                 texts.append({clip.timelineStart, t, map});
             } else if (seenSlots.contains(clip.placeholderId)) {
-                continue; // a repeat of a slot already listed: one fill fills them all
+                // A repeat of a slot already listed: one fill fills them all. The slot is numbered by
+                // where it shows first, as its stand-in picture is (0.32.7: «Intro fitness» showed «1» on
+                // the canvas and «4» in the panel, its p1 being on screen at 0 s and again at 2 s).
+                for (Slot &listed : media) {
+                    if (listed.map.value(QStringLiteral("slotId")).toString() == clip.placeholderId
+                        && (clip.timelineStart < listed.start || (clip.timelineStart == listed.start && t > listed.track))) {
+                        listed.start = clip.timelineStart;
+                        listed.track = t;
+                        listed.map.insert(QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart));
+                    }
+                }
+                continue;
             } else {
                 seenSlots.insert(clip.placeholderId);
                 const drift::MediaAsset *media_ = m_project.asset(clip.assetId);
@@ -2222,13 +2302,29 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
     const QString text = source->textContent;
     const drift::TimeUs start = source->timelineStart;
     const drift::TimeUs end = start + source->timelineDuration;
+    const int sourceNumber = templateSlotNumber(source->placeholderId);
+    // Numbered copies of this field (t900 and up, same text as it had): they say what it says now.
+    QSet<QString> copies;
+    for (const drift::Track &track : std::as_const(*tracks)) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.id != textClipId && clip.type == drift::ClipType::Text && clip.textContent == design
+                && templateSlotNumber(clip.placeholderId) >= 900 && sourceNumber >= 0
+                && sourceNumber < templateSlotNumber(clip.placeholderId))
+                copies.insert(clip.id);
+        }
+    }
     bool onlyOne = true; // another editable text still says it: only the echoes on screen with this one are its own
     for (const drift::Track &track : std::as_const(*tracks)) {
         for (const drift::Clip &clip : track.clips)
-            onlyOne = onlyOne && (clip.placeholderId.isEmpty() || clip.textContent != design);
+            onlyOne = onlyOne && (clip.placeholderId.isEmpty() || copies.contains(clip.id) || clip.textContent != design);
     }
     for (drift::Track &track : *tracks) {
         for (drift::Clip &clip : track.clips) {
+            if (copies.contains(clip.id)) {
+                clip.textContent = text;
+                fitEditedTemplateText(clip, design, keepMasksIn(m_project, clip.id), textReachIn(m_project, clip, design));
+                continue;
+            }
             if (clip.type != drift::ClipType::Text || !clip.placeholderId.isEmpty() || clip.textContent != design)
                 continue;
             if (!onlyOne && (clip.timelineStart >= end || clip.timelineStart + clip.timelineDuration <= start))

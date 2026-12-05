@@ -1635,6 +1635,7 @@ QVariantMap MarketClient::jobToMap(const Job &job) const
         {QStringLiteral("speed"), job.speedBytesPerSec},
         {QStringLiteral("filePath"), job.filePath},
         {QStringLiteral("assetId"), job.assetId},
+        {QStringLiteral("installedId"), job.installedId},
         {QStringLiteral("destinationDir"), job.destinationDir},
         {QStringLiteral("errorCode"), job.errorCode},
         {QStringLiteral("errorMessage"), job.errorMessage},
@@ -2910,13 +2911,16 @@ void MarketClient::finishInstalledJob(const QString &itemId, const QString &path
         else if (local.isEmpty() && delivery == QLatin1String("transition"))
             local = QStringLiteral("stock.") + underscored;
         rememberPlaced(itemId, local);
+        if (job)
+            job->installedId = local;
     }
     if (const auto job = m_jobs.value(itemId)) {
         job->status = QStringLiteral("done");
         job->phase = where.isEmpty() ? tr("Installed") : where;
         job->progress = 1;
         job->filePath = kept;
-        job->installedId = localId;
+        if (job->installedId.isEmpty())
+            job->installedId = localId;
         job->finishedAt = QDateTime::currentDateTime();
         job->speedBytesPerSec = 0;
         if (job->title.isEmpty())

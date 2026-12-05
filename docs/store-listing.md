@@ -110,6 +110,21 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.7)**. Lo nuevo desde la 0.32.6.
+
+> Novedades de la 0.32.7
+> - Acelerar un clip ya no deja un hueco negro: los siguientes se juntan, como en CapCut.
+> - Los títulos largos se quedan dentro de su placa, también los que crecen al entrar.
+> - Panel Plantilla más claro: las copias de un nombre cambian con él y las fotos van numeradas en el orden en que
+>   salen.
+> - En Stock, buscar «cálido» también encuentra «cálida».
+
+> What's new in 0.32.7
+> - Speeding a clip up no longer leaves a black gap: the next clips close up, as in CapCut.
+> - Long titles stay inside their plate, also the ones that grow as they come in.
+> - Clearer Template panel: copies of a name change with it, and photos are numbered in the order they appear.
+> - In Stock, searching a word also finds its other endings.
+
 **Notas para la Store (0.32.6)**. Lo nuevo desde la 0.32.5 (en Partner Center el 2026-12-04).
 
 > Novedades de la 0.32.6

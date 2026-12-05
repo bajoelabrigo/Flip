@@ -802,6 +802,54 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         const QString clipId = m_controller->insertSceneTemplate(id);
         return ok({{QStringLiteral("clip_id"), clipId}});
     }
+    // A template's slots and texts, filled the way its panel does (0.32.7).
+    if (tool == QLatin1String("template_info") || tool == QLatin1String("fill_template_slot")
+        || tool == QLatin1String("set_template_text")) {
+        if (tool == QLatin1String("fill_template_slot")) {
+            const QString slot = args.value(QStringLiteral("slot")).toString().trimmed();
+            const int asset = resolveAsset(args.value(QStringLiteral("asset")));
+            const QString assetId = m_controller->assetLibrary()->assetIdAt(asset);
+            if (slot.isEmpty() || assetId.isEmpty())
+                return err("bad_args", QStringLiteral("slot (clipId from template_info) and asset required"));
+            if (!m_controller->fillTemplateSlot(slot, assetId))
+                return err("failed", QStringLiteral("The slot was not filled"));
+            return ok({{QStringLiteral("slot"), slot}});
+        }
+        if (tool == QLatin1String("set_template_text")) {
+            const QString clip = args.value(QStringLiteral("text_clip")).toString().trimmed();
+            if (clip.isEmpty())
+                return err("bad_args", QStringLiteral("text_clip (clipId from template_info) required"));
+            bool done = true;
+            if (args.contains(QStringLiteral("text")))
+                done = m_controller->setTemplateText(clip, args.value(QStringLiteral("text")).toString());
+            if (args.contains(QStringLiteral("size")))
+                done = m_controller->setTemplateTextSize(clip, args.value(QStringLiteral("size")).toDouble()) && done;
+            return done ? ok({{QStringLiteral("text_clip"), clip}})
+                        : err("failed", QStringLiteral("The text was not changed"));
+        }
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return err("not_found", QStringLiteral("clip (the template on the timeline) required"));
+        const QString assetId = m_controller->sceneTemplateAssetAt(ref.track, ref.clip);
+        if (assetId.isEmpty())
+            return err("not_found", QStringLiteral("That clip is not a template"));
+        QJsonObject info = QJsonObject::fromVariantMap(m_controller->sceneTemplateInfo(assetId));
+        info.insert(QStringLiteral("asset"), assetId);
+        return ok(info);
+    }
+    if (tool == QLatin1String("apply_effect_preset")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return err("not_found", QStringLiteral("clip required"));
+        const QString preset = args.value(QStringLiteral("preset")).toString().trimmed();
+        bool known = false;
+        for (const QVariant &row : m_controller->userEffectPresets())
+            known = known || row.toMap().value(QStringLiteral("id")).toString() == preset;
+        if (!known)
+            return err("not_found", QStringLiteral("No effect preset %1 in My effects").arg(preset));
+        m_controller->applyEffectPreset(ref.track, ref.clip, preset);
+        return ok({{QStringLiteral("preset"), preset}});
+    }
     if (tool == QLatin1String("remove_transition"))
         return opRemoveTransition(args);
     if (tool == QLatin1String("set_project_setup"))

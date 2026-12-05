@@ -148,6 +148,10 @@ QJsonObject compactJob(const QVariantMap &job)
     const QString asset = job.value(QStringLiteral("assetId")).toString();
     if (!asset.isEmpty())
         out.insert(QStringLiteral("asset"), asset);
+    // The id to use it with: effect / transition / look / text style (add_effect, add_transition, ...).
+    const QString installed = job.value(QStringLiteral("installedId")).toString();
+    if (!installed.isEmpty())
+        out.insert(QStringLiteral("installed"), installed);
     return out;
 }
 

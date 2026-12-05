@@ -20614,7 +20614,35 @@ void retimeKeepingSource(drift::Project &project, int trackIndex, int clipIndex,
     const drift::TimeUs delta = clip.timelineEnd() - oldEnd;
     const QString movedId = clip.id;
     syncLinkedPartnersFrom(project, clip);
-    if (delta <= 0)
+    if (delta < 0) {
+        // Faster: the clips that followed it on its track close up behind it (0.32.7, as CapCut), instead of a black
+        // gap where the clip used to end. Only when one of them was right after it (a cut, or a transition's overlap).
+        const drift::TimeUs start = clip.timelineStart;
+        const drift::TimeUs frame = 40000;
+        bool touching = false;
+        for (int i = 0; i < track.clips.size(); ++i) {
+            const drift::Clip &next = track.clips.at(i);
+            touching = touching
+                       || (i != clipIndex && next.timelineStart > start && next.timelineStart <= oldEnd + frame
+                           && next.timelineStart >= oldEnd - 3 * drift::kUsPerSecond);
+        }
+        if (!touching)
+            return;
+        QSet<QString> moved{movedId};
+        for (int i = 0; i < track.clips.size(); ++i) {
+            if (i != clipIndex && track.clips.at(i).timelineStart > start)
+                moved.insert(track.clips.at(i).id);
+        }
+        for (int i = 0; i < track.clips.size(); ++i) {
+            drift::Clip &next = track.clips[i];
+            if (i == clipIndex || next.timelineStart <= start)
+                continue;
+            next.timelineStart = qMax(start, next.timelineStart + delta);
+            syncLinkedPartnersFrom(project, next, moved);
+        }
+        return;
+    }
+    if (delta == 0)
         return;
     bool overlaps = false;
     for (int i = 0; i < track.clips.size(); ++i) {

@@ -156,8 +156,18 @@ def remember(reply, wanted, memory):
         except json.JSONDecodeError:
             continue
         for name, field in wanted.items():
-            if isinstance(data, dict) and field in data:
-                memory[name] = data[field]
+            # "slots.0.clipId" walks into lists and objects.
+            value, found = data, True
+            for part in field.split("."):
+                if isinstance(value, dict) and part in value:
+                    value = value[part]
+                elif isinstance(value, list) and part.isdigit() and int(part) < len(value):
+                    value = value[int(part)]
+                else:
+                    found = False
+                    break
+            if found:
+                memory[name] = value
 
 
 def screenshot(pid, path):
