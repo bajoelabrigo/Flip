@@ -457,13 +457,31 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
             if (it.value().value > clip.transformW.evaluateAt(widest))
                 widest = it.key();
         }
-        const double boxW = clip.transformW.evaluateAt(widest);
+        double boxW = clip.transformW.evaluateAt(widest);
         const double boxH = clip.transformH.evaluateAt(widest);
         drift::TextStyle oneLine = clip.textStyle;
         oneLine.wordWrap = false;
         oneLine.runs.clear();
+        const auto size = clip.textStyle.keyframes.constFind(QStringLiteral("pixelSize"));
+        if (size != clip.textStyle.keyframes.constEnd() && !size->isEmpty())
+            oneLine.pixelSize = size->evaluateAt(widest);
         const QSizeF natural = drift::text::naturalTextSize(designText, oneLine, boxW);
-        const double lineH = clip.textStyle.pixelSize * qMax(0.5, clip.textStyle.lineHeight);
+        const double lineH = oneLine.pixelSize * qMax(0.5, clip.textStyle.lineHeight);
+        // A keyed box far wider than its own word (tit5-rombo: «GROW» in a box 2.6 times as wide, its diamond
+        // much narrower) let a longer title run off the plate at full size (0.32.7). Like the still boxes: the
+        // design text's width with some room, at every key.
+        if (natural.isValid() && natural.width() > 0.0 && boxW > natural.width() * 1.6) {
+            double target = natural.width() * 1.12 + oneLine.pixelSize * 0.2;
+            if (reach < 0.985)
+                target = qMin(target, qMax(boxW * reach, natural.width() * 1.05));
+            if (target < boxW * 0.99) {
+                const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.evaluateAt(widest);
+                resizeTextBox(clip, target / boxW, 1.0);
+                if (narrowed)
+                    narrowed(x, boxW, clip.transformX.evaluateAt(widest), target);
+                boxW = target;
+            }
+        }
         if (natural.isValid() && natural.width() > 0.0 && natural.width() <= boxW * 1.02 && lineH > 0.0
             && boxH / lineH < 2.05)
             clip.textStyle.wordWrap = false;
