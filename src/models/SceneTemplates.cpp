@@ -1879,6 +1879,12 @@ bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const
             bend = qMax(bend, qAbs((p.x() - chord.x1()) * d.y() - (p.y() - chord.y1()) * d.x()) / len);
         }
         const bool straight = bend < 0.25 * line.px;
+        // A straight line is laid out on its chord: past either end a word that grew goes on along the line, not
+        // along the tilt of its first or last step (fx-y92-e05: the new letters ran down into the next line).
+        if (straight && pts.size() > 2) {
+            pts = {pts.first(), pts.last()};
+            at = {0.0, pathLen};
+        }
         // Old text measured with the anchor's style: how its px map to the path.
         const QList<double> oldC = characterCentres(line.text, anchor->textStyle);
         QList<double> oldLetters;
