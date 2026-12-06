@@ -110,6 +110,25 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.8)**. Lo nuevo desde la 0.32.6 (incluye la 0.32.7, que no se subió a la Store).
+
+> Novedades de la 0.32.8
+> - Un título largo pasa a dos líneas cuando en una sola quedaría muy chico, y no se sale de la pantalla.
+> - Los títulos líquidos animados letra por letra se pueden reescribir con más o menos letras.
+> - Acelerar un clip ya no deja un hueco negro: los siguientes se juntan, como en CapCut.
+> - Los títulos largos se quedan dentro de su placa, también los que crecen al entrar.
+> - Panel Plantilla más claro: las copias de un nombre cambian con él y las fotos van numeradas en el orden en que
+>   salen.
+> - En Stock, buscar «cálido» también encuentra «cálida».
+
+> What's new in 0.32.8
+> - A long title moves to two lines when one line would make it too small, and stays on screen.
+> - Liquid titles animated letter by letter can be retyped with more or fewer letters.
+> - Speeding a clip up no longer leaves a black gap: the next clips close up, as in CapCut.
+> - Long titles stay inside their plate, also the ones that grow as they come in.
+> - Clearer Template panel: copies of a name change with it, and photos are numbered in the order they appear.
+> - In Stock, searching a word also finds its other endings.
+
 **Notas para la Store (0.32.7)**. Lo nuevo desde la 0.32.6.
 
 > Novedades de la 0.32.7
