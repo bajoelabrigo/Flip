@@ -2908,6 +2908,7 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
             letter.placeholderId = QStringLiteral("t%1").arg(layer * 10 + i + 1);
             letter.placeholderLabel = letter.textContent;
             letter.textStyle.pixelSize = 100.0;
+            letter.textStyle.keyframes[QStringLiteral("pixelSize")].setKeyframe(0, 100.0);
             letter.timelineDuration = drift::secondsToUs(3.0);
             letter.srcOut = letter.timelineDuration;
             const double cx = 800.0 + i * 70.0 + layer * 4.0;
@@ -2968,6 +2969,31 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     }
     QCOMPARE(letters, 10); // five letters, two layers each
     QVERIFY(revealKept);
+
+    // A long title typed over the short one (fx-y92 window QA): the letters do not pile up in the short word's
+    // room, an animated size shrinks with the plain one, and the line stays inside the frame.
+    const QString longKey = letterFields().first().toMap().value(QStringLiteral("clipId")).toString();
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{longKey, QStringLiteral("SONRISA BONITA PARA TODOS SIEMPRE")}}), 1);
+    QMap<int, const drift::Clip *> front; // layer 0, by letter
+    for (const drift::Track &track : state.project()->sequenceTracks(sequenceId))
+        for (const drift::Clip &clip : track.clips) {
+            const int num = clip.placeholderId.mid(1).toInt();
+            if (clip.type == drift::ClipType::Text && clip.textContent.size() == 1 && num >= 1000 && num % 8 == 0)
+                front.insert((num % 1000) / 8, &clip);
+        }
+    QCOMPARE(front.size(), 29);
+    double prev = -1.0;
+    for (const drift::Clip *clip : std::as_const(front)) {
+        const double cx = clip->transformX.keyframes().first().value + clip->transformW.keyframes().first().value / 2.0;
+        QVERIFY2(cx > 0.0 && cx < 1920.0, qPrintable(QString::number(cx)));
+        if (prev >= 0.0)
+            QVERIFY2(cx - prev > 0.25 * clip->textStyle.pixelSize, qPrintable(QStringLiteral("%1 %2").arg(prev).arg(cx)));
+        prev = cx;
+        const auto sized = clip->textStyle.keyframes.value(QStringLiteral("pixelSize"));
+        QVERIFY(!sized.isEmpty());
+        QVERIFY(qAbs(sized.keyframes().first().value - clip->textStyle.pixelSize) < 0.01);
+    }
+    state.undo();
 
     state.undo();
     fields = letterFields();

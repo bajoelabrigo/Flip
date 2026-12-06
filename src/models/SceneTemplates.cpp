@@ -1897,14 +1897,32 @@ bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const
         const double newFirst = newC.at(newIdx.first());
         const double newLast = newC.at(newIdx.last());
         double span = (newLast - newFirst) * scale;
-        const double allowed = straight ? qMax(pathLen * 1.15, qMin(frameW * 0.85, pathLen * 2.0)) : pathLen * 1.15;
+        // A straight line may grow up to the frame's edges around its middle (not to twice its old length: a long
+        // word typed over a short one came out squeezed into the short one's room, fx-y92 window QA).
+        // A title set against an edge (fx-y92: bottom right) slides inwards rather than shrinking.
+        double allowed = pathLen * 1.15;
+        if (straight)
+            allowed = qMax(allowed, frameW * 0.92);
         const double fit = span > allowed && span > 1e-6 ? allowed / span : 1.0;
         const double mid = pathLen / 2.0;
         const double newMid = (newFirst + newLast) / 2.0;
+        // Keep a straight line inside the frame: half a letter of margin past the outer centres, 4 % of the frame.
+        QPointF slide;
+        if (straight && frameW > 0.0) {
+            const QPointF midPt = pointAlong(pts, at, mid);
+            const double half = span * fit / 2.0 + 0.4 * line.px * fit;
+            const double lo = 0.04 * frameW, hi = 0.96 * frameW;
+            if (2.0 * half > hi - lo)
+                slide.setX(frameW / 2.0 - midPt.x());
+            else if (midPt.x() + half > hi)
+                slide.setX(hi - half - midPt.x());
+            else if (midPt.x() - half < lo)
+                slide.setX(lo + half - midPt.x());
+        }
         for (int j = 0; j < m; ++j) {
             const int src = m > 1 ? qRound(double(j) * (n - 1) / double(m - 1)) : n / 2;
             const LetterCell &cell = line.cells.at(src);
-            const QPointF target = pointAlong(pts, at, mid + (newC.at(newIdx.at(j)) - newMid) * scale * fit);
+            const QPointF target = pointAlong(pts, at, mid + (newC.at(newIdx.at(j)) - newMid) * scale * fit) + slide;
             const QPointF anchorAt = cell.centre();
             for (int k = 0; k < cell.members.size(); ++k) {
                 const LetterMember &member = cell.members.at(k);
@@ -1932,6 +1950,16 @@ bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const
                 shift(clone.transformX, delta.x());
                 shift(clone.transformY, delta.y());
                 clone.textStyle.pixelSize = source->textStyle.pixelSize * fit;
+                // An animated size wins over the plain one: scale its keys too (fx-y92 letters overlapped).
+                const auto sized = clone.textStyle.keyframes.find(QStringLiteral("pixelSize"));
+                if (sized != clone.textStyle.keyframes.end() && fit != 1.0) {
+                    const auto keys = sized->keyframes();
+                    for (auto it = keys.cbegin(); it != keys.cend(); ++it) {
+                        drift::Keyframe<double> key = it.value();
+                        key.value *= fit;
+                        sized->setKeyframe(it.key(), key);
+                    }
+                }
                 clonesByTrack[member.track].append(clone);
             }
         }
