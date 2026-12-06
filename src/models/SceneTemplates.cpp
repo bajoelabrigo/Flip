@@ -1882,7 +1882,18 @@ bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const
         // A straight line is laid out on its chord: past either end a word that grew goes on along the line, not
         // along the tilt of its first or last step (fx-y92-e05: the new letters ran down into the next line).
         if (straight && pts.size() > 2) {
-            pts = {pts.first(), pts.last()};
+            QPointF a = pts.first(), b = pts.last();
+            // Nearly level (under 8°, the letters' bounce tilts the chord a little): level, at their mean height,
+            // or a longer word climbs into the line above or below (fx-y92-e05).
+            if (qAbs(b.y() - a.y()) < 0.14 * qAbs(b.x() - a.x())) {
+                double y = 0.0;
+                for (const QPointF &p : std::as_const(pts))
+                    y += p.y();
+                y /= double(pts.size());
+                a.setY(y);
+                b.setY(y);
+            }
+            pts = {a, b};
             at = {0.0, pathLen};
         }
         // Old text measured with the anchor's style: how its px map to the path.
