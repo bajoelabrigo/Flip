@@ -345,6 +345,7 @@ struct TwoLineRoom
     bool allowed = false;
     QList<QRectF> others; // the other texts' boxes at the text's middle time
     double visibleW = 0.0; // how much of the box's line the frame shows, around its centre (0: all of it)
+    QSizeF frame;          // the template's frame, where a grown box has to stay
 };
 
 TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
@@ -372,6 +373,8 @@ TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
     }
     // A box larger than the frame (tit6-look's giant «look», tit2-creative-inclinado's slanted word): the design's
     // word may be cropped on purpose, a longer title must not be (0.32.8, «Receta fácil…» showed «para toda»).
+    if (text.parentId.isEmpty())
+        out.frame = frame;
     if (text.parentId.isEmpty() && frame.width() > 0.0 && frame.height() > 0.0) {
         const drift::TimeUs at = text.timelineDuration / 2;
         const QRectF b(text.transformX.evaluateAt(at), text.transformY.evaluateAt(at), text.transformW.evaluateAt(at),
@@ -567,7 +570,19 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                     const double partY = clip.textStyle.valign == drift::TextVAlign::Bottom   ? 1.0
                                          : clip.textStyle.valign == drift::TextVAlign::Middle ? 0.5
                                                                                                : 0.0;
-                    const QRectF grown(now.x(), now.y() - (fy - 1.0) * boxH * partY, nowW, boxH * fy);
+                    QRectF grown(now.x(), now.y() - (fy - 1.0) * boxH * partY, nowW, boxH * fy);
+                    // Inside the frame: a title at the top grew up past it and lost its first line (h-texto-receta,
+                    // window QA 2026-12-07); it moves down (or up, at the bottom) instead.
+                    double slideY = 0.0;
+                    const double frameH = twoLines.frame.height();
+                    if (frameH > 0.0 && grown.height() < frameH * 0.96) {
+                        const double margin = frameH * 0.02;
+                        if (grown.top() < margin && now.top() >= -1.0)
+                            slideY = margin - grown.top();
+                        else if (grown.bottom() > frameH - margin && now.bottom() <= frameH + 1.0)
+                            slideY = frameH - margin - grown.bottom();
+                        grown.translate(0.0, slideY);
+                    }
                     const QRectF lines2 = grown.adjusted(0.0, (grown.height() - needH) / 2.0, 0.0,
                                                          -(grown.height() - needH) / 2.0);
                     bool clear = true;
@@ -576,6 +591,8 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                     if (twoSize.isValid() && twoScale > oneScale * 1.2 && clear) {
                         if (fy > 1.0)
                             resizeTextBox(clip, 1.0, fy);
+                        if (slideY != 0.0)
+                            mapKeys(clip.transformY, [&](drift::TimeUs, double v) { return v + slideY; }, 1.0);
                         clip.textStyle.wordWrap = true;
                     } else if (twoSize.isValid() && !clear) {
                         // No room to grow (tit2-big-black: «BIG» over «BLACK»): two lines inside the box as it is,
