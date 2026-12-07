@@ -60,11 +60,12 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 ---
 
 
-## Estado (actualizado 2026-12-05, noche)
+## Estado (actualizado 2026-12-07)
 
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **Publicada 0.32.9** (2026-12-07, PR #69, tag v0.32.9; worktree `codigo\Flip-0322`): chequeo de edición en ventana de las 1221 plantillas de Stock que no son kit ni fx-*, horizontal y vertical (`docs/plan-0.32.9.md`). Arreglos: título a dos líneas arriba se corre dentro del cuadro, campo con el texto de otro no desaparece del panel, título largo no crece bajo la foto de al lado. Ningún paquete cambió (nada que subir a Stock). MSIX en `tienda\FlipStudio-Store\paquete-0.32.9`; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.9.
 - **Publicada 0.32.8** (2026-12-05, PR #68, tag v0.32.8; worktree `codigo\Flip-0322`): títulos largos a dos líneas, títulos letra a letra (fx-y92) reescribibles (un texto largo se corre hacia adentro y va a nivel, `retitleLetters`), copias de texto siguen a su campo. 200 proyectos más y chequeo en ventana de TODOS los kits (YouTube, Instagram, TikTok) y los 775 fx-*, horizontal y vertical: 0 errores (`docs/plan-0.32.8.md`). 31 paquetes subidos a Stock. Quitar el fondo de los tit* se descartó (Jorge). MSIX subido y TXT `version` = 0.32.8 puesto por Jorge (2026-12-06); la 0.32.7 nunca fue a la Store (sus notas van juntas).
 - **Publicada 0.32.7** (2026-12-05, PR #67): 100 proyectos de prueba, MCP de plantillas (`template_info`, `fill_template_slot`, `set_template_text`, `apply_effect_preset`).
 - **Publicada 0.32.6** (2026-12-05, PR #66, tag v0.32.6; MSIX en `tienda\FlipStudio-Store\paquete-0.32.6` y OneDrive; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.6): textos largos en tercios y títulos, tamaño del texto en el panel Plantilla, «Principal» en Medios y vistas previas de Stock en caché. Las vistas previas de Stock ya están aligeradas en el servidor.
