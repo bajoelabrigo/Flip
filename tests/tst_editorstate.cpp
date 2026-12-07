@@ -374,6 +374,7 @@ private slots:
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplateRepeatsWhenStretched();
+    void templateFieldWithAnotherFieldsTextStaysListed();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -3085,6 +3086,50 @@ void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
     QVERIFY(state.setTemplateText(helloId, QStringLiteral("BUENAS")));
     QCOMPARE(saying(QStringLiteral("BUENAS")), 2);
     QCOMPARE(title, QStringLiteral("LÍQUIDO"));
+}
+
+// 0.32.9 (window QA, ad-v-evento): typing into a field the text of another field on its spot hid it from the panel, as
+// if it were that field's copy. Only fields the template made alike are copies.
+void EditorStateTest::templateFieldWithAnotherFieldsTextStaysListed()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    const QStringList words{QStringLiteral("Compra tu entrada"), QStringLiteral("Concierto")};
+    for (int i = 0; i < words.size(); ++i) {
+        drift::Clip text;
+        text.id = QStringLiteral("x%1").arg(i);
+        text.type = drift::ClipType::Text;
+        text.textContent = words.at(i);
+        text.placeholderId = QStringLiteral("t%1").arg(i + 1);
+        text.textStyle.pixelSize = 80.0;
+        text.timelineDuration = drift::secondsToUs(3.0);
+        text.srcOut = text.timelineDuration;
+        text.transformX.setKeyframe(0, 100.0);
+        text.transformY.setKeyframe(0, 400.0 + i * 60.0); // overlapping boxes
+        text.transformW.setKeyframe(0, 900.0);
+        text.transformH.setKeyframe(0, 200.0);
+        tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {text}});
+    }
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("campos"), QStringLiteral("ad"), tracks, 3.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("campos")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    QVariantList texts = state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList();
+    QCOMPARE(texts.size(), 2);
+    for (const QVariant &v : texts)
+        QVERIFY(state.setTemplateText(v.toMap().value(QStringLiteral("clipId")).toString(), QStringLiteral("Lo mismo")));
+    texts = state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList();
+    QCOMPARE(texts.size(), 2);
 }
 
 // 0.32.5 (Jorge: «al estirar una plantilla de fuego esta se repita una y otra vez»): pulled past its end, a template
