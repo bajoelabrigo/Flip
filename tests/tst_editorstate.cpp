@@ -375,6 +375,7 @@ private slots:
     void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplateRepeatsWhenStretched();
     void templateFieldWithAnotherFieldsTextStaysListed();
+    void templateTitleDoesNotGrowUnderASlot();
     void sceneTemplatesDeleteOnlyInstalledOnes();
     void transitionPanelPicksTheBestCut();
     void userTemplateSavesFromComposition();
@@ -3130,6 +3131,83 @@ void EditorStateTest::templateFieldWithAnotherFieldsTextStaysListed()
         QVERIFY(state.setTemplateText(v.toMap().value(QStringLiteral("clipId")).toString(), QStringLiteral("Lo mismo")));
     texts = state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList();
     QCOMPARE(texts.size(), 2);
+}
+
+// 0.32.9 window QA (r-unboxing): a long title went to two lines and its box grew down under the photo slot below it.
+// Beside a slot it stays in its own box; with nothing under it, it still grows.
+void EditorStateTest::templateTitleDoesNotGrowUnderASlot()
+{
+#ifndef DRIFT_WITH_SKIA
+    QSKIP("measuring text needs DRIFT_WITH_SKIA");
+#else
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    const auto write = [&](const QString &id, bool withSlot) {
+        drift::Clip title;
+        title.id = QStringLiteral("title");
+        title.type = drift::ClipType::Text;
+        title.textContent = QStringLiteral("UNBOXING");
+        title.placeholderId = QStringLiteral("t1");
+        title.textStyle.pixelSize = 110.0;
+        title.textStyle.wordWrap = false;
+        title.timelineDuration = drift::secondsToUs(3.0);
+        title.srcOut = title.timelineDuration;
+        title.transformX.setKeyframe(0, 60.0);
+        title.transformY.setKeyframe(0, 120.0);
+        title.transformW.setKeyframe(0, 960.0);
+        title.transformH.setKeyframe(0, 150.0);
+        QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Text, .clips = {title}}};
+        if (withSlot) {
+            drift::Clip slot;
+            slot.id = QStringLiteral("photo");
+            slot.type = drift::ClipType::Image;
+            slot.placeholderId = QStringLiteral("p1");
+            slot.timelineDuration = title.timelineDuration;
+            slot.srcOut = slot.timelineDuration;
+            slot.transformX.setKeyframe(0, 80.0);
+            slot.transformY.setKeyframe(0, 300.0);
+            slot.transformW.setKeyframe(0, 920.0);
+            slot.transformH.setKeyframe(0, 1200.0);
+            tracks.append(drift::Track{.type = drift::TrackType::Video, .clips = {slot}});
+        }
+        return writeTestSceneTemplate(root.path(), id, QStringLiteral("product"), tracks, 3.0);
+    };
+    QVERIFY(write(QStringLiteral("con-foto"), true));
+    QVERIFY(write(QStringLiteral("sin-foto"), false));
+    reloadSceneTemplateCatalog({root.path()});
+
+    const auto titleAfterEdit = [&](const QString &id) {
+        AssetLibrary library;
+        AppController state(&library);
+        if (state.insertSceneTemplate(id).isEmpty())
+            return QRectF();
+        const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+        const QVariantList texts = state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList();
+        if (texts.isEmpty())
+            return QRectF();
+        const QString clipId = texts.first().toMap().value(QStringLiteral("clipId")).toString();
+        if (!state.setTemplateText(clipId, QStringLiteral("PRUEBA DE EDICION EN FLIP STUDIO")))
+            return QRectF();
+        QRectF box;
+        for (const QString &seq : state.project()->sequenceIds())
+            for (const drift::Track &track : state.project()->sequenceTracks(seq))
+                for (const drift::Clip &clip : track.clips)
+                    if (clip.id == clipId)
+                        box = QRectF(clip.transformX.evaluateAt(0), clip.transformY.evaluateAt(0),
+                                     clip.transformW.evaluateAt(0), clip.transformH.evaluateAt(0));
+        return box;
+    };
+    const QRectF free = titleAfterEdit(QStringLiteral("sin-foto"));
+    QVERIFY2(free.height() > 160.0, qPrintable(QStringLiteral("no slot: %1").arg(free.height())));
+    const QRectF beside = titleAfterEdit(QStringLiteral("con-foto"));
+    QVERIFY(!beside.isNull());
+    QVERIFY2(beside.bottom() <= 300.5, qPrintable(QStringLiteral("with a slot: bottom %1").arg(beside.bottom())));
+#endif
 }
 
 // 0.32.5 (Jorge: «al estirar una plantilla de fuego esta se repita una y otra vez»): pulled past its end, a template

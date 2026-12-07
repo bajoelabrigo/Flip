@@ -343,7 +343,7 @@ double textReachIn(drift::Project &project, const drift::Clip &text, const QStri
 struct TwoLineRoom
 {
     bool allowed = false;
-    QList<QRectF> others; // the other texts' boxes at the text's middle time
+    QList<QRectF> others; // the other texts' and the slots' boxes at the text's middle time
     double visibleW = 0.0; // how much of the box's line the frame shows, around its centre (0: all of it)
     QSizeF frame;          // the template's frame, where a grown box has to stay
 };
@@ -423,6 +423,11 @@ TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
                 if (r.contains(box.center()) && r.height() < line * 2.6)
                     return out;
             } else if (clip.type == drift::ClipType::Text && !clip.textContent.trimmed().isEmpty()) {
+                out.others.append(r);
+            } else if ((clip.type == drift::ClipType::Video || clip.type == drift::ClipType::Image)
+                       && !clip.placeholderId.isEmpty() && !r.contains(box.center())) {
+                // A photo or video slot beside the title (not the one it is written on): the second line went under
+                // it (r-unboxing, window QA 0.32.9: «EDICION» half hidden by the box's photo).
                 out.others.append(r);
             }
         }
