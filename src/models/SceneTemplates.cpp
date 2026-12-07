@@ -343,8 +343,9 @@ double textReachIn(drift::Project &project, const drift::Clip &text, const QStri
 struct TwoLineRoom
 {
     bool allowed = false;
-    QList<QRectF> others; // the other texts' boxes at the text's middle time
+    QList<QRectF> others; // the other texts' and the slots' boxes at the text's middle time
     double visibleW = 0.0; // how much of the box's line the frame shows, around its centre (0: all of it)
+    QSizeF frame;          // the template's frame, where a grown box has to stay
 };
 
 TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
@@ -372,6 +373,8 @@ TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
     }
     // A box larger than the frame (tit6-look's giant «look», tit2-creative-inclinado's slanted word): the design's
     // word may be cropped on purpose, a longer title must not be (0.32.8, «Receta fácil…» showed «para toda»).
+    if (text.parentId.isEmpty())
+        out.frame = frame;
     if (text.parentId.isEmpty() && frame.width() > 0.0 && frame.height() > 0.0) {
         const drift::TimeUs at = text.timelineDuration / 2;
         const QRectF b(text.transformX.evaluateAt(at), text.transformY.evaluateAt(at), text.transformW.evaluateAt(at),
@@ -420,6 +423,11 @@ TwoLineRoom twoLineRoom(const drift::Project &project, const drift::Clip &text)
                 if (r.contains(box.center()) && r.height() < line * 2.6)
                     return out;
             } else if (clip.type == drift::ClipType::Text && !clip.textContent.trimmed().isEmpty()) {
+                out.others.append(r);
+            } else if ((clip.type == drift::ClipType::Video || clip.type == drift::ClipType::Image)
+                       && !clip.placeholderId.isEmpty() && !r.contains(box.center())) {
+                // A photo or video slot beside the title (not the one it is written on): the second line went under
+                // it (r-unboxing, window QA 0.32.9: «EDICION» half hidden by the box's photo).
                 out.others.append(r);
             }
         }
@@ -567,7 +575,19 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                     const double partY = clip.textStyle.valign == drift::TextVAlign::Bottom   ? 1.0
                                          : clip.textStyle.valign == drift::TextVAlign::Middle ? 0.5
                                                                                                : 0.0;
-                    const QRectF grown(now.x(), now.y() - (fy - 1.0) * boxH * partY, nowW, boxH * fy);
+                    QRectF grown(now.x(), now.y() - (fy - 1.0) * boxH * partY, nowW, boxH * fy);
+                    // Inside the frame: a title at the top grew up past it and lost its first line (h-texto-receta,
+                    // window QA 2026-12-07); it moves down (or up, at the bottom) instead.
+                    double slideY = 0.0;
+                    const double frameH = twoLines.frame.height();
+                    if (frameH > 0.0 && grown.height() < frameH * 0.96) {
+                        const double margin = frameH * 0.02;
+                        if (grown.top() < margin && now.top() >= -1.0)
+                            slideY = margin - grown.top();
+                        else if (grown.bottom() > frameH - margin && now.bottom() <= frameH + 1.0)
+                            slideY = frameH - margin - grown.bottom();
+                        grown.translate(0.0, slideY);
+                    }
                     const QRectF lines2 = grown.adjusted(0.0, (grown.height() - needH) / 2.0, 0.0,
                                                          -(grown.height() - needH) / 2.0);
                     bool clear = true;
@@ -576,6 +596,8 @@ void fitEditedTemplateText(drift::Clip &clip, const QString &designText,
                     if (twoSize.isValid() && twoScale > oneScale * 1.2 && clear) {
                         if (fy > 1.0)
                             resizeTextBox(clip, 1.0, fy);
+                        if (slideY != 0.0)
+                            mapKeys(clip.transformY, [&](drift::TimeUs, double v) { return v + slideY; }, 1.0);
                         clip.textStyle.wordWrap = true;
                     } else if (twoSize.isValid() && !clear) {
                         // No room to grow (tit2-big-black: «BIG» over «BLACK»): two lines inside the box as it is,
@@ -2143,12 +2165,20 @@ bool isCopyOfField(const drift::Clip &clip, const drift::Clip &field, const QStr
     return number >= 900 || sameTemplateSpot(clip, field);
 }
 
-bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+// A field on another field's spot is its copy only when the template made them say the same (0.32.9, ad-v-evento:
+// typing one field's text into another hid that field from the panel once the boxes grew over each other).
+bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text,
+                        const QHash<QString, QString> &originals = {})
 {
     for (const drift::Track &track : tracks) {
         for (const drift::Clip &other : track.clips) {
-            if (other.textContent == text && isCopyOfField(clip, other, text))
-                return true;
+            if (other.textContent != text || !isCopyOfField(clip, other, text))
+                continue;
+            const QString mine = originals.value(clip.placeholderId);
+            const QString theirs = originals.value(other.placeholderId);
+            if (templateSlotNumber(clip.placeholderId) < 900 && !mine.isEmpty() && !theirs.isEmpty() && mine != theirs)
+                continue;
+            return true;
         }
     }
     return false;
@@ -2172,6 +2202,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     QList<Slot> texts;
     const QList<drift::Track> &tracks = m_project.sequenceTracks(asset->sequenceId);
     QSet<QString> seenSlots;
+    const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
     // Top of the stack is index 0; reading bottom-up numbers slots the way they were laid out.
     for (int t = 0; t < tracks.size(); ++t) {
         for (const drift::Clip &clip : tracks.at(t).clips) {
@@ -2185,7 +2216,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 {QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart)},
                 {QStringLiteral("durationSec"), drift::usToSeconds(clip.timelineDuration)},
             };
-            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent))
+            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent, originals))
                 continue;
             if (isText) {
                 map.insert(QStringLiteral("text"), clip.textContent);
@@ -2233,7 +2264,6 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     }
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
     // a phone even after the user typed theirs), else what it says now.
-    const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
     // A title animated letter by letter is one text clip per letter (0.32.3, window QA: «LIQUID TITLES» listed 13
     // fields «Title 1: L», «Title 2: I»…): letters of a word are not something to edit one by one.
     texts.erase(std::remove_if(texts.begin(), texts.end(),

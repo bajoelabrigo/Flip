@@ -110,6 +110,20 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.9)**. Lo nuevo desde la 0.32.8.
+
+> Novedades de la 0.32.9
+> - Revisamos una por una las 1221 plantillas de Stock, en horizontal y en vertical, para que se editen sin problemas.
+> - Un título que pasa a dos líneas arriba de la pantalla ya no se sale por el borde.
+> - Un título largo ya no queda tapado por la foto o el video que tiene al lado.
+> - Escribir en un campo el texto de otro ya no hace desaparecer uno de los dos del panel Plantilla.
+
+> What's new in 0.32.9
+> - We checked all 1221 Stock templates one by one, horizontal and vertical, so they edit without trouble.
+> - A title that moves to two lines at the top of the screen no longer runs off the edge.
+> - A long title is no longer covered by the photo or video beside it.
+> - Typing one field's text into another no longer makes one of them vanish from the Template panel.
+
 **Notas para la Store (0.32.8)**. Lo nuevo desde la 0.32.6 (incluye la 0.32.7, que no se subió a la Store).
 
 > Novedades de la 0.32.8
