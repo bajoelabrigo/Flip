@@ -2160,12 +2160,20 @@ bool isCopyOfField(const drift::Clip &clip, const drift::Clip &field, const QStr
     return number >= 900 || sameTemplateSpot(clip, field);
 }
 
-bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text)
+// A field on another field's spot is its copy only when the template made them say the same (0.32.9, ad-v-evento:
+// typing one field's text into another hid that field from the panel once the boxes grew over each other).
+bool isTemplateTextCopy(const QList<drift::Track> &tracks, const drift::Clip &clip, const QString &text,
+                        const QHash<QString, QString> &originals = {})
 {
     for (const drift::Track &track : tracks) {
         for (const drift::Clip &other : track.clips) {
-            if (other.textContent == text && isCopyOfField(clip, other, text))
-                return true;
+            if (other.textContent != text || !isCopyOfField(clip, other, text))
+                continue;
+            const QString mine = originals.value(clip.placeholderId);
+            const QString theirs = originals.value(other.placeholderId);
+            if (templateSlotNumber(clip.placeholderId) < 900 && !mine.isEmpty() && !theirs.isEmpty() && mine != theirs)
+                continue;
+            return true;
         }
     }
     return false;
@@ -2189,6 +2197,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     QList<Slot> texts;
     const QList<drift::Track> &tracks = m_project.sequenceTracks(asset->sequenceId);
     QSet<QString> seenSlots;
+    const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
     // Top of the stack is index 0; reading bottom-up numbers slots the way they were laid out.
     for (int t = 0; t < tracks.size(); ++t) {
         for (const drift::Clip &clip : tracks.at(t).clips) {
@@ -2202,7 +2211,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 {QStringLiteral("startSec"), drift::usToSeconds(clip.timelineStart)},
                 {QStringLiteral("durationSec"), drift::usToSeconds(clip.timelineDuration)},
             };
-            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent))
+            if (isText && isTemplateTextCopy(tracks, clip, clip.textContent, originals))
                 continue;
             if (isText) {
                 map.insert(QStringLiteral("text"), clip.textContent);
@@ -2250,7 +2259,6 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     }
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
     // a phone even after the user typed theirs), else what it says now.
-    const QHash<QString, QString> originals = originalTemplateTexts(asset->generator.value(QStringLiteral("templateId")).toString());
     // A title animated letter by letter is one text clip per letter (0.32.3, window QA: «LIQUID TITLES» listed 13
     // fields «Title 1: L», «Title 2: I»…): letters of a word are not something to edit one by one.
     texts.erase(std::remove_if(texts.begin(), texts.end(),
