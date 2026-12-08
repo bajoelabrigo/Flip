@@ -4,6 +4,10 @@
   "category": "layerstyles",
   "backend": "gpu",
   "order": 903,
+  "padding": {
+    "params": ["size"],
+    "extra": 2
+  },
   "parameters": [
     {
       "identifier": "size",

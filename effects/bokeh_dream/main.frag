@@ -15,6 +15,7 @@ void main() {
     float r = clamp(radius, 1.0, 24.0);
     vec2 px = 1.0 / u_resolution;
     vec3 acc = vec3(0.0);
+    vec3 soft = vec3(0.0);
     float wsum = 0.0;
 
     for (int i = 0; i < kSamples; ++i) {
@@ -26,10 +27,17 @@ void main() {
         float w = smoothstep(threshold, threshold + mix(0.05, 0.35, softness), lum);
         w *= 1.0 - ring * 0.15;
         acc += s * w;
+        soft += s;
         wsum += w;
     }
 
-    vec3 bokeh = acc / max(wsum, 1e-4);
+    // A dreamy blur of everything, with the highlights spread over it as discs. Before 0.33 only the
+    // highlights were kept: where no sample passed the threshold the result was black (dark blotches
+    // over faces and shadows).
+    soft /= float(kSamples);
+    float cover = clamp(wsum / float(kSamples) * 2.0, 0.0, 1.0);
+    vec3 glow = acc / max(wsum, 1e-4);
+    vec3 bokeh = mix(soft, max(soft, glow), cover);
     vec3 outc = mix(src.rgb, bokeh, clamp(intensity, 0.0, 1.0));
     fragColor = vec4(clamp(outc, 0.0, 1.0), src.a);
 }

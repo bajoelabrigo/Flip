@@ -40,7 +40,9 @@ void main() {
     // rather than as a line crossing the shot.
     float eased = u_progress * u_progress * (3.0 - 2.0 * u_progress);
     vec2 uv = v_texCoord;
-    float wave = sin(uv.y * 8.0 + eased * 6.2831853) * 0.04 * amount;
+    // The bend swells in and out with the move: at the very start and end it pulled the frame's edge off the
+    // picture and a black arc showed before the transition began (window QA 0.33).
+    float wave = sin(uv.y * 8.0 + eased * 6.2831853) * 0.04 * amount * sin(3.14159265 * eased);
 
     vec2 shift = vec2(eased, 0.0);
     vec2 fromUv = vec2(uv.x + shift.x + wave, uv.y);

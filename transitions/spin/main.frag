@@ -40,18 +40,24 @@ void main() {
     // Both layers rotate about the centre and the incoming one scales up out of the outgoing
     // one, so the frame never splits into two halves that do not agree on a centre.
     float eased = u_progress * u_progress * (3.0 - 2.0 * u_progress);
-    float angle = eased * 6.2831853 * turns;
-    float ca = cos(angle);
-    float sa = sin(angle);
+    float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     // Aspect-corrected space, so a spin about the centre stays circular on a wide canvas.
     vec2 p = uv - 0.5;
-    p.x *= u_resolution.x / max(u_resolution.y, 1.0);
-    vec2 rotated = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
-    rotated.x /= u_resolution.x / max(u_resolution.y, 1.0);
-    vec2 fromUv = rotated + 0.5;
+    p.x *= aspect;
 
-    float zoom = mix(1.0, 0.45, eased);
-    vec2 toUv = (rotated * zoom) + 0.5;
+    // The outgoing layer turns away; the incoming one turns in and lands straight and full size at the end.
+    // Before 0.33 both shared one angle and the incoming one ended 2.2x zoomed (and tilted for a
+    // fractional turn), then jumped back when the transition was over.
+    float angleOut = eased * 6.2831853 * turns;
+    float angleIn = (eased - 1.0) * 6.2831853 * turns;
+    vec2 rOut = vec2(p.x * cos(angleOut) - p.y * sin(angleOut), p.x * sin(angleOut) + p.y * cos(angleOut));
+    vec2 rIn = vec2(p.x * cos(angleIn) - p.y * sin(angleIn), p.x * sin(angleIn) + p.y * cos(angleIn));
+    rOut.x /= aspect;
+    rIn.x /= aspect;
+    vec2 fromUv = rOut + 0.5;
+
+    float zoom = mix(1.0 / 0.45, 1.0, eased);
+    vec2 toUv = (rIn * zoom) + 0.5;
 
     vec4 outgoing = vec4(0.0);
     if (fromUv.x >= 0.0 && fromUv.x <= 1.0 && fromUv.y >= 0.0 && fromUv.y <= 1.0)
