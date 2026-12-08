@@ -1621,6 +1621,11 @@ QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
     const QVariantList before = m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList();
     m_controller->addEffect(ref.track, ref.clip, effect);
     const QVariantList after = m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList();
+    // hair.color on a photo or video goes the color_hair way: it finds the hair first, in the background.
+    if (after.size() <= before.size() && effect == QLatin1String("hair.color"))
+        return ok(clipFeedback(ref, {{QStringLiteral("effect"), effect},
+                                     {QStringLiteral("async"), QStringLiteral("hair")},
+                                     {QStringLiteral("note"), QStringLiteral("Finding the hair, then colouring it, as color_hair does")}}));
     if (after.size() <= before.size())
         return err("not_found", QStringLiteral("Unknown effect id"));
     return ok(clipFeedback(ref, effectHost(ref, {{QStringLiteral("index"), after.size() - 1},

@@ -27434,6 +27434,20 @@ void AppController::addEffect(int trackIndex, int clipIndex, const QString &effe
     if (!def)
         return;
 
+    // Hair Colour only dyes inside the hair matte that Retouch › Hair builds. Put on a clip from the
+    // Effects tab it had no matte and dyed the whole frame (window QA 0.33), so on a photo or video it
+    // takes Retouch's path: find the hair, then colour it. An adjustment layer of its own keeps the plain tint.
+    if (def->meta.id == QLatin1String("hair.color") && m_body) {
+        const drift::ClipRef source = sourceClipRef(trackIndex, clipIndex);
+        if (source.trackIndex >= 0) {
+            const drift::ClipType type = m_project.tracks().at(source.trackIndex).clips.at(source.clipIndex).type;
+            if (type == drift::ClipType::Video || type == drift::ClipType::Image) {
+                m_body->colorHair(trackIndex, clipIndex, QString());
+                return;
+            }
+        }
+    }
+
     drift::Effect effect;
     effect.name = def->filterName;
     effect.catalogId = def->meta.id;
