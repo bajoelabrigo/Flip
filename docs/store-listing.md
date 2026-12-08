@@ -110,6 +110,25 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.32.10)**. Lo nuevo desde la 0.32.9 (si la 0.32.9 no llegó a subirse, pegar también sus
+notas debajo).
+
+> Novedades de la 0.32.10
+> - Revisamos uno por uno los efectos, transiciones, filtros y efectos de voz que vienen con la app.
+> - Dibujo a lápiz, Bokeh de ensueño y Bisel y relieve se ven como deben.
+> - Barrido a la izquierda y a la derecha van hacia donde dicen; Girar y Deslizar con onda ya no saltan.
+> - Color de cabello desde Efectos tiñe solo el pelo.
+> - Las plantillas de efectos con recorte reusan el recorte: probar otra ya no espera minutos.
+> - La perilla Distorsión de Señor oscuro ahora se oye.
+
+> What's new in 0.32.10
+> - We checked every built-in effect, transition, filter and voice effect one by one.
+> - Pencil Sketch, Bokeh Dream and Bevel and Emboss now look as they should.
+> - Wipe Left and Wipe Right go the way they say; Spin and Warp Slide no longer jump.
+> - Hair Colour from Effects dyes only the hair.
+> - Effect templates with a cutout reuse it: trying another no longer takes minutes.
+> - Dark Lord's Distortion knob is now audible.
+
 **Notas para la Store (0.32.9)**. Lo nuevo desde la 0.32.8.
 
 > Novedades de la 0.32.9
