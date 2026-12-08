@@ -15,22 +15,22 @@ Filtros › Looks / Importados), 23 plantillas de efectos y 147 efectos de audio
 | 3 | 6 LUT de fábrica, intensidad al 50 % | `restcheck.py luts` | hecho, todos bien |
 | 4 | Filtros › Looks: clic en cada tarjeta, se reemplaza (no se apila), se marca | `filtclick.py` | hecho, bien |
 | 5 | Filtros › Importar LUT… (diálogo nativo) y categoría Importados | mensajes al diálogo | hecho, bien |
-| 6 | 23 plantillas de efectos | `restcheck.py templates`; las 9 de recorte abren «Cut out subject» (Caos caleidoscópico hecha entera: 3 puntos, 181 cuadros, ~8 min) | 14 bien; las de recorte, con la 0.32.10 (reusa el recorte) |
+| 6 | 23 plantillas de efectos | `restcheck.py templates`; las 9 de recorte abren «Cut out subject» (Caos caleidoscópico hecha entera: 3 puntos, 181 cuadros, ~8 min) | hecho: 14 sin recorte bien; las 9 de recorte con la 0.32.10-a: un recorte y las 10 se aplican al instante, deshacer las quita. Las de destellos (Flash Storm, Comic Pop, Storm Drop) siguen un pulso de 120 BPM si el clip no tiene sonido (avisa) |
 | 7 | 147 efectos de audio: exportar 3 s y comparar con la voz sin efecto, cada parámetro | `audcheck.py` | hecho; solo Señor oscuro › Distorsión no se oía (limitador, de-esser, llenar canal y puerta no cambian la voz de prueba porque no la necesitan: pico 0,57, casi sin «s», canales iguales) |
 
 ## Arreglos
 
 | Qué | Arreglo | Estado |
 |---|---|---|
-| Lápiz (sketch_pencil) daba un negativo | sobreexposición de color (dodge) con el desenfoque | 3e516; falta verlo en ventana |
-| Bokeh (bokeh_dream) dejaba manchas negras | base suave donde ninguna luz pasa el umbral | 3e516; falta verlo en ventana |
-| Bisel (layer_bevel) no hacía nada en una capa a cuadro completo | `padding` para que haya borde | 3e516; falta verlo en ventana |
-| Barrido izquierda/derecha al revés (comparado con arriba/abajo y Deslizar) | intercambiados | 3e516; falta verlo en ventana |
-| Deslizar con deformación: arco negro al empezar y terminar | la onda entra y sale con la transición | 3e516; falta verlo en ventana |
-| Giro: el clip de llegada terminaba girado/agrandado y saltaba | ángulo propio para cada clip, llega derecho y a tamaño | 3e516; falta verlo en ventana |
-| Color de pelo desde Efectos teñía todo el cuadro | pasa por Retoque › Cabello (máscara del pelo) | b3ca2; falta verlo en ventana |
-| Plantillas de efectos con recorte: otra sobre el mismo clip (o tras deshacer) recortaba de nuevo (~8 min) | el recorte se recuerda por la fuente (ruta, entrada, salida) | 89ac8; falta verlo en ventana |
-| Señor oscuro: Distorsión no se oía (trituradora a 10 bits) | 6 bits, como el walkie | falta verlo en ventana |
+| Lápiz (sketch_pencil) daba un negativo | sobreexposición de color (dodge) con el desenfoque | 3e516; visto en ventana (0.32.10-a) |
+| Bokeh (bokeh_dream) dejaba manchas negras | base suave donde ninguna luz pasa el umbral | 3e516; visto en ventana (0.32.10-a) |
+| Bisel (layer_bevel) no hacía nada en una capa a cuadro completo | `padding` para que haya borde | 3e516; visto en ventana (0.32.10-a) |
+| Barrido izquierda/derecha al revés (comparado con arriba/abajo y Deslizar) | intercambiados | 3e516; visto en ventana (0.32.10-a) |
+| Deslizar con deformación: arco negro al empezar y terminar | la onda entra y sale con la transición | 3e516; visto en ventana (0.32.10-a) |
+| Giro: el clip de llegada terminaba girado/agrandado y saltaba | ángulo propio para cada clip, llega derecho y a tamaño | 3e516; visto en ventana (0.32.10-a) |
+| Color de pelo desde Efectos teñía todo el cuadro | pasa por Retoque › Cabello (máscara del pelo) | b3ca2; visto en ventana (0.32.10-a) |
+| Plantillas de efectos con recorte: otra sobre el mismo clip (o tras deshacer) recortaba de nuevo (~8 min) | el recorte se recuerda por la fuente (ruta, entrada, salida) | 89ac8; visto en ventana (0.32.10-a) |
+| Señor oscuro: Distorsión no se oía (trituradora a 10 bits) | 6 bits, como el walkie | visto en ventana (0.32.10-a) |
 
 Lo que funciona así a propósito: ajustes de color y controles de expresión neutros al ponerlos; efectos de profundidad
 piden «Estimar profundidad»; efectos con «progreso»/«cantidad» en 0 no se ven hasta subirlo; títere (ae.puppet) pide
