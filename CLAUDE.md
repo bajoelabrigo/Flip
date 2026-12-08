@@ -60,11 +60,12 @@ privada; la pública está en `Flip/src/engine/AddonSigningKey.h`). Nunca se com
 ---
 
 
-## Estado (actualizado 2026-12-07)
+## Estado (actualizado 2026-12-08)
 
 La historia de cada versión (0.9 → 0.31, Stock, web, Academia) está en `docs/historia.md`; las trampas que salieron
 en cada versión, en `docs/trampas-versiones.md`. Cada versión tiene además su `docs/plan-<versión>.md`.
 
+- **Publicada 0.32.10** (2026-12-08, PR #70, tag v0.32.10; worktree `codigo\Flip-0322`): chequeo en ventana de todo lo que trae la app (no Stock): 101 efectos, 39 transiciones, LUT y Filtros, 23 plantillas de efectos, 147 efectos de audio (`docs/plan-0.32.10.md`). Arreglos: Dibujo a lápiz, Bokeh, Bisel, Barrido izq/der al revés, Deslizar con onda, Girar, Color de cabello desde Efectos, plantillas con recorte reusan el recorte, Distorsión de Señor oscuro. MSIX en `tienda\FlipStudio-Store\paquete-0.32.10`; falta que Jorge lo suba a Partner Center (si la 0.32.9 no se subió, va junto) y ponga el TXT `version` = 0.32.10.
 - **Publicada 0.32.9** (2026-12-07, PR #69, tag v0.32.9; worktree `codigo\Flip-0322`): chequeo de edición en ventana de las 1221 plantillas de Stock que no son kit ni fx-*, horizontal y vertical (`docs/plan-0.32.9.md`). Arreglos: título a dos líneas arriba se corre dentro del cuadro, campo con el texto de otro no desaparece del panel, título largo no crece bajo la foto de al lado. Ningún paquete cambió (nada que subir a Stock). MSIX en `tienda\FlipStudio-Store\paquete-0.32.9`; falta que Jorge lo suba a Partner Center y ponga el TXT `version` = 0.32.9.
 - **Publicada 0.32.8** (2026-12-05, PR #68, tag v0.32.8; worktree `codigo\Flip-0322`): títulos largos a dos líneas, títulos letra a letra (fx-y92) reescribibles (un texto largo se corre hacia adentro y va a nivel, `retitleLetters`), copias de texto siguen a su campo. 200 proyectos más y chequeo en ventana de TODOS los kits (YouTube, Instagram, TikTok) y los 775 fx-*, horizontal y vertical: 0 errores (`docs/plan-0.32.8.md`). 31 paquetes subidos a Stock. Quitar el fondo de los tit* se descartó (Jorge). MSIX subido y TXT `version` = 0.32.8 puesto por Jorge (2026-12-06); la 0.32.7 nunca fue a la Store (sus notas van juntas).
 - **Publicada 0.32.7** (2026-12-05, PR #67): 100 proyectos de prueba, MCP de plantillas (`template_info`, `fill_template_slot`, `set_template_text`, `apply_effect_preset`).
