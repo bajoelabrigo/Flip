@@ -97,12 +97,13 @@ void buildPitch(ChainProcessor &chain)
     chain.bind("pitch", pitch, &SoundTouchPitchProcessor::setRatio);
 }
 
-// voice.vader: asetrate/aresample/atempo + aecho=0.8:0.9 + acrusher=bits=10.
+// voice.vader: asetrate/aresample/atempo + aecho=0.8:0.9 + acrusher. 6 bits, like the walkie: at 10 the
+// Distortion knob changed nothing you could hear (0.32.10).
 void buildDarkLord(ChainProcessor &chain)
 {
     auto *pitch = chain.addStage<SoundTouchPitchProcessor>();
     auto *echo = chain.addStage<EchoProcessor>();
-    auto *crusher = chain.addStage<BitCrusherProcessor>(BitCrusherProcessor::Mode::Linear, 10.0f);
+    auto *crusher = chain.addStage<BitCrusherProcessor>(BitCrusherProcessor::Mode::Linear, 6.0f);
 
     echo->setInGain(0.8f);
     echo->setOutGain(0.9f);

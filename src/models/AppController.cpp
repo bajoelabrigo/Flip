@@ -27434,6 +27434,20 @@ void AppController::addEffect(int trackIndex, int clipIndex, const QString &effe
     if (!def)
         return;
 
+    // Hair Colour only dyes inside the hair matte that Retouch › Hair builds. Put on a clip from the
+    // Effects tab it had no matte and dyed the whole frame (window QA 0.33), so on a photo or video it
+    // takes Retouch's path: find the hair, then colour it. An adjustment layer of its own keeps the plain tint.
+    if (def->meta.id == QLatin1String("hair.color") && m_body) {
+        const drift::ClipRef source = sourceClipRef(trackIndex, clipIndex);
+        if (source.trackIndex >= 0) {
+            const drift::ClipType type = m_project.tracks().at(source.trackIndex).clips.at(source.clipIndex).type;
+            if (type == drift::ClipType::Video || type == drift::ClipType::Image) {
+                m_body->colorHair(trackIndex, clipIndex, QString());
+                return;
+            }
+        }
+    }
+
     drift::Effect effect;
     effect.name = def->filterName;
     effect.catalogId = def->meta.id;
@@ -27917,6 +27931,13 @@ bool AppController::resolveTemplateApplyTarget(int *trackIndex, int *clipIndex) 
     return false;
 }
 
+QString AppController::templateMatteKey(const drift::Clip &clip)
+{
+    // A photo's matte covers as long as it is on screen, so its length is part of the key too.
+    return clip.path + QLatin1Char('|') + QString::number(clip.srcIn) + QLatin1Char('|')
+           + QString::number(clip.type == drift::ClipType::Image ? clip.timelineDuration : clip.srcOut);
+}
+
 void AppController::applyEffectTemplateInternal(int trackIndex, int clipIndex,
                                                 const EffectTemplateEntry &entry,
                                                 const QString &mattePath,
@@ -27930,6 +27951,8 @@ void AppController::applyEffectTemplateInternal(int trackIndex, int clipIndex,
         return;
 
     const drift::Clip sourceClip = track.clips[clipIndex];
+    if (!mattePath.isEmpty())
+        m_templateMattes.insert(templateMatteKey(sourceClip), mattePath);
     const drift::Project before = m_project;
     // What was there before, so the composition can tell what the template added.
     QSet<QString> idsBefore;
@@ -28869,6 +28892,12 @@ void AppController::applyEffectTemplate(int trackIndex, int clipIndex, const QSt
     const bool needsSegment = (entry->requiresSegmentation || entry->usesMultiTrack())
                               && !clipHasMatte(m_project, trackIndex, clipIndex);
     if (needsSegment) {
+        const QString cached = m_templateMattes.value(templateMatteKey(clip));
+        if (!cached.isEmpty() && QFileInfo::exists(cached)) {
+            m_pendingEffectTemplate.reset();
+            applyEffectTemplateInternal(trackIndex, clipIndex, *entry, cached, clip.srcIn);
+            return;
+        }
         if (!m_segmentation->available()) {
             setLastMessage(
                 tr("This effect needs a subject cutout — open Extras to install it"),
@@ -35841,7 +35870,13 @@ void AppController::applyBeatAnalysis(const AudioBeatAnalysis &analysis, double 
                 const bool needsSegment =
                     (entry->requiresSegmentation || entry->usesMultiTrack())
                     && !clipHasMatte(m_project, pending.trackIndex, pending.clipIndex);
-                if (needsSegment) {
+                const drift::Clip &pendingClip = track.clips[pending.clipIndex];
+                const QString cached = m_templateMattes.value(templateMatteKey(pendingClip));
+                if (needsSegment && !cached.isEmpty() && QFileInfo::exists(cached)) {
+                    m_pendingEffectTemplate.reset();
+                    applyEffectTemplateInternal(pending.trackIndex, pending.clipIndex, *entry, cached,
+                                                pendingClip.srcIn);
+                } else if (needsSegment) {
                     if (m_segmentation->available() && !m_segmentation->running())
                         m_segmentation->openSegmentationForTemplate(pending.trackIndex, pending.clipIndex);
                 } else {

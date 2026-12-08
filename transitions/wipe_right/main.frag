@@ -63,7 +63,7 @@ uniform float softness;
 
 void main() {
     vec2 uv = v_texCoord;
-    float c = 1.0 - uv.x;
+    float c = uv.x;
     float edge = mix(-softness, 1.0 + softness, u_progress);
     float m = 1.0 - smoothstep(edge - softness, edge + softness, c);
     fragColor = mix(texture(u_fromTexture, uv), texture(u_toTexture, uv), m);

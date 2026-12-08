@@ -25,16 +25,23 @@ void main() {
         }
     }
     blur /= n;
-    float dodge = clamp(1.0 - lum(blur), 0.0, 1.0);
+
+    // Colour dodge of the picture by its blur: flat areas go to paper and only the strokes stay dark.
+    // (It was the other way round before 0.33: dark masses came out white and light ones grey, a negative.)
+    float g = lum(c);
+    float dodge = clamp(g / max(lum(blur), 1e-3), 0.0, 1.0);
+    float v = pow(dodge, 1.0 + 3.0 * clamp(contrast, 0.0, 1.0));
 
     float tl = lum(texture(u_currentTexture, v_texCoord + vec2(-px.x, -px.y) * 2.0).rgb);
     float tr = lum(texture(u_currentTexture, v_texCoord + vec2(px.x, -px.y) * 2.0).rgb);
     float bl = lum(texture(u_currentTexture, v_texCoord + vec2(-px.x, px.y) * 2.0).rgb);
     float br = lum(texture(u_currentTexture, v_texCoord + vec2(px.x, px.y) * 2.0).rgb);
     float edge = abs(tl - br) + abs(tr - bl);
+    v -= edge * mix(0.5, 2.0, clamp(contrast, 0.0, 1.0));
+    // A little graphite in the dark masses, so hair and shadows read as shading, not blank paper.
+    v = clamp(min(v, 0.75 + 0.45 * sqrt(g)), 0.0, 1.0);
 
-    float ink = clamp(dodge + edge * mix(1.0, 3.0, contrast), 0.0, 1.0);
     vec3 paper = vec3(0.95);
-    vec3 sketch = mix(paper, vec3(0.08), 1.0 - ink);
+    vec3 sketch = mix(vec3(0.08), paper, v);
     fragColor = vec4(mix(src.rgb, sketch, s), src.a);
 }
