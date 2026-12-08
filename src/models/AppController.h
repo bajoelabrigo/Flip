@@ -3420,6 +3420,11 @@ protected:
         bool valid() const { return trackIndex >= 0 && clipIndex >= 0 && !templateId.isEmpty(); }
     };
     std::optional<PendingEffectTemplate> m_pendingEffectTemplate;
+    // Cutouts made for effect templates, by the source they were traced on (path|srcIn|srcOut):
+    // trying another template on the same footage, or again after an undo, reuses it instead of
+    // cutting out the subject again (0.32.10: minutes per try).
+    QHash<QString, QString> m_templateMattes;
+    static QString templateMatteKey(const drift::Clip &clip);
     // A template rhythm change waiting on beat analysis: (clip id, sync).
     std::optional<QPair<QString, QString>> m_pendingTemplateRhythm;
     // Beats and onsets as snap targets, thinned so a dense onset list cannot make every

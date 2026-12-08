@@ -27931,6 +27931,13 @@ bool AppController::resolveTemplateApplyTarget(int *trackIndex, int *clipIndex) 
     return false;
 }
 
+QString AppController::templateMatteKey(const drift::Clip &clip)
+{
+    // A photo's matte covers as long as it is on screen, so its length is part of the key too.
+    return clip.path + QLatin1Char('|') + QString::number(clip.srcIn) + QLatin1Char('|')
+           + QString::number(clip.type == drift::ClipType::Image ? clip.timelineDuration : clip.srcOut);
+}
+
 void AppController::applyEffectTemplateInternal(int trackIndex, int clipIndex,
                                                 const EffectTemplateEntry &entry,
                                                 const QString &mattePath,
@@ -27944,6 +27951,8 @@ void AppController::applyEffectTemplateInternal(int trackIndex, int clipIndex,
         return;
 
     const drift::Clip sourceClip = track.clips[clipIndex];
+    if (!mattePath.isEmpty())
+        m_templateMattes.insert(templateMatteKey(sourceClip), mattePath);
     const drift::Project before = m_project;
     // What was there before, so the composition can tell what the template added.
     QSet<QString> idsBefore;
@@ -28883,6 +28892,12 @@ void AppController::applyEffectTemplate(int trackIndex, int clipIndex, const QSt
     const bool needsSegment = (entry->requiresSegmentation || entry->usesMultiTrack())
                               && !clipHasMatte(m_project, trackIndex, clipIndex);
     if (needsSegment) {
+        const QString cached = m_templateMattes.value(templateMatteKey(clip));
+        if (!cached.isEmpty() && QFileInfo::exists(cached)) {
+            m_pendingEffectTemplate.reset();
+            applyEffectTemplateInternal(trackIndex, clipIndex, *entry, cached, clip.srcIn);
+            return;
+        }
         if (!m_segmentation->available()) {
             setLastMessage(
                 tr("This effect needs a subject cutout — open Extras to install it"),
@@ -35855,7 +35870,13 @@ void AppController::applyBeatAnalysis(const AudioBeatAnalysis &analysis, double 
                 const bool needsSegment =
                     (entry->requiresSegmentation || entry->usesMultiTrack())
                     && !clipHasMatte(m_project, pending.trackIndex, pending.clipIndex);
-                if (needsSegment) {
+                const drift::Clip &pendingClip = track.clips[pending.clipIndex];
+                const QString cached = m_templateMattes.value(templateMatteKey(pendingClip));
+                if (needsSegment && !cached.isEmpty() && QFileInfo::exists(cached)) {
+                    m_pendingEffectTemplate.reset();
+                    applyEffectTemplateInternal(pending.trackIndex, pending.clipIndex, *entry, cached,
+                                                pendingClip.srcIn);
+                } else if (needsSegment) {
                     if (m_segmentation->available() && !m_segmentation->running())
                         m_segmentation->openSegmentationForTemplate(pending.trackIndex, pending.clipIndex);
                 } else {
