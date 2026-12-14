@@ -1036,9 +1036,9 @@ const QList<Op> &ops()
           objectSchema(clipRefProps()), false, false, true },
         { "set_speed_curve", "speed", "Apply a custom speed ramp",
           "Replace the clip with a retimed copy carrying the curve. Needs at least two points. Returns "
-          "{id, track, index, retimedDuration} with a NEW id — the old clip UUID is dead. An ops array "
-          "cannot reference an id produced earlier in the same batch, so END THE BATCH after this op "
-          "and use the returned id in the next apply. Works on video, audio and composite clips "
+          "{id, track, index, retimedDuration} with a NEW id — the old clip UUID is dead. The new id "
+          "can be read by later ops of the same batch through {\"$ref\":\"N.id\"} (see apply), or end the "
+          "batch after this op and use the returned id in the next apply. Works on video, audio and composite clips "
           "(composite ramps are MCP-only; the Custom speed window does not open on them). Fails "
           "bad_args on clips that cannot carry a curve.",
           objectSchema(mergeProps(
@@ -1499,7 +1499,7 @@ QJsonArray homepageTools()
         toolAnnotations(true, false, true)));
     tools.append(toolDef(
         QStringLiteral("apply"),
-        QStringLiteral("When: Mutate. Runs ops in order and stops at the first failure. NOT atomic — ops before the failure stay applied; the reply is {ok:false, error:\"apply_failed\", stopped:<index>, tool, failed:<that op's error>, done:[results of the ops before it]}. On success: {ok:true, n, done}. Successful mutations collapse into a single undo step labelled from the op names, except the ops listed in catalog.limitations (import, save, playback, export, view-state toggles including set_beat_layers), which undo cannot revert. Only toolbox ops go here — catalog, toolbox, search, inspect, capture, frames, activity, and apply itself return unknown_op, so call those directly. Args are validated against the op schema (required, type, enum, min/max); unknown keys are reported back as ignored:[…]. An ops array cannot reference an id produced earlier in the same batch — end the batch after set_speed_curve or any op that mints a clip id you need next."),
+        QStringLiteral("When: Mutate. Runs ops in order and stops at the first failure. NOT atomic — ops before the failure stay applied; the reply is {ok:false, error:\"apply_failed\", stopped:<index>, tool, failed:<that op's error>, done:[results of the ops before it]}. On success: {ok:true, n, done}. Successful mutations collapse into a single undo step labelled from the op names, except the ops listed in catalog.limitations (import, save, playback, export, view-state toggles including set_beat_layers), which undo cannot revert. Only toolbox ops go here — catalog, toolbox, search, inspect, capture, frames, activity, and apply itself return unknown_op, so call those directly. Args are validated against the op schema (required, type, enum, min/max); unknown keys are reported back as ignored:[…]. To use an id (or any value) an earlier op of the SAME batch returned, put {\"$ref\":\"N.path\"} where the value goes: N is that op's index in ops, path a dot path into its result (\"2.id\", \"0.ids.1\"); a bare \"N\" means its id, else its clip. A ref to an op that has not run, or a missing value, stops the batch with bad_args."),
         objectSchema({{QStringLiteral("ops"),
                        arrayProp(objectSchema({{QStringLiteral("tool"), stringProp(QStringLiteral("Toolbox op name, e.g. place_clip"))},
                                                {QStringLiteral("args"),

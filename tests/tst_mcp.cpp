@@ -115,6 +115,7 @@ private slots:
     void inspectDetailRowIsCompact();
     void checkSafeZonesFlagsTextUnderButtons();
     void uiRecordingNeedsTheWindow();
+    void applyResolvesBatchRefs();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -913,6 +914,42 @@ int serialisedSize(const QJsonObject &o)
 }
 
 } // namespace
+
+void McpTest::applyResolvesBatchRefs()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    // Add a text and move it in the same batch, by the id the first op returned.
+    QJsonArray ops{
+        QJsonObject{{QStringLiteral("tool"), QStringLiteral("add_text")},
+                    {QStringLiteral("args"), QJsonObject{{QStringLiteral("text"), QStringLiteral("$59")},
+                                                         {QStringLiteral("at"), 0.0}}}},
+        QJsonObject{{QStringLiteral("tool"), QStringLiteral("set_transform")},
+                    {QStringLiteral("args"),
+                     QJsonObject{{QStringLiteral("clip"), QJsonObject{{QStringLiteral("$ref"), QStringLiteral("0.id")}}},
+                                 {QStringLiteral("x"), 123.0}}}}};
+    QJsonObject r = dispatcher.apply({{QStringLiteral("ops"), ops}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    const QString id = r.value(QStringLiteral("done")).toArray().at(0).toObject()
+                           .value(QStringLiteral("result")).toObject().value(QStringLiteral("id")).toString();
+    QVERIFY(!id.isEmpty());
+    QCOMPARE(r.value(QStringLiteral("done")).toArray().at(1).toObject()
+                 .value(QStringLiteral("result")).toObject().value(QStringLiteral("id")).toString(), id);
+    // A plain "$59" string is text, never a reference.
+    const QJsonObject detail = dispatcher.inspect({{QStringLiteral("clip"), id}});
+    QVERIFY(QJsonDocument(detail).toJson().contains("$59"));
+
+    // A ref forward, or to a value that is not there, stops the batch with bad_args.
+    ops = QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("set_transform")},
+                                 {QStringLiteral("args"),
+                                  QJsonObject{{QStringLiteral("clip"), QJsonObject{{QStringLiteral("$ref"), QStringLiteral("3.id")}}},
+                                              {QStringLiteral("x"), 1.0}}}}};
+    r = dispatcher.apply({{QStringLiteral("ops"), ops}});
+    QCOMPARE(r.value(QStringLiteral("error")).toString(), QStringLiteral("apply_failed"));
+    QCOMPARE(r.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+}
 
 void McpTest::uiRecordingNeedsTheWindow()
 {
