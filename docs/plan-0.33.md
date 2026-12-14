@@ -16,15 +16,21 @@ promoción (`Flip/docs/plan-promocion.md`): reels verticales sin cara hechos con
 Pruebas nuevas en `tst_mcp`: `checkSafeZonesFlagsTextUnderButtons`, `uiRecordingNeedsTheWindow`,
 `applyResolvesBatchRefs`.
 
+## Probado en ventana (2026-12-14, portable 436bd en `E:\FlipStudio\pruebas\FlipStudio-0.33-prueba`)
+
+- `apply` con `$ref`: crea el texto y lo baja a y=1700 en una llamada.
+- `check_safe_zones` (tiktok): marca ese texto por el borde de abajo; un `platform` desconocido da `bad_args`.
+- Grabación: MP4 1920×1010 a 30 fps (197 fotogramas en 6,56 s, 0 perdidos), solo la ventana; flecha y
+  anillo justo en cada clic; `.events.json` con clics en píxeles de la grabación y las ops del MCP.
+- Detalle menor: `ui_recording_status` después de parar sigue diciendo los `frames` de la última grabación.
+- CI 49375154973: todo bien salvo el tope de tamaño del catálogo corto (subido en 93d64).
+
 ## Falta
 
-1. Compilación de Windows en CI en verde (`gh run view <id> --json conclusion`).
-2. **Prueba en ventana** con la portable en `pruebas\`: grabar una demo de 10 s y abrir el `.mp4`
-   (que se vea solo la ventana, cursor y anillos en su sitio), `check_safe_zones` con un texto
-   abajo en un proyecto vertical, un `apply` con `$ref`.
-3. Probar el plugin en local: `claude --plugin-dir ./plugin/flip-studio` con la portable en el PATH.
-4. El alias del MSIX solo se puede probar con el paquete instalado (después de `msstore.yml`).
-5. PR a `main`, notas `release-notes/0.33.0.md`, versión en `CMakeLists.txt`.
+1. Compilación de Windows en CI en verde (run 49384707907).
+2. Probar el plugin en local: `claude --plugin-dir ./plugin/flip-studio` con la portable en el PATH.
+3. El alias del MSIX solo se puede probar con el paquete instalado (después de `msstore.yml`).
+4. PR a `main`, notas `release-notes/0.33.0.md`, versión en `CMakeLists.txt`.
 
 Ideas de los videos de referencia que quedan para después: comparar un render con un video de
 referencia (paleta y ritmo) y un storyboard en JSON que se convierta en un lote de `apply`.
