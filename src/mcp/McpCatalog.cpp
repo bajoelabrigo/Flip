@@ -1177,6 +1177,8 @@ QStringList undoExemptOps()
         QStringLiteral("delete_effect"),       QStringLiteral("export_effect"),
         QStringLiteral("set_acceleration"),    QStringLiteral("switch_angle"),
         QStringLiteral("end_multicam"),
+        // Recording the editor window writes a file; the timeline is untouched (0.33).
+        QStringLiteral("start_ui_recording"),  QStringLiteral("stop_ui_recording"),
         // Background work and stored analysis: nothing on the timeline changes.
         QStringLiteral("transcribe"),          QStringLiteral("diarize"),
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),

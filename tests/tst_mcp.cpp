@@ -114,6 +114,7 @@ private slots:
     void inspectIsCompact();
     void inspectDetailRowIsCompact();
     void checkSafeZonesFlagsTextUnderButtons();
+    void uiRecordingNeedsTheWindow();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -912,6 +913,21 @@ int serialisedSize(const QJsonObject &o)
 }
 
 } // namespace
+
+void McpTest::uiRecordingNeedsTheWindow()
+{
+    // Without the editor window (tests, headless) recording is refused, never a crash.
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject start = dispatcher.applyOne(QStringLiteral("start_ui_recording"), {});
+    QCOMPARE(start.value(QStringLiteral("error")).toString(), QStringLiteral("no_window"));
+    const QJsonObject stop = dispatcher.applyOne(QStringLiteral("stop_ui_recording"), {});
+    QCOMPARE(stop.value(QStringLiteral("error")).toString(), QStringLiteral("no_window"));
+    const QJsonObject status = dispatcher.applyOne(QStringLiteral("ui_recording_status"), {});
+    QVERIFY(status.value(QStringLiteral("ok")).toBool());
+    QCOMPARE(status.value(QStringLiteral("recording")).toBool(), false);
+}
 
 void McpTest::checkSafeZonesFlagsTextUnderButtons()
 {

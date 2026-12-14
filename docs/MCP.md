@@ -612,6 +612,19 @@ Errors: `market_unavailable`, `consent_required`, `market_error`, and the servic
 `DRIFT_MARKET_API_URL` in the environment points the client at another service (tests use a
 local fake) without rebuilding.
 
+### Promo videos of Flip itself (0.33)
+
+For short vertical videos that show Flip working (TikTok, Reels, Shorts):
+
+- `start_ui_recording` / `stop_ui_recording` (`ui`) record **only the editor window** to an H.264 MP4 in
+  real time, never the desktop. Clicks, wheel, pointer moves and every mutating op run meanwhile land in
+  `<name>.events.json` with their time and frame position: use them to place zooms, an animated cursor
+  and callouts in the edit. `cursor:true` bakes an arrow and click ring instead. Needs the window
+  (`no_window` headless). Import the file with `import_media`.
+- `check_safe_zones` (`project`) lists every visible text, caption, sticker or picture that leaves the area
+  the apps keep clear of their buttons and captions (`platform`: all, tiktok, reels, shorts; margins scaled
+  from 1080x1920). Run it before exporting a vertical video. The margins are approximate.
+
 ## Traps
 
 - **`set_transform` can write at the playhead.** If the property is already animated (two or more keys), or `autoKey` is on, it creates a keyframe there instead of a constant value. Seek first, or mute the animation with `set_property_keyframes_enabled(false)`.

@@ -9,6 +9,7 @@
 #ifndef Q_OS_ANDROID
 #include "HeadlessApp.h"
 #include "mcp/McpStdio.h"
+#include "mcp/McpUiRecorder.h"
 #endif
 #include "models/AddonManager.h"
 #include "models/AppController.h"
@@ -949,6 +950,8 @@ int main(int argc, char *argv[])
 #endif
     engine.setInitialProperties({{QStringLiteral("shellPreference"), resolvedShell}});
     engine.loadFromModule("Drift", "Shell");
+    // MCP start_ui_recording records this window (0.33).
+    drift::mcp::installUiRecorder();
     app.installEventFilter(new AltGrShortcutFilter(&editorState, &engine, &app));
     drift::perf::install();
     if (drift::perf::enabled()) {

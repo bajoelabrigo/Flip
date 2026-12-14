@@ -1083,6 +1083,8 @@ target_sources(drift PRIVATE
     src/mcp/McpValidate.cpp
     src/mcp/McpMarket.cpp
     src/mcp/McpSafeZones.cpp
+    src/mcp/McpUiRecorderHooks.cpp
+    src/mcp/McpUiRecorder.cpp
     src/mcp/McpServer.h
     src/mcp/McpServer.cpp
     src/mcp/McpJson.h

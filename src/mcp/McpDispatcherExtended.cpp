@@ -12,6 +12,7 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
 #include "mcp/McpSafeZones.h"
+#include "mcp/McpUiRecorder.h"
 
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
@@ -578,6 +579,13 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
     // --- project: vertical safe zones (0.33) ---
     if (tool == QLatin1String("check_safe_zones"))
         return checkSafeZones(m_controller, args);
+    // --- ui: recording the editor window (0.33) ---
+    if (tool == QLatin1String("start_ui_recording"))
+        return startUiRecording(args);
+    if (tool == QLatin1String("stop_ui_recording"))
+        return stopUiRecording();
+    if (tool == QLatin1String("ui_recording_status"))
+        return uiRecordingStatus();
 
     // --- media ---
     if (tool == QLatin1String("remove_asset")) {

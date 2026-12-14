@@ -1,4 +1,5 @@
 #include "mcp/McpDispatcher.h"
+#include "mcp/McpUiRecorder.h"
 #include "mcp/McpCatalog.h"
 #include "mcp/McpJson.h"
 #include "mcp/McpValidate.h"
@@ -707,6 +708,9 @@ QJsonObject McpDispatcher::applyOne(const QString &tool, const QJsonObject &args
     const QJsonObject invalid = validateArgs(tool, opInputSchema(tool), checked, &ignored);
     if (!invalid.isEmpty())
         return invalid;
+    // A recording of the window logs what was done and when, for the edit's callouts.
+    if (!isReadOnlyOp(tool))
+        noteUiRecordingOp(tool);
     QJsonObject result = applyOneUnchecked(tool, checked);
     if (!ignored.isEmpty() && result.value(QStringLiteral("ok")).toBool())
         result.insert(QStringLiteral("ignored"), QJsonArray::fromStringList(ignored));

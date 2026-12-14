@@ -1420,6 +1420,30 @@
                          propWithDefault(numberProp(QStringLiteral("Pixels a drawn area may cross before it counts"), 0, 200), 4)}}),
           true, false, true },
 
+        { "start_ui_recording", "ui", "Record the editor window to a video",
+          "For demos and promo videos of Flip itself. Grabs ONLY the editor window's pixels (never the "
+          "desktop) at a steady fps into an H.264 MP4, in real time: a late grab fills the frames it "
+          "missed. Clicks, double clicks, wheel and pointer moves on the window (one point per 50 ms) and "
+          "every mutating MCP op run meanwhile are logged with their time in seconds, in frame pixels, so "
+          "the edit can add an animated cursor, zooms and callouts on the right moments. cursor:true also "
+          "draws an arrow and a click ring into the frames. Stops on its own at max_seconds. Default path: "
+          "<AppData>/recordings/ui-<date>.mp4. Fails no_window headless and busy while one is running. "
+          "Returns {path, fps, w, h, max_seconds}.",
+          objectSchema({{QStringLiteral("path"), stringProp(QStringLiteral("Output .mp4 (default under AppData/recordings)"))},
+                        {QStringLiteral("fps"), propWithDefault(integerProp(QStringLiteral("Frames per second"), 10, 60), 30)},
+                        {QStringLiteral("scale"), propWithDefault(numberProp(QStringLiteral("Output size relative to the window's pixels"), 0.25, 2), 1)},
+                        {QStringLiteral("max_seconds"), propWithDefault(numberProp(QStringLiteral("Stops on its own after this long"), 1, 600), 120)},
+                        {QStringLiteral("cursor"), boolProp(QStringLiteral("Draw an arrow and a click ring into the frames"))}}) },
+        { "stop_ui_recording", "ui", "Finish the window recording",
+          "Finishes the MP4 and writes <name>.events.json beside it ({video, fps, w, h, events}). Returns "
+          "{path, events_path, seconds, frames, dropped, w, h, events (first 200), n_events}. After a "
+          "recording stopped on its own at max_seconds, the first call returns that result. "
+          "Import the file with import_media to edit it.",
+          objectSchema({}) },
+        { "ui_recording_status", "ui", "Is the window being recorded",
+          "Returns {recording, seconds, frames, path}; available:false when the build has no window to record.",
+          objectSchema({}), true, false, true },
+
         { "set_ui_preferences", "ui", "Change autoKey, media grid or reopen-last-project",
           "Set editor preferences; only supplied keys change. Note followSystem only acts when TRUE "
           "(it clears the dark-mode override); passing false does nothing — use set_theme to pin a "
