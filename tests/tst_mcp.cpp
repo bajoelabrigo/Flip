@@ -341,7 +341,7 @@ void McpTest::catalogOpsIncludeWhen()
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
     QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 21700);
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
-                .toJson(QJsonDocument::Compact).size() < 10300);  // + insert_template (0.32.3)
+                .toJson(QJsonDocument::Compact).size() < 10450);  // + check_safe_zones, ui recording (0.33)
 
     const QJsonObject cat = drift::mcp::catalogPayload(
         {{QStringLiteral("guide"), true}, {QStringLiteral("endpoints"), true}});
