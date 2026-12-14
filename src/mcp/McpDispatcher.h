@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 #include <QVariantList>
@@ -31,6 +32,9 @@ private:
         bool valid() const { return track >= 0 && clip >= 0; }
     };
 
+    // Replaces every {"$ref":"N.path"} in `value` with that value from results[N].result.
+    static QJsonValue resolveBatchRefs(const QJsonValue &value, const QJsonArray &results, int current,
+                                       QString *error);
     ClipRef resolveClip(const QJsonObject &args) const;
     // "video", "audio", "image", "text", "subtitle", "shape", "adjustment", "vector", "model3d".
     QString clipKind(const ClipRef &ref) const;

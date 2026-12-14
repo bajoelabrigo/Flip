@@ -110,6 +110,21 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.33.0)**. Lo nuevo desde la 0.32.10 (si la 0.32.10 no llegó a subirse, pegar también sus
+notas debajo).
+
+> Novedades de la 0.33
+> - Haz reels con Claude: plugin «Flip Studio para Claude» con comandos para reels, subtítulos, recortes y más.
+> - Claude comprueba que ningún texto quede bajo los botones de TikTok, Reels o Shorts.
+> - Claude puede grabar la ventana de Flip mientras trabaja, con el puntero y los clics, para tus tutoriales.
+> - Nuevo comando «flipstudio» para abrir la app desde la consola.
+
+> What's new in 0.33
+> - Make reels with Claude: the "Flip Studio for Claude" plugin adds commands for reels, captions, cutouts and more.
+> - Claude checks that no text sits under the TikTok, Reels or Shorts buttons.
+> - Claude can record the Flip window while it works, with the pointer and clicks, for your tutorials.
+> - New "flipstudio" command to start the app from a terminal.
+
 **Notas para la Store (0.32.10)**. Lo nuevo desde la 0.32.9 (si la 0.32.9 no llegó a subirse, pegar también sus
 notas debajo).
 

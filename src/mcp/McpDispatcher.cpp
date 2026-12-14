@@ -1,4 +1,5 @@
 #include "mcp/McpDispatcher.h"
+#include "mcp/McpUiRecorder.h"
 #include "mcp/McpCatalog.h"
 #include "mcp/McpJson.h"
 #include "mcp/McpValidate.h"
@@ -652,6 +653,58 @@ bool McpDispatcher::isUndoable(const QString &tool) const
     return !undoExemptOps().contains(tool);
 }
 
+namespace {
+
+// A value out of an earlier op's result: "2.id", "0.ids.1", or just "2" (its id, else clip).
+QJsonValue lookupBatchRef(const QString &ref, const QJsonArray &results, int current, QString *error)
+{
+    const QStringList parts = ref.split(QLatin1Char('.'));
+    bool numeric = false;
+    const int index = parts.value(0).toInt(&numeric);
+    if (!numeric || index < 0 || index >= current) {
+        *error = QStringLiteral("$ref \"%1\": op %2 has not run before this one").arg(ref, parts.value(0));
+        return {};
+    }
+    QJsonValue value = results.at(index).toObject().value(QStringLiteral("result"));
+    if (parts.size() == 1) {
+        const QJsonObject r = value.toObject();
+        value = r.contains(QStringLiteral("id")) ? r.value(QStringLiteral("id")) : r.value(QStringLiteral("clip"));
+    }
+    for (int k = 1; k < parts.size(); ++k) {
+        bool isIndex = false;
+        const int at = parts.at(k).toInt(&isIndex);
+        if (isIndex && value.isArray())
+            value = value.toArray().at(at);
+        else
+            value = value.toObject().value(parts.at(k));
+    }
+    if (value.isUndefined() || value.isNull())
+        *error = QStringLiteral("$ref \"%1\": no such value in op %2's result").arg(ref).arg(index);
+    return value;
+}
+
+} // namespace
+
+QJsonValue McpDispatcher::resolveBatchRefs(const QJsonValue &value, const QJsonArray &results, int current,
+                                           QString *error)
+{
+    if (value.isArray()) {
+        QJsonArray out;
+        for (const QJsonValue &v : value.toArray())
+            out.append(resolveBatchRefs(v, results, current, error));
+        return out;
+    }
+    if (!value.isObject())
+        return value;
+    const QJsonObject object = value.toObject();
+    if (object.size() == 1 && object.contains(QStringLiteral("$ref")))
+        return lookupBatchRef(object.value(QStringLiteral("$ref")).toVariant().toString(), results, current, error);
+    QJsonObject out;
+    for (auto it = object.begin(); it != object.end(); ++it)
+        out.insert(it.key(), resolveBatchRefs(it.value(), results, current, error));
+    return out;
+}
+
 QJsonObject McpDispatcher::apply(const QJsonObject &args)
 {
     const QJsonArray ops = args.value(QStringLiteral("ops")).toArray();
@@ -675,7 +728,20 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
     for (; i < ops.size(); ++i) {
         const QJsonObject op = ops.at(i).toObject();
         const QString tool = op.value(QStringLiteral("tool")).toString();
-        const QJsonObject opArgs = op.value(QStringLiteral("args")).toObject();
+        // {"$ref":"N.path"} anywhere in the args takes a value from op N's result (0.33), so a
+        // batch can place a clip and key it in one go.
+        QString refError;
+        const QJsonObject opArgs =
+            resolveBatchRefs(op.value(QStringLiteral("args")), results, i, &refError).toObject();
+        if (!refError.isEmpty()) {
+            m_controller->mcp()->endBatch(batchLabel(i), hadUndoable && i > 0);
+            return {{QStringLiteral("ok"), false},
+                    {QStringLiteral("error"), QStringLiteral("apply_failed")},
+                    {QStringLiteral("stopped"), i},
+                    {QStringLiteral("tool"), tool},
+                    {QStringLiteral("failed"), err("bad_args", refError)},
+                    {QStringLiteral("done"), results}};
+        }
         const QJsonObject one =
             tool == QLatin1String("get_waveform") && jsonBool(opArgs.value(QStringLiteral("image")))
                 ? err("bad_args", QStringLiteral("image:true cannot be batched — call get_waveform directly"))
@@ -707,6 +773,9 @@ QJsonObject McpDispatcher::applyOne(const QString &tool, const QJsonObject &args
     const QJsonObject invalid = validateArgs(tool, opInputSchema(tool), checked, &ignored);
     if (!invalid.isEmpty())
         return invalid;
+    // A recording of the window logs what was done and when, for the edit's callouts.
+    if (!isReadOnlyOp(tool))
+        noteUiRecordingOp(tool);
     QJsonObject result = applyOneUnchecked(tool, checked);
     if (!ignored.isEmpty() && result.value(QStringLiteral("ok")).toBool())
         result.insert(QStringLiteral("ignored"), QJsonArray::fromStringList(ignored));

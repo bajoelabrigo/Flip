@@ -50,6 +50,7 @@
 #include "core/TextAnimationPreset.h"
 #include "core/TextPresetStore.h"
 #include "engine/MaskApplier.h"
+#include "mcp/McpSafeZones.h"
 
 #include <cmath>
 #include <cstdio>
@@ -112,6 +113,9 @@ private slots:
     void applyBatchThatChangesNothingLeavesNoUndoStep();
     void inspectIsCompact();
     void inspectDetailRowIsCompact();
+    void checkSafeZonesFlagsTextUnderButtons();
+    void uiRecordingNeedsTheWindow();
+    void applyResolvesBatchRefs();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -337,7 +341,7 @@ void McpTest::catalogOpsIncludeWhen()
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
     QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 21700);
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
-                .toJson(QJsonDocument::Compact).size() < 10300);  // + insert_template (0.32.3)
+                .toJson(QJsonDocument::Compact).size() < 10450);  // + check_safe_zones, ui recording (0.33)
 
     const QJsonObject cat = drift::mcp::catalogPayload(
         {{QStringLiteral("guide"), true}, {QStringLiteral("endpoints"), true}});
@@ -910,6 +914,102 @@ int serialisedSize(const QJsonObject &o)
 }
 
 } // namespace
+
+void McpTest::applyResolvesBatchRefs()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    // Add a text and move it in the same batch, by the id the first op returned.
+    QJsonArray ops{
+        QJsonObject{{QStringLiteral("tool"), QStringLiteral("add_text")},
+                    {QStringLiteral("args"), QJsonObject{{QStringLiteral("text"), QStringLiteral("$59")},
+                                                         {QStringLiteral("at"), 0.0}}}},
+        QJsonObject{{QStringLiteral("tool"), QStringLiteral("set_transform")},
+                    {QStringLiteral("args"),
+                     QJsonObject{{QStringLiteral("clip"), QJsonObject{{QStringLiteral("$ref"), QStringLiteral("0.id")}}},
+                                 {QStringLiteral("x"), 123.0}}}}};
+    QJsonObject r = dispatcher.apply({{QStringLiteral("ops"), ops}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    const QString id = r.value(QStringLiteral("done")).toArray().at(0).toObject()
+                           .value(QStringLiteral("result")).toObject().value(QStringLiteral("id")).toString();
+    QVERIFY(!id.isEmpty());
+    QCOMPARE(r.value(QStringLiteral("done")).toArray().at(1).toObject()
+                 .value(QStringLiteral("result")).toObject().value(QStringLiteral("id")).toString(), id);
+    // A plain "$59" string is text, never a reference.
+    const QJsonObject detail = dispatcher.inspect({{QStringLiteral("clip"), id}});
+    QVERIFY(QJsonDocument(detail).toJson().contains("$59"));
+
+    // A ref forward, or to a value that is not there, stops the batch with bad_args.
+    ops = QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("set_transform")},
+                                 {QStringLiteral("args"),
+                                  QJsonObject{{QStringLiteral("clip"), QJsonObject{{QStringLiteral("$ref"), QStringLiteral("3.id")}}},
+                                              {QStringLiteral("x"), 1.0}}}}};
+    r = dispatcher.apply({{QStringLiteral("ops"), ops}});
+    QCOMPARE(r.value(QStringLiteral("error")).toString(), QStringLiteral("apply_failed"));
+    QCOMPARE(r.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+}
+
+void McpTest::uiRecordingNeedsTheWindow()
+{
+    // Without the editor window (tests, headless) recording is refused, never a crash.
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject start = dispatcher.applyOne(QStringLiteral("start_ui_recording"), {});
+    QCOMPARE(start.value(QStringLiteral("error")).toString(), QStringLiteral("no_window"));
+    const QJsonObject stop = dispatcher.applyOne(QStringLiteral("stop_ui_recording"), {});
+    QCOMPARE(stop.value(QStringLiteral("error")).toString(), QStringLiteral("no_window"));
+    const QJsonObject status = dispatcher.applyOne(QStringLiteral("ui_recording_status"), {});
+    QVERIFY(status.value(QStringLiteral("ok")).toBool());
+    QCOMPARE(status.value(QStringLiteral("recording")).toBool(), false);
+}
+
+void McpTest::checkSafeZonesFlagsTextUnderButtons()
+{
+    // The margins scale with the canvas and "all" is the strictest of the three apps.
+    const drift::mcp::SafeMargins half = drift::mcp::safeMarginsFor(QStringLiteral("tiktok"), 540, 960);
+    QCOMPARE(qRound(half.top), 80);
+    QCOMPARE(qRound(half.bottom), 200);
+    const drift::mcp::SafeMargins all = drift::mcp::safeMarginsFor(QStringLiteral("all"), 1080, 1920);
+    QCOMPARE(qRound(all.top), 220);
+    QCOMPARE(qRound(all.bottom), 420);
+    QCOMPARE(qRound(all.right), 140);
+    const drift::mcp::SafeMargins unknown = drift::mcp::safeMarginsFor(QStringLiteral("nope"), 1080, 1920);
+    QCOMPARE(qRound(unknown.bottom), 420);
+
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_project_setup"),
+                                {{QStringLiteral("width"), 1080}, {QStringLiteral("height"), 1920},
+                                 {QStringLiteral("fps"), 30}})
+                .value(QStringLiteral("ok")).toBool());
+    const QJsonObject added = dispatcher.applyOne(
+        QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("Hola")}, {QStringLiteral("at"), 0.0}});
+    QVERIFY(added.value(QStringLiteral("ok")).toBool());
+    const QString id = added.value(QStringLiteral("id")).toString();
+    QVERIFY(!id.isEmpty());
+
+    // Centred: nothing to report.
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("check_safe_zones"), {});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QCOMPARE(r.value(QStringLiteral("safe")).toObject().value(QStringLiteral("h")).toInt(), 1920 - 220 - 420);
+    QCOMPARE(r.value(QStringLiteral("n")).toInt(), 0);
+    QVERIFY(r.value(QStringLiteral("checked")).toInt() > 0);
+
+    // Pushed down under the caption and buttons: reported, with the bottom edge.
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_transform"),
+                                {{QStringLiteral("clip"), id}, {QStringLiteral("y"), 1700.0}})
+                .value(QStringLiteral("ok")).toBool());
+    r = dispatcher.applyOne(QStringLiteral("check_safe_zones"), {{QStringLiteral("platform"), QStringLiteral("tiktok")}});
+    QCOMPARE(r.value(QStringLiteral("n")).toInt(), 1);
+    const QJsonObject issue = r.value(QStringLiteral("issues")).toArray().at(0).toObject();
+    QCOMPARE(issue.value(QStringLiteral("clip")).toString(), id);
+    QCOMPARE(issue.value(QStringLiteral("kind")).toString(), QStringLiteral("text"));
+    QVERIFY(issue.value(QStringLiteral("edges")).toArray().contains(QStringLiteral("bottom")));
+}
 
 void McpTest::inspectDetailRowIsCompact()
 {
