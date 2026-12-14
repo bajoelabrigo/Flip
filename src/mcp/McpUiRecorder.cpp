@@ -242,7 +242,7 @@ public:
         QJsonObject out = ok({{QStringLiteral("path"), m_path},
                               {QStringLiteral("events_path"), file.isOpen() ? eventsPath : QString()},
                               {QStringLiteral("seconds"), std::round(seconds * 100.0) / 100.0},
-                              {QStringLiteral("frames"), m_frames},
+                              {QStringLiteral("frames"), recording() ? m_frames : 0},
                               {QStringLiteral("dropped"), m_dropped},
                               {QStringLiteral("w"), m_size.width()},
                               {QStringLiteral("h"), m_size.height()},
@@ -255,7 +255,7 @@ public:
     {
         return ok({{QStringLiteral("recording"), recording()},
                    {QStringLiteral("seconds"), recording() ? m_clock.elapsed() / 1000.0 : 0.0},
-                   {QStringLiteral("frames"), m_frames},
+                   {QStringLiteral("frames"), recording() ? m_frames : 0},
                    {QStringLiteral("path"), recording() ? m_path : QString()}});
     }
 
