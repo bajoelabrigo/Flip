@@ -62,9 +62,15 @@ lo creó):
 - Desfasa 2–4 fotogramas los elementos que entran juntos.
 - Textos en la pantalla: 5–7 palabras como mucho, con la palabra clave en el color de acento.
 
-## 5. Subtítulos
+## 5. Voz y subtítulos
 
-`generate_subtitles({language:"es"})` si hay voz. Estilo con `apply_text_preset` (por ejemplo
+Voz en off gratis y sin internet: `local_voice_status` (si `available` es false, pide instalar la voz
+en Audio › Voz), `list_local_voices` y `local_tts_generate({text, voice, language:"es", at:0,
+captions:true})`. Espera con `get_job` (la primera vez tarda un minuto en cargar). Frases cortas,
+una idea por frase; `[pausa 1s]` deja aire antes del cierre. Las voces en la nube (`tts_generate`)
+cuestan dinero: solo si la persona lo pide.
+
+Sin voz generada por la app: `generate_subtitles({language:"es"})`. Estilo con `apply_text_preset` (por ejemplo
 `one-word-color` o `karaoke-highlight`) y `apply_text_style_to_all`.
 
 ## 6. Comprobaciones (obligatorias)

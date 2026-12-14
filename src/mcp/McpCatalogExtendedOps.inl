@@ -1776,6 +1776,40 @@
                         {QStringLiteral("page"), QJsonObject{{QStringLiteral("description"), QStringLiteral("next from the previous page")}}},
                         {QStringLiteral("limit"), propWithDefault(numberProp(QStringLiteral("Voices per page"), 1, 100), 30)}}),
           true, false, true },
+        { "local_voice_status", "voice", "Is the app's free offline voice ready",
+          "The app's own text-to-speech (Chatterbox Multilingual, Audio > Voice): free, offline, no "
+          "account. {available, loaded, loading, running, progress, status, languages, job_id?, take?}. "
+          "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
+          objectSchema({}), true, false, true },
+        { "list_local_voices", "voice", "Voices of the app's free offline voice",
+          "Ready voices of the app's own text-to-speech: {voices:[{id, name, builtIn, gender?, style?}], "
+          "n, default_voice, languages}. Includes voices the user cloned from their own recordings.",
+          objectSchema({}), true, false, true },
+        { "local_tts_generate", "voice", "Voiceover from text, free and offline",
+          "Speak `text` with the app's own voice (no account, nothing billed). Sentences are spoken one "
+          "by one; [pausa 1s] marks a silence, a blank line a longer breath. Async: returns {job_id} "
+          "(get_job); the first take loads the model (about a minute). With place (default true) the take "
+          "goes on a free audio lane at `at` (default the playhead) when it is ready, with captions when "
+          "asked; with place:false it waits for local_tts_place or local_tts_discard. Fails not_installed "
+          "without the voice model, busy while another take is speaking or waiting.",
+          objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
+                        {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
+                        {QStringLiteral("language"), stringProp(QStringLiteral("Language code from list_local_voices (default: the last one used, else es)"))},
+                        {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used)"), 0.25, 2)},
+                        {QStringLiteral("speed"), propWithDefault(numberProp(QStringLiteral("Tempo, pitch kept"), 0.5, 2), 1)},
+                        {QStringLiteral("pitch"), propWithDefault(numberProp(QStringLiteral("Pitch, tempo kept"), 0.5, 2), 1)},
+                        {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put the take on the timeline when it is ready")), true)},
+                        {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds for the take (default: the playhead)"))},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}},
+                       {QStringLiteral("text")}) },
+        { "local_tts_place", "voice", "Put the waiting voice take on the timeline",
+          "Places the take local_tts_generate({place:false}) left waiting. Fails not_found when there is "
+          "none, busy while it is still being spoken.",
+          objectSchema({{QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds (default: the playhead)"))},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}}) },
+        { "local_tts_discard", "voice", "Drop or stop the offline voice take",
+          "Cancels a take being spoken, or throws away one waiting to be placed. {cancelled} or {discarded}.",
+          objectSchema({}) },
         { "cloud_provider_status", "voice", "Which cloud services are ready",
           "For elevenlabs and fish: {configured, key_source, consent, tts_model, default_voice, "
           "stt_model}. Keys are never returned.",

@@ -295,6 +295,20 @@ butt cut between two clips' audio can take a real crossfade: `add_transition` wo
 tracks. With media past the cut on both sides it is a true crossfade; a side with no media dips
 through silence instead.
 
+### The app's own voice (0.33.1)
+
+Free and offline: the Chatterbox Multilingual voice of Audio › Voice, including voices the user
+cloned. Nothing is billed and nothing leaves the machine.
+
+- **`local_voice_status`** — `available` false means the voice model is not installed (the user
+  installs it in Audio › Voice); also `loaded`, `running`, `progress`, `languages`, `take`.
+- **`list_local_voices`** — ready voices `{id, name, builtIn, gender?, style?}` and `default_voice`.
+- **`local_tts_generate({text, voice, language, exaggeration, speed, pitch, place, at, captions})`** —
+  async, returns `{job_id}` for `get_job`. The first take loads the model (about a minute). With
+  `place` (default true) the take lands on a free audio lane at `at` when it is ready; `captions`
+  adds subtitles timed to the sentences. `[pausa 1s]` in the text is a silence.
+- **`local_tts_place({at, captions})`** / **`local_tts_discard`** — for a take made with `place:false`.
+
 ### Cloud voices
 
 The `voice` toolbox needs the user's own ElevenLabs or Fish Audio account. Keys live in Settings →

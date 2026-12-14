@@ -115,6 +115,8 @@ public:
     double takeSeconds() const { return m_takeSeconds; }
     bool replacing() const { return !m_replaceClipId.isEmpty(); }
     double lastSpeed() const;
+    // The running take's job in JobRegistry (get_job), empty when idle.
+    QString jobId() const { return m_jobId; }
     double lastPitch() const;
     // The subtitle clip at (trackIndex, clipIndex): one voiced clip per caption, on new audio tracks.
     Q_INVOKABLE void voiceoverFromSubtitles(int trackIndex, int clipIndex, const QString &voiceId,

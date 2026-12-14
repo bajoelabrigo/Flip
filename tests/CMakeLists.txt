@@ -70,6 +70,7 @@ qt_add_executable(tst_editorstate
     ../src/mcp/McpEffectAuthoring.cpp
     ../src/mcp/McpValidate.cpp
     ../src/mcp/McpMarket.cpp
+    ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpSafeZones.cpp
     ../src/mcp/McpUiRecorderHooks.cpp
     ../src/models/MarketClient.cpp
@@ -261,6 +262,7 @@ qt_add_executable(tst_mcp
     ../src/mcp/McpEffectAuthoring.cpp
     ../src/mcp/McpValidate.cpp
     ../src/mcp/McpMarket.cpp
+    ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpSafeZones.cpp
     ../src/mcp/McpUiRecorderHooks.cpp
     ../src/models/MarketClient.cpp
