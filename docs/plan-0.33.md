@@ -27,7 +27,7 @@ Pruebas nuevas en `tst_mcp`: `checkSafeZonesFlagsTextUnderButtons`, `uiRecording
 
 ## Falta
 
-1. Compilación de Windows en CI en verde (run 49384707907).
+1. ~~Compilación de Windows en CI~~: en verde (run 49384707907, 93d64), todas las pruebas pasan.
 2. Probar el plugin en local: `claude --plugin-dir ./plugin/flip-studio` con la portable en el PATH.
 3. El alias del MSIX solo se puede probar con el paquete instalado (después de `msstore.yml`).
 4. PR a `main`, notas `release-notes/0.33.0.md`, versión en `CMakeLists.txt`.
