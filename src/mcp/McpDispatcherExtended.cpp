@@ -11,6 +11,7 @@
 #include "mcp/McpEffectAuthoring.h"
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
+#include "mcp/McpSafeZones.h"
 
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
@@ -574,6 +575,10 @@ QJsonObject McpDispatcher::opSnapClipsToBeats(const QJsonObject &args)
 
 QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObject &args)
 {
+    // --- project: vertical safe zones (0.33) ---
+    if (tool == QLatin1String("check_safe_zones"))
+        return checkSafeZones(m_controller, args);
+
     // --- media ---
     if (tool == QLatin1String("remove_asset")) {
         const int index = resolveAsset(args.value(QStringLiteral("asset")));

@@ -50,6 +50,7 @@
 #include "core/TextAnimationPreset.h"
 #include "core/TextPresetStore.h"
 #include "engine/MaskApplier.h"
+#include "mcp/McpSafeZones.h"
 
 #include <cmath>
 #include <cstdio>
@@ -112,6 +113,7 @@ private slots:
     void applyBatchThatChangesNothingLeavesNoUndoStep();
     void inspectIsCompact();
     void inspectDetailRowIsCompact();
+    void checkSafeZonesFlagsTextUnderButtons();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -910,6 +912,51 @@ int serialisedSize(const QJsonObject &o)
 }
 
 } // namespace
+
+void McpTest::checkSafeZonesFlagsTextUnderButtons()
+{
+    // The margins scale with the canvas and "all" is the strictest of the three apps.
+    const drift::mcp::SafeMargins half = drift::mcp::safeMarginsFor(QStringLiteral("tiktok"), 540, 960);
+    QCOMPARE(qRound(half.top), 80);
+    QCOMPARE(qRound(half.bottom), 200);
+    const drift::mcp::SafeMargins all = drift::mcp::safeMarginsFor(QStringLiteral("all"), 1080, 1920);
+    QCOMPARE(qRound(all.top), 220);
+    QCOMPARE(qRound(all.bottom), 420);
+    QCOMPARE(qRound(all.right), 140);
+    const drift::mcp::SafeMargins unknown = drift::mcp::safeMarginsFor(QStringLiteral("nope"), 1080, 1920);
+    QCOMPARE(qRound(unknown.bottom), 420);
+
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_project_setup"),
+                                {{QStringLiteral("width"), 1080}, {QStringLiteral("height"), 1920},
+                                 {QStringLiteral("fps"), 30}})
+                .value(QStringLiteral("ok")).toBool());
+    const QJsonObject added = dispatcher.applyOne(
+        QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("Hola")}, {QStringLiteral("at"), 0.0}});
+    QVERIFY(added.value(QStringLiteral("ok")).toBool());
+    const QString id = added.value(QStringLiteral("id")).toString();
+    QVERIFY(!id.isEmpty());
+
+    // Centred: nothing to report.
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("check_safe_zones"), {});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QCOMPARE(r.value(QStringLiteral("safe")).toObject().value(QStringLiteral("h")).toInt(), 1920 - 220 - 420);
+    QCOMPARE(r.value(QStringLiteral("n")).toInt(), 0);
+    QVERIFY(r.value(QStringLiteral("checked")).toInt() > 0);
+
+    // Pushed down under the caption and buttons: reported, with the bottom edge.
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_transform"),
+                                {{QStringLiteral("clip"), id}, {QStringLiteral("y"), 1700.0}})
+                .value(QStringLiteral("ok")).toBool());
+    r = dispatcher.applyOne(QStringLiteral("check_safe_zones"), {{QStringLiteral("platform"), QStringLiteral("tiktok")}});
+    QCOMPARE(r.value(QStringLiteral("n")).toInt(), 1);
+    const QJsonObject issue = r.value(QStringLiteral("issues")).toArray().at(0).toObject();
+    QCOMPARE(issue.value(QStringLiteral("clip")).toString(), id);
+    QCOMPARE(issue.value(QStringLiteral("kind")).toString(), QStringLiteral("text"));
+    QVERIFY(issue.value(QStringLiteral("edges")).toArray().contains(QStringLiteral("bottom")));
+}
 
 void McpTest::inspectDetailRowIsCompact()
 {

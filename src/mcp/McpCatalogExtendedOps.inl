@@ -1400,6 +1400,26 @@
                {QStringLiteral("prefix"), propWithDefault(stringProp(QStringLiteral("Bookmark label prefix; the shot number is appended")), QStringLiteral("Scene"))}},
               clipRefProps())) },
 
+        { "check_safe_zones", "project", "Keep texts clear of the TikTok, Reels and Shorts buttons",
+          "For vertical videos. Returns the safe rect {x,y,w,h} and margins for the platform (canvas px, "
+          "scaled from 1080x1920: tiktok 160/400/60/140 top/bottom/left/right, reels 220/420/60/140, "
+          "shorts 200/380/60/120; all = the strictest), then issues:[{clip, track, index, kind, name, text, "
+          "rect, edges:[top|bottom|left|right], first, last}] for every visible text, caption, sticker, "
+          "shape or picture whose drawn area leaves it. Texts and captions count their letters, not "
+          "their box; clips covering most of the frame (backgrounds, footage) are skipped. Captions are "
+          "checked at every cue, other clips near their start, middle and end. The margins are "
+          "approximate: confirm in the app's own preview. Read-only.",
+          objectSchema({{QStringLiteral("platform"),
+                         propWithDefault(enumProp(QStringLiteral("Which app's overlay to keep clear of"),
+                                                  {QStringLiteral("all"), QStringLiteral("tiktok"),
+                                                   QStringLiteral("reels"), QStringLiteral("shorts")}),
+                                         QStringLiteral("all"))},
+                        {QStringLiteral("start"), numberProp(QStringLiteral("Range start seconds (default 0)"))},
+                        {QStringLiteral("end"), numberProp(QStringLiteral("Range end seconds (default: timeline end)"))},
+                        {QStringLiteral("tolerance"),
+                         propWithDefault(numberProp(QStringLiteral("Pixels a drawn area may cross before it counts"), 0, 200), 4)}}),
+          true, false, true },
+
         { "set_ui_preferences", "ui", "Change autoKey, media grid or reopen-last-project",
           "Set editor preferences; only supplied keys change. Note followSystem only acts when TRUE "
           "(it clears the dark-mode override); passing false does nothing — use set_theme to pin a "

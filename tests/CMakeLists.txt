@@ -70,6 +70,7 @@ qt_add_executable(tst_editorstate
     ../src/mcp/McpEffectAuthoring.cpp
     ../src/mcp/McpValidate.cpp
     ../src/mcp/McpMarket.cpp
+    ../src/mcp/McpSafeZones.cpp
     ../src/models/MarketClient.cpp
     ../src/models/AccountController.cpp
     ../src/models/DriftAssetStore.cpp
@@ -259,6 +260,7 @@ qt_add_executable(tst_mcp
     ../src/mcp/McpEffectAuthoring.cpp
     ../src/mcp/McpValidate.cpp
     ../src/mcp/McpMarket.cpp
+    ../src/mcp/McpSafeZones.cpp
     ../src/models/MarketClient.cpp
     ../src/models/AccountController.cpp
     ../src/models/DriftAssetStore.cpp
