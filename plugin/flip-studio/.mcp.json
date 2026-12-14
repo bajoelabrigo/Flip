@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flip": {
+      "command": "flipstudio",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}

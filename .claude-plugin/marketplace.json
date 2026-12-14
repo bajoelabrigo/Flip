@@ -1,0 +1,12 @@
+{
+  "name": "flipstudio-plugins",
+  "description": "Plugins de Flip Studio para Claude",
+  "owner": { "name": "Flip Studio", "url": "https://getflipstudio.com" },
+  "plugins": [
+    {
+      "name": "flip-studio",
+      "source": "./plugin/flip-studio",
+      "description": "Edita en Flip Studio desde Claude: reels sin cara, subtítulos, recortes, zonas seguras y grabaciones de la app."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "flip-studio",
+  "version": "0.1.0",
+  "description": "Edita en Flip Studio desde Claude: reels verticales sin cara, subtítulos, recortes, zonas seguras y grabaciones de la app.",
+  "author": { "name": "Flip Studio", "url": "https://getflipstudio.com" },
+  "homepage": "https://getflipstudio.com",
+  "repository": "https://github.com/bajoelabrigo/Flip",
+  "license": "GPL-3.0-or-later",
+  "keywords": ["video", "editor", "reels", "tiktok", "shorts", "motion graphics", "mcp"]
+}

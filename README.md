@@ -46,6 +46,12 @@ Las funciones propias de Flip Studio se anotan en el [CHANGELOG](CHANGELOG.md).
 - [Efectos GPU](docs/gpu-effects.md) · [Transiciones GPU](docs/gpu-transitions.md)
 - [Acceso para agentes / MCP](docs/MCP.md)
 
+**Plugin para Claude Code** ([qué trae](plugin/flip-studio/README.md)):
+
+```
+/plugin install flip-studio --marketplace bajoelabrigo/Flip
+```
+
 Para compilar los instaladores de Windows sin instalar nada: pestaña **Actions** → **Build** →
 **Run workflow** → plataforma `windows`. Los archivos quedan como artefactos de esa ejecución.
 
