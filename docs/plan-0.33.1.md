@@ -18,5 +18,5 @@ Rama `flip/v0.33.1` (worktree `codigo\Flip-033`), salida de `main` tras la 0.33.
 - Pendiente: el «sí» de Jorge para publicar (merge, tag v0.33.1, MSIX).
 
 ## Notas
-- Cada toma tarda ~2,5 min en CPU (la primera carga el modelo). `get_job` queda en `progress:0.97` con el estado
+- La primera toma tarda ~160 s en CPU (carga el modelo); las siguientes, 20–40 s. Con varias frases quedan archivos `tts-line-*` en `generated-audio` (pendiente). `get_job` queda en `progress:0.97` con el estado
   «Putting the take together…» aunque ya terminó: lo que vale es `active:false` y `ok:true`.
