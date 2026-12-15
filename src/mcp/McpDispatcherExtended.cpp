@@ -11,6 +11,7 @@
 #include "mcp/McpEffectAuthoring.h"
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
+#include "mcp/McpLocalVoice.h"
 #include "mcp/McpSafeZones.h"
 #include "mcp/McpUiRecorder.h"
 
@@ -576,6 +577,13 @@ QJsonObject McpDispatcher::opSnapClipsToBeats(const QJsonObject &args)
 
 QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObject &args)
 {
+    // --- voice: the app's own offline voice (0.33.1) ---
+    {
+        bool handled = false;
+        const QJsonObject local = localVoiceOp(m_controller, tool, args, &handled);
+        if (handled)
+            return local;
+    }
     // --- project: vertical safe zones (0.33) ---
     if (tool == QLatin1String("check_safe_zones"))
         return checkSafeZones(m_controller, args);

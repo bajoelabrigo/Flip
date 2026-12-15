@@ -110,6 +110,17 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.33.1)**. Lo nuevo desde la 0.33.0 (si la 0.33.0 no llegó a subirse, pegar también sus
+notas debajo).
+
+> Novedades de la 0.33.1
+> - Claude ya puede usar la voz de IA de Flip: voz en off gratis, sin internet y con subtítulos sincronizados.
+> - El plugin «Flip Studio para Claude» hace la voz en off de tus reels con esa voz.
+
+> What's new in 0.33.1
+> - Claude can now use Flip's own AI voice: free, offline voice-overs with synced captions.
+> - The "Flip Studio for Claude" plugin voices your reels with it.
+
 **Notas para la Store (0.33.0)**. Lo nuevo desde la 0.32.10 (si la 0.32.10 no llegó a subirse, pegar también sus
 notas debajo).
 

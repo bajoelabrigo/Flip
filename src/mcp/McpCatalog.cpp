@@ -1182,7 +1182,8 @@ QStringList undoExemptOps()
         // Background work and stored analysis: nothing on the timeline changes.
         QStringLiteral("transcribe"),          QStringLiteral("diarize"),
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),
-        QStringLiteral("sfx_generate"),
+        QStringLiteral("sfx_generate"),        QStringLiteral("local_tts_generate"),
+        QStringLiteral("local_tts_discard"),
         // Preset stores live on disk, outside the project and its history.
         QStringLiteral("rename_user_text_preset"),      QStringLiteral("delete_user_text_preset"),
         QStringLiteral("export_user_text_preset"),      QStringLiteral("import_user_text_preset"),

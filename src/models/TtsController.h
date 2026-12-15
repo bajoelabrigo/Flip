@@ -3,6 +3,7 @@
 #include "core/SubtitleCue.h"
 #include "engine/ChatterboxTts.h"
 
+#include <QJsonObject>
 #include <QObject>
 #include <QPair>
 #include <QString>
@@ -115,6 +116,8 @@ public:
     double takeSeconds() const { return m_takeSeconds; }
     bool replacing() const { return !m_replaceClipId.isEmpty(); }
     double lastSpeed() const;
+    // The running take's job in JobRegistry (get_job), empty when idle.
+    QString jobId() const { return m_jobId; }
     double lastPitch() const;
     // The subtitle clip at (trackIndex, clipIndex): one voiced clip per caption, on new audio tracks.
     Q_INVOKABLE void voiceoverFromSubtitles(int trackIndex, int clipIndex, const QString &voiceId,
@@ -172,6 +175,7 @@ private:
     QList<Line> m_lines;
     QString m_takePath;
     double m_takeSeconds = 0.0;
+    QJsonObject m_lastTakeResult;
     QString m_takeScript;
     QString m_lastTriedScript; // the script generated last, and how many times in a row
     int m_scriptTries = 0;

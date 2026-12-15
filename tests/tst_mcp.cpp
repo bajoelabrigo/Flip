@@ -116,6 +116,7 @@ private slots:
     void checkSafeZonesFlagsTextUnderButtons();
     void uiRecordingNeedsTheWindow();
     void applyResolvesBatchRefs();
+    void localVoiceWithoutTheModel();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -339,9 +340,9 @@ void McpTest::catalogOpsIncludeWhen()
     QVERIFY(!compact.contains(QStringLiteral("guide")));
     QVERIFY(!compact.contains(QStringLiteral("hint")));
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
-    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 21700);
+    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 22100);  // + local voice (0.33.1)
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
-                .toJson(QJsonDocument::Compact).size() < 10450);  // + check_safe_zones, ui recording (0.33)
+                .toJson(QJsonDocument::Compact).size() < 10600);  // + safe zones, ui recording, local voice (0.33.1)
 
     const QJsonObject cat = drift::mcp::catalogPayload(
         {{QStringLiteral("guide"), true}, {QStringLiteral("endpoints"), true}});
@@ -914,6 +915,36 @@ int serialisedSize(const QJsonObject &o)
 }
 
 } // namespace
+
+void McpTest::localVoiceWithoutTheModel()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const auto call = [&](const QString &tool, const QJsonObject &args = {}) {
+        return dispatcher.apply({{QStringLiteral("ops"),
+                                  QJsonArray{QJsonObject{{QStringLiteral("tool"), tool}, {QStringLiteral("args"), args}}}}});
+    };
+    const auto failure = [](const QJsonObject &r) {
+        return r.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString();
+    };
+
+    // The test machine has no voice model: status says so, generating says what to ask for.
+    QJsonObject r = call(QStringLiteral("local_voice_status"));
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    const QJsonObject status = r.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject();
+    QVERIFY(status.contains(QStringLiteral("available")));
+    QVERIFY(status.value(QStringLiteral("languages")).isArray());
+    QVERIFY(call(QStringLiteral("list_local_voices")).value(QStringLiteral("ok")).toBool());
+    if (!state.tts()->available()) {
+        QVERIFY(!status.value(QStringLiteral("available")).toBool());
+        QCOMPARE(failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")}})),
+                 QStringLiteral("not_installed"));
+    }
+    QCOMPARE(failure(call(QStringLiteral("local_tts_place"))), QStringLiteral("not_found"));
+    r = call(QStringLiteral("local_tts_discard"));
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+}
 
 void McpTest::applyResolvesBatchRefs()
 {
