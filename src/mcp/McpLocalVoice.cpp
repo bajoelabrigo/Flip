@@ -168,7 +168,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                    {QStringLiteral("language"), lang},
                    {QStringLiteral("place"), placeIt},
                    {QStringLiteral("note"), QStringLiteral("Async: the first take loads the model (about a minute). "
-                                                           "Poll get_job or local_voice_status.")}});
+                                                           "Each take takes minutes; poll get_job: its result has the take's seconds and path.")}});
     }
     if (tool == QLatin1String("local_tts_place")) {
         if (tts->running())

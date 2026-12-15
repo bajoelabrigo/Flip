@@ -21,6 +21,7 @@
 #include <soundtouch/SoundTouch.h>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <memory>
 #include <optional>
@@ -454,6 +455,10 @@ void TtsController::adoptTake(const QList<Line> &lines, const TakeFiles &files)
     }
     m_takePath = files.path;
     m_takeSeconds = files.seconds;
+    // What get_job reports once the take is ready, even if an agent places it right away.
+    m_lastTakeResult = {{QStringLiteral("seconds"), std::round(files.seconds * 100.0) / 100.0},
+                        {QStringLiteral("path"), QDir::toNativeSeparators(files.path)},
+                        {QStringLiteral("sentences"), int(m_lines.size())}};
     emit takeChanged();
 }
 
@@ -487,8 +492,9 @@ void TtsController::startTakeJob(const QString &label, std::function<void(JobCon
                                            emit self->finished(false, self->m_status);
                                            return QJsonObject{};
                                        }
+                                       self->m_lastTakeResult = {};
                                        done();
-                                       return QJsonObject{};
+                                       return self->m_lastTakeResult;
                                    });
     m_poll.start();
 }

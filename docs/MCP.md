@@ -304,8 +304,8 @@ cloned. Nothing is billed and nothing leaves the machine.
   installs it in Audio › Voice); also `loaded`, `running`, `progress`, `languages`, `take`.
 - **`list_local_voices`** — ready voices `{id, name, builtIn, gender?, style?}` and `default_voice`.
 - **`local_tts_generate({text, voice, language, exaggeration, speed, pitch, place, at, captions})`** —
-  async, returns `{job_id}` for `get_job`. The first take loads the model (about a minute). With
-  `place` (default true) the take lands on a free audio lane at `at` when it is ready; `captions`
+  async, returns `{job_id}` for `get_job`. The first take loads the model (about a minute) and each take
+  takes a few minutes; the finished job's `result` is `{seconds, path, sentences}`. With `place` (default true) the take lands on a free audio lane at `at` when it is ready; `captions`
   adds subtitles timed to the sentences. `[pausa 1s]` in the text is a silence.
 - **`local_tts_place({at, captions})`** / **`local_tts_discard`** — for a take made with `place:false`.
 
