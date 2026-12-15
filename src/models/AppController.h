@@ -3187,6 +3187,9 @@ protected:
     bool m_loopWorkAreaEnabled = false;
     QString m_mediaViewMode = QStringLiteral("grid");
     bool m_autoKeyEnabled = false;
+    // Auto keyframes only while the playhead is over the clip (0.34): a photo placed with the playhead elsewhere got a
+    // key at its end, so it slid slowly to where it had been put.
+    bool autoKeyAt(const drift::Clip &clip, drift::TimeUs at) const;
     bool m_positionLinked = true;
     // Separate Dimensions as the user set it (the timeline's X / Y Position lines).
     bool m_dimensionsSeparated = false;

@@ -424,7 +424,10 @@ Rectangle {
             anchors.topMargin: Theme.spacingSm
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 62
+            // In a low timeline the fader needs the height more than the pan knob (0.34): it was left a few pixels
+            // tall and could not be dragged.
+            visible: strip.height >= 250
+            height: visible ? 62 : 0
 
             Canvas {
                 id: panKnob
@@ -598,6 +601,10 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 1 + (parent.height - 2) * (1.0 - strip.mixer.dbToRatio(modelData)) - height / 2
                         text: modelData === 0 ? "0" : String(-modelData)
+                        // Only the marks that fit, so the numbers never pile up in a low timeline (0.34).
+                        visible: modelData === 0
+                                 || parent.height * (modelData % 10 !== 0 ? 0.12 : modelData === -20 ? 0.14 : 0.28)
+                                    >= height * 0.9
                         color: Theme.mutedForeground
                         font.family: Theme.monoFontFamily
                         font.pixelSize: Theme.fontSizeTick

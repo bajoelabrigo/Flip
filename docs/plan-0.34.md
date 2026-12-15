@@ -30,3 +30,19 @@ las plantillas salen 3, debería salir solo una y en tamaño horizontal».
 
 ## Pendiente
 - Lo mismo en la app de Android y el editor web.
+
+## Prueba con un video largo (2026-12-15, «LA APOSTASIA», 30:41)
+
+Editado en la ventana: 304 cortes de silencios, 10 títulos y tercios, 10 transiciones, 9 fotos y videos, música y efectos.
+Errores encontrados y corregidos:
+
+- Cada título nuevo abría una fila: diez títulos, diez filas, y el video quedaba escondido abajo. Ahora comparten fila si
+  en ese momento está libre (`insertSceneTemplate`, prueba `sceneTemplatesShareARow`).
+- Con «Fotogramas clave automáticos», mover una foto con el cursor fuera de ella le creaba una animación y se iba
+  deslizando (`AppController::autoKeyAt`, prueba `autoKeyframesNeedThePlayheadOnTheClip`).
+- Bajar la música bajo la voz (`duck_under`) analizaba los 304 cortes para cada música: 30 s sin responder y las claves de
+  fuera se amontonaban al final. Ahora solo analiza lo que suena con esa música, de una vez, y no sube entre frases seguidas.
+- Mezclador en una línea de tiempo baja: los números de la escala se montaban y el control de volumen no se podía arrastrar.
+- `set_template_text` con el mismo texto respondía «error».
+
+Anotado, sin tocar: la transcripción local tarda lo mismo que dura el video (31 min para 30:41, en el procesador).

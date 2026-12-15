@@ -377,6 +377,8 @@ private slots:
     void sceneTemplateStaysBeforeItsExit();
     void sceneTemplateSoundComesOutLoose();
     void sceneTemplateSlotTurnsOff();
+    void sceneTemplatesShareARow();
+    void autoKeyframesNeedThePlayheadOnTheClip();
     void templateFieldWithAnotherFieldsTextStaysListed();
     void templateTitleDoesNotGrowUnderASlot();
     void sceneTemplatesDeleteOnlyInstalledOnes();
@@ -3444,6 +3446,51 @@ void EditorStateTest::sceneTemplateSlotTurnsOff()
     QCOMPARE(offClips(), 2);
     state.setTemplateSlotShown(composite.assetId, QString(), true);
     QCOMPARE(offClips(), 0);
+}
+
+// Titles one after another over a long video share a row (0.34: ten titles made ten rows); two at the same moment do
+// not, and neither goes into the video's own row.
+void EditorStateTest::sceneTemplatesShareARow()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.timelineDuration = drift::secondsToUs(2.0);
+    photo.srcOut = photo.timelineDuration;
+    const drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fila"), QStringLiteral("intro"), {pictures}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Clip video;
+    video.id = QStringLiteral("video");
+    video.type = drift::ClipType::Video;
+    video.timelineDuration = drift::secondsToUs(60.0);
+    video.srcOut = video.timelineDuration;
+    state.project()->tracks() = {drift::Track{.type = drift::TrackType::Video, .clips = {video}}};
+    state.project()->ensureTrackIds();
+    for (const double at : {20.0, 5.0, 40.0}) {
+        state.setPlayheadSeconds(at);
+        QVERIFY(!state.insertSceneTemplate(QStringLiteral("fila")).isEmpty());
+        QCOMPARE(state.project()->tracks().size(), 2);
+    }
+    const QList<drift::Clip> row = state.project()->tracks().at(0).clips;
+    QCOMPARE(row.size(), 3);
+    QCOMPARE(row.at(0).timelineStart, drift::secondsToUs(5.0));
+    QCOMPARE(row.at(2).timelineStart, drift::secondsToUs(40.0));
+    state.setPlayheadSeconds(21.0);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("fila")).isEmpty());
+    QCOMPARE(state.project()->tracks().size(), 3);
+    QCOMPARE(state.project()->tracks().at(0).clips.size(), 1); // the newest stays on top
 }
 
 // The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put
@@ -13244,6 +13291,26 @@ void EditorStateTest::effectTemplateStaysEditable()
                 contrastStays = left.size() == 1 && left.at(0).catalogId == QStringLiteral("adjust.contrast");
             }
     QVERIFY(contrastStays);
+}
+
+// Auto keyframes with the playhead off the clip (0.34): it moves, it does not start an animation.
+void EditorStateTest::autoKeyframesNeedThePlayheadOnTheClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    state.project()->ensureTrackIds();
+    const bool wasOn = state.autoKeyEnabled();
+    const auto restore = qScopeGuard([&] { state.setAutoKeyEnabled(wasOn); });
+    state.setAutoKeyEnabled(true);
+    const auto clip = [&]() -> const drift::Clip & { return state.project()->tracks().at(0).clips.at(0); };
+    state.setPlayheadSeconds(drift::usToSeconds(clip().timelineEnd()) + 0.2);
+    state.project()->tracks()[0].clips[0].transformX.setKeyframe(0, 10.0); // where it was placed
+    state.previewSetClipPosition(0, 0, 300.0, 40.0);
+    state.commitPreviewDrag();
+    QCOMPARE(clip().transformX.keyframes().size(), 1);
+    QCOMPARE(clip().transformX.evaluateAt(0), 300.0);
+    QCOMPARE(clip().transformX.evaluateAt(clip().timelineDuration), 300.0);
 }
 
 // "Remove template" on the composition a template made puts the original clip back where it was,

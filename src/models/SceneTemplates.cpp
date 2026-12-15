@@ -1409,8 +1409,10 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         setLastMessage(tr("Could not place the template"), QStringLiteral("error"));
         return {};
     }
-    // Into an empty video track next to it when there is one, instead of a new row each time (0.32.3, window QA).
-    // Only empty tracks between, so what covers what does not change; the nearest wins.
+    // Into a row next to it that has room, instead of a new row each time: an empty video track (0.32.3, window QA) or
+    // a row of templates free at that moment (0.34: ten titles over a 26-minute video made ten rows, and the video was
+    // out of sight under them). Nothing that plays at that moment lies between, so what covers what does not change;
+    // the nearest wins.
     {
         QList<drift::Track> &all = m_project.tracks();
         int own = -1;
@@ -1420,23 +1422,53 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
                     own = t;
             }
         }
+        const bool alone = own >= 0 && all.at(own).clips.size() == 1;
+        const drift::TimeUs from = alone ? all.at(own).clips.first().timelineStart : 0;
+        const drift::TimeUs to = alone ? all.at(own).clips.first().timelineEnd() : 0;
+        const auto clear = [&](int t) {
+            const drift::Track &track = all.at(t);
+            if (track.clips.isEmpty())
+                return true;
+            if (track.isAdjustment() || track.isAdjustmentLane())
+                return false;
+            return std::none_of(track.clips.cbegin(), track.clips.cend(), [&](const drift::Clip &clip) {
+                return clip.timelineStart < to && clip.timelineEnd() > from;
+            });
+        };
         const auto takes = [&](int t) {
             const drift::Track &track = all.at(t);
-            return track.type == drift::TrackType::Video && !track.isAdjustment() && track.parentTrackId.isEmpty()
-                   && !track.locked && !track.hidden && track.allowsClipType(drift::ClipType::Composite);
+            if (track.isAdjustment() || !track.parentTrackId.isEmpty() || track.locked || track.hidden || track.muted
+                || !track.allowsClipType(drift::ClipType::Composite))
+                return false;
+            if (track.clips.isEmpty())
+                return track.type == drift::TrackType::Video;
+            // Effects, masks or a transform given to the whole row are not for this one.
+            if (std::any_of(all.cbegin(), all.cend(),
+                            [&](const drift::Track &other) { return other.parentTrackId == track.id; }))
+                return false;
+            return std::all_of(track.clips.cbegin(), track.clips.cend(), [&](const drift::Clip &clip) {
+                const drift::MediaAsset *asset =
+                    clip.type == drift::ClipType::Composite ? m_project.asset(clip.assetId) : nullptr;
+                return asset && !sceneGenerator(*asset).isEmpty();
+            });
         };
         int target = -1;
-        if (own >= 0 && all.at(own).clips.size() == 1) {
+        if (alone) {
             int below = -1;
-            for (int t = own + 1; t < all.size() && all.at(t).clips.isEmpty() && below < 0; ++t)
+            for (int t = own + 1; t < all.size() && clear(t) && below < 0; ++t)
                 below = takes(t) ? t : -1;
             int above = -1;
-            for (int t = own - 1; t >= 0 && all.at(t).clips.isEmpty() && above < 0; --t)
+            for (int t = own - 1; t >= 0 && clear(t) && above < 0; --t)
                 above = takes(t) ? t : -1;
             target = below >= 0 && (above < 0 || below - own <= own - above) ? below : above;
         }
         if (target >= 0) {
-            all[target].clips.append(all.at(own).clips.first());
+            const drift::Clip moved = all.at(own).clips.first();
+            QList<drift::Clip> &row = all[target].clips;
+            int at = 0;
+            while (at < row.size() && row.at(at).timelineStart < moved.timelineStart)
+                ++at;
+            row.insert(at, moved);
             all.removeAt(own);
         } else if (own >= 0 && all.at(own).clips.size() == 1) {
             all[own].name.clear(); // the row was one of the template's layers («Background», «Arrow»): not its name
@@ -2738,8 +2770,10 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     if (textClipId.startsWith(QLatin1String("letters:")))
         return setTemplateTexts({{textClipId, text}}) > 0;
     drift::Clip *probe = findClipAnywhere(m_project, textClipId);
-    if (!probe || probe->placeholderId.isEmpty() || probe->textContent == text)
+    if (!probe || probe->placeholderId.isEmpty())
         return false;
+    if (probe->textContent == text)
+        return true; // it already says so: nothing to undo, and not a failure (0.34)
     const drift::Project before = m_project.detachedCopy();
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;

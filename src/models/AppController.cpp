@@ -6373,6 +6373,11 @@ void AppController::setMediaViewMode(const QString &mode)
     emit mediaGridModeChanged();
 }
 
+bool AppController::autoKeyAt(const drift::Clip &clip, drift::TimeUs at) const
+{
+    return m_autoKeyEnabled && at >= clip.timelineStart && at < clip.timelineEnd();
+}
+
 void AppController::setAutoKeyEnabled(bool enabled)
 {
     if (m_autoKeyEnabled == enabled)
@@ -17407,8 +17412,8 @@ void AppController::previewSetClipPosition(int trackIndex, int clipIndex, double
     drift::Clip &clip = track.clips[clipIndex];
     beginImplicitPreviewDrag(tr("Move clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
-    const bool wroteX = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false);
-    const bool wroteY = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false);
+    const bool wroteX = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false);
+    const bool wroteY = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false);
     if (!wroteX && !wroteY) {
         emit transformBlocked(tr("Turn on Auto keyframes to move this"));
         return;
@@ -17430,9 +17435,9 @@ void AppController::previewSetClipSize(int trackIndex, int clipIndex, double wid
     beginImplicitPreviewDrag(tr("Resize clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     const bool wroteW =
-        writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false);
+        writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false);
     const bool wroteH =
-        writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false);
+        writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false);
     if (!wroteW && !wroteH) {
         emit transformBlocked(tr("Turn on Auto keyframes to resize this"));
         return;
@@ -17455,11 +17460,11 @@ void AppController::previewSetClipRect(int trackIndex, int clipIndex, double xPi
     beginImplicitPreviewDrag(tr("Transform clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     bool wrote = false;
-    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
-    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
     if (!wrote) {
         emit transformBlocked(tr("Turn on Auto keyframes to change this"));
@@ -17483,7 +17488,7 @@ void AppController::previewSetClipRotation(int trackIndex, int clipIndex, double
     drift::Clip &clip = track.clips[clipIndex];
     beginImplicitPreviewDrag(tr("Rotate clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
-    if (!writeKeyframeValue(clip.rotation, relative, degrees, m_autoKeyEnabled, false)) {
+    if (!writeKeyframeValue(clip.rotation, relative, degrees, autoKeyAt(clip, m_playheadUs), false)) {
         emit transformBlocked(tr("Turn on Auto keyframes to rotate this"));
         return;
     }
@@ -17498,7 +17503,9 @@ void AppController::previewSetClipKeyframe(int trackIndex, int clipIndex, const 
     // dragging a value at 1 s rewrote the only key at 0 s and the animation was lost); otherwise a key only with
     // Auto keyframes.
     const bool animated = clipAnimatedProperties(trackIndex, clipIndex).contains(prop);
-    previewWriteClipValue(trackIndex, clipIndex, prop, atSeconds, value, false, m_autoKeyEnabled || animated);
+    const bool autoKey = isValidClipIndex(trackIndex, clipIndex)
+                         && autoKeyAt(m_project.tracks().at(trackIndex).clips.at(clipIndex), drift::secondsToUs(atSeconds));
+    previewWriteClipValue(trackIndex, clipIndex, prop, atSeconds, value, false, autoKey || animated);
 }
 
 void AppController::previewSetPropertyValue(int trackIndex, int clipIndex, const QString &prop,
@@ -20580,11 +20587,11 @@ void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPi
     beginImplicitPreviewDrag(tr("Resize text"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     bool wrote = false;
-    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
-    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
 
     const double clamped = qBound(8.0, pixelSize, 800.0);
@@ -26348,7 +26355,7 @@ void AppController::setClipScaledSize(int trackIndex, int clipIndex, const QStri
     const double v = qMax(1.0, value);
     const bool keyedBefore = size.stopwatch() || size.keyframes().size() > 1;
     const double sizeBefore = valueAt(oldSize, rel, canvas);
-    writeKeyframeValue(size, rel, v, m_autoKeyEnabled || sizeAnimated, false);
+    writeKeyframeValue(size, rel, v, autoKeyAt(clip, drift::secondsToUs(atSeconds)) || sizeAnimated, false);
     const bool keyed = size.stopwatch() || size.keyframes().size() > 1;
     double &pivot = horizontal ? clip.sizePivotW : clip.sizePivotH;
     // Its stopwatch (0.30): it grows around the anchor from the size it had, drawn so by itself.
