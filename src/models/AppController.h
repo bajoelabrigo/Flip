@@ -2935,6 +2935,15 @@ protected:
     // After a cut that closed up its own track, the other tracks follow: captions in the cut go, the
     // later ones move up, and clips that start after a cut move up by it (timeline time, before the cut).
     void rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> gone);
+    void rippleTrimOnOtherTracks(int trackIndex, int clipIndex, int side, const drift::Project &before);
+    // The main row (the talk): the lowest video track with a video on it; -1 without one.
+    int mainVideoTrackIndex() const;
+    // Time taken out of (or put into, at `atUs`) `cutTracks`: the titles, photos and sounds on the other tracks keep
+    // their place against it. `before` is the project before those tracks moved, so what already moved with them
+    // (linked sound) is left alone. A row of clips back to back under the cut (music in pieces) never piles up.
+    bool closeOnOtherTracks(const QSet<int> &cutTracks, drift::TimeRangeUs gone, const drift::Project &before);
+    void openOnOtherTracks(const QSet<int> &cutTracks, drift::TimeUs atUs, drift::TimeUs length,
+                           const drift::Project &before);
     bool m_subtitleTranslateNext = false; // the next generation run translates to English
     bool generateSubtitlesForSources(QList<SubtitleSource> sources, const QString &language,
                                      int maxWordsPerCue);

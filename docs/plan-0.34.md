@@ -49,6 +49,10 @@ Errores encontrados y corregidos:
 - **Transcripción local lentísima** (31 min para 30:41): Whisper corría sin ninguna optimización y con un hilo por núcleo
   lógico. Ahora se apaga solo la fusión que fallaba (`SimplifiedLayerNormFusion`) y se usa un hilo por núcleo físico
   (`kPhysicalCores`, para todos los modelos): de 237 a ~50 ms por palabra, mismo texto con los modelos small y medium.
+- **Cerrar huecos** (visto bueno de Jorge, 2026-12-15): borrar, dividir izquierda/derecha o recortar un pedazo del video principal
+  solo corría su pista; los títulos, fotos, sonidos y subtítulos de las otras perdían su frase (3,58 s en la prueba). Ahora lo siguen
+  (`closeOnOtherTracks` / `openOnOtherTracks`), sin que una música en pedazos se monte sobre sí misma; el corte de silencios usa lo
+  mismo. Las pistas bloqueadas no se mueven, y borrar un título no mueve nada más. Prueba `rippleKeepsTitlesOnTheirPhrase`.
 
 Anotado, sin tocar:
 

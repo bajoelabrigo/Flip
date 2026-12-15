@@ -8066,6 +8066,7 @@ void AppController::deleteSelectedClip()
         QSet<int> tracks;
     };
     QList<RemovedSpan> removedSpans;
+    const int mainTrack = mainVideoTrackIndex();
     std::sort(pairs.begin(), pairs.end(), [](const QPair<int, int> &a, const QPair<int, int> &b) {
         if (a.first != b.first)
             return a.first > b.first;
@@ -8101,8 +8102,13 @@ void AppController::deleteSelectedClip()
                     gapStart = qMin(clip.timelineEnd(), span.end);
             }
         }
-        if (gapStart < span.end)
-            rippleTracksFrom(m_project, span.tracks, span.end, gapStart - span.end, {});
+        if (gapStart >= span.end)
+            continue;
+        const drift::Project now = m_project;
+        rippleTracksFrom(m_project, span.tracks, span.end, gapStart - span.end, {});
+        // A piece of the talk gone: the titles, photos and sounds after it keep their phrase (0.34).
+        if (span.tracks.contains(mainTrack))
+            closeOnOtherTracks(span.tracks, {gapStart, span.end}, now);
     }
     for (drift::Track &track : m_project.tracks()) {
         for (int i = track.transitions.size() - 1; i >= 0; --i) {
@@ -8751,6 +8757,11 @@ void AppController::trimClipGroupAt(int trackIndex, int clipIndex, drift::TimeUs
             rippleTracksFrom(m_project, tracks, atUs, -offset, ids);
         else
             rippleTracksFrom(m_project, tracks, oldEnd, offset - oldDuration, ids);
+        if (tracks.contains(mainVideoTrackIndex())) {
+            const drift::TimeUs start = atUs - offset;
+            closeOnOtherTracks(tracks, dropLeft ? drift::TimeRangeUs{start, atUs} : drift::TimeRangeUs{atUs, oldEnd},
+                               before);
+        }
     }
 
     pushProjectEdit(before, dropLeft ? tr("Split left") : tr("Split right"));
@@ -9297,14 +9308,40 @@ int AppController::applyTrim(int trackIndex, int clipIndex, const TrimComputatio
     return m_trimGestureLastOutcome = computed.outcome;
 }
 
+// With "Close gaps" on, a trim of the talk moves what is after it on its own track; the rest follows here, once the
+// drag is over.
+void AppController::rippleTrimOnOtherTracks(int trackIndex, int clipIndex, int side, const drift::Project &before)
+{
+    if (!m_rippleEnabled || trackIndex != mainVideoTrackIndex() || !isValidClipIndex(trackIndex, clipIndex))
+        return;
+    const drift::Clip &clip = std::as_const(m_project).tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::Clip &was = before.tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::TimeUs delta = clip.timelineDuration - was.timelineDuration;
+    if (clip.id != was.id || delta == 0 || clip.timelineStart != was.timelineStart)
+        return;
+    QSet<int> tracks{trackIndex};
+    for (const drift::ClipRef &ref : drift::linkedPartners(m_project, clip))
+        tracks.insert(ref.trackIndex);
+    const drift::TimeUs start = clip.timelineStart;
+    const drift::TimeUs oldEnd = was.timelineEnd();
+    if (delta > 0)
+        openOnOtherTracks(tracks, side < 0 ? start : oldEnd, delta, before);
+    else
+        closeOnOtherTracks(tracks, side < 0 ? drift::TimeRangeUs{start, start - delta}
+                                            : drift::TimeRangeUs{oldEnd + delta, oldEnd}, before);
+    syncLinkedAdjustments(m_project);
+}
+
 void AppController::commitTrim(int trackIndex, int clipIndex, int side, double seconds)
 {
     beginTracksBatch();
     if (seconds >= 0) {
+        const drift::Project before = m_project;
         if (side < 0)
             trimClipLeft(trackIndex, clipIndex, seconds);
         else
             trimClipRight(trackIndex, clipIndex, seconds);
+        rippleTrimOnOtherTracks(trackIndex, clipIndex, side, before);
     }
     // A press and release that never moved the edge is a click, not an edit: committing it would
     // push an undo step that restores nothing and mark the project dirty for having done nothing.
@@ -29838,6 +29875,116 @@ QList<drift::TimeRangeUs> AppController::speechKeepRanges(const drift::Clip &cli
     return ranges;
 }
 
+int AppController::mainVideoTrackIndex() const
+{
+    const QList<drift::Track> &tracks = m_project.tracks();
+    for (int t = tracks.size() - 1; t >= 0; --t) {
+        if (tracks.at(t).type != drift::TrackType::Video)
+            continue;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.type == drift::ClipType::Video)
+                return t;
+        }
+    }
+    return -1;
+}
+
+// Indexes of a track's clips in the order they play: the list itself is not always sorted.
+static QList<int> clipsInTimeOrder(const drift::Track &track)
+{
+    QList<int> order(track.clips.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+        return track.clips.at(a).timelineStart < track.clips.at(b).timelineStart;
+    });
+    return order;
+}
+
+// A caption clip across the cut: captions in it go, the later ones move up.
+static bool cutCaptions(drift::Clip &clip, const drift::TimeRangeUs &gone)
+{
+    const drift::TimeUs a = qMax<drift::TimeUs>(0, gone.startUs - clip.timelineStart);
+    const drift::TimeUs b = qMin(clip.timelineDuration, gone.endUs - clip.timelineStart);
+    const drift::TimeUs inside = b - a;
+    if (inside <= 0 || inside >= clip.timelineDuration)
+        return false;
+    QList<drift::SubtitleCue> kept;
+    for (drift::SubtitleCue cue : std::as_const(clip.subtitleCues)) {
+        const auto mapTime = [&](drift::TimeUs u) { return u <= a ? u : (u >= b ? u - inside : a); };
+        cue.startUs = mapTime(cue.startUs);
+        cue.endUs = mapTime(cue.endUs);
+        for (drift::TimeUs &end : cue.wordEndsUs)
+            end = mapTime(end);
+        if (cue.endUs - cue.startUs >= 100'000)
+            kept.append(cue);
+    }
+    clip.subtitleCues = kept;
+    clip.timelineDuration -= inside;
+    clip.srcOut = clip.srcIn + clip.timelineDuration;
+    return true;
+}
+
+bool AppController::closeOnOtherTracks(const QSet<int> &cutTracks, drift::TimeRangeUs gone,
+                                       const drift::Project &before)
+{
+    const drift::TimeUs length = gone.length();
+    if (length <= 0)
+        return false;
+    bool changed = false;
+    for (int t = 0; t < m_project.tracks().size(); ++t) {
+        if (cutTracks.contains(t) || isTrackLocked(t))
+            continue;
+        const drift::Track &was = before.tracks().at(t);
+        QList<drift::Clip> &clips = m_project.tracks()[t].clips;
+        // How far the clips before this one reached, then and now: two that did not overlap still do not.
+        drift::TimeUs oldEnd = 0;
+        drift::TimeUs newEnd = 0;
+        for (const int i : clipsInTimeOrder(was)) {
+            const drift::TimeUs start = was.clips.at(i).timelineStart;
+            drift::Clip &clip = clips[i];
+            if (clip.timelineStart == start && clip.timelineEnd() > gone.startUs) {
+                if (clip.type == drift::ClipType::Subtitle && start < gone.endUs)
+                    changed |= cutCaptions(clip, gone);
+                if (start > gone.startUs) {
+                    const drift::TimeUs room = newEnd - qMax<drift::TimeUs>(0, oldEnd - start);
+                    const drift::TimeUs to = qMin(start, qMax(qMax(gone.startUs, start - length), room));
+                    changed |= to != start;
+                    clip.timelineStart = to;
+                }
+            }
+            oldEnd = qMax(oldEnd, was.clips.at(i).timelineEnd());
+            newEnd = qMax(newEnd, clip.timelineEnd());
+        }
+    }
+    return changed;
+}
+
+void AppController::openOnOtherTracks(const QSet<int> &cutTracks, drift::TimeUs atUs, drift::TimeUs length,
+                                      const drift::Project &before)
+{
+    for (int t = 0; t < m_project.tracks().size(); ++t) {
+        if (cutTracks.contains(t) || isTrackLocked(t))
+            continue;
+        const drift::Track &was = before.tracks().at(t);
+        QList<drift::Clip> &clips = m_project.tracks()[t].clips;
+        drift::TimeUs heldEnd = -1; // end of the run playing across the point: what follows it back to back stays
+        for (const int i : clipsInTimeOrder(was)) {
+            const drift::Clip &old = was.clips.at(i);
+            if (old.timelineStart < atUs) {
+                if (old.timelineEnd() > atUs)
+                    heldEnd = qMax(heldEnd, old.timelineEnd());
+                continue;
+            }
+            if (heldEnd >= 0 && old.timelineStart <= heldEnd + 40'000) {
+                heldEnd = qMax(heldEnd, old.timelineEnd());
+                continue;
+            }
+            if (clips.at(i).timelineStart == old.timelineStart)
+                clips[i].timelineStart += length;
+        }
+    }
+}
+
 void AppController::rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> gone)
 {
     if (gone.isEmpty())
@@ -29848,41 +29995,9 @@ void AppController::rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> go
     });
     const drift::Project before = m_project;
     bool changed = false;
-    for (int t = 0; t < m_project.tracks().size(); ++t) {
-        if (t == cutTrack || isTrackLocked(t))
-            continue;
-        for (drift::Clip &clip : m_project.tracks()[t].clips) {
-            for (const drift::TimeRangeUs &g : std::as_const(gone)) {
-                const drift::TimeUs length = g.length();
-                if (clip.timelineStart >= g.endUs) {
-                    clip.timelineStart -= length; // wholly after: moves up
-                    changed = true;
-                    continue;
-                }
-                if (clip.type != drift::ClipType::Subtitle || clip.timelineEnd() <= g.startUs)
-                    continue;
-                // A caption clip across the cut: captions in it go, the later ones move up.
-                const drift::TimeUs a = qMax<drift::TimeUs>(0, g.startUs - clip.timelineStart);
-                const drift::TimeUs b = qMin(clip.timelineDuration, g.endUs - clip.timelineStart);
-                const drift::TimeUs inside = b - a;
-                if (inside <= 0)
-                    continue;
-                QList<drift::SubtitleCue> kept;
-                for (drift::SubtitleCue cue : std::as_const(clip.subtitleCues)) {
-                    const auto mapTime = [&](drift::TimeUs u) { return u <= a ? u : (u >= b ? u - inside : a); };
-                    cue.startUs = mapTime(cue.startUs);
-                    cue.endUs = mapTime(cue.endUs);
-                    for (drift::TimeUs &end : cue.wordEndsUs)
-                        end = mapTime(end);
-                    if (cue.endUs - cue.startUs >= 100'000)
-                        kept.append(cue);
-                }
-                clip.subtitleCues = kept;
-                clip.timelineDuration -= inside;
-                clip.srcOut = clip.srcIn + clip.timelineDuration;
-                changed = true;
-            }
-        }
+    for (const drift::TimeRangeUs &g : std::as_const(gone)) {
+        const drift::Project now = m_project;
+        changed |= closeOnOtherTracks({cutTrack}, g, now);
     }
     if (!changed)
         return;

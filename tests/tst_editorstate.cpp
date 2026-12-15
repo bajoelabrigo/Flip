@@ -192,6 +192,7 @@ private slots:
     void splitRightKeepsLinkedAudioInSync();
     void edgeTrimRipplesFollowers();
     void deleteRipplesFollowers();
+    void rippleKeepsTitlesOnTheirPhrase();
     void moveWithRippleClosesTheTrack();
     void snapRadiusFollowsZoom();
     void splitLeftRightKeepOuterFades();
@@ -15296,6 +15297,70 @@ void EditorStateTest::deleteRipplesFollowers()
     state.deleteSelectedClip();
     for (int t = 0; t < 2; ++t)
         QCOMPARE(state.project()->tracks().at(t).clips.at(0).timelineStart, drift::secondsToUs(4.0));
+}
+
+// A piece of the talk deleted or shortened with "Close gaps" on: the titles and sounds of the other rows keep their
+// phrase, and music laid in pieces does not pile up (found with a 27 min video, 0.34).
+void EditorStateTest::rippleKeepsTitlesOnTheirPhrase()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendLinkedVideoAudioPair(*state.project());
+    appendFollowerPair(*state.project());
+    const auto row = [&](drift::TrackType type, drift::ClipType clipType, const QList<QPair<double, double>> &spans) {
+        drift::Track track{.type = type};
+        for (const auto &span : spans) {
+            drift::Clip clip;
+            clip.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            clip.type = clipType;
+            clip.timelineStart = drift::secondsToUs(span.first);
+            clip.timelineDuration = drift::secondsToUs(span.second);
+            clip.srcOut = clip.timelineDuration;
+            track.clips.append(clip);
+        }
+        state.project()->tracks().append(track);
+    };
+    row(drift::TrackType::Text, drift::ClipType::Text, {{1.0, 1.0}, {4.5, 1.0}});
+    row(drift::TrackType::Audio, drift::ClipType::Audio, {{0.0, 3.0}, {3.0, 3.0}});
+    state.setRippleEnabled(true);
+    const auto start = [&](int t, int i) {
+        return drift::usToSeconds(std::as_const(*state.project()).tracks().at(t).clips.at(i).timelineStart);
+    };
+
+    // Deleting the first 4 s: the title at 4.5 goes with its phrase to 0.5, behind the one that lost its own.
+    state.selectClip(0, 0);
+    state.deleteSelectedClip();
+    QCOMPARE(start(0, 0), 0.0);
+    QCOMPARE(start(2, 0), 0.0);
+    QCOMPARE(start(2, 1), 1.0);
+    QCOMPARE(start(3, 1), 3.0); // the second piece of music stays after the first
+    state.undo();
+    QCOMPARE(start(2, 1), 4.5);
+
+    // Cutting what is right of 3 s takes 1 s out; dropping what is left of 1 s, another.
+    state.splitClipRightAt(0, 0, 3.0);
+    QCOMPARE(start(2, 0), 1.0);
+    QCOMPARE(start(2, 1), 3.5);
+    QCOMPARE(start(3, 1), 3.0);
+    state.undo();
+
+    // The same with the edge dragged, and back out again.
+    state.beginPreviewDrag();
+    state.beginTrimGesture(0, 0, 1);
+    state.commitTrim(0, 0, 1, 2.0);
+    QCOMPARE(start(0, 1), 2.0);
+    QCOMPARE(start(2, 1), 2.5);
+    state.beginPreviewDrag();
+    state.beginTrimGesture(0, 0, 1);
+    state.commitTrim(0, 0, 1, 4.0);
+    QCOMPARE(start(2, 1), 4.5);
+    QCOMPARE(start(3, 1), 3.0);
+
+    // A title deleted on its own row moves nothing else.
+    state.selectClip(2, 0);
+    state.deleteSelectedClip();
+    QCOMPARE(start(0, 1), 4.0);
+    QCOMPARE(start(3, 1), 3.0);
 }
 
 // CapCut's magnet: with "Close gaps" on, a clip dragged past the next one goes in after it and the
