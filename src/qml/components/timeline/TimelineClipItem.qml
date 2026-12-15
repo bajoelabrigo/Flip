@@ -433,6 +433,17 @@ Item {
                 onTriggered: EditorState.openCompositeClip(clipItem.trackIndex, clipItem.clipIndex)
             }
             ThemedMenuItem {
+                // A template in a longer clip: once with a wait before its exit, or over and over (0.34).
+                readonly property var stretch: clipItem.clipData.kind === "composite"
+                        ? EditorState.templateStretch(clipItem.trackIndex, clipItem.clipIndex) : ({})
+                readonly property bool hold: stretch.mode === "hold"
+                text: hold ? qsTr("Repeat when longer") : qsTr("Stay on screen when longer")
+                icon.name: hold ? Theme.icons.repeat : Theme.icons.clock
+                visible: stretch.available === true
+                onTriggered: EditorState.setTemplateStretchMode(clipItem.trackIndex, clipItem.clipIndex,
+                                                                hold ? "repeat" : "hold")
+            }
+            ThemedMenuItem {
                 // A template's composition: the original clip back in its place, without it.
                 readonly property var templateInfo: clipItem.clipData.kind === "composite"
                         ? EditorState.templateCompositeInfo(clipItem.trackIndex, clipItem.clipIndex) : ({})
@@ -521,7 +532,8 @@ Item {
                 text: qsTr("Separate audio")
                 icon.name: Theme.icons.audioLines
                 // CapCut: only offer extract when the clip still has embedded audio.
-                visible: clipItem.trackType === "video" && EditorState.separateAudioAvailable
+                visible: (clipItem.trackType === "video" || clipItem.clipData.kind === "composite")
+                         && EditorState.separateAudioAvailable
                 onTriggered: EditorState.separateAudioFromSelection()
             }
             ThemedMenuItem {

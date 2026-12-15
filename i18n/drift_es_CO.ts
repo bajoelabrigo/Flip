@@ -7032,6 +7032,38 @@
         <translation>Rellenar plantilla</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>La plantilla se queda en pantalla antes de su salida</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>La plantilla se repite</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Tiempo en pantalla actualizado</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>El clip siguiente no deja más espacio: la plantilla se queda hasta que empieza</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Salida de la plantilla actualizada</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Pon primero el cabezal sobre la plantilla</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Sonido de la plantilla activado</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Sonido de la plantilla apagado</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Texto de la plantilla</translation>
     </message>
@@ -18035,7 +18067,7 @@ NEXT TIME</source>
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Automático</translation>
     </message>
     <message>
         <source>Wipe</source>
@@ -28740,6 +28772,58 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         </translation>
     </message>
     <message>
+        <source>When it lasts longer</source>
+        <translation>Cuando dura más</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repetir</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>La plantilla vuelve a empezar desde el principio</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Mantener en pantalla</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Entra una vez, se queda en pantalla y sale al final</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Tiempo extra antes de la salida</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>También puedes estirar el final del clip en la línea de tiempo. La salida empieza en %1 de la plantilla.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Detener en el cabezal</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>Lo que ves ahora es lo que se queda en pantalla; la salida sigue desde aquí</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Busca el momento en que la plantilla empieza a salir</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Sonido de la plantilla</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Pone el sonido de la plantilla en su propia pista de audio, para moverlo, recortarlo o borrarlo</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation type="unfinished"></translation>
     </message>
@@ -31788,6 +31872,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Abrir composición</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Repetir al alargar</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Mantener en pantalla al alargar</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Quitar plantilla</translation>
     </message>
@@ -32083,6 +32175,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Guardar ajuste predeterminado de efecto</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Estás dentro de: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Añadir nueva pista</translation>
     </message>
@@ -32189,6 +32285,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Close Gap</source>
         <translation>Cerrar hueco</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Volver al video</translation>
     </message>
 </context>
 <context>

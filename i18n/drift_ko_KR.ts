@@ -6994,6 +6994,38 @@
         <translation>템플릿 채우기</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>템플릿이 퇴장하기 전에 화면에 머무릅니다</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>템플릿이 반복됩니다</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>화면 표시 시간을 업데이트했습니다</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>다음 클립이 있어 그 시작 전까지만 템플릿이 머무릅니다</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>템플릿 퇴장을 업데이트했습니다</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>먼저 재생 헤드를 템플릿 위에 놓으세요</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>템플릿 소리 켜짐</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>템플릿 소리 꺼짐</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>템플릿 텍스트</translation>
     </message>
@@ -28634,6 +28666,58 @@ If playback stutters, try another.</source>
         </translation>
     </message>
     <message>
+        <source>When it lasts longer</source>
+        <translation>더 길게 할 때</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>반복</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>템플릿이 처음부터 다시 재생됩니다</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>화면에 유지</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>한 번 등장해 화면에 머문 뒤 끝에 퇴장합니다</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>퇴장 전 추가 시간</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>타임라인에서 클립 끝을 늘려도 됩니다. 퇴장은 템플릿의 %1에서 시작됩니다.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>재생 헤드에서 멈추기</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>지금 보이는 화면이 유지되고 퇴장은 여기서 이어집니다</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>템플릿이 퇴장하기 시작하는 지점을 찾습니다</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>템플릿 소리</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>템플릿 소리를 별도 오디오 트랙에 놓아 이동, 자르기, 삭제할 수 있게 합니다</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>음악</translation>
     </message>
@@ -31682,6 +31766,14 @@ If playback stutters, try another.</source>
         <translation>컴포지트 열기</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>길어지면 반복</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>길어지면 화면에 유지</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>템플릿 제거</translation>
     </message>
@@ -31977,6 +32069,10 @@ If playback stutters, try another.</source>
         <translation>효과 프리셋 저장</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>현재 내부: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>새 트랙 추가</translation>
     </message>
@@ -32083,6 +32179,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>간격 닫기</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>동영상으로 돌아가기</translation>
     </message>
 </context>
 <context>

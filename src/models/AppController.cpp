@@ -31,6 +31,7 @@
 #include "core/TextLook.h"
 #include "core/TextPresetStore.h"
 #include "core/TextQuickStyles.h"
+#include "core/TemplateHold.h"
 #include "core/TimelineOps.h"
 #include "core/CutOps.h"
 #include "core/Transition.h"
@@ -4464,11 +4465,22 @@ QList<StreamInfo> cachedAudioStreams(const QString &path)
     return streams;
 }
 
+// A composite that came from Stock or Templates (its asset keeps which one).
+bool isSceneTemplateClip(const drift::Project &project, const drift::Clip &clip)
+{
+    const drift::MediaAsset *asset =
+        clip.type == drift::ClipType::Composite ? project.asset(clip.assetId) : nullptr;
+    return asset && asset->generator.value(QStringLiteral("kind")).toString() == QLatin1String("scene-template");
+}
+
 bool clipHasEmbeddedAudio(const drift::Project &project, AssetLibrary *library, const drift::Clip &clip)
 {
     // A composite plays its nested mix, which is there to separate even while it is silent.
-    if (clip.type == drift::ClipType::Composite)
-        return !clip.suppressEmbeddedAudio;
+    // A Stock template says whether it has any: most titles have none, and offering it there only misleads (0.34).
+    if (clip.type == drift::ClipType::Composite) {
+        return !clip.suppressEmbeddedAudio
+               && (!isSceneTemplateClip(project, clip) || drift::sequenceSounds(project, clip.sequenceId));
+    }
     if (clip.type != drift::ClipType::Video || clip.suppressEmbeddedAudio || clip.path.isEmpty())
         return false;
     if (!clip.assetId.isEmpty())
@@ -4493,6 +4505,8 @@ drift::Clip makeAudioCompanionFromVideo(const drift::Clip &videoClip, const QStr
     audio.srcIn = videoClip.srcIn;
     audio.srcOut = videoClip.srcOut;
     audio.repeat = videoClip.repeat;
+    audio.holdAtUs = videoClip.holdAtUs;
+    audio.holdUs = videoClip.holdUs;
     audio.speed = videoClip.speed;
     // Mirror the whole retiming, not just the scalar: a curve supersedes `speed` outright, so a
     // companion without it plays the ramped source at a constant rate and drifts against the
@@ -4696,12 +4710,16 @@ bool detachEmbeddedAudioFromVideo(drift::Project &project,
     if (!clipHasEmbeddedAudio(project, library, videoClip))
         return false;
 
+    // A template's sound comes out loose (0.34, Jorge: «debería poderse desconectar»): what is wanted is to take it
+    // away or move it, and a linked one took the title with it when deleted.
     const QString linkId =
-        videoClip.linkId.isEmpty()
+        isSceneTemplateClip(project, videoClip) ? QString()
+        : videoClip.linkId.isEmpty()
             ? QUuid::createUuid().toString(QUuid::WithoutBraces)
             : videoClip.linkId;
 
-    videoClip.linkId = linkId;
+    if (!linkId.isEmpty())
+        videoClip.linkId = linkId;
     videoClip.suppressEmbeddedAudio = true;
 
     // Build the companion before inserting into project.tracks(); QList insertion
@@ -9082,7 +9100,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     // A template stretched past its end repeats (0.32.5, Jorge: a fire that keeps burning). The edge holds on to the
     // end of each pass, so stopping exactly there is easy.
     const drift::TimeUs cycle = templateCycleUs(clip);
-    if (cycle > 0 && snap && snappedEnd == rawUs) {
+    if (cycle > 0 && !clip.held() && snap && snappedEnd == rawUs) {
         const drift::TimeUs end = clip.srcIn + clip.sourceDeltaForTimelineDelta(snappedEnd - clip.timelineStart);
         const drift::TimeUs whole = ((end + cycle / 2) / cycle) * cycle;
         const drift::TimeUs hold = qMin<drift::TimeUs>(cycle / 10, 2 * drift::kUsPerSecond / qMax(1, m_project.fps()));
@@ -9117,6 +9135,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
                                                                               : TrimMoved;
 
     clip.timelineDuration = newDuration;
+    const drift::TimeUs oldSrcOut = clip.srcOut;
     const drift::TimeUs span =
         clip.hasSpeedCurve() ? trimSourceDelta(clip, newDuration, false, true) : clip.sourceSpanUs();
     const drift::TimeUs maxSrcOut = syntheticVisual ? syntheticClipMaxDurationUs() : maxSource;
@@ -9125,8 +9144,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     } else {
         clip.srcOut = qMin(clip.srcIn + span, maxSrcOut);
     }
-    if (cycle > 0)
-        clip.repeat = clip.srcOut > cycle + 1000;
+    drift::settleTemplateStretch(clip, oldSrcOut, cycle);
     clip.syncDurationFromSpeedCurve();
     if (m_rippleEnabled) {
         out.rippleFrom = oldEnd;
@@ -17905,12 +17923,12 @@ void AppController::setClipDuration(int trackIndex, int clipIndex, double durati
         syncSyntheticSourceRange(clip);
     } else {
         const drift::TimeUs span = clip.sourceSpanUs();
+        const drift::TimeUs oldSrcOut = clip.srcOut;
         if (clip.reverse)
             clip.srcIn = qMax<drift::TimeUs>(0, clip.srcOut - span);
         else
             clip.srcOut = qMin(clip.srcIn + span, maxSource);
-        if (cycle > 0)
-            clip.repeat = clip.srcOut > cycle + 1000;
+        drift::settleTemplateStretch(clip, oldSrcOut, cycle);
     }
     pushProjectEdit(before, tr("Duration updated"));
     finishEdit(tr("Duration updated"));
@@ -22254,7 +22272,8 @@ void AppController::openSequence(const QString &sequenceId)
         endMulticamSession();
     clearTransitionSelection();
     clearSelection();
-    m_sequencePlayheads.insert(m_project.activeSequenceId(), m_playheadUs);
+    const QString leftSequenceId = m_project.activeSequenceId();
+    m_sequencePlayheads.insert(leftSequenceId, m_playheadUs);
     m_project.activateSequence(sequenceId);
     // Every index-keyed cache (the MCP clip index among them) describes the timeline just left.
     m_mcpController->bumpEditRevision();
@@ -22262,6 +22281,24 @@ void AppController::openSequence(const QString &sequenceId)
     setPlayheadUs(m_sequencePlayheads.value(sequenceId, 0));
     emit sequenceTabsChanged();
     emit workAreaChanged();
+    // Back on the main timeline, the composite just left is the selected clip: its panel goes on where it was.
+    if (sequenceId.isEmpty()) {
+        int bestTrack = -1;
+        int bestClip = -1;
+        for (int t = 0; t < m_project.tracks().size(); ++t) {
+            const QList<drift::Clip> &clips = m_project.tracks().at(t).clips;
+            for (int c = 0; c < clips.size(); ++c) {
+                if (clips.at(c).type != drift::ClipType::Composite || clips.at(c).sequenceId != leftSequenceId)
+                    continue;
+                if (bestTrack < 0 || clips.at(c).containsTime(m_playheadUs)) {
+                    bestTrack = t;
+                    bestClip = c;
+                }
+            }
+        }
+        if (bestTrack >= 0)
+            selectClip(bestTrack, bestClip);
+    }
 }
 
 void AppController::openCompositeClip(int trackIndex, int clipIndex)
@@ -22320,7 +22357,7 @@ bool AppController::flattenComposite(int trackIndex, int clipIndex)
     ExportSettings settings = Exporter::defaultSettings();
     settings.startUs = clip.srcIn;
     settings.endUs = clip.srcOut;
-    if (clip.repeat) { // past its nested timeline there is only its repetition: render the clip itself, plain
+    if (clip.repeat || clip.held()) { // past its nested timeline there is only its repetition: render the clip itself, plain
         drift::Clip plain;
         plain.id = clip.id;
         plain.type = clip.type;
@@ -22329,7 +22366,9 @@ bool AppController::flattenComposite(int trackIndex, int clipIndex)
         plain.srcIn = clip.srcIn;
         plain.srcOut = clip.srcOut;
         plain.timelineDuration = clip.srcOut - clip.srcIn;
-        plain.repeat = true;
+        plain.repeat = clip.repeat;
+        plain.holdAtUs = clip.holdAtUs;
+        plain.holdUs = clip.holdUs;
         source = m_project;
         source.tracks() = {drift::Track{.type = drift::TrackType::Video, .clips = {plain}}};
         settings.startUs = 0;
@@ -22602,6 +22641,8 @@ void AppController::finishFlatten(const QString &clipId, const QString &sequence
         clip.path = path;
         clip.sequenceId.clear();
         clip.repeat = false;
+        clip.holdAtUs = -1;
+        clip.holdUs = 0;
         clip.srcOut -= clip.srcIn;
         clip.srcIn = 0;
     };

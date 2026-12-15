@@ -7032,6 +7032,38 @@
         <translation>Preencher modelo</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>O modelo fica na tela antes da saída</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>O modelo se repete</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Tempo na tela atualizado</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>O próximo clipe está no caminho: o modelo fica até ele começar</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Saída do modelo atualizada</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Coloque primeiro o cursor sobre o modelo</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Som do modelo ativado</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Som do modelo desativado</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Texto do modelo</translation>
     </message>
@@ -28744,6 +28776,58 @@ Se a reprodução travar, tente outra opção.</translation>
         </translation>
     </message>
     <message>
+        <source>When it lasts longer</source>
+        <translation>Quando dura mais</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repetir</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>O modelo recomeça do início</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Manter na tela</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Entra uma vez, fica na tela e sai no final</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Tempo extra antes da saída</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Ou estique o fim do clipe na linha do tempo. A saída começa em %1 do modelo.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Parar no cursor</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>O que você vê agora é o que fica na tela; a saída continua daqui</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Encontra o momento em que o modelo começa a sair</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Som do modelo</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Coloca o som do modelo em uma faixa de áudio própria, para mover, cortar ou excluir</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Música</translation>
     </message>
@@ -31792,6 +31876,14 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Abrir composição</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Repetir ao alongar</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Manter na tela ao alongar</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Remover modelo</translation>
     </message>
@@ -32087,6 +32179,10 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Salvar predefinição de efeitos</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Você está dentro de: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Adicionar nova faixa</translation>
     </message>
@@ -32193,6 +32289,10 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Close Gap</source>
         <translation>Fechar espaço</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Voltar ao vídeo</translation>
     </message>
 </context>
 <context>

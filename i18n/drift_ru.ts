@@ -7070,6 +7070,38 @@
         <translation>Заполнить шаблон</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Шаблон остаётся на экране перед уходом</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Шаблон повторяется</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Время на экране обновлено</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>Мешает следующий клип: шаблон останется до его начала</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Уход шаблона обновлён</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Сначала поставьте курсор воспроизведения на шаблон</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Звук шаблона включён</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Звук шаблона выключен</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Текст шаблона</translation>
     </message>
@@ -28852,6 +28884,58 @@ If playback stutters, try another.</source>
         </translation>
     </message>
     <message>
+        <source>When it lasts longer</source>
+        <translation>Если длится дольше</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Повторять</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Шаблон начинается сначала</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Остаться на экране</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Появляется один раз, остаётся на экране и уходит в конце</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Дополнительное время перед уходом</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Или растяните конец клипа на шкале времени. Уход начинается на %1 шаблона.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Остановить на курсоре</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>То, что вы видите сейчас, останется на экране; уход продолжится отсюда</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Находит момент, когда шаблон начинает уходить</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Звук шаблона</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Помещает звук шаблона на отдельную аудиодорожку, чтобы переместить, обрезать или удалить его</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Музыка</translation>
     </message>
@@ -31900,6 +31984,14 @@ If playback stutters, try another.</source>
         <translation>Открыть композицию</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Повторять, если длиннее</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Оставить на экране, если длиннее</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Удалить шаблон</translation>
     </message>
@@ -32195,6 +32287,10 @@ If playback stutters, try another.</source>
         <translation>Сохранить пресет эффекта</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Вы внутри: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Добавить дорожку</translation>
     </message>
@@ -32301,6 +32397,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>Закрыть промежуток</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Вернуться к видео</translation>
     </message>
 </context>
 <context>

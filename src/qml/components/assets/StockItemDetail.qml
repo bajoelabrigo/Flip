@@ -90,7 +90,8 @@ Rectangle {
                 width: parent.width
                 height: {
                     const w = Number(root.item.width || 16), h = Number(root.item.height || 9)
-                    return Math.min(260, width * h / Math.max(1, w))
+                    // A landscape one takes the whole width of the panel: it is what there is to look at.
+                    return Math.min(w > h ? 420 : 260, width * h / Math.max(1, w))
                 }
                 radius: Theme.radiusMd
                 color: Theme.panelAccent
@@ -124,8 +125,11 @@ Rectangle {
                     audioOutput: AudioOutput {}
                     videoOutput: out
                     loops: MediaPlayer.Infinite
-                    source: root.shown && !root.isImage && root.item.preview_url
-                            ? (Market.previewFile(root.item.preview_url) || root.item.preview_url) : ""
+                    // The plain 16:9 loop of a landscape item: its preview_url is the 9:16 card, the same
+                    // picture three times over (0.34, Jorge).
+                    readonly property string wideOrPlain: root.item.width > root.item.height && root.item.preview_wide_url
+                                                   ? root.item.preview_wide_url : (root.item.preview_url || "")
+                    source: root.shown && !root.isImage && wideOrPlain.length > 0 ? (Market.previewFile(wideOrPlain) || wideOrPlain) : ""
                     onSourceChanged: if (source.toString().length > 0) play()
                 }
             }

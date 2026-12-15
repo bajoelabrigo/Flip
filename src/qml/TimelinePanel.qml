@@ -1514,6 +1514,53 @@ PanelFrame {
             panel: root
         }
 
+        // === inside a composition: the way back ==========================================
+        // A row of its own, as After Effects' and CapCut's breadcrumb (0.34, Jorge: hard to find the way back). The
+        // button it replaces lived in the toolbar and went away when the window was narrow.
+        Rectangle {
+            id: insideBar
+            readonly property bool inside: EditorState.activeSequenceId !== ""
+            readonly property string insideName: {
+                const tabs = EditorState.sequenceTabs
+                for (let i = 0; i < tabs.length; i++) {
+                    if (tabs[i].id === EditorState.activeSequenceId)
+                        return tabs[i].name
+                }
+                return ""
+            }
+            width: parent.width
+            visible: inside
+            height: inside ? 36 : 0
+            color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.16)
+
+            Row {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theme.spacingLg
+                anchors.rightMargin: Theme.spacingLg
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.spacingLg
+
+                ThemedButton {
+                    id: backButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    variant: "primary"
+                    glyph: Theme.icons.chevronLeft
+                    text: qsTr("Back to the video")
+                    onClicked: EditorState.openSequence("")
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - backButton.width - parent.spacing
+                    text: qsTr("You are inside: %1").arg(insideBar.insideName)
+                    color: Theme.panelForeground
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSm
+                    elide: Text.ElideRight
+                }
+            }
+        }
+
         // === full-project overview strip ==============================================
         // Toggled from the toolbar's right end; collapses to nothing rather than merely
         // hiding, so the tracks get the height back. Unloaded while off.
@@ -1531,7 +1578,7 @@ PanelFrame {
         // === ruler + track labels + tracks ================================================
         Column {
             width: parent.width
-            height: parent.height - toolbar.height - overviewStrip.height
+            height: parent.height - toolbar.height - insideBar.height - overviewStrip.height
 
 
             Loader {

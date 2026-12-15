@@ -396,6 +396,10 @@ QJsonObject clipToJson(const Clip &clip)
         json.insert(QStringLiteral("passThrough"), true);
     if (clip.repeat)
         json.insert(QStringLiteral("repeat"), true);
+    if (clip.held()) {
+        json.insert(QStringLiteral("holdAtUs"), static_cast<double>(clip.holdAtUs));
+        json.insert(QStringLiteral("holdUs"), static_cast<double>(clip.holdUs));
+    }
     if (clip.matteMode != Clip::TrackMatte::None && !clip.matteClipId.isEmpty()) {
         static const char *const modes[] = {"none", "alpha", "alphaInverted", "luma", "lumaInverted"};
         QJsonObject matte{{QStringLiteral("clip"), clip.matteClipId},
@@ -570,6 +574,9 @@ Clip clipFromJsonV2(const QJsonObject &object, int canvasW = 1920, int canvasH =
     clip.posterizeFps = qBound(0.0, object.value(QStringLiteral("posterizeFps")).toDouble(0.0), 240.0);
     clip.passThrough = object.value(QStringLiteral("passThrough")).toBool(false);
     clip.repeat = object.value(QStringLiteral("repeat")).toBool(false);
+    clip.holdAtUs = static_cast<TimeUs>(object.value(QStringLiteral("holdAtUs")).toDouble(-1));
+    clip.holdUs = clip.held() ? qMax<TimeUs>(0, static_cast<TimeUs>(object.value(QStringLiteral("holdUs")).toDouble()))
+                              : 0;
     if (object.contains(QStringLiteral("matte"))) {
         const QJsonObject matte = object.value(QStringLiteral("matte")).toObject();
         const QString mode = matte.value(QStringLiteral("mode")).toString();
@@ -862,6 +869,11 @@ MediaAsset assetFromJsonV1(const QJsonObject &object)
 }
 
 } // namespace
+
+QJsonObject clipJson(const Clip &clip)
+{
+    return clipToJson(clip);
+}
 
 void Project::resetToDefaultTimeline()
 {

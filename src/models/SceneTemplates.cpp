@@ -10,6 +10,8 @@
 #include "McpDetail.h"
 #include "core/SceneTemplateLayout.h"
 #include "core/SceneTemplateTools.h"
+#include "core/TemplateHold.h"
+#include "core/TimelineOps.h"
 #include "core/TextAnimationPreset.h"
 #include "core/TextPresetStore.h"
 #include "core/Transition.h"
@@ -2535,6 +2537,123 @@ drift::TimeUs AppController::templateCycleUs(const drift::Clip &clip) const
     return m_project.sequenceDurationUs(clip.sequenceId);
 }
 
+QVariantMap AppController::templateStretch(int trackIndex, int clipIndex) const
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return {};
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::TimeUs cycle = clip.type == drift::ClipType::Composite ? templateCycleUs(clip) : 0;
+    if (cycle <= 0)
+        return {};
+    return {
+        {QStringLiteral("available"), true},
+        {QStringLiteral("mode"), clip.held() ? QStringLiteral("hold") : QStringLiteral("repeat")},
+        {QStringLiteral("holdSec"), drift::usToSeconds(clip.holdUs) / clip.effectiveSpeed()},
+        {QStringLiteral("exitSec"), drift::usToSeconds(clip.held() ? clip.holdAtUs : 0)},
+        {QStringLiteral("lengthSec"), drift::usToSeconds(cycle)},
+        {QStringLiteral("hasSound"), drift::sequenceSounds(m_project, clip.sequenceId)},
+        {QStringLiteral("soundOn"), !clip.suppressEmbeddedAudio},
+    };
+}
+
+void AppController::setTemplateStretchMode(int trackIndex, int clipIndex, const QString &mode)
+{
+    const QVariantMap now = templateStretch(trackIndex, clipIndex);
+    if (now.isEmpty() || now.value(QStringLiteral("mode")).toString() == mode)
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    if (mode == QLatin1String("hold")) {
+        clip.holdAtUs = drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId));
+        clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+        clip.repeat = false;
+    } else {
+        clip.holdAtUs = -1;
+        clip.holdUs = 0;
+        clip.repeat = clip.srcOut > cycle + 1000;
+    }
+    const QString text = mode == QLatin1String("hold") ? tr("The template stays on screen before its exit")
+                                                       : tr("The template repeats");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
+void AppController::setTemplateHoldSeconds(int trackIndex, int clipIndex, double seconds)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    if (!clip.held()) {
+        clip.holdAtUs = drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId));
+        clip.repeat = false;
+    }
+    // Asking for a hold asks for the exit after it: a template cut short gets its end back.
+    const double speed = clip.effectiveSpeed();
+    const drift::TimeUs wanted = drift::secondsToUs(qBound(0.0, seconds, 3600.0) * speed);
+    const drift::TimeUs length = drift::TimeUs(std::llround(double(cycle + wanted - clip.srcIn) / speed));
+    clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+    const double end = drift::usToSeconds(clip.timelineStart + length);
+    const TrimComputation computed = computeTrimRight(trackIndex, clipIndex, end, false);
+    if (computed.changed)
+        applyTrim(trackIndex, clipIndex, computed, 1);
+    const QString text = tr("Time on screen updated");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+    if (computed.changed && computed.clip.timelineDuration + 1000 < length)
+        setLastMessage(tr("The next clip is in the way: the template stays until it starts"),
+                       QStringLiteral("warning"));
+}
+
+void AppController::setTemplateExitUs(int trackIndex, int clipIndex, drift::TimeUs exitUs)
+{
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    const drift::TimeUs frame = drift::kUsPerSecond / qMax(1, m_project.fps());
+    if (!clip.held())
+        clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+    clip.repeat = false;
+    clip.holdAtUs = qBound<drift::TimeUs>(1, exitUs, qMax<drift::TimeUs>(1, cycle - frame));
+    pushProjectEdit(before, tr("Template exit updated"));
+    finishEdit(tr("Template exit updated"));
+}
+
+void AppController::setTemplateExitAtPlayhead(int trackIndex, int clipIndex)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    if (!clip.containsTime(m_playheadUs)) {
+        setLastMessage(tr("Put the playhead over the template first"), QStringLiteral("warning"));
+        return;
+    }
+    setTemplateExitUs(trackIndex, clipIndex,
+                      drift::nestedTimeUs(m_project, clip, clip.timelineToSourceUs(m_playheadUs)) + 1);
+}
+
+void AppController::setTemplateExitAutomatic(int trackIndex, int clipIndex)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    setTemplateExitUs(trackIndex, clipIndex, drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId)));
+}
+
+void AppController::setTemplateSound(int trackIndex, int clipIndex, bool on)
+{
+    const QVariantMap now = templateStretch(trackIndex, clipIndex);
+    if (now.isEmpty() || now.value(QStringLiteral("soundOn")).toBool() == on)
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    m_project.tracks()[trackIndex].clips[clipIndex].suppressEmbeddedAudio = !on;
+    const QString text = on ? tr("Template sound on") : tr("Template sound off");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
 void AppController::retypeTemplateEchoes(const QString &textClipId, const QString &design)
 {
     QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceOfClip(m_project, textClipId));
@@ -3279,6 +3398,13 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
             fresh->srcIn = in;
             fresh->srcOut = in + length;
             fresh->timelineDuration = length;
+        } else if (plain && (oldClip.repeat || oldClip.held()) && length > natural) {
+            // Stretched past the new one's end: the same length, filled the same way.
+            fresh->srcOut = fresh->srcIn + length;
+            fresh->timelineDuration = length;
+            if (oldClip.held())
+                fresh->holdAtUs = drift::templateExitUs(m_project.sequenceTracks(fresh->sequenceId));
+            drift::settleTemplateStretch(*fresh, fresh->srcOut, m_project.sequenceDurationUs(fresh->sequenceId));
         }
         fresh->flipH = oldClip.flipH;
         fresh->flipV = oldClip.flipV;

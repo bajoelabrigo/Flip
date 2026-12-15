@@ -7070,6 +7070,38 @@
         <translation>Wypełnij szablon</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Szablon zostaje na ekranie przed wyjściem</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Szablon się powtarza</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Zaktualizowano czas na ekranie</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>Następny klip blokuje miejsce: szablon zostaje do jego początku</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Zaktualizowano wyjście szablonu</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Najpierw ustaw głowicę na szablonie</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Dźwięk szablonu włączony</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Dźwięk szablonu wyłączony</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Tekst szablonu</translation>
     </message>
@@ -28852,6 +28884,58 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         </translation>
     </message>
     <message>
+        <source>When it lasts longer</source>
+        <translation>Gdy trwa dłużej</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Powtarzaj</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Szablon zaczyna się od początku</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Zostań na ekranie</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Wchodzi raz, zostaje na ekranie i wychodzi na końcu</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Dodatkowy czas przed wyjściem</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Możesz też przeciągnąć koniec klipu na osi czasu. Wyjście zaczyna się w %1 szablonu.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Zatrzymaj na głowicy</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>To, co teraz widzisz, zostaje na ekranie; wyjście rusza od tego miejsca</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatycznie</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Znajduje moment, w którym szablon zaczyna wychodzić</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Dźwięk szablonu</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Umieszcza dźwięk szablonu na osobnej ścieżce, aby go przesunąć, przyciąć lub usunąć</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Muzyka</translation>
     </message>
@@ -31900,6 +31984,14 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Otwórz kompozycję</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Powtarzaj, gdy dłuższy</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Zostań na ekranie, gdy dłuższy</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Usuń szablon</translation>
     </message>
@@ -32195,6 +32287,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Zapisz preset efektu</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Jesteś wewnątrz: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Dodaj nową ścieżkę</translation>
     </message>
@@ -32301,6 +32397,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Close Gap</source>
         <translation>Zamknij lukę</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Wróć do filmu</translation>
     </message>
 </context>
 <context>

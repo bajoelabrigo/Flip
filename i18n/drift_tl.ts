@@ -7032,6 +7032,38 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Mananatili sa screen ang template bago ito lumabas</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Umuulit ang template</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Na-update ang oras sa screen</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>Nakaharang ang susunod na clip: mananatili ang template hanggang magsimula ito</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Na-update ang paglabas ng template</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Ilagay muna ang playhead sa ibabaw ng template</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Bukas ang tunog ng template</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Nakapatay ang tunog ng template</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8430,7 +8462,7 @@
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Awtomatiko</translation>
     </message>
     <message>
         <source>Pan</source>
@@ -17098,7 +17130,7 @@ NEXT TIME</source>
     </message>
     <message>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation>Ulitin</translation>
     </message>
     <message>
         <source>Tile the gradient past its ends instead of clamping</source>
@@ -24266,7 +24298,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Awtomatiko</translation>
     </message>
     <message>
         <source>Desktop</source>
@@ -27394,7 +27426,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Awtomatiko</translation>
     </message>
     <message>
         <source>Like your first video</source>
@@ -28730,6 +28762,58 @@ If playback stutters, try another.</source>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>Kapag mas mahaba</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Ulitin</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Magsisimula muli ang template sa umpisa</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Manatili sa screen</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Papasok nang isang beses, mananatili sa screen at lalabas sa dulo</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Dagdag na oras bago lumabas</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>O hilahin ang dulo ng clip sa timeline. Nagsisimula ang paglabas sa %1 ng template.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Huminto sa playhead</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>Ang nakikita mo ngayon ang mananatili sa screen; mula rito magpapatuloy ang paglabas</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Awtomatiko</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Hinahanap kung saan nagsisimulang lumabas ang template</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Tunog ng template</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Inilalagay ang tunog ng template sa sarili nitong audio track para ilipat, i-trim o burahin</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31780,6 +31864,14 @@ If playback stutters, try another.</source>
         <translation>Buksan ang composite</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Ulitin kapag mas mahaba</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Manatili sa screen kapag mas mahaba</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -32075,6 +32167,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Nasa loob ka ng: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation type="unfinished"></translation>
     </message>
@@ -32181,6 +32277,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Bumalik sa video</translation>
     </message>
 </context>
 <context>

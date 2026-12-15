@@ -591,7 +591,6 @@ Item {
         // mirrored along with the anchors that swap the two groups under RTL.
         readonly property real gapStart: Theme.spacingLg
                                          + Math.min(leftControls.implicitWidth, leftControls.width) + 12
-                                         + (backToMain.wanted ? backToMain.width + 6 : 0)
         readonly property real gapEnd: toolbar.width - Theme.spacingLg - rightControls.width - 12
         readonly property real ltrX: Math.max(gapStart, Math.min((toolbar.width - width) / 2,
                                                                   gapEnd - width))
@@ -667,48 +666,6 @@ Item {
             // Composites come and go with the project's assets, which have no notify of
             // their own here, so the list is read fresh on each open.
             onAboutToShow: toolbar.rebuildSceneMenu()
-        }
-    }
-
-    // Inside a composition: one click back to the main timeline, as After Effects' and CapCut's breadcrumb.
-    Rectangle {
-        id: backToMain
-        readonly property bool wanted: EditorState.activeSequenceId !== ""
-        visible: wanted && sceneBadge.visible
-        anchors.right: sceneBadge.left
-        anchors.rightMargin: 6
-        anchors.verticalCenter: parent.verticalCenter
-        width: backRow.implicitWidth + 20
-        height: sceneBadge.height
-        radius: Theme.radiusSm
-        color: backMouse.containsMouse ? Theme.primary : Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.16)
-
-        Row {
-            id: backRow
-            anchors.centerIn: parent
-            spacing: 6
-            IconGlyph {
-                glyph: Theme.icons.chevronLeft
-                iconSize: 14
-                iconColor: backMouse.containsMouse ? Theme.primaryForeground : Theme.primary
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Text {
-                text: qsTr("Main")
-                color: backMouse.containsMouse ? Theme.primaryForeground : Theme.primary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSm
-                anchors.verticalCenter: parent.verticalCenter
-            }
-        }
-        Accessible.role: Accessible.Button
-        Accessible.name: qsTr("Main")
-        MouseArea {
-            id: backMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: EditorState.openSequence("")
         }
     }
 
