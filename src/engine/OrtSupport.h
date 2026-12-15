@@ -149,11 +149,16 @@ inline void appendRequestedProvider(Ort::SessionOptions &opts, Ort::Env &env, co
     }
 }
 
+// 0 = one thread per physical core, what ONNX Runtime picks by itself. One per logical core made every model slower:
+// the two halves of a core wait for each other (0.34, measured on 12 cores / 24 threads: speech 237 -> 148 ms a
+// word, word timing 2.3 -> 1.7 s a window).
+inline constexpr int kPhysicalCores = 0;
+
 inline Ort::SessionOptions defaultSessionOptions(Ort::Env &env, const char *tag,
                                                  bool sharedArena = false)
 {
     Ort::SessionOptions opts;
-    opts.SetIntraOpNumThreads(std::max(1, QThread::idealThreadCount()));
+    opts.SetIntraOpNumThreads(kPhysicalCores);
     appendRequestedProvider(opts, env, tag, sharedArena);
     return opts;
 }
@@ -194,7 +199,7 @@ bool buildSessions(Ort::Env &env, const char *tag, bool sharedArena, QString *er
 
     try {
         Ort::SessionOptions opts;
-        opts.SetIntraOpNumThreads(std::max(1, QThread::idealThreadCount()));
+        opts.SetIntraOpNumThreads(kPhysicalCores);
         build(opts);
         return true;
     } catch (const Ort::Exception &e) {

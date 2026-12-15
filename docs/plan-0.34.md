@@ -45,4 +45,14 @@ Errores encontrados y corregidos:
 - Mezclador en una línea de tiempo baja: los números de la escala se montaban y el control de volumen no se podía arrastrar.
 - `set_template_text` con el mismo texto respondía «error».
 
-Anotado, sin tocar: la transcripción local tarda lo mismo que dura el video (31 min para 30:41, en el procesador).
+- Campos de número: el doble clic marcaba solo el decimal («0.0» → escribir 4 daba 0.4); ahora marca el número entero.
+- **Transcripción local lentísima** (31 min para 30:41): Whisper corría sin ninguna optimización y con un hilo por núcleo
+  lógico. Ahora se apaga solo la fusión que fallaba (`SimplifiedLayerNormFusion`) y se usa un hilo por núcleo físico
+  (`kPhysicalCores`, para todos los modelos): de 237 a ~50 ms por palabra, mismo texto con los modelos small y medium.
+
+Anotado, sin tocar:
+
+- El extra «Aceleración con tarjeta gráfica» (`onnxruntime.webgpu`) nunca se usa: el paquete guarda `ep.json` en
+  `onnxruntime-ep/webgpu/` y la app lo busca en `onnxruntime-ep/`. Arreglar solo la carpeta no sirve: Whisper por WebGPU va más
+  lento que por el procesador (la memoria del decodificador va y viene). Hay que medir modelo por modelo cuál gana.
+- Una exportación por MCP sin `height`/`crf` hereda los de la anterior (salió en 640×360): pasar siempre el tamaño.

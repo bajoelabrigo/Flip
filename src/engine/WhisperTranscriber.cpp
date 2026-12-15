@@ -663,9 +663,7 @@ bool WhisperTranscriber::Impl::ensureLoaded()
         // With an acceleration addon (the WebGPU provider runs on any DirectX 12 card) Whisper
         // runs on the graphics card; buildSessions falls back to the processor when it cannot.
         QString sessionError;
-        const bool built = ort::buildSessions(ortEnv, "whisper", false, &sessionError, [&](Ort::SessionOptions &opts) {
-            // fp16 graph fusions (SimplifiedLayerNormFusion) crash on load; disable them.
-            opts.SetGraphOptimizationLevel(ORT_DISABLE_ALL);
+        const auto loadParts = [&](Ort::SessionOptions &opts) {
             encoder = std::make_unique<Ort::Session>(
                 ortEnv, ortPath(whisperPartFile(dir.path(), QStringLiteral("encoder_model"))).c_str(), opts);
             decoder = std::make_unique<Ort::Session>(
@@ -673,6 +671,19 @@ bool WhisperTranscriber::Impl::ensureLoaded()
             decoderPast = std::make_unique<Ort::Session>(
                 ortEnv, ortPath(whisperPartFile(dir.path(), QStringLiteral("decoder_with_past_model"))).c_str(),
                 opts);
+        };
+        const bool built = ort::buildSessions(ortEnv, "whisper", false, &sessionError, [&](Ort::SessionOptions &opts) {
+            // One fusion (SimplifiedLayerNormFusion) breaks the fp16 model on load. Only that one goes: with every
+            // optimisation off, a half-hour video took half an hour to transcribe (0.34, 5 times slower a word).
+            try {
+                opts.SetGraphOptimizationLevel(ORT_ENABLE_ALL);
+                opts.AddConfigEntry("optimization.disable_specified_optimizers", "SimplifiedLayerNormFusion");
+                loadParts(opts);
+            } catch (const Ort::Exception &e) {
+                qWarning("[whisper] could not load optimised (%s); loading it plain.", e.what());
+                opts.SetGraphOptimizationLevel(ORT_DISABLE_ALL);
+                loadParts(opts);
+            }
         });
         if (!built) {
             error = QStringLiteral("Failed to load Whisper model: ") + sessionError;
