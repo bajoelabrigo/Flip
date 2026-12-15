@@ -7026,6 +7026,14 @@
         <translation>템플릿 소리 꺼짐</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>사진 또는 동영상을 표시했습니다</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>사진 또는 동영상을 숨겼습니다</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>템플릿 텍스트</translation>
     </message>
@@ -28622,12 +28630,28 @@ If playback stutters, try another.</source>
         <translation>추가</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>이 사진 또는 동영상 표시</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>이 사진 또는 동영상 숨기기</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>슬롯 %1(%2부터): 클릭해 사진이나 동영상을 선택하거나 여기에 끌어다 놓으세요</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — 클릭해서 바꾸기</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>사진과 동영상 표시</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>사진 또는 동영상 표시</translation>
     </message>
     <message>
         <source>Texts</source>

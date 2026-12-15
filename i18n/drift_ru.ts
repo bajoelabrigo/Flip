@@ -7102,6 +7102,14 @@
         <translation>Звук шаблона выключен</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Фото или видео показано</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Фото или видео скрыто</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Текст шаблона</translation>
     </message>
@@ -28836,12 +28844,28 @@ If playback stutters, try another.</source>
         <translation>Добавить</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Показать это фото или видео</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Скрыть это фото или видео</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Ячейка %1 (с %2): щёлкните, чтобы выбрать фото или видео, или перетащите сюда</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — щёлкните, чтобы заменить</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Показывать фото и видео</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Показывать фото или видео</translation>
     </message>
     <message>
         <source>Texts</source>

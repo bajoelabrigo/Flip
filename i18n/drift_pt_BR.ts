@@ -7064,6 +7064,14 @@
         <translation>Som do modelo desativado</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Foto ou vídeo visível</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Foto ou vídeo oculto</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Texto do modelo</translation>
     </message>
@@ -28730,12 +28738,28 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Adicionar</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Mostrar esta foto ou vídeo</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Ocultar esta foto ou vídeo</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Espaço %1 (de %2): clique para escolher uma foto ou vídeo, ou solte um aqui</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — clique para trocar</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Mostrar fotos e vídeos</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Mostrar foto ou vídeo</translation>
     </message>
     <message>
         <source>Texts</source>

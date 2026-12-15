@@ -20,7 +20,9 @@ Item {
     }
     readonly property var slots: info.slots || []
     readonly property var texts: info.texts || []
-    readonly property int filled: slots.length - (info.emptySlots || 0)
+    // A slot turned off is neither filled nor waiting.
+    readonly property int shownSlots: slots.length - (info.offSlots || 0)
+    readonly property int filled: shownSlots - (info.emptySlots || 0)
     readonly property var colours: {
         void revision
         void localRevision
@@ -89,11 +91,11 @@ Item {
             }
             Text {
                 width: parent.width
-                visible: root.slots.length > 0
-                text: root.filled === root.slots.length
-                      ? qsTr("All %n slot(s) filled. Click one to change it.", "", root.slots.length)
+                visible: root.shownSlots > 0
+                text: root.filled === root.shownSlots
+                      ? qsTr("All %n slot(s) filled. Click one to change it.", "", root.shownSlots)
                       : qsTr("%1 of %2 filled. Click a slot, or drop photos and videos on it.")
-                            .arg(root.filled).arg(root.slots.length)
+                            .arg(root.filled).arg(root.shownSlots)
                 color: Theme.mutedForeground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeXs
@@ -103,7 +105,7 @@ Item {
 
         ThemedButton {
             width: parent.width
-            visible: root.slots.length > 1
+            visible: root.slots.length > 1 && root.shownSlots > 0
             variant: root.filled === 0 ? "primary" : "secondary"
             glyph: Theme.icons.image
             text: root.filled === 0 ? qsTr("Fill with several photos…") : qsTr("Fill the empty slots…")
@@ -125,6 +127,7 @@ Item {
                     id: tile
                     required property var modelData
                     readonly property bool empty: modelData.empty === true
+                    readonly property bool off: modelData.off === true
                     width: slotFlow.tile
                     height: Math.round(slotFlow.tile * 1.33)
                     radius: Theme.radiusSm
@@ -141,6 +144,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 1
                         visible: !tile.empty
+                        opacity: tile.off ? 0.25 : 1
                         source: tile.empty ? "" : (tile.modelData.thumbnail || "")
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -150,6 +154,7 @@ Item {
                     Column {
                         anchors.centerIn: parent
                         visible: tile.empty
+                        opacity: tile.off ? 0.35 : 1
                         spacing: 4
                         IconGlyph {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -200,16 +205,42 @@ Item {
                         }
                     }
 
+                    // Off: the template without this photo or video, over whatever is under it (0.34).
+                    Rectangle {
+                        id: eye
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 3
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: eyeHover.hovered ? Theme.primary : Qt.rgba(0, 0, 0, 0.72)
+                        HoverHandler { id: eyeHover }
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            glyph: tile.off ? Theme.icons.eyeOff : Theme.icons.eye
+                            iconSize: 14
+                            iconColor: eyeHover.hovered ? Theme.primaryForeground : "white"
+                        }
+                    }
+
                     ThemedToolTip {
                         visible: tileHover.hovered && !drop.containsDrag
-                        text: tile.empty
+                        text: eyeHover.hovered
+                              ? (tile.off ? qsTr("Show this photo or video") : qsTr("Hide this photo or video"))
+                              : tile.empty
                               ? qsTr("Slot %1 (from %2): click to choose a photo or video, or drop one here")
                                     .arg(tile.modelData.number).arg(root.timeLabel(tile.modelData.startSec))
                               : qsTr("%1 — click to change it").arg(tile.modelData.mediaName || tile.modelData.label)
                     }
 
                     TapHandler {
-                        onTapped: root.pickFiles(tile.modelData.clipId, false)
+                        onTapped: (point) => {
+                            if (eye.contains(eye.mapFromItem(tile, point.position)))
+                                EditorState.setTemplateSlotShown(root.assetId, tile.modelData.slotId, tile.off)
+                            else
+                                root.pickFiles(tile.modelData.clipId, false)
+                        }
                     }
 
                     // Files from the file manager, or a card dragged from Media.
@@ -230,6 +261,17 @@ Item {
                         }
                     }
                 }
+            }
+        }
+
+        ThemedCheckBox {
+            width: parent.width
+            visible: root.slots.length > 0
+            text: root.slots.length > 1 ? qsTr("Show photos and videos") : qsTr("Show photo or video")
+            checked: root.shownSlots > 0
+            onClicked: {
+                EditorState.setTemplateSlotShown(root.assetId, "", checked)
+                checked = Qt.binding(() => root.shownSlots > 0)
             }
         }
 
@@ -447,7 +489,13 @@ Item {
                     to: 3600
                     decimals: 1
                     unit: "s"
-                    value: root.stretch.holdSec || 0
+                    // Set, not bound: the field writes its own value when it is typed into, which ends a binding, and the
+                    // edge pulled on the timeline after that was not shown.
+                    Component.onCompleted: value = root.stretch.holdSec || 0
+                    Connections {
+                        target: root
+                        function onStretchChanged() { holdField.value = root.stretch.holdSec || 0 }
+                    }
                     onEdited: v => EditorState.setTemplateHoldSeconds(EditorState.selectedTrack,
                                                                      EditorState.selectedClip, v)
                 }

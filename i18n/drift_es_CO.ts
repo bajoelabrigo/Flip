@@ -7064,6 +7064,14 @@
         <translation>Sonido de la plantilla apagado</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Foto o video visible</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Foto o video oculto</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Texto de la plantilla</translation>
     </message>
@@ -28726,12 +28734,28 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Agregar</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Mostrar esta foto o video</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Ocultar esta foto o video</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Hueco %1 (desde %2): haz clic para elegir una foto o un video, o suéltalo aquí</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — haz clic para cambiarlo</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Mostrar fotos y videos</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Mostrar foto o video</translation>
     </message>
     <message>
         <source>Texts</source>

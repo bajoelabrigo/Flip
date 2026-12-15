@@ -2131,7 +2131,8 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
         if (activeTransition) {
             const drift::Clip *fromClip = drift::clipById(track, activeTransition->fromClipId);
             const drift::Clip *toClip = drift::clipById(track, activeTransition->toClipId);
-            if (fromClip && toClip) {
+            // One side switched off: no mix to make, the other one is drawn plain below.
+            if (fromClip && toClip && !fromClip->disabled && !toClip->disabled) {
                 GpuItem item;
                 item.isTransition = true;
                 item.from = buildGpuLayer(project, *fromClip, timelineUs, projectWidth, projectHeight, renderScale,

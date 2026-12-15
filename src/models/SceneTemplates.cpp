@@ -2241,6 +2241,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 seenSlots.insert(clip.placeholderId);
                 const drift::MediaAsset *media_ = m_project.asset(clip.assetId);
                 map.insert(QStringLiteral("empty"), clip.placeholderEmpty);
+                map.insert(QStringLiteral("off"), clip.disabled);
                 map.insert(QStringLiteral("assetId"), clip.placeholderEmpty ? QString() : clip.assetId);
                 map.insert(QStringLiteral("kind"), clip.type == drift::ClipType::Video ? QStringLiteral("video")
                                                                                        : QStringLiteral("image"));
@@ -2259,9 +2260,12 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     std::sort(texts.begin(), texts.end(), byTime);
     QVariantList mediaList;
     int emptyCount = 0;
+    int offCount = 0;
     for (int i = 0; i < media.size(); ++i) {
         media[i].map.insert(QStringLiteral("number"), i + 1);
-        emptyCount += media.at(i).map.value(QStringLiteral("empty")).toBool() ? 1 : 0;
+        const bool off = media.at(i).map.value(QStringLiteral("off")).toBool();
+        offCount += off ? 1 : 0;
+        emptyCount += !off && media.at(i).map.value(QStringLiteral("empty")).toBool() ? 1 : 0;
         mediaList.append(media.at(i).map);
     }
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
@@ -2342,6 +2346,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
         {QStringLiteral("slots"), mediaList},
         {QStringLiteral("texts"), textList},
         {QStringLiteral("emptySlots"), emptyCount},
+        {QStringLiteral("offSlots"), offCount},
         {QStringLiteral("hasMusic"), hasMusic},
         {QStringLiteral("musicName"), musicName},
         {QStringLiteral("inside"), m_project.activeSequenceId() == asset->sequenceId},
@@ -2398,6 +2403,7 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
         clip->poseTrackPath.clear();
         clip->depthPath.clear();
         clip->placeholderEmpty = false;
+        clip->disabled = false; // filling a slot that was off asks for it
         // Fill the slot's box without stretching: the middle of the picture, cut on its long side.
         QSizeF mediaSize(media->width, media->height);
         if (clip->rotationCorrection == 90 || clip->rotationCorrection == 270)
@@ -2484,7 +2490,7 @@ int AppController::fillTemplateSlotsFromUrls(const QString &compositeAssetId, co
             targets.append(clipId);
             continue;
         }
-        if (reached && slot.value(QStringLiteral("empty")).toBool())
+        if (reached && slot.value(QStringLiteral("empty")).toBool() && !slot.value(QStringLiteral("off")).toBool())
             targets.append(clipId);
     }
     if (targets.isEmpty())
@@ -2650,6 +2656,35 @@ void AppController::setTemplateSound(int trackIndex, int clipIndex, bool on)
     const drift::Project before = m_project.detachedCopy();
     m_project.tracks()[trackIndex].clips[clipIndex].suppressEmbeddedAudio = !on;
     const QString text = on ? tr("Template sound on") : tr("Template sound off");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
+void AppController::setTemplateSlotShown(const QString &compositeAssetId, const QString &slotId, bool on)
+{
+    const drift::MediaAsset *asset = m_project.asset(compositeAssetId);
+    if (!asset || sceneGenerator(*asset).isEmpty())
+        return;
+    const QString sequenceId = asset->sequenceId;
+    const drift::Project before = m_project.detachedCopy();
+    QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceId);
+    if (!tracks)
+        return;
+    bool changed = false;
+    for (drift::Track &track : *tracks) {
+        for (drift::Clip &clip : track.clips) {
+            // Every clip of the slot: a picture repeated on the beat goes away whole.
+            if (clip.placeholderId.isEmpty() || clip.type == drift::ClipType::Text
+                || clip.type == drift::ClipType::Subtitle || clip.disabled == !on
+                || (!slotId.isEmpty() && clip.placeholderId != slotId))
+                continue;
+            clip.disabled = !on;
+            changed = true;
+        }
+    }
+    if (!changed)
+        return;
+    const QString text = on ? tr("Photo or video shown") : tr("Photo or video hidden");
     pushProjectEdit(before, text);
     finishEdit(text);
 }

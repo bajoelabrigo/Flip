@@ -7064,6 +7064,14 @@
         <translation>Audio del modello disattivato</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Foto o video visibile</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Foto o video nascosto</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Testo del modello</translation>
     </message>
@@ -28730,12 +28738,28 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Aggiungi</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Mostra questa foto o video</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Nascondi questa foto o video</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Spazio %1 (da %2): fai clic per scegliere una foto o un video, oppure trascinalo qui</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — fai clic per cambiarlo</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Mostra foto e video</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Mostra foto o video</translation>
     </message>
     <message>
         <source>Texts</source>

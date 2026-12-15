@@ -7102,6 +7102,14 @@
         <translation>Dźwięk szablonu wyłączony</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Zdjęcie lub film widoczne</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Zdjęcie lub film ukryte</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Tekst szablonu</translation>
     </message>
@@ -28836,12 +28844,28 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Dodaj</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Pokaż to zdjęcie lub film</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Ukryj to zdjęcie lub film</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Miejsce %1 (od %2): kliknij, aby wybrać zdjęcie lub film, albo upuść go tutaj</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — kliknij, aby zmienić</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Pokaż zdjęcia i filmy</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Pokaż zdjęcie lub film</translation>
     </message>
     <message>
         <source>Texts</source>

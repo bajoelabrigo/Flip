@@ -7026,6 +7026,14 @@
         <translation>模板声音已关闭</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>照片或视频已显示</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>照片或视频已隐藏</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>模板文本</translation>
     </message>
@@ -28623,12 +28631,28 @@ If playback stutters, try another.</source>
         <translation>添加</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>显示此照片或视频</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>隐藏此照片或视频</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>占位 %1（自 %2 起）：点击选择照片或视频，或拖到这里</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — 点击更换</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>显示照片和视频</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>显示照片或视频</translation>
     </message>
     <message>
         <source>Texts</source>

@@ -7064,6 +7064,14 @@
         <translation>අච්චුවේ ශබ්දය අක්‍රියයි</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>ඡායාරූපය හෝ වීඩියෝව පෙන්වයි</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>ඡායාරූපය හෝ වීඩියෝව සඟවා ඇත</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -28726,12 +28734,28 @@ If playback stutters, try another.</source>
         <translation type="unfinished">Add</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>මෙම ඡායාරූපය හෝ වීඩියෝව පෙන්වන්න</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>මෙම ඡායාරූපය හෝ වීඩියෝව සඟවන්න</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>ඡායාරූප සහ වීඩියෝ පෙන්වන්න</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>ඡායාරූපය හෝ වීඩියෝව පෙන්වන්න</translation>
     </message>
     <message>
         <source>Texts</source>

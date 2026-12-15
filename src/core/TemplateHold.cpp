@@ -124,6 +124,8 @@ TimeUs templateExitUs(const QList<Track> &tracks)
         if (track.hidden || track.type == TrackType::Audio)
             continue;
         for (const Clip &clip : track.clips) {
+            if (clip.disabled)
+                continue;
             const TimeUs start = clip.timelineStart;
             const TimeUs length = clip.timelineDuration;
             const TimeUs end = start + length;

@@ -7064,6 +7064,14 @@
         <translation>টেমপ্লেটের শব্দ বন্ধ</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>ছবি বা ভিডিও দেখানো হয়েছে</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>ছবি বা ভিডিও লুকানো হয়েছে</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -28726,12 +28734,28 @@ If playback stutters, try another.</source>
         <translation type="unfinished">যোগ করুন</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>এই ছবি বা ভিডিও দেখান</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>এই ছবি বা ভিডিও লুকান</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>ছবি ও ভিডিও দেখান</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>ছবি বা ভিডিও দেখান</translation>
     </message>
     <message>
         <source>Texts</source>

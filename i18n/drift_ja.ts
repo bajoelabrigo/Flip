@@ -7026,6 +7026,14 @@
         <translation>テンプレートの音をオフにしました</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>写真または動画を表示しました</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>写真または動画を隠しました</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>テンプレートのテキスト</translation>
     </message>
@@ -28624,12 +28632,28 @@ If playback stutters, try another.</source>
         <translation>追加</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>この写真または動画を表示</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>この写真または動画を隠す</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>スロット %1（%2 から）: クリックして写真または動画を選択するか、ここにドロップしてください</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — クリックして変更</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>写真と動画を表示</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>写真または動画を表示</translation>
     </message>
     <message>
         <source>Texts</source>

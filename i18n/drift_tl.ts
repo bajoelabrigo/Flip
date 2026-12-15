@@ -7064,6 +7064,14 @@
         <translation>Nakapatay ang tunog ng template</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Ipinapakita ang larawan o video</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Nakatago ang larawan o video</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -28718,12 +28726,28 @@ If playback stutters, try another.</source>
         <translation>Idagdag</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Ipakita ang larawan o video na ito</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Itago ang larawan o video na ito</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Ipakita ang mga larawan at video</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Ipakita ang larawan o video</translation>
     </message>
     <message>
         <source>Texts</source>

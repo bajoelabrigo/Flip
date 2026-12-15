@@ -1987,6 +1987,9 @@ public:
     Q_INVOKABLE void setTemplateExitAtPlayhead(int trackIndex, int clipIndex);
     Q_INVOKABLE void setTemplateExitAutomatic(int trackIndex, int clipIndex);
     Q_INVOKABLE void setTemplateSound(int trackIndex, int clipIndex, bool on);
+    // A slot turned off is not drawn at all, so the template works over the user's own video (0.34). An empty
+    // `slotId` is every slot of the template.
+    Q_INVOKABLE void setTemplateSlotShown(const QString &compositeAssetId, const QString &slotId, bool on);
     // Undoes a template applied as a composition: every instance on the main timeline is replaced
     // by the original clip (and what was linked to it) as it was before, without the template's
     // layers, and the composition leaves Media. One undo step. Refused, with a message, when an

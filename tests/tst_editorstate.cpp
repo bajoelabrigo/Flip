@@ -376,6 +376,7 @@ private slots:
     void sceneTemplateRepeatsWhenStretched();
     void sceneTemplateStaysBeforeItsExit();
     void sceneTemplateSoundComesOutLoose();
+    void sceneTemplateSlotTurnsOff();
     void templateFieldWithAnotherFieldsTextStaysListed();
     void templateTitleDoesNotGrowUnderASlot();
     void sceneTemplatesDeleteOnlyInstalledOnes();
@@ -3393,6 +3394,56 @@ void EditorStateTest::sceneTemplateSoundComesOutLoose()
         }
     }
     QVERIFY(titleLeft);
+}
+
+// A slot off (0.34, Jorge: «los que piden agregar un video, que se pueda activar/desactivar»): every clip of it goes,
+// it is not one left to fill, and undo brings it back.
+void EditorStateTest::sceneTemplateSlotTurnsOff()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.timelineDuration = drift::secondsToUs(1.0);
+    photo.srcOut = photo.timelineDuration;
+    drift::Clip again = photo;
+    again.id = QStringLiteral("b");
+    again.timelineStart = drift::secondsToUs(1.0);
+    const drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo, again}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("hueco"), QStringLiteral("intro"), {pictures}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("hueco")).isEmpty());
+    const drift::Clip composite = state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip());
+    const auto offClips = [&] {
+        int n = 0;
+        for (const drift::Track &track : state.project()->sequenceTracks(composite.sequenceId)) {
+            for (const drift::Clip &clip : track.clips)
+                n += clip.disabled ? 1 : 0;
+        }
+        return n;
+    };
+    QCOMPARE(state.sceneTemplateInfo(composite.assetId).value(QStringLiteral("emptySlots")).toInt(), 1);
+    state.setTemplateSlotShown(composite.assetId, QStringLiteral("p1"), false);
+    QCOMPARE(offClips(), 2);
+    const QVariantMap off = state.sceneTemplateInfo(composite.assetId);
+    QCOMPARE(off.value(QStringLiteral("emptySlots")).toInt(), 0);
+    QCOMPARE(off.value(QStringLiteral("offSlots")).toInt(), 1);
+    state.undo();
+    QCOMPARE(offClips(), 0);
+    state.setTemplateSlotShown(composite.assetId, QString(), false);
+    QCOMPARE(offClips(), 2);
+    state.setTemplateSlotShown(composite.assetId, QString(), true);
+    QCOMPARE(offClips(), 0);
 }
 
 // The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put

@@ -7216,6 +7216,14 @@
         <translation>صوت القالب متوقف</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>الصورة أو الفيديو ظاهر</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>الصورة أو الفيديو مخفي</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>نص القالب</translation>
     </message>
@@ -29154,12 +29162,28 @@ If playback stutters, try another.</source>
         <translation>إضافة</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>إظهار هذه الصورة أو الفيديو</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>إخفاء هذه الصورة أو الفيديو</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>الخانة %1 (من %2): انقر لاختيار صورة أو فيديو، أو أفلت واحدًا هنا</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — انقر لتغييره</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>إظهار الصور والفيديوهات</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>إظهار الصورة أو الفيديو</translation>
     </message>
     <message>
         <source>Texts</source>

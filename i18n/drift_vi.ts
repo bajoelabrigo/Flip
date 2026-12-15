@@ -7026,6 +7026,14 @@
         <translation>Đã tắt âm thanh của mẫu</translation>
     </message>
     <message>
+        <source>Photo or video shown</source>
+        <translation>Đã hiện ảnh hoặc video</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Đã ẩn ảnh hoặc video</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Văn bản của mẫu</translation>
     </message>
@@ -28624,12 +28632,28 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Thêm</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Hiện ảnh hoặc video này</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Ẩn ảnh hoặc video này</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Ô trống %1 (từ %2): nhấp để chọn ảnh hoặc video, hoặc thả vào đây</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — nhấp để thay đổi</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Hiện ảnh và video</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Hiện ảnh hoặc video</translation>
     </message>
     <message>
         <source>Texts</source>
