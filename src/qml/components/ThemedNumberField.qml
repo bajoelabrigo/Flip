@@ -48,9 +48,25 @@ ThemedTextField {
             root._scrubSession = false
         }
         onClickedWithoutDrag: {
+            root._lastPress = Date.now()
             root.forceActiveFocus()
             root.selectAll()
         }
+    }
+
+    // A double click marks the whole number (0.34): the text field's own marks one word, and in «0.0» that is only the
+    // decimal, so typing 4 gave 0.4.
+    property real _lastPress: 0
+    property bool _secondPress: false
+    onPressed: {
+        const now = Date.now()
+        _secondPress = now - _lastPress < Application.styleHints.mouseDoubleClickInterval
+        _lastPress = now
+    }
+    onReleased: {
+        if (_secondPress)
+            selectAll()
+        _secondPress = false
     }
 
     inputMethodHints: Qt.ImhFormattedNumbersOnly
