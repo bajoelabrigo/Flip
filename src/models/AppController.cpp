@@ -29854,10 +29854,26 @@ QList<drift::TimeRangeUs> AppController::speechKeepRanges(const drift::Clip &cli
             ranges.append({a, b});
         runStart = runEnd = -1;
     };
+    // A voice the recogniser could not write down is still speech: it stays.
+    int nextUnheard = 0;
+    const auto keepUnheardBefore = [&](drift::TimeUs until) {
+        for (; nextUnheard < transcript->unheard.size() && transcript->unheard.at(nextUnheard).first < until; ++nextUnheard) {
+            const drift::TimeUs a = qMax(clip.srcIn, transcript->unheard.at(nextUnheard).first);
+            const drift::TimeUs b = qMin(clip.srcOut, transcript->unheard.at(nextUnheard).second);
+            if (b <= a)
+                continue;
+            if (runStart >= 0 && a - runEnd > gapUs)
+                flush();
+            if (runStart < 0)
+                runStart = a;
+            runEnd = qMax(runEnd, b);
+        }
+    };
     for (const int i : transcript->wordsInRange(clip.srcIn, clip.srcOut)) {
         const drift::TranscriptWord &w = transcript->words.at(i);
         if (w.type == drift::TranscriptTokenType::Spacing || w.type == drift::TranscriptTokenType::AudioEvent)
             continue;
+        keepUnheardBefore(w.startUs);
         const bool filler = w.type == drift::TranscriptTokenType::Filler || drift::isFillerWord(w.text)
                             || drift::cleanSubtitleText(w.text).isEmpty();
         if (filler && removeFillers) {
@@ -29871,6 +29887,7 @@ QList<drift::TimeRangeUs> AppController::speechKeepRanges(const drift::Clip &cli
             runStart = w.startUs;
         runEnd = qMax(runEnd, w.endUs);
     }
+    keepUnheardBefore(clip.srcOut);
     flush();
     return ranges;
 }

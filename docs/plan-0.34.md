@@ -79,3 +79,9 @@ Anotado, sin tocar:
   `brandLogoFitsInsideItsCircle`). Compilación 49700370813.
 - **Falta, con el «sí» de Jorge:** subir esos 93 paquetes a Stock (`publish.py`, `publish_delta.py`). Quien ya los tenga los recibe solo al
   volver a usarlos (`stockTemplateOutdated`).
+
+## Frases que Whisper se salta (2026-12-15)
+- En el video de 27 min, Whisper saltó de «verso 11 dice» a «¿qué es apostasía?»: 13 s con la cita de Amós 8:11, y «Quitar silencios»
+  la borró como pausa. Ahora la transcripción vuelve a escuchar, por separado, los huecos de más de 2,5 s que suenan como la voz
+  (`voicedGaps`, `LocalTranscription.cpp` 3b); lo que siga sin entenderse queda en `Transcript::unheard` y el corte lo respeta.
+- MCP: `transcribe` y `get_transcript` aceptan el nombre del archivo, como las demás herramientas.

@@ -189,6 +189,7 @@ private slots:
     void assembleAppendsMultiAssetEdl();
     void cutWordsByTextAndIndex();
     void cutSilencesKeepsTheSpeech();
+    void cutSilencesKeepsAnUnheardVoice();
     void getWaveformImageReportsWords();
     void setEffectStringParamSetsFileParam();
     void addShapeReturnsMintedId();
@@ -6445,6 +6446,33 @@ void McpTest::cutSilencesKeepsTheSpeech()
     QCOMPARE(pieces[0].srcOut, drift::secondsToUs(1.02));
     QCOMPARE(pieces[1].srcIn, drift::secondsToUs(1.88));
     QCOMPARE(pieces[1].timelineStart, pieces[0].timelineEnd());
+}
+
+// A verse the recogniser skipped (no words, but the voice is there) is not a pause.
+void McpTest::cutSilencesKeepsAnUnheardVoice()
+{
+    if (ffmpegPath().isEmpty())
+        QSKIP("ffmpeg not available");
+    QTemporaryDir dir;
+    const QString source = dir.filePath(QStringLiteral("half-tone.wav"));
+    QVERIFY(writeHalfSilentTone(source));
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString clip = placeWithTranscript(dispatcher, state, source);
+    QString assetId;
+    for (const drift::Clip &c : clipsOnTrackOf(state, clip))
+        assetId = c.assetId;
+    auto heard = std::make_shared<drift::Transcript>(*state.project()->transcript(assetId));
+    heard->unheard.append({drift::secondsToUs(1.0), drift::secondsToUs(1.45)});
+    state.project()->setTranscript(assetId, heard);
+
+    const QJsonObject r = dispatcher.applyOne(QStringLiteral("cut_silences"), {{QStringLiteral("clip"), clip}, {QStringLiteral("min_pause"), 0.3}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const QList<drift::Clip> pieces = clipsOnTrackOf(state, clip);
+    QVERIFY(!pieces.isEmpty());
+    QCOMPARE(pieces[0].srcIn, drift::secondsToUs(0.08));
+    QCOMPARE(pieces[0].srcOut, drift::secondsToUs(1.57));
 }
 
 void McpTest::getWaveformImageReportsWords()

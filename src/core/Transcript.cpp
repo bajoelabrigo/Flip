@@ -6,6 +6,7 @@
 #include <QSet>
 
 #include <algorithm>
+#include <cmath>
 
 namespace drift {
 
@@ -165,7 +166,79 @@ QJsonObject Transcript::toJson() const
             arr.append(QJsonObject{{QStringLiteral("id"), s.id}, {QStringLiteral("label"), s.label}});
         obj.insert(QStringLiteral("speakers"), arr);
     }
+    if (!unheard.isEmpty()) {
+        QJsonArray arr;
+        for (const auto &gap : unheard)
+            arr.append(QJsonArray{static_cast<double>(gap.first / kUsPerMs), static_cast<double>(gap.second / kUsPerMs)});
+        obj.insert(QStringLiteral("unheard"), arr);
+    }
     return obj;
+}
+
+QList<QPair<TimeUs, TimeUs>> voicedGaps(const std::vector<float> &pcm, int sampleRate,
+                                        const QList<TranscriptWord> &words, TimeUs minGapUs)
+{
+    QList<QPair<TimeUs, TimeUs>> out;
+    constexpr TimeUs kFrameUs = 50'000;
+    const size_t frame = static_cast<size_t>(sampleRate / 20);
+    const int frames = frame > 0 ? static_cast<int>(pcm.size() / frame) : 0;
+    if (frames == 0)
+        return out;
+    std::vector<float> level(static_cast<size_t>(frames));
+    for (int f = 0; f < frames; ++f) {
+        double sum = 0.0;
+        for (size_t i = 0; i < frame; ++i) {
+            const double v = pcm[static_cast<size_t>(f) * frame + i];
+            sum += v * v;
+        }
+        level[static_cast<size_t>(f)] = static_cast<float>(std::sqrt(sum / static_cast<double>(frame)));
+    }
+    // How loud this voice is: the middle level of the words that were heard.
+    std::vector<float> spoken;
+    for (const TranscriptWord &w : words) {
+        if (w.type == TranscriptTokenType::Spacing || w.type == TranscriptTokenType::AudioEvent)
+            continue;
+        for (TimeUs t = w.startUs; t < w.endUs; t += kFrameUs) {
+            const TimeUs f = t / kFrameUs;
+            if (f >= 0 && f < frames)
+                spoken.push_back(level[static_cast<size_t>(f)]);
+        }
+    }
+    if (spoken.empty())
+        return out;
+    std::nth_element(spoken.begin(), spoken.begin() + static_cast<std::ptrdiff_t>(spoken.size() / 2), spoken.end());
+    const float threshold = std::max(0.001f, spoken[spoken.size() / 2] * 0.35f);
+
+    const auto look = [&](TimeUs a, TimeUs b) {
+        if (b - a < minGapUs)
+            return;
+        const int from = std::clamp(static_cast<int>(a / kFrameUs) + 1, 0, frames);
+        const int to = std::clamp(static_cast<int>(b / kFrameUs), 0, frames);
+        int loud = 0;
+        int first = -1;
+        int last = -1;
+        for (int f = from; f < to; ++f) {
+            if (level[static_cast<size_t>(f)] < threshold)
+                continue;
+            ++loud;
+            if (first < 0)
+                first = f;
+            last = f;
+        }
+        // A cough or a knock is not speech: ask for a second of sound and a third of the stretch.
+        if (loud < 20 || loud * 3 < last - first + 1)
+            return;
+        out.append({first * kFrameUs, (last + 1) * kFrameUs});
+    };
+    TimeUs cursor = 0;
+    for (const TranscriptWord &w : words) {
+        if (w.type == TranscriptTokenType::Spacing || w.type == TranscriptTokenType::AudioEvent)
+            continue;
+        look(cursor, w.startUs);
+        cursor = std::max(cursor, w.endUs);
+    }
+    look(cursor, static_cast<TimeUs>(frames) * kFrameUs);
+    return out;
 }
 
 TranscriptPtr Transcript::fromJson(const QJsonObject &obj)
@@ -210,6 +283,12 @@ TranscriptPtr Transcript::fromJson(const QJsonObject &obj)
         const int idx = v.toInt(-1);
         if (idx >= 0 && idx < t->words.size())
             t->words[idx].interpolated = true;
+    }
+    for (const QJsonValue &v : obj.value(QStringLiteral("unheard")).toArray()) {
+        const QJsonArray pair = v.toArray();
+        if (pair.size() == 2)
+            t->unheard.append({static_cast<TimeUs>(pair.at(0).toDouble()) * kUsPerMs,
+                               static_cast<TimeUs>(pair.at(1).toDouble()) * kUsPerMs});
     }
     return t;
 }

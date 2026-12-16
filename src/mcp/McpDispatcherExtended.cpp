@@ -2040,9 +2040,17 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
     }
 
     // --- transcript ---
+    // An asset id, or what the other tools take too: its bin index or exact name.
+    const auto transcriptAsset = [&]() {
+        const QString given = argString(args, QStringLiteral("asset"));
+        if (given.isEmpty() && !args.value(QStringLiteral("asset")).isDouble())
+            return given;
+        const QString id = m_controller->assetLibrary()->assetIdAt(resolveAsset(args.value(QStringLiteral("asset"))));
+        return id.isEmpty() ? given : id;
+    };
     if (tool == QLatin1String("transcribe")) {
         QStringList assets;
-        const QString asset = argString(args, QStringLiteral("asset"));
+        const QString asset = transcriptAsset();
         if (!asset.isEmpty())
             assets.append(asset);
         for (const QJsonValue &v : args.value(QStringLiteral("clips")).toArray()) {
@@ -2066,7 +2074,7 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
     }
 
     if (tool == QLatin1String("get_transcript")) {
-        const QString asset = argString(args, QStringLiteral("asset"));
+        const QString asset = transcriptAsset();
         if (!asset.isEmpty())
             return m_controller->mcp()->getTranscript(asset, -1, -1, 0, 0, args);
         if (args.contains(QStringLiteral("start")) && args.contains(QStringLiteral("end"))
