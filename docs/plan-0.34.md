@@ -72,6 +72,9 @@ Anotado, sin tocar:
   sin máscara: 93 tenían el defecto (círculos, tarjetas redondeadas, marcos inclinados). Ahora cada hueco lleva su máscara dentro de la
   plantilla, así que sirve igual en la app, el celular y la web. Corrector: `tools/scene_templates/fit_photos.py write` (lee las medidas de
   `E:\FlipStudio\pruebas\fotos-forma\ver.py`); originales en `E:\FlipStudio\pruebas\paquetes-antes-fotos-forma`.
+- **Sin bordes negros (2026-12-15):** en las 25 líquidas (VFX) el hueco lo hace el dibujo, que se mueve cuadro a cuadro. Se midió cada
+  hueco a 30 fps (`fit_photos_track.py`) y la foto lo sigue **por debajo del dibujo**, que la recorta (`fit_photos_liquid.py`); en los
+  huecos con forma rara (nota, gota) va un círculo encima. Las 661 de los packs que ya traían máscara se miraron con foto: bien.
 - App: el logo de «Mi marca» entra entero dentro del círculo, también si el hueco se mueve (`containInBox`, prueba
   `brandLogoFitsInsideItsCircle`). Compilación 49700370813.
 - **Falta, con el «sí» de Jorge:** subir esos 93 paquetes a Stock (`publish.py`, `publish_delta.py`). Quien ya los tenga los recibe solo al
