@@ -100,6 +100,7 @@ private slots:
     void validateEnumAndRange();
     void effectParamWritesRejectUnknownKeys();
     void subtitleCuesGrowTheirClip();
+    void clipIdsFollowALoadedProject();
     void setTransformKeysOnlyAnimatedOrAutoKeyed();
     void transformLayerTools();
     void faceAndDepthEffectsStayOffAdjustmentLayers();
@@ -4470,6 +4471,31 @@ void McpTest::faceAndDepthEffectsStayOffAdjustmentLayers()
     const int textTrack = adjustmentTrack == 0 ? 1 : 0;
     QVERIFY(state.effectFitsTrack(textTrack, QStringLiteral("depth.fog")));
     QVERIFY(!state.effectFitsTrack(-1, QStringLiteral("depth.fog")));
+}
+
+// Two saves of one project share clip ids: after load_project an id still named its old place.
+void McpTest::clipIdsFollowALoadedProject()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("before.drift"));
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hola"), 0.0);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString clip = state.project()->tracks().at(0).clips.first().id;
+    QVERIFY(dispatcher.applyOne(QStringLiteral("save_project"), {{QStringLiteral("path"), path}})
+                .value(QStringLiteral("ok")).toBool());
+    // A new lane above moves the clip to track 1.
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_track"), {{QStringLiteral("type"), QStringLiteral("video")}})
+                .value(QStringLiteral("ok")).toBool());
+    dispatcher.applyOne(QStringLiteral("set_text"),
+                        {{QStringLiteral("clip"), clip}, {QStringLiteral("text"), QStringLiteral("Adios")}});
+    QVERIFY(dispatcher.applyOne(QStringLiteral("load_project"), {{QStringLiteral("path"), path}})
+                .value(QStringLiteral("ok")).toBool());
+    const QJsonObject r = dispatcher.applyOne(
+        QStringLiteral("set_text"), {{QStringLiteral("clip"), clip}, {QStringLiteral("text"), QStringLiteral("Otra vez")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    QCOMPARE(r.value(QStringLiteral("track")).toInt(), 0);
 }
 
 // A new caption clip lasts 30 s: cues past that were stored and never shown (a 23-minute sermon).

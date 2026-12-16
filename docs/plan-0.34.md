@@ -95,3 +95,4 @@ Errores encontrados y corregidos en la app:
 - `add_effect` y `add_audio_effect` devolvían en `index` el lugar del clip en su pista, no el del efecto en su pila (solo se veía con más de un clip).
 - `set_subtitle_cues` dejaba el clip en 30 s: los subtítulos siguientes se guardaban y no se veían. Ahora el clip crece.
 - Transiciones «Empujar» y «Acercar»: a mitad del cambio las dos imágenes se volvían transparentes y se veía la pista de abajo (o se oscurecía). Ahora quedan sólidas.
+- MCP: tras `load_project` de otra copia del mismo proyecto, el id de un clip seguía apuntando a su lugar anterior («No such clip»).

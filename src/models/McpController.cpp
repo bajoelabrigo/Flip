@@ -258,6 +258,12 @@ QPair<int, int> McpController::locateClip(const QString &id) const
     if (id.isEmpty())
         return {-1, -1};
     rebuildClipIndexIfNeeded();
+    const QPair<int, int> loc = m_clipIndex.value(id, {-1, -1});
+    if (clipId(loc.first, loc.second) == id)
+        return loc;
+    // Loading another project does not count as an edit: the index was still the last project's.
+    m_clipIndexRevision = -1;
+    rebuildClipIndexIfNeeded();
     return m_clipIndex.value(id, {-1, -1});
 }
 
