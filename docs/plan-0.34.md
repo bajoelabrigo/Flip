@@ -96,3 +96,10 @@ Errores encontrados y corregidos en la app:
 - `set_subtitle_cues` dejaba el clip en 30 s: los subtítulos siguientes se guardaban y no se veían. Ahora el clip crece.
 - Transiciones «Empujar» y «Acercar»: a mitad del cambio las dos imágenes se volvían transparentes y se veía la pista de abajo (o se oscurecía). Ahora quedan sólidas.
 - MCP: tras `load_project` de otra copia del mismo proyecto, el id de un clip seguía apuntando a su lugar anterior («No such clip»).
+
+## Estado (2026-12-16)
+
+- Video v3 aprobado por Jorge: `E:\FlipStudio\pruebas\apostasia\LA APOSTASIA editado v3.mp4` (proyecto .drift, .srt y texto para YouTube al lado).
+- Compilación final: Actions 49747191606, en verde (portable en `E:\FlipStudio\pruebas\run-034h`). Comprobado en ventana: versículo de Amós transcrito y conservado al quitar silencios, índice de efectos, subtítulos largos, «Empujar», id de clip tras abrir otro proyecto.
+- Detalle menor sin arreglar: si está abierto el aviso de «trabajo sin guardar» y se abre un proyecto por MCP, el aviso se queda en pantalla y dice «Proyecto sin título».
+- Falta el «sí» de Jorge, por separado: publicar la 0.34.0 (PR, tag, MSIX) y subir a Stock los 93 paquetes con las fotos dentro de su forma.
