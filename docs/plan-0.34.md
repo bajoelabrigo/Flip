@@ -60,3 +60,9 @@ Anotado, sin tocar:
   `onnxruntime-ep/webgpu/` y la app lo busca en `onnxruntime-ep/`. Arreglar solo la carpeta no sirve: Whisper por WebGPU va más
   lento que por el procesador (la memoria del decodificador va y viene). Hay que medir modelo por modelo cuál gana.
 - Una exportación por MCP sin `height`/`crf` hereda los de la anterior (salió en 640×360): pasar siempre el tamaño.
+
+## Para seguir (2026-12-15, tope de uso)
+- Compilación 49679066372 en verde (commit con «Cerrar huecos»). Portable en `E:\FlipStudio\pruebas\run-034c`.
+- En `E:\FlipStudio\pruebas\apostasia`: abrir la portable con un proyecto vacío y Acceso de agente, poner su pid en `pid.txt`, `python master.py`
+  (transcribe, corta y edita el máster `Videos\2026-12-15 14-02-46.mp4`), `python onda.py` (Cerrar huecos), exportar en 1080p con tamaño
+  explícito y revisar con `hojas.py` y `sync.py`. Al final: registro desde `respaldo\`, y el «sí» de Jorge para publicar.
