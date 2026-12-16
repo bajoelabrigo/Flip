@@ -230,6 +230,67 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs of
         }
     }
 
+    // 3b. Whisper sometimes jumps over ten seconds of clear speech in the middle of a window (a verse
+    // read aloud went missing, and Remove silences then cut it out). Listen again, on its own, to every
+    // long stretch that sounds like the voice and has no words.
+    for (const auto &gap : voicedGaps(pcmIn, kSpeechSampleRate, transcript->words)) {
+        const TimeUs from = std::max<TimeUs>(0, gap.first - kWiden);
+        const size_t a = speechUsToSamples(from);
+        const size_t b = std::min(pcmIn.size(), speechUsToSamples(gap.second + kWiden));
+        if (b <= a)
+            continue;
+        const std::vector<float> slice(pcmIn.begin() + static_cast<std::ptrdiff_t>(a),
+                                       pcmIn.begin() + static_cast<std::ptrdiff_t>(b));
+        const WhisperResult again = whisper.transcribeSegments(
+            slice, [&](double, const QString &) {
+                return report(0.65 + timingSpan, QCoreApplication::translate("LocalTranscription", "Timing words…"));
+            }, language);
+        if (again.cancelled) {
+            result.cancelled = true;
+            return result;
+        }
+        if (!again.ok)
+            continue;
+        QList<TranscriptWord> found;
+        for (const SubtitleCue &cue : again.cues)
+            found += interpolatedWords(cue.text, cue.startUs, cue.endUs);
+        if (found.size() < 2)
+            continue;
+        if (alignerReady) {
+            QStringList texts;
+            for (const TranscriptWord &w : std::as_const(found))
+                texts.append(w.text);
+            const QList<AlignedWord> placed = aligner.align(slice.data(), slice.size(), texts, language);
+            double score = 0.0;
+            int count = 0;
+            for (int n = 0; n < found.size() && n < placed.size(); ++n) {
+                if (!placed.at(n).aligned)
+                    continue;
+                found[n].startUs = placed.at(n).startUs;
+                found[n].endUs = placed.at(n).endUs;
+                found[n].confidence = placed.at(n).score;
+                found[n].interpolated = false;
+                score += placed.at(n).score;
+                ++count;
+            }
+            // Text the sound does not back up is the recogniser making it up over music or noise.
+            if (count > 0 && score / count < 0.3)
+                continue;
+            aligned += count;
+        }
+        for (TranscriptWord &w : found) {
+            w.startUs += from;
+            w.endUs += from;
+            if (w.endUs <= gap.first || w.startUs >= gap.second)
+                continue; // the edges of the words on each side, heard twice
+            w.type = isFillerWord(w.text) ? TranscriptTokenType::Filler : TranscriptTokenType::Word;
+            transcript->words.append(w);
+        }
+        std::stable_sort(transcript->words.begin(), transcript->words.end(),
+                         [](const TranscriptWord &x, const TranscriptWord &y) { return x.startUs < y.startUs; });
+    }
+    transcript->unheard = voicedGaps(pcmIn, kSpeechSampleRate, transcript->words);
+
     // Words don't run on into silence: Whisper and CTC both like to stretch a final word.
     if (!speech.isEmpty()) {
         for (TranscriptWord &w : transcript->words) {
@@ -277,6 +338,10 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs of
     for (TranscriptWord &w : transcript->words) {
         w.startUs += offsetUs;
         w.endUs += offsetUs;
+    }
+    for (auto &gap : transcript->unheard) {
+        gap.first += offsetUs;
+        gap.second += offsetUs;
     }
     transcript->wordTimingsAligned = aligned > 0;
     if (transcript->wordTimingsAligned)

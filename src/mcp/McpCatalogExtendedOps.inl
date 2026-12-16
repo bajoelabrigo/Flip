@@ -825,7 +825,8 @@
           "REPLACE every cue on a subtitle clip. This is not a merge — cues you leave out are deleted, "
           "so read the current list from inspect({clips:true,cues:true}) or "
           "inspect({clips:true,detail:true}).subtitleCues first when editing. Times "
-          "are timeline seconds.",
+          "are seconds from the start of the clip (timeline seconds for a clip at 0); the clip grows "
+          "to hold the last cue.",
           objectSchema(mergeProps(
               {{QStringLiteral("cues"),
                 arrayProp(objectSchema({{QStringLiteral("start"), numberProp(QStringLiteral("Start seconds"))},

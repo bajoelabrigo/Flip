@@ -110,6 +110,28 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.34.0)**. Lo nuevo desde la 0.33.1.
+
+> Novedades de la 0.34
+> - Mantener en pantalla: alarga una plantilla y quédate con ella el tiempo que quieras; hace su salida al final.
+> - Apaga el sonido de una plantilla o sepáralo en su propia pista.
+> - Usa solo lo que necesites: los huecos de foto y video de una plantilla se pueden apagar.
+> - Un botón siempre visible para volver de la plantilla a tu video.
+> - Vista previa de las plantillas horizontales más grande.
+> - Subtítulos y transcripción mucho más rápidos. Quitar silencios ya no se lleva frases que no entendió.
+> - Cerrar huecos mantiene títulos, fotos, sonidos y subtítulos con su frase.
+> - Videos largos más cómodos de editar, y transiciones Empujar y Acercar corregidas.
+
+> What's new in 0.34
+> - Stay on screen: stretch a template and keep it as long as you like; it makes its exit at the end.
+> - Turn off a template's sound or move it to its own track.
+> - Use only what you need: a template's photo and video slots can be turned off.
+> - An always visible button takes you from the template back to your video.
+> - Bigger preview for landscape templates.
+> - Much faster captions and transcription. Remove silences no longer cuts phrases it did not understand.
+> - Close gaps keeps titles, photos, sounds and captions with their phrase.
+> - Long videos are easier to edit, and the Push and Zoom In transitions are fixed.
+
 **Notas para la Store (0.33.1)**. Lo nuevo desde la 0.33.0 (si la 0.33.0 no llegó a subirse, pegar también sus
 notas debajo).
 

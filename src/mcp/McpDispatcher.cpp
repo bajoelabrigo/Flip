@@ -1697,8 +1697,10 @@ QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
                                      {QStringLiteral("note"), QStringLiteral("Finding the hair, then colouring it, as color_hair does")}}));
     if (after.size() <= before.size())
         return err("not_found", QStringLiteral("Unknown effect id"));
-    return ok(clipFeedback(ref, effectHost(ref, {{QStringLiteral("index"), after.size() - 1},
-                                                 {QStringLiteral("effect"), effect}})));
+    // clipFeedback's own index is the clip's place on its track: here index is the stack position.
+    QJsonObject reply = clipFeedback(ref, effectHost(ref, {{QStringLiteral("effect"), effect}}));
+    reply.insert(QStringLiteral("index"), after.size() - 1);
+    return ok(reply);
 }
 
 QJsonObject McpDispatcher::opRemoveEffect(const QJsonObject &args)
@@ -1757,8 +1759,9 @@ QJsonObject McpDispatcher::opAddAudioEffect(const QJsonObject &args)
         m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("audioEffects")).toList().size();
     if (after <= before)
         return err("not_found", QStringLiteral("Unknown audio effect id"));
-    return ok(clipFeedback(ref, effectHost(ref, {{QStringLiteral("index"), after - 1},
-                                                 {QStringLiteral("effect"), effect}})));
+    QJsonObject reply = clipFeedback(ref, effectHost(ref, {{QStringLiteral("effect"), effect}}));
+    reply.insert(QStringLiteral("index"), after - 1); // the stack position, as in opAddEffect
+    return ok(reply);
 }
 
 // Effects live on an adjustment clip that hosts the target clip's stack (the app creates one on

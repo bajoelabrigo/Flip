@@ -6994,6 +6994,46 @@
         <translation>填充模板</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>模板在退场前停留在画面上</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>模板循环播放</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>停留时间已更新</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>后面的片段挡住了：模板停留到它开始为止</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>模板退场已更新</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>请先把播放头放在模板上</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>模板声音已开启</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>模板声音已关闭</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>照片或视频已显示</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>照片或视频已隐藏</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>模板文本</translation>
     </message>
@@ -28591,12 +28631,28 @@ If playback stutters, try another.</source>
         <translation>添加</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>显示此照片或视频</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>隐藏此照片或视频</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>占位 %1（自 %2 起）：点击选择照片或视频，或拖到这里</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — 点击更换</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>显示照片和视频</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>显示照片或视频</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28633,6 +28689,58 @@ If playback stutters, try another.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>当时长更长时</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>循环</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>模板从头再次播放</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>停留在画面上</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>出现一次，停留在画面上，最后退场</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>退场前的额外时间</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>也可以在时间轴上拉长片段末端。退场从模板的 %1 开始。</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>停在播放头处</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>现在看到的画面会停留，退场从这里继续</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>找到模板开始退场的位置</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>模板声音</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>把模板的声音放到单独的音轨上，便于移动、修剪或删除</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31683,6 +31791,14 @@ If playback stutters, try another.</source>
         <translation>打开合成</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>加长时循环</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>加长时停留在画面上</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>移除模板</translation>
     </message>
@@ -31978,6 +32094,10 @@ If playback stutters, try another.</source>
         <translation>保存效果预设</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>你正在：%1 内部</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>添加新轨道</translation>
     </message>
@@ -32084,6 +32204,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>闭合间隙</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>返回视频</translation>
     </message>
 </context>
 <context>

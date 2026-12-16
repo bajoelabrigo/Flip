@@ -20,11 +20,20 @@ Item {
     }
     readonly property var slots: info.slots || []
     readonly property var texts: info.texts || []
-    readonly property int filled: slots.length - (info.emptySlots || 0)
+    // A slot turned off is neither filled nor waiting.
+    readonly property int shownSlots: slots.length - (info.offSlots || 0)
+    readonly property int filled: shownSlots - (info.emptySlots || 0)
     readonly property var colours: {
         void revision
         void localRevision
         return assetId.length > 0 ? EditorState.templateColours(assetId) : []
+    }
+
+    // How it fills a longer clip, for the one selected on the main timeline (0.34).
+    readonly property var stretch: {
+        void revision
+        void localRevision
+        return info.inside === true ? ({}) : EditorState.templateStretch(EditorState.selectedTrack, EditorState.selectedClip)
     }
 
     height: contentCol.height
@@ -57,6 +66,16 @@ Item {
         width: root.width
         spacing: Theme.spacingLg
 
+        // Inside the template the way out comes first.
+        ThemedButton {
+            width: parent.width
+            visible: root.info.inside === true
+            variant: "primary"
+            glyph: Theme.icons.chevronLeft
+            text: qsTranslate("TimelinePanel", "Back to the video")
+            onClicked: EditorState.openSequence("")
+        }
+
         Column {
             width: parent.width
             spacing: 2
@@ -72,11 +91,11 @@ Item {
             }
             Text {
                 width: parent.width
-                visible: root.slots.length > 0
-                text: root.filled === root.slots.length
-                      ? qsTr("All %n slot(s) filled. Click one to change it.", "", root.slots.length)
+                visible: root.shownSlots > 0
+                text: root.filled === root.shownSlots
+                      ? qsTr("All %n slot(s) filled. Click one to change it.", "", root.shownSlots)
                       : qsTr("%1 of %2 filled. Click a slot, or drop photos and videos on it.")
-                            .arg(root.filled).arg(root.slots.length)
+                            .arg(root.filled).arg(root.shownSlots)
                 color: Theme.mutedForeground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeXs
@@ -86,7 +105,7 @@ Item {
 
         ThemedButton {
             width: parent.width
-            visible: root.slots.length > 1
+            visible: root.slots.length > 1 && root.shownSlots > 0
             variant: root.filled === 0 ? "primary" : "secondary"
             glyph: Theme.icons.image
             text: root.filled === 0 ? qsTr("Fill with several photos…") : qsTr("Fill the empty slots…")
@@ -108,6 +127,7 @@ Item {
                     id: tile
                     required property var modelData
                     readonly property bool empty: modelData.empty === true
+                    readonly property bool off: modelData.off === true
                     width: slotFlow.tile
                     height: Math.round(slotFlow.tile * 1.33)
                     radius: Theme.radiusSm
@@ -124,6 +144,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 1
                         visible: !tile.empty
+                        opacity: tile.off ? 0.25 : 1
                         source: tile.empty ? "" : (tile.modelData.thumbnail || "")
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -133,6 +154,7 @@ Item {
                     Column {
                         anchors.centerIn: parent
                         visible: tile.empty
+                        opacity: tile.off ? 0.35 : 1
                         spacing: 4
                         IconGlyph {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -183,16 +205,42 @@ Item {
                         }
                     }
 
+                    // Off: the template without this photo or video, over whatever is under it (0.34).
+                    Rectangle {
+                        id: eye
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 3
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: eyeHover.hovered ? Theme.primary : Qt.rgba(0, 0, 0, 0.72)
+                        HoverHandler { id: eyeHover }
+                        IconGlyph {
+                            anchors.centerIn: parent
+                            glyph: tile.off ? Theme.icons.eyeOff : Theme.icons.eye
+                            iconSize: 14
+                            iconColor: eyeHover.hovered ? Theme.primaryForeground : "white"
+                        }
+                    }
+
                     ThemedToolTip {
                         visible: tileHover.hovered && !drop.containsDrag
-                        text: tile.empty
+                        text: eyeHover.hovered
+                              ? (tile.off ? qsTr("Show this photo or video") : qsTr("Hide this photo or video"))
+                              : tile.empty
                               ? qsTr("Slot %1 (from %2): click to choose a photo or video, or drop one here")
                                     .arg(tile.modelData.number).arg(root.timeLabel(tile.modelData.startSec))
                               : qsTr("%1 — click to change it").arg(tile.modelData.mediaName || tile.modelData.label)
                     }
 
                     TapHandler {
-                        onTapped: root.pickFiles(tile.modelData.clipId, false)
+                        onTapped: (point) => {
+                            if (eye.contains(eye.mapFromItem(tile, point.position)))
+                                EditorState.setTemplateSlotShown(root.assetId, tile.modelData.slotId, tile.off)
+                            else
+                                root.pickFiles(tile.modelData.clipId, false)
+                        }
                     }
 
                     // Files from the file manager, or a card dragged from Media.
@@ -213,6 +261,17 @@ Item {
                         }
                     }
                 }
+            }
+        }
+
+        ThemedCheckBox {
+            width: parent.width
+            visible: root.slots.length > 0
+            text: root.slots.length > 1 ? qsTr("Show photos and videos") : qsTr("Show photo or video")
+            checked: root.shownSlots > 0
+            onClicked: {
+                EditorState.setTemplateSlotShown(root.assetId, "", checked)
+                checked = Qt.binding(() => root.shownSlots > 0)
             }
         }
 
@@ -374,6 +433,128 @@ Item {
             }
         }
 
+        // A clip longer than the template (0.34): it plays again and again, or it stays on screen for as long as asked
+        // and only then leaves.
+        Column {
+            id: stretchForm
+            width: parent.width
+            spacing: Theme.spacingSm
+            visible: root.stretch.available === true
+            readonly property bool hold: root.stretch.mode === "hold"
+
+            function setMode(mode) {
+                EditorState.setTemplateStretchMode(EditorState.selectedTrack, EditorState.selectedClip, mode)
+            }
+
+            Text {
+                text: qsTr("When it lasts longer")
+                color: Theme.panelForeground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSm
+                font.weight: Font.DemiBold
+            }
+            Flow {
+                width: parent.width
+                spacing: Theme.spacingSm
+                ThemedChip {
+                    text: qsTr("Repeat")
+                    selected: !stretchForm.hold
+                    tooltip: qsTr("The template plays again from the start")
+                    onClicked: stretchForm.setMode("repeat")
+                }
+                ThemedChip {
+                    text: qsTr("Stay on screen")
+                    selected: stretchForm.hold
+                    tooltip: qsTr("It enters once, stays on screen and leaves at the end")
+                    onClicked: stretchForm.setMode("hold")
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: Theme.spacingSm
+                visible: stretchForm.hold
+                Text {
+                    width: parent.width - holdField.width - parent.spacing
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Extra time before the exit")
+                    color: Theme.mutedForeground
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeXs
+                    wrapMode: Text.WordWrap
+                }
+                ThemedNumberField {
+                    id: holdField
+                    width: 86
+                    from: 0
+                    to: 3600
+                    decimals: 1
+                    unit: "s"
+                    // Set, not bound: the field writes its own value when it is typed into, which ends a binding, and the
+                    // edge pulled on the timeline after that was not shown.
+                    Component.onCompleted: value = root.stretch.holdSec || 0
+                    Connections {
+                        target: root
+                        function onStretchChanged() { holdField.value = root.stretch.holdSec || 0 }
+                    }
+                    onEdited: v => EditorState.setTemplateHoldSeconds(EditorState.selectedTrack,
+                                                                     EditorState.selectedClip, v)
+                }
+            }
+            Text {
+                width: parent.width
+                visible: stretchForm.hold
+                text: qsTr("Or pull the end of the clip on the timeline. The exit starts at %1 of the template.")
+                          .arg(root.timeLabel(root.stretch.exitSec || 0))
+                color: Theme.mutedForeground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+                wrapMode: Text.WordWrap
+            }
+            Flow {
+                width: parent.width
+                spacing: Theme.spacingSm
+                visible: stretchForm.hold
+                ThemedButton {
+                    variant: "ghost"
+                    text: qsTr("Stop at the playhead")
+                    tooltip: qsTr("What you see now is what stays on screen; the exit goes on from here")
+                    onClicked: EditorState.setTemplateExitAtPlayhead(EditorState.selectedTrack, EditorState.selectedClip)
+                }
+                ThemedButton {
+                    variant: "ghost"
+                    text: qsTr("Automatic")
+                    tooltip: qsTr("Finds where the template starts to leave")
+                    onClicked: EditorState.setTemplateExitAutomatic(EditorState.selectedTrack, EditorState.selectedClip)
+                }
+            }
+        }
+
+        // Its sound (0.34): off with one click, or out on a track of its own.
+        Column {
+            width: parent.width
+            spacing: Theme.spacingSm
+            visible: root.stretch.hasSound === true
+
+            ThemedCheckBox {
+                width: parent.width
+                text: qsTr("Template sound")
+                checked: root.stretch.soundOn === true
+                onClicked: {
+                    EditorState.setTemplateSound(EditorState.selectedTrack, EditorState.selectedClip, checked)
+                    checked = Qt.binding(() => root.stretch.soundOn === true)
+                }
+            }
+            ThemedButton {
+                width: parent.width
+                variant: "secondary"
+                glyph: Theme.icons.audioLines
+                visible: root.stretch.soundOn === true
+                text: qsTranslate("TimelineClipItem", "Separate audio")
+                tooltip: qsTr("Puts the template's sound on its own audio track, to move it, trim it or delete it")
+                onClicked: EditorState.separateAudioFromSelection()
+            }
+        }
+
         // Music: another song, and the cuts between the photos moved to its beat.
         Column {
             width: parent.width
@@ -456,10 +637,11 @@ Item {
         ThemedButton {
             width: parent.width
             variant: "ghost"
-            glyph: root.info.inside === true ? Theme.icons.chevronLeft : Theme.icons.layers
-            text: root.info.inside === true ? qsTranslate("TimelineToolbar", "Main") : qsTr("Open the composition")
-            tooltip: root.info.inside === true ? "" : qsTr("Edit the template inside: move, retime or restyle any of its layers")
-            onClicked: root.info.inside === true ? EditorState.openSequence("") : EditorState.openCompositeAsset(root.assetId)
+            visible: root.info.inside !== true
+            glyph: Theme.icons.layers
+            text: qsTr("Open the composition")
+            tooltip: qsTr("Edit the template inside: move, retime or restyle any of its layers")
+            onClicked: EditorState.openCompositeAsset(root.assetId)
         }
 
         ThemedButton {

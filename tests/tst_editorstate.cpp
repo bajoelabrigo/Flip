@@ -1,4 +1,6 @@
 #include "core/TextAnimationPreset.h"
+#include <cmath>
+
 #include <QtTest>
 
 #include <QAccessible>
@@ -192,6 +194,7 @@ private slots:
     void splitRightKeepsLinkedAudioInSync();
     void edgeTrimRipplesFollowers();
     void deleteRipplesFollowers();
+    void rippleKeepsTitlesOnTheirPhrase();
     void moveWithRippleClosesTheTrack();
     void snapRadiusFollowsZoom();
     void splitLeftRightKeepOuterFades();
@@ -374,6 +377,12 @@ private slots:
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplateRepeatsWhenStretched();
+    void sceneTemplateStaysBeforeItsExit();
+    void sceneTemplateSoundComesOutLoose();
+    void sceneTemplateSlotTurnsOff();
+    void brandLogoFitsInsideItsCircle();
+    void sceneTemplatesShareARow();
+    void autoKeyframesNeedThePlayheadOnTheClip();
     void templateFieldWithAnotherFieldsTextStaysListed();
     void templateTitleDoesNotGrowUnderASlot();
     void sceneTemplatesDeleteOnlyInstalledOnes();
@@ -3254,6 +3263,322 @@ void EditorStateTest::sceneTemplateRepeatsWhenStretched()
     state.setClipDuration(t, c, 5.0);
     QCOMPARE(clip().timelineDuration, drift::secondsToUs(5.0));
     QVERIFY(clip().repeat);
+}
+
+// 0.34 (Jorge: «ponerle un tiempo de duración antes del ease out»): a title that fades in, rests and fades out stays
+// on screen at its rest for as long as asked, and its exit is still the last thing it does.
+void EditorStateTest::sceneTemplateStaysBeforeItsExit()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip title;
+    title.id = QStringLiteral("t");
+    title.type = drift::ClipType::Text;
+    title.textContent = QStringLiteral("title");
+    title.timelineDuration = drift::secondsToUs(4.0);
+    title.srcOut = title.timelineDuration;
+    title.opacity.setKeyframe(0, 0.0);
+    title.opacity.setKeyframe(drift::secondsToUs(0.5), 1.0);
+    title.opacity.setKeyframe(drift::secondsToUs(3.0), 1.0);
+    title.opacity.setKeyframe(drift::secondsToUs(4.0), 0.0);
+    const QList<drift::Track> tracks{drift::Track{.type = drift::TrackType::Text, .clips = {title}}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("titulo"), QStringLiteral("intro"), tracks, 4.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    state.setSnapEnabled(false);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("titulo")).isEmpty());
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    const auto clip = [&state, t, c] { return state.project()->tracks().at(t).clips.at(c); };
+    const auto inside = [&state, &clip](double seconds) {
+        return drift::nestedTimeUs(*state.project(), clip(), clip().timelineToSourceUs(drift::secondsToUs(seconds)));
+    };
+    QCOMPARE(state.templateStretch(t, c).value(QStringLiteral("mode")).toString(), QStringLiteral("repeat"));
+
+    state.setTemplateStretchMode(t, c, QStringLiteral("hold"));
+    QCOMPARE(clip().holdAtUs, drift::secondsToUs(3.0));
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(4.0));
+    state.setTemplateHoldSeconds(t, c, 6.0);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(10.0));
+    QCOMPARE(clip().holdUs, drift::secondsToUs(6.0));
+    QVERIFY(!clip().repeat);
+    QCOMPARE(inside(2.0), drift::secondsToUs(2.0));
+    QCOMPARE(inside(7.0), drift::secondsToUs(3.0) - 1); // at rest
+    QCOMPARE(inside(9.5), drift::secondsToUs(3.5));     // leaving
+
+    // The edge on the timeline moves the same wait, both ways, and the exit stays at the end.
+    state.trimClipRight(t, c, 14.0);
+    QCOMPARE(clip().holdUs, drift::secondsToUs(10.0));
+    QCOMPARE(inside(13.5), drift::secondsToUs(3.5));
+    state.trimClipRight(t, c, 6.0);
+    QCOMPARE(clip().holdUs, drift::secondsToUs(2.0));
+    QCOMPARE(inside(5.5), drift::secondsToUs(3.5));
+
+    // Cut in two, each half plays what it played.
+    state.splitClipAt(t, c, 4.0);
+    const drift::Clip tail = state.project()->tracks().at(t).clips.at(c + 1);
+    QCOMPARE(inside(3.5), drift::secondsToUs(3.0) - 1);
+    QCOMPARE(drift::nestedTimeUs(*state.project(), tail, tail.timelineToSourceUs(drift::secondsToUs(5.5))),
+             drift::secondsToUs(3.5));
+    state.undo();
+
+    // Saved and opened again.
+    QString error;
+    const drift::Project again = drift::Project::fromJson(state.project()->toJson(), &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(again.tracks().at(t).clips.at(c).holdAtUs, drift::secondsToUs(3.0));
+    QCOMPARE(again.tracks().at(t).clips.at(c).holdUs, drift::secondsToUs(2.0));
+
+    state.setTemplateStretchMode(t, c, QStringLiteral("repeat"));
+    QVERIFY(clip().repeat);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(6.0));
+}
+
+// 0.34 (Jorge: «hay plantillas que tienen audio, debería poderse desconectar»): it comes out on a track of its own,
+// and deleting it leaves the title. A template without sound does not offer it.
+void EditorStateTest::sceneTemplateSoundComesOutLoose()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip title;
+    title.id = QStringLiteral("t");
+    title.type = drift::ClipType::Text;
+    title.textContent = QStringLiteral("title");
+    title.timelineDuration = drift::secondsToUs(2.0);
+    title.srcOut = title.timelineDuration;
+    const drift::Track text{.type = drift::TrackType::Text, .clips = {title}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("muda"), QStringLiteral("intro"), {text}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("muda")).isEmpty());
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    const QString compositeId = state.project()->tracks().at(t).clips.at(c).id;
+    const QString sequenceId = state.project()->tracks().at(t).clips.at(c).sequenceId;
+    QVERIFY(!state.canSeparateAudioSelection());
+
+    drift::Clip whoosh;
+    whoosh.id = QStringLiteral("w");
+    whoosh.type = drift::ClipType::Audio;
+    whoosh.timelineDuration = drift::secondsToUs(1.0);
+    whoosh.srcOut = whoosh.timelineDuration;
+    state.project()->mutableSequenceTracks(sequenceId)->append(
+        drift::Track{.type = drift::TrackType::Audio, .clips = {whoosh}});
+    QVERIFY(state.canSeparateAudioSelection());
+    QVERIFY(state.templateStretch(t, c).value(QStringLiteral("hasSound")).toBool());
+
+    state.separateAudioFromSelection();
+    QVERIFY(!state.canSeparateAudioSelection());
+    int audioTrack = -1;
+    for (int i = 0; i < state.project()->tracks().size(); ++i) {
+        const drift::Track &track = state.project()->tracks().at(i);
+        if (!track.clips.isEmpty() && track.clips.first().type == drift::ClipType::Audio)
+            audioTrack = i;
+    }
+    QVERIFY(audioTrack >= 0);
+    state.selectClip(audioTrack, 0);
+    state.deleteSelectedClip();
+    bool titleLeft = false;
+    for (const drift::Track &track : state.project()->tracks()) {
+        for (const drift::Clip &left : track.clips) {
+            QVERIFY(left.type != drift::ClipType::Audio);
+            titleLeft = titleLeft || left.id == compositeId;
+        }
+    }
+    QVERIFY(titleLeft);
+}
+
+// A slot off (0.34, Jorge: «los que piden agregar un video, que se pueda activar/desactivar»): every clip of it goes,
+// it is not one left to fill, and undo brings it back.
+void EditorStateTest::sceneTemplateSlotTurnsOff()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.timelineDuration = drift::secondsToUs(1.0);
+    photo.srcOut = photo.timelineDuration;
+    drift::Clip again = photo;
+    again.id = QStringLiteral("b");
+    again.timelineStart = drift::secondsToUs(1.0);
+    const drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo, again}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("hueco"), QStringLiteral("intro"), {pictures}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("hueco")).isEmpty());
+    const drift::Clip composite = state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip());
+    const auto offClips = [&] {
+        int n = 0;
+        for (const drift::Track &track : state.project()->sequenceTracks(composite.sequenceId)) {
+            for (const drift::Clip &clip : track.clips)
+                n += clip.disabled ? 1 : 0;
+        }
+        return n;
+    };
+    QCOMPARE(state.sceneTemplateInfo(composite.assetId).value(QStringLiteral("emptySlots")).toInt(), 1);
+    state.setTemplateSlotShown(composite.assetId, QStringLiteral("p1"), false);
+    QCOMPARE(offClips(), 2);
+    const QVariantMap off = state.sceneTemplateInfo(composite.assetId);
+    QCOMPARE(off.value(QStringLiteral("emptySlots")).toInt(), 0);
+    QCOMPARE(off.value(QStringLiteral("offSlots")).toInt(), 1);
+    state.undo();
+    QCOMPARE(offClips(), 0);
+    state.setTemplateSlotShown(composite.assetId, QString(), false);
+    QCOMPARE(offClips(), 2);
+    state.setTemplateSlotShown(composite.assetId, QString(), true);
+    QCOMPARE(offClips(), 0);
+}
+
+// A slot cut to a circle (0.34, Jorge: the photo stuck out of it): a photo fills the circle, the brand's logo goes
+// in whole, its corners inside, and keeps following a box that moves.
+void EditorStateTest::brandLogoFitsInsideItsCircle()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const QString org = QCoreApplication::organizationName();
+    const QString app = QCoreApplication::applicationName();
+    QCoreApplication::setOrganizationName(QStringLiteral("DriftTest")); // the brand lives in the settings
+    QCoreApplication::setApplicationName(QStringLiteral("DriftTestBrand"));
+    const auto restore = qScopeGuard([org, app] {
+        QSettings().remove(QStringLiteral("brandKit"));
+        QCoreApplication::setOrganizationName(org);
+        QCoreApplication::setApplicationName(app);
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.placeholderLabel = QStringLiteral("Tu logo");
+    photo.timelineDuration = drift::secondsToUs(2.0);
+    photo.srcOut = photo.timelineDuration;
+    photo.transformX.setKeyframe(0, 100.0);
+    photo.transformX.setKeyframe(drift::secondsToUs(1.0), 300.0);
+    photo.transformY.setKeyframe(0, 200.0);
+    photo.transformW.setKeyframe(0, 400.0);
+    photo.transformH.setKeyframe(0, 400.0);
+    drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo}};
+    pictures.id = QStringLiteral("host");
+    drift::Clip cut;
+    cut.id = QStringLiteral("cut");
+    cut.type = drift::ClipType::Adjustment;
+    cut.adjustmentKind = drift::AdjustmentKind::Mask;
+    cut.linkedClipId = photo.id;
+    cut.timelineDuration = photo.timelineDuration;
+    cut.srcOut = photo.timelineDuration;
+    cut.mask.shape = drift::MaskShape::Ellipse;
+    cut.mask.w = 1.0;
+    cut.mask.h = 1.0;
+    drift::Track lane{.type = drift::TrackType::Adjustment, .clips = {cut}};
+    lane.adjustmentScope = drift::AdjustmentScope::ParentTrack;
+    lane.parentTrackId = pictures.id;
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("circulo"), QStringLiteral("intro"), {pictures, lane}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    QImage wide(800, 400, QImage::Format_RGB32);
+    wide.fill(Qt::red);
+    const QString logoPath = QDir(root.path()).filePath(QStringLiteral("logo.png"));
+    QVERIFY(wide.save(logoPath));
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(state.setBrandKit({{QStringLiteral("logo"), QString()}, {QStringLiteral("autoApply"), false}}));
+    const QString compositeId = state.insertSceneTemplate(QStringLiteral("circulo"));
+    QVERIFY(!compositeId.isEmpty());
+    const drift::Clip composite = state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip());
+    const auto find = [&](bool mask) -> const drift::Clip * {
+        for (const drift::Track &track : state.project()->sequenceTracks(composite.sequenceId)) {
+            for (const drift::Clip &clip : track.clips) {
+                if ((clip.adjustmentKind == drift::AdjustmentKind::Mask) == mask)
+                    return &clip;
+            }
+        }
+        return nullptr;
+    };
+    QVERIFY(find(true) && find(false));
+    QVERIFY(find(true)->mask.enabled);
+
+    QVERIFY(state.setBrandKit({{QStringLiteral("logo"), logoPath}, {QStringLiteral("autoApply"), false}}));
+    QVERIFY(state.applyBrandKitToTemplate(composite.assetId));
+    QVERIFY(!find(true)->mask.enabled);
+    const drift::Clip logo = *find(false);
+    const double w = logo.transformW.evaluateAt(0);
+    const double h = logo.transformH.evaluateAt(0);
+    QVERIFY2(qAbs(w - 2.0 * h) < 0.01, qPrintable(QStringLiteral("%1x%2").arg(w).arg(h)));
+    QVERIFY(qAbs(std::hypot(w, h) - 400.0) < 0.01);
+    QVERIFY(qAbs(logo.transformX.evaluateAt(0) + w / 2.0 - 300.0) < 0.01);
+    QVERIFY(qAbs(logo.transformX.evaluateAt(drift::secondsToUs(1.0)) + w / 2.0 - 500.0) < 0.01);
+    QVERIFY(qAbs(logo.transformY.evaluateAt(0) + h / 2.0 - 400.0) < 0.01);
+}
+
+// Titles one after another over a long video share a row (0.34: ten titles made ten rows); two at the same moment do
+// not, and neither goes into the video's own row.
+void EditorStateTest::sceneTemplatesShareARow()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.timelineDuration = drift::secondsToUs(2.0);
+    photo.srcOut = photo.timelineDuration;
+    const drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo}};
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("fila"), QStringLiteral("intro"), {pictures}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Clip video;
+    video.id = QStringLiteral("video");
+    video.type = drift::ClipType::Video;
+    video.timelineDuration = drift::secondsToUs(60.0);
+    video.srcOut = video.timelineDuration;
+    state.project()->tracks() = {drift::Track{.type = drift::TrackType::Video, .clips = {video}}};
+    state.project()->ensureTrackIds();
+    for (const double at : {20.0, 5.0, 40.0}) {
+        state.setPlayheadSeconds(at);
+        QVERIFY(!state.insertSceneTemplate(QStringLiteral("fila")).isEmpty());
+        QCOMPARE(state.project()->tracks().size(), 2);
+    }
+    const QList<drift::Clip> row = state.project()->tracks().at(0).clips;
+    QCOMPARE(row.size(), 3);
+    QCOMPARE(row.at(0).timelineStart, drift::secondsToUs(5.0));
+    QCOMPARE(row.at(2).timelineStart, drift::secondsToUs(40.0));
+    state.setPlayheadSeconds(21.0);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("fila")).isEmpty());
+    QCOMPARE(state.project()->tracks().size(), 3);
+    QCOMPARE(state.project()->tracks().at(0).clips.size(), 1); // the newest stays on top
 }
 
 // The YouTube page templates (0.32.4, Jorge: filling them meant cutting the right piece of the video by hand): put
@@ -13056,6 +13381,26 @@ void EditorStateTest::effectTemplateStaysEditable()
     QVERIFY(contrastStays);
 }
 
+// Auto keyframes with the playhead off the clip (0.34): it moves, it does not start an animation.
+void EditorStateTest::autoKeyframesNeedThePlayheadOnTheClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    state.project()->ensureTrackIds();
+    const bool wasOn = state.autoKeyEnabled();
+    const auto restore = qScopeGuard([&] { state.setAutoKeyEnabled(wasOn); });
+    state.setAutoKeyEnabled(true);
+    const auto clip = [&]() -> const drift::Clip & { return state.project()->tracks().at(0).clips.at(0); };
+    state.setPlayheadSeconds(drift::usToSeconds(clip().timelineEnd()) + 0.2);
+    state.project()->tracks()[0].clips[0].transformX.setKeyframe(0, 10.0); // where it was placed
+    state.previewSetClipPosition(0, 0, 300.0, 40.0);
+    state.commitPreviewDrag();
+    QCOMPARE(clip().transformX.keyframes().size(), 1);
+    QCOMPARE(clip().transformX.evaluateAt(0), 300.0);
+    QCOMPARE(clip().transformX.evaluateAt(clip().timelineDuration), 300.0);
+}
+
 // "Remove template" on the composition a template made puts the original clip back where it was,
 // with its own effects and without the template's layer, and the composition leaves Media.
 // A composition from 0.11.0, without the template record, is recognised by what is inside.
@@ -15039,6 +15384,70 @@ void EditorStateTest::deleteRipplesFollowers()
     state.deleteSelectedClip();
     for (int t = 0; t < 2; ++t)
         QCOMPARE(state.project()->tracks().at(t).clips.at(0).timelineStart, drift::secondsToUs(4.0));
+}
+
+// A piece of the talk deleted or shortened with "Close gaps" on: the titles and sounds of the other rows keep their
+// phrase, and music laid in pieces does not pile up (found with a 27 min video, 0.34).
+void EditorStateTest::rippleKeepsTitlesOnTheirPhrase()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendLinkedVideoAudioPair(*state.project());
+    appendFollowerPair(*state.project());
+    const auto row = [&](drift::TrackType type, drift::ClipType clipType, const QList<QPair<double, double>> &spans) {
+        drift::Track track{.type = type};
+        for (const auto &span : spans) {
+            drift::Clip clip;
+            clip.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+            clip.type = clipType;
+            clip.timelineStart = drift::secondsToUs(span.first);
+            clip.timelineDuration = drift::secondsToUs(span.second);
+            clip.srcOut = clip.timelineDuration;
+            track.clips.append(clip);
+        }
+        state.project()->tracks().append(track);
+    };
+    row(drift::TrackType::Text, drift::ClipType::Text, {{1.0, 1.0}, {4.5, 1.0}});
+    row(drift::TrackType::Audio, drift::ClipType::Audio, {{0.0, 3.0}, {3.0, 3.0}});
+    state.setRippleEnabled(true);
+    const auto start = [&](int t, int i) {
+        return drift::usToSeconds(std::as_const(*state.project()).tracks().at(t).clips.at(i).timelineStart);
+    };
+
+    // Deleting the first 4 s: the title at 4.5 goes with its phrase to 0.5, behind the one that lost its own.
+    state.selectClip(0, 0);
+    state.deleteSelectedClip();
+    QCOMPARE(start(0, 0), 0.0);
+    QCOMPARE(start(2, 0), 0.0);
+    QCOMPARE(start(2, 1), 1.0);
+    QCOMPARE(start(3, 1), 3.0); // the second piece of music stays after the first
+    state.undo();
+    QCOMPARE(start(2, 1), 4.5);
+
+    // Cutting what is right of 3 s takes 1 s out; dropping what is left of 1 s, another.
+    state.splitClipRightAt(0, 0, 3.0);
+    QCOMPARE(start(2, 0), 1.0);
+    QCOMPARE(start(2, 1), 3.5);
+    QCOMPARE(start(3, 1), 3.0);
+    state.undo();
+
+    // The same with the edge dragged, and back out again.
+    state.beginPreviewDrag();
+    state.beginTrimGesture(0, 0, 1);
+    state.commitTrim(0, 0, 1, 2.0);
+    QCOMPARE(start(0, 1), 2.0);
+    QCOMPARE(start(2, 1), 2.5);
+    state.beginPreviewDrag();
+    state.beginTrimGesture(0, 0, 1);
+    state.commitTrim(0, 0, 1, 4.0);
+    QCOMPARE(start(2, 1), 4.5);
+    QCOMPARE(start(3, 1), 3.0);
+
+    // A title deleted on its own row moves nothing else.
+    state.selectClip(2, 0);
+    state.deleteSelectedClip();
+    QCOMPARE(start(0, 1), 4.0);
+    QCOMPARE(start(3, 1), 3.0);
 }
 
 // CapCut's magnet: with "Close gaps" on, a clip dragged past the next one goes in after it and the

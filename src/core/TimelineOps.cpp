@@ -1202,7 +1202,7 @@ TimeUs sourceDurationForClip(const Project &project, const Clip &clip)
 {
     // A composite's source is its nested timeline, which grows as content is added inside it.
     if (!clip.sequenceId.isEmpty())
-        return clip.repeat ? secondsToUs(86400.0) : project.sequenceDurationUs(clip.sequenceId);
+        return clip.repeat || clip.held() ? secondsToUs(86400.0) : project.sequenceDurationUs(clip.sequenceId);
 
     if (!clip.assetId.isEmpty()) {
         if (const MediaAsset *asset = project.asset(clip.assetId)) {
@@ -1221,6 +1221,12 @@ TimeUs sourceDurationForClip(const Project &project, const Clip &clip)
 
 TimeUs nestedTimeUs(const Project &project, const Clip &clip, TimeUs sourceUs)
 {
+    if (clip.held()) {
+        // Held just before the exit starts, so a layer cut in at that very moment is not on screen yet.
+        if (sourceUs < clip.holdAtUs)
+            return sourceUs;
+        return sourceUs < clip.holdAtUs + clip.holdUs ? qMax<TimeUs>(0, clip.holdAtUs - 1) : sourceUs - clip.holdUs;
+    }
     const TimeUs cycle = clip.repeat ? project.sequenceDurationUs(clip.sequenceId) : 0;
     return cycle > 0 ? ((sourceUs % cycle) + cycle) % cycle : sourceUs;
 }
@@ -1496,6 +1502,8 @@ void syncLinkedTiming(Clip &dst, const Clip &src)
     dst.srcIn = src.srcIn;
     dst.srcOut = src.srcOut;
     dst.repeat = src.repeat && !dst.sequenceId.isEmpty();
+    dst.holdAtUs = dst.sequenceId.isEmpty() ? -1 : src.holdAtUs;
+    dst.holdUs = dst.sequenceId.isEmpty() ? 0 : src.holdUs;
     dst.speed = src.speed;
     dst.speedCurve = src.speedCurve;
     dst.reverse = src.reverse;

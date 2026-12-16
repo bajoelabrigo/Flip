@@ -27,6 +27,7 @@
 #include "core/MediaAsset.h"
 #include "core/ShapePath.h"
 #include "core/SubtitleCue.h"
+#include "core/TemplateHold.h"
 #include "core/TextStyle.h"
 #include "core/Time.h"
 #include "core/TimelineOps.h"
@@ -116,6 +117,23 @@ const drift::Project *nestedProject(const drift::Project &parent, const drift::C
             std::make_shared<const drift::Project>(parent.sequenceView(clip.sequenceId)));
     }
     return it->get();
+}
+
+// The timeline inside a composite as it is at `timelineUs`, and where in it that is. A held template (0.34) stands
+// still, but the videos in it play on, so it gets a view of its own for that moment.
+const drift::Project *nestedProjectAt(const drift::Project &parent, const drift::Clip &clip, drift::TimeUs timelineUs,
+                                      drift::TimeUs *innerUs)
+{
+    const drift::TimeUs sourceUs = clip.timelineToSourceUs(timelineUs);
+    *innerUs = drift::nestedTimeUs(parent, clip, sourceUs);
+    const drift::Project *plain = nestedProject(parent, clip);
+    if (!plain || !clip.held() || sourceUs < clip.holdAtUs
+        || !drift::videoRunsThroughHold(*plain, plain->tracks(), clip))
+        return plain;
+    const drift::TimeUs elapsedUs = qMin(clip.holdUs, sourceUs - clip.holdAtUs);
+    auto view = std::make_shared<drift::Project>(*plain);
+    drift::runVideosThroughHold(*plain, view->tracks(), clip, elapsedUs);
+    return t_nestedViews->insert(clip.sequenceId + QLatin1Char('#') + clip.id, std::move(view))->get();
 }
 
 struct NestedViewsScope
@@ -328,10 +346,10 @@ void collectActivePaths(const drift::Project *project, drift::TimeUs timelineUs,
 
             // A composite and its separated audio both read the nested timeline.
             if (!clip.sequenceId.isEmpty()) {
-                if (const drift::Project *nested = nestedProject(*project, clip)) {
+                drift::TimeUs innerUs = 0;
+                if (const drift::Project *nested = nestedProjectAt(*project, clip, timelineUs, &innerUs)) {
                     const NestedScope scope(clip);
-                    collectActivePaths(nested, clip.timelineToSourceUs(timelineUs), videoPaths,
-                                       audioPaths);
+                    collectActivePaths(nested, innerUs, videoPaths, audioPaths);
                 }
                 continue;
             }
@@ -406,12 +424,10 @@ QList<ClipReaderPool::VideoRequest> collectVideoRequests(const drift::Project *p
             }
 
             if (clip.type == drift::ClipType::Composite) {
-                if (const drift::Project *nested = nestedProject(*project, clip)) {
+                drift::TimeUs innerUs = 0;
+                if (const drift::Project *nested = nestedProjectAt(*project, clip, timelineUs, &innerUs)) {
                     const NestedScope scope(clip);
-                    requests.append(collectVideoRequests(nested,
-                                                         drift::nestedTimeUs(*project, clip,
-                                                                             clip.timelineToSourceUs(timelineUs)),
-                                                         maxWidth, maxHeight, lookaheadUs));
+                    requests.append(collectVideoRequests(nested, innerUs, maxWidth, maxHeight, lookaheadUs));
                 }
                 continue;
             }
@@ -1680,14 +1696,13 @@ GpuLayer buildGpuLayer(const drift::Project &project, const drift::Clip &clip,
         rotation = 0.0;
         layer.screenSpace = true;
     } else if (clip.type == drift::ClipType::Composite) {
-        if (const drift::Project *nested = nestedProject(project, clip)) {
+        drift::TimeUs innerUs = 0;
+        if (const drift::Project *nested = nestedProjectAt(project, clip, timelineUs, &innerUs)) {
             const NestedScope scope(clip);
             FrameCompositor::RenderOptions nestedOptions;
             nestedOptions.maxTimeEchoHistoryFrames = maxTimeEchoHistoryFrames;
             auto scene = std::make_shared<GpuScene>(
-                buildGpuScene(*nested,
-                              drift::nestedTimeUs(project, clip, clip.timelineToSourceUs(timelineUs)), canvasWidth,
-                              canvasHeight, renderScale, nestedOptions, true));
+                buildGpuScene(*nested, innerUs, canvasWidth, canvasHeight, renderScale, nestedOptions, true));
             if (!scene->items.isEmpty())
                 layer.nested = std::move(scene);
         }
@@ -2116,7 +2131,8 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
         if (activeTransition) {
             const drift::Clip *fromClip = drift::clipById(track, activeTransition->fromClipId);
             const drift::Clip *toClip = drift::clipById(track, activeTransition->toClipId);
-            if (fromClip && toClip) {
+            // One side switched off: no mix to make, the other one is drawn plain below.
+            if (fromClip && toClip && !fromClip->disabled && !toClip->disabled) {
                 GpuItem item;
                 item.isTransition = true;
                 item.from = buildGpuLayer(project, *fromClip, timelineUs, projectWidth, projectHeight, renderScale,
@@ -2237,15 +2253,13 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
                 && laneAdjustmentChain(project, ti, timelineUs, clip.id).effects.isEmpty()
                 && drift::laneMasksAt(project, ti, timelineUs, clip.id).isEmpty()
                 && passThroughInPlace(clip, timelineUs, projectWidth, projectHeight, renderScale, width, height)) {
-                if (const drift::Project *inner = nestedProject(project, clip)) {
+                drift::TimeUs innerUs = 0;
+                if (const drift::Project *inner = nestedProjectAt(project, clip, timelineUs, &innerUs)) {
                     const NestedScope scope(clip);
                     FrameCompositor::RenderOptions innerOptions;
                     innerOptions.maxTimeEchoHistoryFrames = options.maxTimeEchoHistoryFrames;
-                    const GpuScene innerScene = buildGpuScene(*inner,
-                                                              drift::nestedTimeUs(project, clip,
-                                                                                  clip.timelineToSourceUs(timelineUs)),
-                                                              width,
-                                                              height, renderScale, innerOptions, true);
+                    const GpuScene innerScene =
+                        buildGpuScene(*inner, innerUs, width, height, renderScale, innerOptions, true);
                     for (const GpuItem &innerItem : innerScene.items)
                         scene.items.append(innerItem);
                 }

@@ -6994,6 +6994,46 @@
         <translation>テンプレートを埋める</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>テンプレートは退場の前に画面に残ります</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>テンプレートを繰り返します</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>表示時間を更新しました</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>次のクリップがあるため、その開始までテンプレートを表示します</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>テンプレートの退場を更新しました</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>先に再生ヘッドをテンプレートの上に置いてください</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>テンプレートの音をオンにしました</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>テンプレートの音をオフにしました</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>写真または動画を表示しました</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>写真または動画を隠しました</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>テンプレートのテキスト</translation>
     </message>
@@ -28592,12 +28632,28 @@ If playback stutters, try another.</source>
         <translation>追加</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>この写真または動画を表示</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>この写真または動画を隠す</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>スロット %1（%2 から）: クリックして写真または動画を選択するか、ここにドロップしてください</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — クリックして変更</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>写真と動画を表示</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>写真または動画を表示</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28634,6 +28690,58 @@ If playback stutters, try another.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>長くしたとき</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>繰り返す</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>テンプレートが最初からもう一度再生されます</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>画面に残す</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>一度だけ登場し、画面に残り、最後に退場します</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>退場前の追加時間</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>タイムラインでクリップの端を引いても変更できます。退場はテンプレートの %1 から始まります。</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>再生ヘッドで止める</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>今見えている画面が残り、退場はここから続きます</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>テンプレートが退場し始める位置を探します</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>テンプレートの音</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>テンプレートの音を専用のオーディオトラックに移し、移動・トリミング・削除できるようにします</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31684,6 +31792,14 @@ If playback stutters, try another.</source>
         <translation>コンポジットを開く</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>長いときは繰り返す</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>長いときは画面に残す</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>テンプレートを削除</translation>
     </message>
@@ -31979,6 +32095,10 @@ If playback stutters, try another.</source>
         <translation>エフェクトプリセットを保存</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>編集中の内部: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>新しいトラックを追加</translation>
     </message>
@@ -32085,6 +32205,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>ギャップを埋める</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>動画に戻る</translation>
     </message>
 </context>
 <context>

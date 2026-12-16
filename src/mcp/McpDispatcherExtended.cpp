@@ -1984,7 +1984,16 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         if (cueArray.isEmpty())
             return err("bad_args", QStringLiteral("cues required"));
         m_controller->setSubtitleCues(ref.track, ref.clip, subtitleCuesFromJson(cueArray));
-        return ok(clipFeedback(ref, {{QStringLiteral("n"), cueArray.size()}}));
+        // A fresh caption clip is 30 s long: cues past its end were stored and never shown.
+        double last = 0.0;
+        for (const QJsonValue &cue : cueArray)
+            last = qMax(last, jsonNumber(cue.toObject().value(QStringLiteral("end")), 0));
+        const QVariantMap clip = m_controller->mcp()->compactClip(ref.track, ref.clip);
+        const double needed = last - clip.value(QStringLiteral("inPoint")).toDouble();
+        if (needed > clip.value(QStringLiteral("duration")).toDouble() + 0.001)
+            m_controller->setClipDuration(ref.track, ref.clip, needed);
+        const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), ref.id}});
+        return ok(clipFeedback(after.valid() ? after : ref, {{QStringLiteral("n"), cueArray.size()}}));
     }
 
     if (tool == QLatin1String("upsert_subtitle_cue")) {
@@ -2040,9 +2049,17 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
     }
 
     // --- transcript ---
+    // An asset id, or what the other tools take too: its bin index or exact name.
+    const auto transcriptAsset = [&]() {
+        const QString given = argString(args, QStringLiteral("asset"));
+        if (given.isEmpty() && !args.value(QStringLiteral("asset")).isDouble())
+            return given;
+        const QString id = m_controller->assetLibrary()->assetIdAt(resolveAsset(args.value(QStringLiteral("asset"))));
+        return id.isEmpty() ? given : id;
+    };
     if (tool == QLatin1String("transcribe")) {
         QStringList assets;
-        const QString asset = argString(args, QStringLiteral("asset"));
+        const QString asset = transcriptAsset();
         if (!asset.isEmpty())
             assets.append(asset);
         for (const QJsonValue &v : args.value(QStringLiteral("clips")).toArray()) {
@@ -2066,7 +2083,7 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
     }
 
     if (tool == QLatin1String("get_transcript")) {
-        const QString asset = argString(args, QStringLiteral("asset"));
+        const QString asset = transcriptAsset();
         if (!asset.isEmpty())
             return m_controller->mcp()->getTranscript(asset, -1, -1, 0, 0, args);
         if (args.contains(QStringLiteral("start")) && args.contains(QStringLiteral("end"))

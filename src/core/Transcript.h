@@ -6,10 +6,12 @@
 #include <QDateTime>
 #include <QJsonObject>
 #include <QList>
+#include <QPair>
 #include <QString>
 
 #include <cmath>
 #include <memory>
+#include <vector>
 
 namespace drift {
 
@@ -58,6 +60,8 @@ struct Transcript
     bool wordTimingsAligned = false;
     QList<TranscriptSpeaker> speakers;
     QList<TranscriptWord> words; // sorted by startUs
+    // Stretches where a voice is heard but no words came out: never to be cut as a pause.
+    QList<QPair<TimeUs, TimeUs>> unheard;
 
     // Indexes of tokens overlapping [inUs, outUs).
     QList<int> wordsInRange(TimeUs inUs, TimeUs outUs) const;
@@ -68,6 +72,12 @@ struct Transcript
 };
 
 using TranscriptPtr = std::shared_ptr<const Transcript>;
+
+// The gaps of at least minGapUs between words (and before the first, after the last) where the sound
+// stays as loud as the words themselves for a good part of the time: speech the recogniser skipped.
+// `pcm` is mono at `sampleRate`, starting at time 0 of the words. Each gap is trimmed to its sound.
+QList<QPair<TimeUs, TimeUs>> voicedGaps(const std::vector<float> &pcm, int sampleRate,
+                                        const QList<TranscriptWord> &words, TimeUs minGapUs = 2'500'000);
 
 bool isSpeechToken(const TranscriptWord &word);
 QString transcriptTokenTypeToString(TranscriptTokenType type);

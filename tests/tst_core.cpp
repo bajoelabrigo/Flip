@@ -70,6 +70,7 @@ private slots:
     void cubeLutIsFoundByNameAfterTheProjectMoves();
     void linkedAdjustmentsFollowTheirClipToAnotherTrack();
     void transcriptJsonRoundTrip();
+    void voicedGapsFindSkippedSpeech();
     void transcriptWordsInRange();
     void transcriptPhrasePacking();
     void transcriptCuesUseMeasuredTimings();
@@ -7327,14 +7328,40 @@ std::shared_ptr<drift::Transcript> sampleTranscript()
 
 } // namespace
 
+// A long stretch as loud as the words, with no words in it: the recogniser jumped over it.
+void CoreTest::voicedGapsFindSkippedSpeech()
+{
+    constexpr int kRate = 16000;
+    std::vector<float> pcm(static_cast<size_t>(20 * kRate), 0.0f);
+    const auto speak = [&](double a, double b) {
+        for (size_t i = static_cast<size_t>(a * kRate); i < static_cast<size_t>(b * kRate); ++i)
+            pcm[i] = 0.2f * std::sin(static_cast<float>(i) * 0.1f);
+    };
+    speak(0.0, 2.0);   // heard
+    speak(3.0, 8.0);   // skipped
+    speak(9.0, 10.0);  // heard
+    speak(13.0, 13.1); // a knock in a real pause
+    speak(18.0, 19.0); // heard
+    QList<drift::TranscriptWord> words{tw(0.0, 2.0, QStringLiteral("one")), tw(9.0, 10.0, QStringLiteral("two")),
+                                       tw(18.0, 19.0, QStringLiteral("three"))};
+    const auto gaps = drift::voicedGaps(pcm, kRate, words);
+    QCOMPARE(gaps.size(), 1);
+    QVERIFY(std::abs(drift::usToSeconds(gaps.at(0).first) - 3.0) < 0.06);
+    QVERIFY(std::abs(drift::usToSeconds(gaps.at(0).second) - 8.0) < 0.06);
+    words.insert(1, tw(3.0, 8.0, QStringLiteral("verse")));
+    QVERIFY(drift::voicedGaps(pcm, kRate, words).isEmpty());
+}
+
 void CoreTest::transcriptJsonRoundTrip()
 {
     const auto t = sampleTranscript();
+    t->unheard.append({1'000'000, 4'500'000});
     const auto back = drift::Transcript::fromJson(t->toJson());
     QVERIFY(back);
     QCOMPARE(back->words.size(), t->words.size());
     QCOMPARE(back->engine, t->engine);
     QCOMPARE(back->speakers.size(), 2);
+    QCOMPARE(back->unheard, t->unheard);
     QVERIFY(back->diarized);
     QVERIFY(back->wordTimingsAligned);
     for (int i = 0; i < t->words.size(); ++i) {

@@ -6994,6 +6994,46 @@
         <translation>Điền mẫu</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Mẫu ở lại trên màn hình trước khi thoát</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Mẫu lặp lại</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Đã cập nhật thời gian trên màn hình</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>Clip kế tiếp chắn chỗ: mẫu ở lại đến khi clip đó bắt đầu</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Đã cập nhật phần thoát của mẫu</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Hãy đặt đầu phát lên mẫu trước</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Đã bật âm thanh của mẫu</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Đã tắt âm thanh của mẫu</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>Đã hiện ảnh hoặc video</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Đã ẩn ảnh hoặc video</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Văn bản của mẫu</translation>
     </message>
@@ -28592,12 +28632,28 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Thêm</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Hiện ảnh hoặc video này</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Ẩn ảnh hoặc video này</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Ô trống %1 (từ %2): nhấp để chọn ảnh hoặc video, hoặc thả vào đây</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — nhấp để thay đổi</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Hiện ảnh và video</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Hiện ảnh hoặc video</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28634,6 +28690,58 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>Khi kéo dài hơn</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Lặp lại</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Mẫu phát lại từ đầu</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Ở lại trên màn hình</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Vào một lần, ở lại trên màn hình và thoát ở cuối</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Thời gian thêm trước khi thoát</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Hoặc kéo phần cuối clip trên dòng thời gian. Phần thoát bắt đầu ở %1 của mẫu.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Dừng tại đầu phát</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>Hình bạn đang thấy sẽ ở lại; phần thoát tiếp tục từ đây</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Tự động</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Tìm lúc mẫu bắt đầu thoát</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Âm thanh của mẫu</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Đưa âm thanh của mẫu ra một rãnh riêng để di chuyển, cắt hoặc xóa</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31684,6 +31792,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Mở tổ hợp</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Lặp lại khi dài hơn</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Ở lại trên màn hình khi dài hơn</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Gỡ mẫu</translation>
     </message>
@@ -31979,6 +32095,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Lưu preset hiệu ứng</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Bạn đang ở trong: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Thêm track mới</translation>
     </message>
@@ -32085,6 +32205,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Close Gap</source>
         <translation>Xóa khoảng trống</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Quay lại video</translation>
     </message>
 </context>
 <context>

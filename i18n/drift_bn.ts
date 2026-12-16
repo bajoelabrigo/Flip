@@ -7032,6 +7032,46 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>বেরোনোর আগে টেমপ্লেট স্ক্রিনে থাকে</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>টেমপ্লেট পুনরাবৃত্তি হয়</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>স্ক্রিনে থাকার সময় আপডেট হয়েছে</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>পরের ক্লিপ পথে আছে: সেটি শুরু হওয়া পর্যন্ত টেমপ্লেট থাকবে</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>টেমপ্লেটের প্রস্থান আপডেট হয়েছে</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>আগে প্লেহেড টেমপ্লেটের উপর রাখুন</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>টেমপ্লেটের শব্দ চালু</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>টেমপ্লেটের শব্দ বন্ধ</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>ছবি বা ভিডিও দেখানো হয়েছে</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>ছবি বা ভিডিও লুকানো হয়েছে</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8430,7 +8470,7 @@
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>স্বয়ংক্রিয়</translation>
     </message>
     <message>
         <source>Pan</source>
@@ -24437,7 +24477,7 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>স্বয়ংক্রিয়</translation>
     </message>
     <message>
         <source>Desktop</source>
@@ -27388,7 +27428,7 @@ If playback stutters, try another.</source>
     <name>StartScreen</name>
     <message>
         <source>Automatic</source>
-        <translation type="unfinished"></translation>
+        <translation>স্বয়ংক্রিয়</translation>
     </message>
     <message>
         <source>Like your first video</source>
@@ -28694,12 +28734,28 @@ If playback stutters, try another.</source>
         <translation type="unfinished">যোগ করুন</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>এই ছবি বা ভিডিও দেখান</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>এই ছবি বা ভিডিও লুকান</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>ছবি ও ভিডিও দেখান</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>ছবি বা ভিডিও দেখান</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28738,6 +28794,58 @@ If playback stutters, try another.</source>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>যখন বেশি সময় চলে</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>পুনরাবৃত্তি</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>টেমপ্লেট আবার শুরু থেকে চলে</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>স্ক্রিনে রাখুন</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>একবার আসে, স্ক্রিনে থাকে এবং শেষে বেরিয়ে যায়</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>প্রস্থানের আগে অতিরিক্ত সময়</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>অথবা টাইমলাইনে ক্লিপের শেষ প্রান্ত টানুন। প্রস্থান টেমপ্লেটের %1-এ শুরু হয়।</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>প্লেহেডে থামান</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>এখন যা দেখছেন তা-ই স্ক্রিনে থাকবে; প্রস্থান এখান থেকে চলবে</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>স্বয়ংক্রিয়</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>টেমপ্লেট কোথায় বেরোতে শুরু করে তা খুঁজে দেয়</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>টেমপ্লেটের শব্দ</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>টেমপ্লেটের শব্দ নিজস্ব অডিও ট্র্যাকে রাখে, যাতে সরানো, ছাঁটা বা মোছা যায়</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31788,6 +31896,14 @@ If playback stutters, try another.</source>
         <translation>কম্পোজিট খুলুন</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>দীর্ঘ হলে পুনরাবৃত্তি</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>দীর্ঘ হলে স্ক্রিনে রাখুন</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -32083,6 +32199,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished">ইফেক্ট প্রিসেট সংরক্ষণ করুন</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>আপনি এর ভিতরে আছেন: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>নতুন ট্র্যাক যোগ করুন</translation>
     </message>
@@ -32189,6 +32309,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>ফাঁক বন্ধ করুন</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>ভিডিওতে ফিরুন</translation>
     </message>
 </context>
 <context>

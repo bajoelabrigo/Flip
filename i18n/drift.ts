@@ -7032,6 +7032,46 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -28686,11 +28726,27 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -28730,6 +28786,58 @@ If playback stutters, try another.</source>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Music</source>
@@ -31780,6 +31888,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -32075,6 +32191,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation type="unfinished"></translation>
     </message>
@@ -32180,6 +32300,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Close Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

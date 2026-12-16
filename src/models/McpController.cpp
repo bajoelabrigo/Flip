@@ -258,6 +258,12 @@ QPair<int, int> McpController::locateClip(const QString &id) const
     if (id.isEmpty())
         return {-1, -1};
     rebuildClipIndexIfNeeded();
+    const QPair<int, int> loc = m_clipIndex.value(id, {-1, -1});
+    if (clipId(loc.first, loc.second) == id)
+        return loc;
+    // Loading another project does not count as an edit: the index was still the last project's.
+    m_clipIndexRevision = -1;
+    rebuildClipIndexIfNeeded();
     return m_clipIndex.value(id, {-1, -1});
 }
 
@@ -806,7 +812,7 @@ bool McpController::setClipCanvas(int trackIndex, int clipIndex, const QVariantM
         const drift::KeyframeTrack<double> *track = m_app->transformTrack(clip, prop);
         const bool animated = track && track->enabled() && track->keyframes().size() > 1;
         any = m_app->writeClipProp(clip, prop, relative, patch.value(patchKey).toDouble(),
-                                 m_app->m_autoKeyEnabled, animated)
+                                 m_app->autoKeyAt(clip, m_app->m_playheadUs), animated)
               || any;
     };
     write(QStringLiteral("x"), QStringLiteral("x"));
@@ -3114,8 +3120,21 @@ QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrac
         return err("not_found", QStringLiteral("Unknown music clip"));
     const double amt = qBound(0.0, amount, 1.0);
 
+    // Only what is heard while this music plays (0.34): over a 26-minute talk cut into 300 clips every clip was
+    // analysed for each piece of music, half a minute without an answer, and the dips outside the music piled up as
+    // keys at its end.
+    const drift::Clip musicNow = m_app->m_project.tracks().at(musicTrack).clips.at(musicClip);
+    const double musicStart = drift::usToSeconds(musicNow.timelineStart);
+    const double musicEnd = drift::usToSeconds(musicNow.timelineEnd());
+    const auto heardWithMusic = [&](const drift::Clip &clip) {
+        return drift::usToSeconds(clip.timelineStart) < musicEnd + attack
+               && drift::usToSeconds(clip.timelineEnd()) > musicStart - release;
+    };
+
     QList<SilenceRange> speech;
     auto addSpeech = [&](int tr, int cl) {
+        if (!heardWithMusic(m_app->m_project.tracks().at(tr).clips.at(cl)))
+            return;
         const QJsonObject det = detectSilence(tr, cl, 0, 0, 0.02, 0.12, 0.0);
         if (!det.value(QStringLiteral("ok")).toBool())
             return;
@@ -3144,9 +3163,43 @@ QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrac
                 addSpeech(tr, cl);
         }
     } else if (overTrack >= 0 && overTrack < m_app->m_project.tracks().size()) {
-        const drift::Track &track = m_app->m_project.tracks().at(overTrack);
-        for (int c = 0; c < track.clips.size(); ++c)
-            addSpeech(overTrack, c);
+        // The whole row in one go: one copy of the project and one mix, not one per clip.
+        QSet<QString> heard;
+        double from = musicEnd;
+        double to = musicStart;
+        for (const drift::Clip &clip : m_app->m_project.tracks().at(overTrack).clips) {
+            if (!heardWithMusic(clip))
+                continue;
+            heard.insert(audibleClipIdFor(m_app->m_project, clip));
+            from = qMin(from, drift::usToSeconds(clip.timelineStart));
+            to = qMax(to, drift::usToSeconds(clip.timelineEnd()));
+        }
+        from = qMax(from, musicStart - release);
+        to = qMin(to, musicEnd + attack);
+        if (!heard.isEmpty() && to > from) {
+            drift::Project snap = m_app->m_project.detachedCopy();
+            for (drift::Track &track : snap.tracks()) {
+                track.clips.removeIf([&](const drift::Clip &clip) { return !heard.contains(clip.id); });
+                track.transitions.clear();
+            }
+            constexpr double kPiece = 60.0; // peaks at 50 per second, within what one pass takes
+            for (double at = from; at < to - 1e-6; at += kPiece) {
+                const double dur = qMin(kPiece, to - at);
+                const QVector<float> peaks = blockingSpeechPeaks(snap, at, dur, qBound(8, int(qCeil(dur * 50.0)), 4096));
+                double cursor = at;
+                for (const SilenceRange &gap : rangesFromPeaks(peaks, at, dur, 0.02, 0.12, 0.0)) {
+                    if (gap.start > cursor)
+                        speech.append({cursor, gap.start});
+                    cursor = qMax(cursor, gap.end);
+                }
+                if (at + dur > cursor)
+                    speech.append({cursor, at + dur});
+            }
+            // The mix ran with the window alive: the music may have moved or gone meanwhile.
+            if (!m_app->isValidClipIndex(musicTrack, musicClip)
+                || m_app->m_project.tracks().at(musicTrack).clips.at(musicClip).id != musicNow.id)
+                return err("failed", QStringLiteral("The timeline changed while the speech was analysed; try again"));
+        }
     } else {
         return err("bad_args", QStringLiteral("over_track or over_clips required"));
     }
@@ -3157,9 +3210,19 @@ QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrac
     // toward the ducked one — the pumping between words.
     QList<SilenceRange> dips;
     QList<double> restLevels;
-    for (const SilenceRange &span : speech) {
-        if (span.end - span.start < 0.05)
+    // Two phrases closer than the way down and up are one dip: the music stays low between them (0.34), instead of
+    // rising for an instant.
+    std::sort(speech.begin(), speech.end(), [](const SilenceRange &a, const SilenceRange &b) { return a.start < b.start; });
+    QList<SilenceRange> spans;
+    for (const SilenceRange &span : std::as_const(speech)) {
+        if (span.end - span.start < 0.05 || span.start >= musicEnd || span.end <= musicStart)
             continue;
+        if (!spans.isEmpty() && span.start - spans.last().end < attack + release + 0.05)
+            spans.last().end = qMax(spans.last().end, span.end);
+        else
+            spans.append(span);
+    }
+    for (const SilenceRange &span : std::as_const(spans)) {
         dips.append(span);
         restLevels.append(m_app->propertyValueAt(musicTrack, musicClip, QStringLiteral("volume"),
                                           span.start - attack, 1.0));
@@ -3188,17 +3251,28 @@ QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrac
             m_app->removeClipKeyframe(musicTrack, musicClip, QStringLiteral("volume"), at);
     }
 
+    // Straight onto the curve: one edit each would copy the whole project for every key (0.34).
+    const auto writeLevel = [&](double atSeconds, double level) {
+        drift::Clip &clip = m_app->m_project.tracks()[musicTrack].clips[musicClip];
+        const drift::TimeUs rel =
+            qBound<drift::TimeUs>(0, drift::secondsToUs(atSeconds) - clip.timelineStart, clip.timelineDuration);
+        const bool baseOnly = rel > 0 && !clip.volume.stopwatch() && clip.volume.keyframes().size() == 1
+                              && clip.volume.keyframes().firstKey() == 0;
+        const drift::TimeUs closest = clip.volume.nearestKeyframe(rel, 1000);
+        clip.volume.setKeyframe(closest >= 0 ? closest : rel, level);
+        if (baseOnly)
+            clip.volume.removeKeyframe(0);
+        clip.volume.setStopwatch(true);
+    };
     int keys = 0;
     for (int i = 0; i < dips.size(); ++i) {
         const SilenceRange &span = dips.at(i);
         const double rest = restLevels.at(i);
         const double ducked = rest * amt;
-        m_app->setClipKeyframe(musicTrack, musicClip, QStringLiteral("volume"),
-                        span.start - attack, rest);
-        m_app->setClipKeyframe(musicTrack, musicClip, QStringLiteral("volume"), span.start, ducked);
-        m_app->setClipKeyframe(musicTrack, musicClip, QStringLiteral("volume"), span.end, ducked);
-        m_app->setClipKeyframe(musicTrack, musicClip, QStringLiteral("volume"),
-                        span.end + release, rest);
+        writeLevel(span.start - attack, rest);
+        writeLevel(span.start, ducked);
+        writeLevel(span.end, ducked);
+        writeLevel(span.end + release, rest);
         keys += 4;
     }
     endBatch(QStringLiteral("Duck under speech"), keys > 0);

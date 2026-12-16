@@ -7184,6 +7184,46 @@
         <translation>ملء القالب</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>يبقى القالب على الشاشة قبل خروجه</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>القالب يتكرر</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>تم تحديث مدة البقاء على الشاشة</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>المقطع التالي يعترض الطريق: يبقى القالب حتى يبدأ</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>تم تحديث خروج القالب</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>ضع رأس التشغيل فوق القالب أولاً</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>صوت القالب مفعّل</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>صوت القالب متوقف</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>الصورة أو الفيديو ظاهر</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>الصورة أو الفيديو مخفي</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>نص القالب</translation>
     </message>
@@ -29122,12 +29162,28 @@ If playback stutters, try another.</source>
         <translation>إضافة</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>إظهار هذه الصورة أو الفيديو</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>إخفاء هذه الصورة أو الفيديو</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>الخانة %1 (من %2): انقر لاختيار صورة أو فيديو، أو أفلت واحدًا هنا</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — انقر لتغييره</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>إظهار الصور والفيديوهات</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>إظهار الصورة أو الفيديو</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -29174,6 +29230,58 @@ If playback stutters, try another.</source>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>عندما تكون المدة أطول</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>تكرار</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>يعيد القالب التشغيل من البداية</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>البقاء على الشاشة</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>يدخل مرة واحدة ويبقى على الشاشة ثم يخرج في النهاية</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>وقت إضافي قبل الخروج</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>أو اسحب نهاية المقطع على المخطط الزمني. يبدأ الخروج عند %1 من القالب.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>التوقف عند رأس التشغيل</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>ما تراه الآن هو ما يبقى على الشاشة، ويستمر الخروج من هنا</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>تلقائي</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>يعثر على لحظة بدء خروج القالب</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>صوت القالب</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>يضع صوت القالب على مسار صوتي خاص لنقله أو قصه أو حذفه</translation>
     </message>
     <message>
         <source>Music</source>
@@ -32224,6 +32332,14 @@ If playback stutters, try another.</source>
         <translation>فتح المركب</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>التكرار عند الإطالة</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>البقاء على الشاشة عند الإطالة</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>إزالة القالب</translation>
     </message>
@@ -32519,6 +32635,10 @@ If playback stutters, try another.</source>
         <translation>حفظ الإعداد المسبق للتأثير</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>أنت داخل: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>إضافة مسار جديد</translation>
     </message>
@@ -32625,6 +32745,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Close Gap</source>
         <translation>إغلاق الفراغ</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>العودة إلى الفيديو</translation>
     </message>
 </context>
 <context>

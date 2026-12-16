@@ -7033,6 +7033,46 @@
         <translation>Remplir le modèle</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Le modèle reste à l’écran avant sa sortie</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Le modèle se répète</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Durée à l’écran mise à jour</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>Le clip suivant bloque : le modèle reste jusqu’à son début</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Sortie du modèle mise à jour</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Placez d’abord la tête de lecture sur le modèle</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Son du modèle activé</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Son du modèle désactivé</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>Photo ou vidéo affichée</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Photo ou vidéo masquée</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Texte du modèle</translation>
     </message>
@@ -28701,12 +28741,28 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Ajouter</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Afficher cette photo ou vidéo</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Masquer cette photo ou vidéo</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Emplacement %1 (à %2) : cliquez pour choisir une photo ou une vidéo, ou déposez-en une ici</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — cliquez pour le changer</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Afficher les photos et vidéos</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Afficher la photo ou la vidéo</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28745,6 +28801,58 @@ Si la lecture saccade, essayez une autre option.</translation>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>Quand il dure plus longtemps</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Répéter</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Le modèle recommence depuis le début</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Rester à l’écran</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Il entre une fois, reste à l’écran et sort à la fin</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Temps supplémentaire avant la sortie</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Ou étirez la fin du clip sur la ligne de temps. La sortie commence à %1 du modèle.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Arrêter à la tête de lecture</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>Ce que vous voyez maintenant reste à l’écran; la sortie continue à partir d’ici</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Trouve le moment où le modèle commence à sortir</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Son du modèle</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Place le son du modèle sur sa propre piste audio, pour le déplacer, le couper ou le supprimer</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31796,6 +31904,14 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Ouvrir la composition</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Répéter si plus long</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Rester à l’écran si plus long</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Retirer le modèle</translation>
     </message>
@@ -32091,6 +32207,10 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Enregistrer le préréglage d&apos;effet</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Vous êtes dans : %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Ajouter une piste</translation>
     </message>
@@ -32197,6 +32317,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>My look</source>
         <translation>Mon style</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Retour à la vidéo</translation>
     </message>
 </context>
 <context>

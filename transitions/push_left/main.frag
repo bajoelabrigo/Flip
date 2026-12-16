@@ -68,8 +68,7 @@ void main() {
 
     vec4 a = (uvA.x <= 1.0) ? texture(u_fromTexture, uvA) : vec4(0.0);
     vec4 b = (uvB.x >= 0.0) ? texture(u_toTexture, uvB) : vec4(0.0);
-    a.a *= 1.0 - u_progress;
-    b.a *= u_progress;
+    // Both stay solid: fading them let the track underneath show through halfway (0.34).
 
     fragColor = over(b, a);
 }

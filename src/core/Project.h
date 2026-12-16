@@ -121,6 +121,9 @@ struct Sequence
 };
 
 // Root project document: tracks, assets, output settings.
+// A clip as the project file saves it.
+QJsonObject clipJson(const Clip &clip);
+
 class Project
 {
 public:

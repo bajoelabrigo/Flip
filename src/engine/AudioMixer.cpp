@@ -4,6 +4,7 @@
 #include "ClipReaderPool.h"
 #include "TransitionCatalog.h"
 #include "core/Clip.h"
+#include "core/TemplateHold.h"
 #include "core/TimelineOps.h"
 #include "core/Transition.h"
 
@@ -350,6 +351,7 @@ void accumulateClipAudio(const drift::Project &project, const drift::Clip &clip,
         // serial, not its address: a new snapshot can be allocated where a freed one was.
         if (snapshotSerial == 0 || state.nestedSerial != snapshotSerial) {
             *state.nestedView = project.sequenceView(clip.sequenceId);
+            drift::openHoldForAudio(project, state.nestedView->tracks(), clip);
             state.nestedSerial = snapshotSerial;
         }
         AudioMixer *nested = state.nestedMixer.get();

@@ -10,6 +10,8 @@
 #include "McpDetail.h"
 #include "core/SceneTemplateLayout.h"
 #include "core/SceneTemplateTools.h"
+#include "core/TemplateHold.h"
+#include "core/TimelineOps.h"
 #include "core/TextAnimationPreset.h"
 #include "core/TextPresetStore.h"
 #include "core/Transition.h"
@@ -702,27 +704,52 @@ QHash<QString, QString> originalTemplateTexts(const QString &templateId)
     return texts;
 }
 
-void containInBox(drift::Clip &clip, const QSizeF &media, int canvasW, int canvasH)
+// Fits a picture whole inside its slot's box, at every key the box has. `share` is how much of that fit it keeps,
+// for a box that was cut to a circle.
+void containInBox(drift::Clip &clip, const QSizeF &media, int canvasW, int canvasH, double share = 1.0)
 {
-    const auto single = [](const drift::KeyframeTrack<double> &track) { return track.keyframes().size() <= 1; };
-    if (media.isEmpty() || !single(clip.transformX) || !single(clip.transformY) || !single(clip.transformW)
-        || !single(clip.transformH)) {
+    if (media.isEmpty())
         return;
-    }
-    const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.evaluateAt(0);
-    const double y = clip.transformY.isEmpty() ? 0.0 : clip.transformY.evaluateAt(0);
-    const double w = clip.transformW.isEmpty() ? canvasW : clip.transformW.evaluateAt(0);
-    const double h = clip.transformH.isEmpty() ? canvasH : clip.transformH.evaluateAt(0);
-    const double scale = qMin(w / media.width(), h / media.height());
-    const double nw = media.width() * scale;
-    const double nh = media.height() * scale;
-    const auto put = [](drift::KeyframeTrack<double> &track, double value) {
-        track.setKeyframe(track.keyframes().isEmpty() ? 0 : track.keyframes().firstKey(), value);
+    const auto fit = [&media, share](drift::KeyframeTrack<double> &pos, drift::KeyframeTrack<double> &size,
+                                     const drift::KeyframeTrack<double> &other, double canvas, double otherCanvas,
+                                     bool isWidth) {
+        const drift::KeyframeTrack<double> oldPos = pos;
+        const drift::KeyframeTrack<double> oldSize = size;
+        const auto fitted = [&](drift::TimeUs at) {
+            const double own = oldSize.isEmpty() ? canvas : oldSize.evaluateAt(at);
+            const double across = other.isEmpty() ? otherCanvas : other.evaluateAt(at);
+            const double w = isWidth ? own : across;
+            const double h = isWidth ? across : own;
+            const double scale = qMin(w / media.width(), h / media.height()) * share;
+            return qMakePair(own, (isWidth ? media.width() : media.height()) * scale);
+        };
+        // A key keeps its own curve when only its value changes; a still box has a single one.
+        QSet<drift::TimeUs> times;
+        for (const auto *track : {&oldSize, &other}) {
+            if (track->keyframes().size() > 1) {
+                for (auto it = track->keyframes().constBegin(); it != track->keyframes().constEnd(); ++it)
+                    times.insert(it.key());
+            }
+        }
+        const auto timesOf = [&times](const drift::KeyframeTrack<double> &track) {
+            QSet<drift::TimeUs> all = times;
+            for (auto it = track.keyframes().constBegin(); it != track.keyframes().constEnd(); ++it)
+                all.insert(it.key());
+            if (all.isEmpty())
+                all.insert(0);
+            return all;
+        };
+        for (drift::TimeUs at : timesOf(oldPos)) {
+            const auto [own, now] = fitted(at);
+            pos.setKeyframe(at, (oldPos.isEmpty() ? 0.0 : oldPos.evaluateAt(at)) + (own - now) / 2.0);
+        }
+        for (drift::TimeUs at : timesOf(oldSize))
+            size.setKeyframe(at, fitted(at).second);
     };
-    put(clip.transformX, x + (w - nw) / 2.0);
-    put(clip.transformY, y + (h - nh) / 2.0);
-    put(clip.transformW, nw);
-    put(clip.transformH, nh);
+    const drift::KeyframeTrack<double> boxW = clip.transformW;
+    const drift::KeyframeTrack<double> boxH = clip.transformH;
+    fit(clip.transformX, clip.transformW, boxH, canvasW, canvasH, true);
+    fit(clip.transformY, clip.transformH, boxW, canvasH, canvasW, false);
 }
 
 // The stand-in a slot shows until it is filled: dark card, a picture glyph, its number and
@@ -1407,8 +1434,10 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
         setLastMessage(tr("Could not place the template"), QStringLiteral("error"));
         return {};
     }
-    // Into an empty video track next to it when there is one, instead of a new row each time (0.32.3, window QA).
-    // Only empty tracks between, so what covers what does not change; the nearest wins.
+    // Into a row next to it that has room, instead of a new row each time: an empty video track (0.32.3, window QA) or
+    // a row of templates free at that moment (0.34: ten titles over a 26-minute video made ten rows, and the video was
+    // out of sight under them). Nothing that plays at that moment lies between, so what covers what does not change;
+    // the nearest wins.
     {
         QList<drift::Track> &all = m_project.tracks();
         int own = -1;
@@ -1418,23 +1447,53 @@ QString AppController::placeSceneTemplate(const QString &templateId, bool record
                     own = t;
             }
         }
+        const bool alone = own >= 0 && all.at(own).clips.size() == 1;
+        const drift::TimeUs from = alone ? all.at(own).clips.first().timelineStart : 0;
+        const drift::TimeUs to = alone ? all.at(own).clips.first().timelineEnd() : 0;
+        const auto clear = [&](int t) {
+            const drift::Track &track = all.at(t);
+            if (track.clips.isEmpty())
+                return true;
+            if (track.isAdjustment() || track.isAdjustmentLane())
+                return false;
+            return std::none_of(track.clips.cbegin(), track.clips.cend(), [&](const drift::Clip &clip) {
+                return clip.timelineStart < to && clip.timelineEnd() > from;
+            });
+        };
         const auto takes = [&](int t) {
             const drift::Track &track = all.at(t);
-            return track.type == drift::TrackType::Video && !track.isAdjustment() && track.parentTrackId.isEmpty()
-                   && !track.locked && !track.hidden && track.allowsClipType(drift::ClipType::Composite);
+            if (track.isAdjustment() || !track.parentTrackId.isEmpty() || track.locked || track.hidden || track.muted
+                || !track.allowsClipType(drift::ClipType::Composite))
+                return false;
+            if (track.clips.isEmpty())
+                return track.type == drift::TrackType::Video;
+            // Effects, masks or a transform given to the whole row are not for this one.
+            if (std::any_of(all.cbegin(), all.cend(),
+                            [&](const drift::Track &other) { return other.parentTrackId == track.id; }))
+                return false;
+            return std::all_of(track.clips.cbegin(), track.clips.cend(), [&](const drift::Clip &clip) {
+                const drift::MediaAsset *asset =
+                    clip.type == drift::ClipType::Composite ? m_project.asset(clip.assetId) : nullptr;
+                return asset && !sceneGenerator(*asset).isEmpty();
+            });
         };
         int target = -1;
-        if (own >= 0 && all.at(own).clips.size() == 1) {
+        if (alone) {
             int below = -1;
-            for (int t = own + 1; t < all.size() && all.at(t).clips.isEmpty() && below < 0; ++t)
+            for (int t = own + 1; t < all.size() && clear(t) && below < 0; ++t)
                 below = takes(t) ? t : -1;
             int above = -1;
-            for (int t = own - 1; t >= 0 && all.at(t).clips.isEmpty() && above < 0; --t)
+            for (int t = own - 1; t >= 0 && clear(t) && above < 0; --t)
                 above = takes(t) ? t : -1;
             target = below >= 0 && (above < 0 || below - own <= own - above) ? below : above;
         }
         if (target >= 0) {
-            all[target].clips.append(all.at(own).clips.first());
+            const drift::Clip moved = all.at(own).clips.first();
+            QList<drift::Clip> &row = all[target].clips;
+            int at = 0;
+            while (at < row.size() && row.at(at).timelineStart < moved.timelineStart)
+                ++at;
+            row.insert(at, moved);
             all.removeAt(own);
         } else if (own >= 0 && all.at(own).clips.size() == 1) {
             all[own].name.clear(); // the row was one of the template's layers («Background», «Arrow»): not its name
@@ -2239,6 +2298,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                 seenSlots.insert(clip.placeholderId);
                 const drift::MediaAsset *media_ = m_project.asset(clip.assetId);
                 map.insert(QStringLiteral("empty"), clip.placeholderEmpty);
+                map.insert(QStringLiteral("off"), clip.disabled);
                 map.insert(QStringLiteral("assetId"), clip.placeholderEmpty ? QString() : clip.assetId);
                 map.insert(QStringLiteral("kind"), clip.type == drift::ClipType::Video ? QStringLiteral("video")
                                                                                        : QStringLiteral("image"));
@@ -2257,9 +2317,12 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     std::sort(texts.begin(), texts.end(), byTime);
     QVariantList mediaList;
     int emptyCount = 0;
+    int offCount = 0;
     for (int i = 0; i < media.size(); ++i) {
         media[i].map.insert(QStringLiteral("number"), i + 1);
-        emptyCount += media.at(i).map.value(QStringLiteral("empty")).toBool() ? 1 : 0;
+        const bool off = media.at(i).map.value(QStringLiteral("off")).toBool();
+        offCount += off ? 1 : 0;
+        emptyCount += !off && media.at(i).map.value(QStringLiteral("empty")).toBool() ? 1 : 0;
         mediaList.append(media.at(i).map);
     }
     // The form names each text by what it is for: the original text says it best ("+51 999…" is
@@ -2340,6 +2403,7 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
         {QStringLiteral("slots"), mediaList},
         {QStringLiteral("texts"), textList},
         {QStringLiteral("emptySlots"), emptyCount},
+        {QStringLiteral("offSlots"), offCount},
         {QStringLiteral("hasMusic"), hasMusic},
         {QStringLiteral("musicName"), musicName},
         {QStringLiteral("inside"), m_project.activeSequenceId() == asset->sequenceId},
@@ -2365,6 +2429,7 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
     // A slot may show up more than once (a picture repeated on the beat): every clip of it, in the
     // same template, takes the picture.
     QList<drift::Clip *> targets;
+    QHash<QString, drift::Clip *> cutouts; // the circle or rounded box a slot is cut to, by the slot's clip
     m_project.forEachTrackList([&](QList<drift::Track> &tracks) {
         bool here = false;
         for (const drift::Track &track : tracks) {
@@ -2373,6 +2438,16 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
         }
         if (!here)
             return;
+        for (drift::Track &track : tracks) {
+            for (drift::Clip &clip : track.clips) {
+                const drift::Mask &mask = clip.mask;
+                if (clip.adjustmentKind == drift::AdjustmentKind::Mask && !clip.linkedClipId.isEmpty() && mask.enabled
+                    && !mask.invert && mask.w > 0.98 && mask.h > 0.98
+                    && (mask.shape == drift::MaskShape::Ellipse || mask.shape == drift::MaskShape::Freeform)) {
+                    cutouts.insert(clip.linkedClipId, &clip);
+                }
+            }
+        }
         for (drift::Track &track : tracks) {
             for (drift::Clip &clip : track.clips) {
                 if (clip.placeholderId == placeholderId && clip.type != drift::ClipType::Text)
@@ -2396,17 +2471,26 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
         clip->poseTrackPath.clear();
         clip->depthPath.clear();
         clip->placeholderEmpty = false;
+        clip->disabled = false; // filling a slot that was off asks for it
         // Fill the slot's box without stretching: the middle of the picture, cut on its long side.
         QSizeF mediaSize(media->width, media->height);
         if (clip->rotationCorrection == 90 || clip->rotationCorrection == 270)
             mediaSize.transpose();
         if (contain) {
-            // A logo is shown whole, fitted inside the slot's box, never cut.
+            // A logo is shown whole, fitted inside the slot's box (or the circle it is cut to), never cut.
+            double share = 1.0;
+            if (drift::Clip *cutout = cutouts.value(clip->id)) {
+                const double w = mediaSize.width() * clip->sourceFrame.width();
+                const double h = mediaSize.height() * clip->sourceFrame.height();
+                const double flat = qMin(w, h) / qMax(1.0, qMax(w, h)); // its corners touch the circle
+                share = cutout->mask.shape == drift::MaskShape::Ellipse ? 1.0 / std::sqrt(1.0 + flat * flat) : 0.86;
+                cutout->mask.enabled = false;
+            }
             clip->sourceFrame = media->sourceFrame.isValid() ? media->sourceFrame : QRectF(0, 0, 1, 1);
             containInBox(*clip,
                          QSizeF(mediaSize.width() * clip->sourceFrame.width(),
                                 mediaSize.height() * clip->sourceFrame.height()),
-                         m_project.width(), m_project.height());
+                         m_project.width(), m_project.height(), share);
         } else {
             clip->sourceFrame = drift::coverSourceFrame(
                 mediaSize, slotSize(*clip, m_project.width(), m_project.height()), media->sourceFrame);
@@ -2482,7 +2566,7 @@ int AppController::fillTemplateSlotsFromUrls(const QString &compositeAssetId, co
             targets.append(clipId);
             continue;
         }
-        if (reached && slot.value(QStringLiteral("empty")).toBool())
+        if (reached && slot.value(QStringLiteral("empty")).toBool() && !slot.value(QStringLiteral("off")).toBool())
             targets.append(clipId);
     }
     if (targets.isEmpty())
@@ -2535,6 +2619,152 @@ drift::TimeUs AppController::templateCycleUs(const drift::Clip &clip) const
     return m_project.sequenceDurationUs(clip.sequenceId);
 }
 
+QVariantMap AppController::templateStretch(int trackIndex, int clipIndex) const
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return {};
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::TimeUs cycle = clip.type == drift::ClipType::Composite ? templateCycleUs(clip) : 0;
+    if (cycle <= 0)
+        return {};
+    return {
+        {QStringLiteral("available"), true},
+        {QStringLiteral("mode"), clip.held() ? QStringLiteral("hold") : QStringLiteral("repeat")},
+        {QStringLiteral("holdSec"), drift::usToSeconds(clip.holdUs) / clip.effectiveSpeed()},
+        {QStringLiteral("exitSec"), drift::usToSeconds(clip.held() ? clip.holdAtUs : 0)},
+        {QStringLiteral("lengthSec"), drift::usToSeconds(cycle)},
+        {QStringLiteral("hasSound"), drift::sequenceSounds(m_project, clip.sequenceId)},
+        {QStringLiteral("soundOn"), !clip.suppressEmbeddedAudio},
+    };
+}
+
+void AppController::setTemplateStretchMode(int trackIndex, int clipIndex, const QString &mode)
+{
+    const QVariantMap now = templateStretch(trackIndex, clipIndex);
+    if (now.isEmpty() || now.value(QStringLiteral("mode")).toString() == mode)
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    if (mode == QLatin1String("hold")) {
+        clip.holdAtUs = drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId));
+        clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+        clip.repeat = false;
+    } else {
+        clip.holdAtUs = -1;
+        clip.holdUs = 0;
+        clip.repeat = clip.srcOut > cycle + 1000;
+    }
+    const QString text = mode == QLatin1String("hold") ? tr("The template stays on screen before its exit")
+                                                       : tr("The template repeats");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
+void AppController::setTemplateHoldSeconds(int trackIndex, int clipIndex, double seconds)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    if (!clip.held()) {
+        clip.holdAtUs = drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId));
+        clip.repeat = false;
+    }
+    // Asking for a hold asks for the exit after it: a template cut short gets its end back.
+    const double speed = clip.effectiveSpeed();
+    const drift::TimeUs wanted = drift::secondsToUs(qBound(0.0, seconds, 3600.0) * speed);
+    const drift::TimeUs length = drift::TimeUs(std::llround(double(cycle + wanted - clip.srcIn) / speed));
+    clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+    const double end = drift::usToSeconds(clip.timelineStart + length);
+    const TrimComputation computed = computeTrimRight(trackIndex, clipIndex, end, false);
+    if (computed.changed)
+        applyTrim(trackIndex, clipIndex, computed, 1);
+    const QString text = tr("Time on screen updated");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+    if (computed.changed && computed.clip.timelineDuration + 1000 < length)
+        setLastMessage(tr("The next clip is in the way: the template stays until it starts"),
+                       QStringLiteral("warning"));
+}
+
+void AppController::setTemplateExitUs(int trackIndex, int clipIndex, drift::TimeUs exitUs)
+{
+    const drift::Project before = m_project.detachedCopy();
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    const drift::TimeUs cycle = templateCycleUs(clip);
+    const drift::TimeUs frame = drift::kUsPerSecond / qMax(1, m_project.fps());
+    if (!clip.held())
+        clip.holdUs = qMax<drift::TimeUs>(0, clip.srcOut - cycle);
+    clip.repeat = false;
+    clip.holdAtUs = qBound<drift::TimeUs>(1, exitUs, qMax<drift::TimeUs>(1, cycle - frame));
+    pushProjectEdit(before, tr("Template exit updated"));
+    finishEdit(tr("Template exit updated"));
+}
+
+void AppController::setTemplateExitAtPlayhead(int trackIndex, int clipIndex)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    if (!clip.containsTime(m_playheadUs)) {
+        setLastMessage(tr("Put the playhead over the template first"), QStringLiteral("warning"));
+        return;
+    }
+    setTemplateExitUs(trackIndex, clipIndex,
+                      drift::nestedTimeUs(m_project, clip, clip.timelineToSourceUs(m_playheadUs)) + 1);
+}
+
+void AppController::setTemplateExitAutomatic(int trackIndex, int clipIndex)
+{
+    if (templateStretch(trackIndex, clipIndex).isEmpty())
+        return;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    setTemplateExitUs(trackIndex, clipIndex, drift::templateExitUs(m_project.sequenceTracks(clip.sequenceId)));
+}
+
+void AppController::setTemplateSound(int trackIndex, int clipIndex, bool on)
+{
+    const QVariantMap now = templateStretch(trackIndex, clipIndex);
+    if (now.isEmpty() || now.value(QStringLiteral("soundOn")).toBool() == on)
+        return;
+    const drift::Project before = m_project.detachedCopy();
+    m_project.tracks()[trackIndex].clips[clipIndex].suppressEmbeddedAudio = !on;
+    const QString text = on ? tr("Template sound on") : tr("Template sound off");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
+void AppController::setTemplateSlotShown(const QString &compositeAssetId, const QString &slotId, bool on)
+{
+    const drift::MediaAsset *asset = m_project.asset(compositeAssetId);
+    if (!asset || sceneGenerator(*asset).isEmpty())
+        return;
+    const QString sequenceId = asset->sequenceId;
+    const drift::Project before = m_project.detachedCopy();
+    QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceId);
+    if (!tracks)
+        return;
+    bool changed = false;
+    for (drift::Track &track : *tracks) {
+        for (drift::Clip &clip : track.clips) {
+            // Every clip of the slot: a picture repeated on the beat goes away whole.
+            if (clip.placeholderId.isEmpty() || clip.type == drift::ClipType::Text
+                || clip.type == drift::ClipType::Subtitle || clip.disabled == !on
+                || (!slotId.isEmpty() && clip.placeholderId != slotId))
+                continue;
+            clip.disabled = !on;
+            changed = true;
+        }
+    }
+    if (!changed)
+        return;
+    const QString text = on ? tr("Photo or video shown") : tr("Photo or video hidden");
+    pushProjectEdit(before, text);
+    finishEdit(text);
+}
+
 void AppController::retypeTemplateEchoes(const QString &textClipId, const QString &design)
 {
     QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceOfClip(m_project, textClipId));
@@ -2584,8 +2814,10 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
     if (textClipId.startsWith(QLatin1String("letters:")))
         return setTemplateTexts({{textClipId, text}}) > 0;
     drift::Clip *probe = findClipAnywhere(m_project, textClipId);
-    if (!probe || probe->placeholderId.isEmpty() || probe->textContent == text)
+    if (!probe || probe->placeholderId.isEmpty())
         return false;
+    if (probe->textContent == text)
+        return true; // it already says so: nothing to undo, and not a failure (0.34)
     const drift::Project before = m_project.detachedCopy();
     drift::Clip *clip = findClipAnywhere(m_project, textClipId);
     const QString design = clip->textContent;
@@ -3279,6 +3511,13 @@ QString AppController::swapSceneTemplate(const QString &compositeAssetId, const 
             fresh->srcIn = in;
             fresh->srcOut = in + length;
             fresh->timelineDuration = length;
+        } else if (plain && (oldClip.repeat || oldClip.held()) && length > natural) {
+            // Stretched past the new one's end: the same length, filled the same way.
+            fresh->srcOut = fresh->srcIn + length;
+            fresh->timelineDuration = length;
+            if (oldClip.held())
+                fresh->holdAtUs = drift::templateExitUs(m_project.sequenceTracks(fresh->sequenceId));
+            drift::settleTemplateStretch(*fresh, fresh->srcOut, m_project.sequenceDurationUs(fresh->sequenceId));
         }
         fresh->flipH = oldClip.flipH;
         fresh->flipV = oldClip.flipV;

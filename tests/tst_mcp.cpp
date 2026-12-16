@@ -99,6 +99,8 @@ private slots:
     void setTransformWrites3dPose();
     void validateEnumAndRange();
     void effectParamWritesRejectUnknownKeys();
+    void subtitleCuesGrowTheirClip();
+    void clipIdsFollowALoadedProject();
     void setTransformKeysOnlyAnimatedOrAutoKeyed();
     void transformLayerTools();
     void faceAndDepthEffectsStayOffAdjustmentLayers();
@@ -189,6 +191,7 @@ private slots:
     void assembleAppendsMultiAssetEdl();
     void cutWordsByTextAndIndex();
     void cutSilencesKeepsTheSpeech();
+    void cutSilencesKeepsAnUnheardVoice();
     void getWaveformImageReportsWords();
     void setEffectStringParamSetsFileParam();
     void addShapeReturnsMintedId();
@@ -4443,10 +4446,80 @@ void McpTest::faceAndDepthEffectsStayOffAdjustmentLayers()
                              {QStringLiteral("effect"), QStringLiteral("adjust.contrast")}});
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
 
+    // The reply's index is the stack position, not the clip's place on its track (0.34).
+    state.addTextClip(QStringLiteral("Second"), 10.0);
+    int row = -1, place = 0;
+    for (int t = 0; t < state.project()->tracks().size(); ++t) {
+        const auto &clips = state.project()->tracks().at(t).clips;
+        for (int i = 1; i < clips.size(); ++i) {
+            if (clips.at(i).type == drift::ClipType::Text) {
+                row = t;
+                place = i;
+            }
+        }
+    }
+    if (place > 0) { // on one row with the first text
+        r = dispatcher.applyOne(QStringLiteral("add_effect"),
+                                {{QStringLiteral("track"), row}, {QStringLiteral("index"), place},
+                                 {QStringLiteral("effect"), QStringLiteral("adjust.contrast")}});
+        QVERIFY(r.value(QStringLiteral("ok")).toBool());
+        QCOMPARE(r.value(QStringLiteral("index")).toInt(), 0);
+    }
+    state.undo();
+
     // On a clip it is still welcome, and a gap drop refuses it instead of making a dud layer.
     const int textTrack = adjustmentTrack == 0 ? 1 : 0;
     QVERIFY(state.effectFitsTrack(textTrack, QStringLiteral("depth.fog")));
     QVERIFY(!state.effectFitsTrack(-1, QStringLiteral("depth.fog")));
+}
+
+// Two saves of one project share clip ids: after load_project an id still named its old place.
+void McpTest::clipIdsFollowALoadedProject()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("before.drift"));
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hola"), 0.0);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString clip = state.project()->tracks().at(0).clips.first().id;
+    QVERIFY(dispatcher.applyOne(QStringLiteral("save_project"), {{QStringLiteral("path"), path}})
+                .value(QStringLiteral("ok")).toBool());
+    // A new lane above moves the clip to track 1.
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_track"), {{QStringLiteral("type"), QStringLiteral("video")}})
+                .value(QStringLiteral("ok")).toBool());
+    dispatcher.applyOne(QStringLiteral("set_text"),
+                        {{QStringLiteral("clip"), clip}, {QStringLiteral("text"), QStringLiteral("Adios")}});
+    QVERIFY(dispatcher.applyOne(QStringLiteral("load_project"), {{QStringLiteral("path"), path}})
+                .value(QStringLiteral("ok")).toBool());
+    const QJsonObject r = dispatcher.applyOne(
+        QStringLiteral("set_text"), {{QStringLiteral("clip"), clip}, {QStringLiteral("text"), QStringLiteral("Otra vez")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    QCOMPARE(r.value(QStringLiteral("track")).toInt(), 0);
+}
+
+// A new caption clip lasts 30 s: cues past that were stored and never shown (a 23-minute sermon).
+void McpTest::subtitleCuesGrowTheirClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("add_subtitle_clip"), {{QStringLiteral("at"), 0}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    const QString clip = r.value(QStringLiteral("id")).toString();
+    const auto cue = [](double start, double end) {
+        return QJsonObject{{QStringLiteral("start"), start}, {QStringLiteral("end"), end},
+                           {QStringLiteral("text"), QStringLiteral("Hola")}};
+    };
+    r = dispatcher.applyOne(QStringLiteral("set_subtitle_cues"),
+                            {{QStringLiteral("clip"), clip},
+                             {QStringLiteral("cues"), QJsonArray{cue(0, 2), cue(95, 100)}}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QCOMPARE(r.value(QStringLiteral("dur")).toDouble(), 100.0);
+    // Fewer cues do not shrink it.
+    r = dispatcher.applyOne(QStringLiteral("set_subtitle_cues"),
+                            {{QStringLiteral("clip"), clip}, {QStringLiteral("cues"), QJsonArray{cue(0, 2)}}});
+    QCOMPARE(r.value(QStringLiteral("dur")).toDouble(), 100.0);
 }
 
 // These writes used to return ok whatever you sent them: a misspelt key was stored in the project
@@ -6445,6 +6518,33 @@ void McpTest::cutSilencesKeepsTheSpeech()
     QCOMPARE(pieces[0].srcOut, drift::secondsToUs(1.02));
     QCOMPARE(pieces[1].srcIn, drift::secondsToUs(1.88));
     QCOMPARE(pieces[1].timelineStart, pieces[0].timelineEnd());
+}
+
+// A verse the recogniser skipped (no words, but the voice is there) is not a pause.
+void McpTest::cutSilencesKeepsAnUnheardVoice()
+{
+    if (ffmpegPath().isEmpty())
+        QSKIP("ffmpeg not available");
+    QTemporaryDir dir;
+    const QString source = dir.filePath(QStringLiteral("half-tone.wav"));
+    QVERIFY(writeHalfSilentTone(source));
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString clip = placeWithTranscript(dispatcher, state, source);
+    QString assetId;
+    for (const drift::Clip &c : clipsOnTrackOf(state, clip))
+        assetId = c.assetId;
+    auto heard = std::make_shared<drift::Transcript>(*state.project()->transcript(assetId));
+    heard->unheard.append({drift::secondsToUs(1.0), drift::secondsToUs(1.45)});
+    state.project()->setTranscript(assetId, heard);
+
+    const QJsonObject r = dispatcher.applyOne(QStringLiteral("cut_silences"), {{QStringLiteral("clip"), clip}, {QStringLiteral("min_pause"), 0.3}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const QList<drift::Clip> pieces = clipsOnTrackOf(state, clip);
+    QVERIFY(!pieces.isEmpty());
+    QCOMPARE(pieces[0].srcIn, drift::secondsToUs(0.08));
+    QCOMPARE(pieces[0].srcOut, drift::secondsToUs(1.57));
 }
 
 void McpTest::getWaveformImageReportsWords()

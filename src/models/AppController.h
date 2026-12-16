@@ -1975,6 +1975,21 @@ public:
     // The composition a template made ("Template: …"), when this clip is one on the main timeline
     // or the open tab is one: {assetId, name, inside}. Empty otherwise.
     Q_INVOKABLE QVariantMap templateCompositeInfo(int trackIndex, int clipIndex) const;
+
+    // How a scene template on the main timeline fills a length longer than its own (0.34): {available, mode: "repeat"
+    // or "hold", holdSec, exitSec, lengthSec, hasSound, soundOn}. "hold": it enters, stays on screen holdSec and then
+    // plays its exit, which starts at exitSec of the template.
+    Q_INVOKABLE QVariantMap templateStretch(int trackIndex, int clipIndex) const;
+    Q_INVOKABLE void setTemplateStretchMode(int trackIndex, int clipIndex, const QString &mode);
+    // Changes the clip's length to match; what follows on the track is never covered.
+    Q_INVOKABLE void setTemplateHoldSeconds(int trackIndex, int clipIndex, double seconds);
+    // The exit starts at what the playhead shows; automatic = where the template itself starts to leave.
+    Q_INVOKABLE void setTemplateExitAtPlayhead(int trackIndex, int clipIndex);
+    Q_INVOKABLE void setTemplateExitAutomatic(int trackIndex, int clipIndex);
+    Q_INVOKABLE void setTemplateSound(int trackIndex, int clipIndex, bool on);
+    // A slot turned off is not drawn at all, so the template works over the user's own video (0.34). An empty
+    // `slotId` is every slot of the template.
+    Q_INVOKABLE void setTemplateSlotShown(const QString &compositeAssetId, const QString &slotId, bool on);
     // Undoes a template applied as a composition: every instance on the main timeline is replaced
     // by the original clip (and what was linked to it) as it was before, without the template's
     // layers, and the composition leaves Media. One undo step. Refused, with a message, when an
@@ -2804,6 +2819,7 @@ protected:
     void retypeTemplateEchoes(const QString &textClipId, const QString &design);
     // How long one pass of this clip's template is when stretching it repeats it; 0 when it cannot repeat.
     drift::TimeUs templateCycleUs(const drift::Clip &clip) const;
+    void setTemplateExitUs(int trackIndex, int clipIndex, drift::TimeUs exitUs);
     bool fillTemplateSlotWithAsset(const QString &slotClipId, const QString &mediaAssetId, bool recordUndo,
                                    bool contain = false);
     // insertSceneTemplate without its undo step and messages when !recordUndo (Change template
@@ -2919,6 +2935,15 @@ protected:
     // After a cut that closed up its own track, the other tracks follow: captions in the cut go, the
     // later ones move up, and clips that start after a cut move up by it (timeline time, before the cut).
     void rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> gone);
+    void rippleTrimOnOtherTracks(int trackIndex, int clipIndex, int side, const drift::Project &before);
+    // The main row (the talk): the lowest video track with a video on it; -1 without one.
+    int mainVideoTrackIndex() const;
+    // Time taken out of (or put into, at `atUs`) `cutTracks`: the titles, photos and sounds on the other tracks keep
+    // their place against it. `before` is the project before those tracks moved, so what already moved with them
+    // (linked sound) is left alone. A row of clips back to back under the cut (music in pieces) never piles up.
+    bool closeOnOtherTracks(const QSet<int> &cutTracks, drift::TimeRangeUs gone, const drift::Project &before);
+    void openOnOtherTracks(const QSet<int> &cutTracks, drift::TimeUs atUs, drift::TimeUs length,
+                           const drift::Project &before);
     bool m_subtitleTranslateNext = false; // the next generation run translates to English
     bool generateSubtitlesForSources(QList<SubtitleSource> sources, const QString &language,
                                      int maxWordsPerCue);
@@ -3171,6 +3196,9 @@ protected:
     bool m_loopWorkAreaEnabled = false;
     QString m_mediaViewMode = QStringLiteral("grid");
     bool m_autoKeyEnabled = false;
+    // Auto keyframes only while the playhead is over the clip (0.34): a photo placed with the playhead elsewhere got a
+    // key at its end, so it slid slowly to where it had been put.
+    bool autoKeyAt(const drift::Clip &clip, drift::TimeUs at) const;
     bool m_positionLinked = true;
     // Separate Dimensions as the user set it (the timeline's X / Y Position lines).
     bool m_dimensionsSeparated = false;

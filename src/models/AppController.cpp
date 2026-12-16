@@ -31,6 +31,7 @@
 #include "core/TextLook.h"
 #include "core/TextPresetStore.h"
 #include "core/TextQuickStyles.h"
+#include "core/TemplateHold.h"
 #include "core/TimelineOps.h"
 #include "core/CutOps.h"
 #include "core/Transition.h"
@@ -4464,11 +4465,22 @@ QList<StreamInfo> cachedAudioStreams(const QString &path)
     return streams;
 }
 
+// A composite that came from Stock or Templates (its asset keeps which one).
+bool isSceneTemplateClip(const drift::Project &project, const drift::Clip &clip)
+{
+    const drift::MediaAsset *asset =
+        clip.type == drift::ClipType::Composite ? project.asset(clip.assetId) : nullptr;
+    return asset && asset->generator.value(QStringLiteral("kind")).toString() == QLatin1String("scene-template");
+}
+
 bool clipHasEmbeddedAudio(const drift::Project &project, AssetLibrary *library, const drift::Clip &clip)
 {
     // A composite plays its nested mix, which is there to separate even while it is silent.
-    if (clip.type == drift::ClipType::Composite)
-        return !clip.suppressEmbeddedAudio;
+    // A Stock template says whether it has any: most titles have none, and offering it there only misleads (0.34).
+    if (clip.type == drift::ClipType::Composite) {
+        return !clip.suppressEmbeddedAudio
+               && (!isSceneTemplateClip(project, clip) || drift::sequenceSounds(project, clip.sequenceId));
+    }
     if (clip.type != drift::ClipType::Video || clip.suppressEmbeddedAudio || clip.path.isEmpty())
         return false;
     if (!clip.assetId.isEmpty())
@@ -4493,6 +4505,8 @@ drift::Clip makeAudioCompanionFromVideo(const drift::Clip &videoClip, const QStr
     audio.srcIn = videoClip.srcIn;
     audio.srcOut = videoClip.srcOut;
     audio.repeat = videoClip.repeat;
+    audio.holdAtUs = videoClip.holdAtUs;
+    audio.holdUs = videoClip.holdUs;
     audio.speed = videoClip.speed;
     // Mirror the whole retiming, not just the scalar: a curve supersedes `speed` outright, so a
     // companion without it plays the ramped source at a constant rate and drifts against the
@@ -4696,12 +4710,16 @@ bool detachEmbeddedAudioFromVideo(drift::Project &project,
     if (!clipHasEmbeddedAudio(project, library, videoClip))
         return false;
 
+    // A template's sound comes out loose (0.34, Jorge: «debería poderse desconectar»): what is wanted is to take it
+    // away or move it, and a linked one took the title with it when deleted.
     const QString linkId =
-        videoClip.linkId.isEmpty()
+        isSceneTemplateClip(project, videoClip) ? QString()
+        : videoClip.linkId.isEmpty()
             ? QUuid::createUuid().toString(QUuid::WithoutBraces)
             : videoClip.linkId;
 
-    videoClip.linkId = linkId;
+    if (!linkId.isEmpty())
+        videoClip.linkId = linkId;
     videoClip.suppressEmbeddedAudio = true;
 
     // Build the companion before inserting into project.tracks(); QList insertion
@@ -6353,6 +6371,11 @@ void AppController::setMediaViewMode(const QString &mode)
     m_mediaViewMode = next;
     emit mediaViewModeChanged();
     emit mediaGridModeChanged();
+}
+
+bool AppController::autoKeyAt(const drift::Clip &clip, drift::TimeUs at) const
+{
+    return m_autoKeyEnabled && at >= clip.timelineStart && at < clip.timelineEnd();
 }
 
 void AppController::setAutoKeyEnabled(bool enabled)
@@ -8043,6 +8066,7 @@ void AppController::deleteSelectedClip()
         QSet<int> tracks;
     };
     QList<RemovedSpan> removedSpans;
+    const int mainTrack = mainVideoTrackIndex();
     std::sort(pairs.begin(), pairs.end(), [](const QPair<int, int> &a, const QPair<int, int> &b) {
         if (a.first != b.first)
             return a.first > b.first;
@@ -8078,8 +8102,13 @@ void AppController::deleteSelectedClip()
                     gapStart = qMin(clip.timelineEnd(), span.end);
             }
         }
-        if (gapStart < span.end)
-            rippleTracksFrom(m_project, span.tracks, span.end, gapStart - span.end, {});
+        if (gapStart >= span.end)
+            continue;
+        const drift::Project now = m_project;
+        rippleTracksFrom(m_project, span.tracks, span.end, gapStart - span.end, {});
+        // A piece of the talk gone: the titles, photos and sounds after it keep their phrase (0.34).
+        if (span.tracks.contains(mainTrack))
+            closeOnOtherTracks(span.tracks, {gapStart, span.end}, now);
     }
     for (drift::Track &track : m_project.tracks()) {
         for (int i = track.transitions.size() - 1; i >= 0; --i) {
@@ -8728,6 +8757,11 @@ void AppController::trimClipGroupAt(int trackIndex, int clipIndex, drift::TimeUs
             rippleTracksFrom(m_project, tracks, atUs, -offset, ids);
         else
             rippleTracksFrom(m_project, tracks, oldEnd, offset - oldDuration, ids);
+        if (tracks.contains(mainVideoTrackIndex())) {
+            const drift::TimeUs start = atUs - offset;
+            closeOnOtherTracks(tracks, dropLeft ? drift::TimeRangeUs{start, atUs} : drift::TimeRangeUs{atUs, oldEnd},
+                               before);
+        }
     }
 
     pushProjectEdit(before, dropLeft ? tr("Split left") : tr("Split right"));
@@ -9082,7 +9116,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     // A template stretched past its end repeats (0.32.5, Jorge: a fire that keeps burning). The edge holds on to the
     // end of each pass, so stopping exactly there is easy.
     const drift::TimeUs cycle = templateCycleUs(clip);
-    if (cycle > 0 && snap && snappedEnd == rawUs) {
+    if (cycle > 0 && !clip.held() && snap && snappedEnd == rawUs) {
         const drift::TimeUs end = clip.srcIn + clip.sourceDeltaForTimelineDelta(snappedEnd - clip.timelineStart);
         const drift::TimeUs whole = ((end + cycle / 2) / cycle) * cycle;
         const drift::TimeUs hold = qMin<drift::TimeUs>(cycle / 10, 2 * drift::kUsPerSecond / qMax(1, m_project.fps()));
@@ -9117,6 +9151,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
                                                                               : TrimMoved;
 
     clip.timelineDuration = newDuration;
+    const drift::TimeUs oldSrcOut = clip.srcOut;
     const drift::TimeUs span =
         clip.hasSpeedCurve() ? trimSourceDelta(clip, newDuration, false, true) : clip.sourceSpanUs();
     const drift::TimeUs maxSrcOut = syntheticVisual ? syntheticClipMaxDurationUs() : maxSource;
@@ -9125,8 +9160,7 @@ AppController::TrimComputation AppController::computeTrimRight(int trackIndex, i
     } else {
         clip.srcOut = qMin(clip.srcIn + span, maxSrcOut);
     }
-    if (cycle > 0)
-        clip.repeat = clip.srcOut > cycle + 1000;
+    drift::settleTemplateStretch(clip, oldSrcOut, cycle);
     clip.syncDurationFromSpeedCurve();
     if (m_rippleEnabled) {
         out.rippleFrom = oldEnd;
@@ -9274,14 +9308,40 @@ int AppController::applyTrim(int trackIndex, int clipIndex, const TrimComputatio
     return m_trimGestureLastOutcome = computed.outcome;
 }
 
+// With "Close gaps" on, a trim of the talk moves what is after it on its own track; the rest follows here, once the
+// drag is over.
+void AppController::rippleTrimOnOtherTracks(int trackIndex, int clipIndex, int side, const drift::Project &before)
+{
+    if (!m_rippleEnabled || trackIndex != mainVideoTrackIndex() || !isValidClipIndex(trackIndex, clipIndex))
+        return;
+    const drift::Clip &clip = std::as_const(m_project).tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::Clip &was = before.tracks().at(trackIndex).clips.at(clipIndex);
+    const drift::TimeUs delta = clip.timelineDuration - was.timelineDuration;
+    if (clip.id != was.id || delta == 0 || clip.timelineStart != was.timelineStart)
+        return;
+    QSet<int> tracks{trackIndex};
+    for (const drift::ClipRef &ref : drift::linkedPartners(m_project, clip))
+        tracks.insert(ref.trackIndex);
+    const drift::TimeUs start = clip.timelineStart;
+    const drift::TimeUs oldEnd = was.timelineEnd();
+    if (delta > 0)
+        openOnOtherTracks(tracks, side < 0 ? start : oldEnd, delta, before);
+    else
+        closeOnOtherTracks(tracks, side < 0 ? drift::TimeRangeUs{start, start - delta}
+                                            : drift::TimeRangeUs{oldEnd + delta, oldEnd}, before);
+    syncLinkedAdjustments(m_project);
+}
+
 void AppController::commitTrim(int trackIndex, int clipIndex, int side, double seconds)
 {
     beginTracksBatch();
     if (seconds >= 0) {
+        const drift::Project before = m_project;
         if (side < 0)
             trimClipLeft(trackIndex, clipIndex, seconds);
         else
             trimClipRight(trackIndex, clipIndex, seconds);
+        rippleTrimOnOtherTracks(trackIndex, clipIndex, side, before);
     }
     // A press and release that never moved the edge is a click, not an edit: committing it would
     // push an undo step that restores nothing and mark the project dirty for having done nothing.
@@ -17389,8 +17449,8 @@ void AppController::previewSetClipPosition(int trackIndex, int clipIndex, double
     drift::Clip &clip = track.clips[clipIndex];
     beginImplicitPreviewDrag(tr("Move clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
-    const bool wroteX = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false);
-    const bool wroteY = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false);
+    const bool wroteX = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false);
+    const bool wroteY = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false);
     if (!wroteX && !wroteY) {
         emit transformBlocked(tr("Turn on Auto keyframes to move this"));
         return;
@@ -17412,9 +17472,9 @@ void AppController::previewSetClipSize(int trackIndex, int clipIndex, double wid
     beginImplicitPreviewDrag(tr("Resize clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     const bool wroteW =
-        writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false);
+        writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false);
     const bool wroteH =
-        writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false);
+        writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false);
     if (!wroteW && !wroteH) {
         emit transformBlocked(tr("Turn on Auto keyframes to resize this"));
         return;
@@ -17437,11 +17497,11 @@ void AppController::previewSetClipRect(int trackIndex, int clipIndex, double xPi
     beginImplicitPreviewDrag(tr("Transform clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     bool wrote = false;
-    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
-    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
     if (!wrote) {
         emit transformBlocked(tr("Turn on Auto keyframes to change this"));
@@ -17465,7 +17525,7 @@ void AppController::previewSetClipRotation(int trackIndex, int clipIndex, double
     drift::Clip &clip = track.clips[clipIndex];
     beginImplicitPreviewDrag(tr("Rotate clip"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
-    if (!writeKeyframeValue(clip.rotation, relative, degrees, m_autoKeyEnabled, false)) {
+    if (!writeKeyframeValue(clip.rotation, relative, degrees, autoKeyAt(clip, m_playheadUs), false)) {
         emit transformBlocked(tr("Turn on Auto keyframes to rotate this"));
         return;
     }
@@ -17480,7 +17540,9 @@ void AppController::previewSetClipKeyframe(int trackIndex, int clipIndex, const 
     // dragging a value at 1 s rewrote the only key at 0 s and the animation was lost); otherwise a key only with
     // Auto keyframes.
     const bool animated = clipAnimatedProperties(trackIndex, clipIndex).contains(prop);
-    previewWriteClipValue(trackIndex, clipIndex, prop, atSeconds, value, false, m_autoKeyEnabled || animated);
+    const bool autoKey = isValidClipIndex(trackIndex, clipIndex)
+                         && autoKeyAt(m_project.tracks().at(trackIndex).clips.at(clipIndex), drift::secondsToUs(atSeconds));
+    previewWriteClipValue(trackIndex, clipIndex, prop, atSeconds, value, false, autoKey || animated);
 }
 
 void AppController::previewSetPropertyValue(int trackIndex, int clipIndex, const QString &prop,
@@ -17905,12 +17967,12 @@ void AppController::setClipDuration(int trackIndex, int clipIndex, double durati
         syncSyntheticSourceRange(clip);
     } else {
         const drift::TimeUs span = clip.sourceSpanUs();
+        const drift::TimeUs oldSrcOut = clip.srcOut;
         if (clip.reverse)
             clip.srcIn = qMax<drift::TimeUs>(0, clip.srcOut - span);
         else
             clip.srcOut = qMin(clip.srcIn + span, maxSource);
-        if (cycle > 0)
-            clip.repeat = clip.srcOut > cycle + 1000;
+        drift::settleTemplateStretch(clip, oldSrcOut, cycle);
     }
     pushProjectEdit(before, tr("Duration updated"));
     finishEdit(tr("Duration updated"));
@@ -20562,11 +20624,11 @@ void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPi
     beginImplicitPreviewDrag(tr("Resize text"));
     const drift::TimeUs relative = qMax<drift::TimeUs>(0, m_playheadUs - clip.timelineStart);
     bool wrote = false;
-    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, m_autoKeyEnabled, false) || wrote;
-    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformX, relative, xPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformY, relative, yPixels, autoKeyAt(clip, m_playheadUs), false) || wrote;
+    wrote = writeKeyframeValue(clip.transformW, relative, qMax(1.0, widthPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
-    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), m_autoKeyEnabled, false)
+    wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
 
     const double clamped = qBound(8.0, pixelSize, 800.0);
@@ -22254,7 +22316,8 @@ void AppController::openSequence(const QString &sequenceId)
         endMulticamSession();
     clearTransitionSelection();
     clearSelection();
-    m_sequencePlayheads.insert(m_project.activeSequenceId(), m_playheadUs);
+    const QString leftSequenceId = m_project.activeSequenceId();
+    m_sequencePlayheads.insert(leftSequenceId, m_playheadUs);
     m_project.activateSequence(sequenceId);
     // Every index-keyed cache (the MCP clip index among them) describes the timeline just left.
     m_mcpController->bumpEditRevision();
@@ -22262,6 +22325,24 @@ void AppController::openSequence(const QString &sequenceId)
     setPlayheadUs(m_sequencePlayheads.value(sequenceId, 0));
     emit sequenceTabsChanged();
     emit workAreaChanged();
+    // Back on the main timeline, the composite just left is the selected clip: its panel goes on where it was.
+    if (sequenceId.isEmpty()) {
+        int bestTrack = -1;
+        int bestClip = -1;
+        for (int t = 0; t < m_project.tracks().size(); ++t) {
+            const QList<drift::Clip> &clips = m_project.tracks().at(t).clips;
+            for (int c = 0; c < clips.size(); ++c) {
+                if (clips.at(c).type != drift::ClipType::Composite || clips.at(c).sequenceId != leftSequenceId)
+                    continue;
+                if (bestTrack < 0 || clips.at(c).containsTime(m_playheadUs)) {
+                    bestTrack = t;
+                    bestClip = c;
+                }
+            }
+        }
+        if (bestTrack >= 0)
+            selectClip(bestTrack, bestClip);
+    }
 }
 
 void AppController::openCompositeClip(int trackIndex, int clipIndex)
@@ -22320,7 +22401,7 @@ bool AppController::flattenComposite(int trackIndex, int clipIndex)
     ExportSettings settings = Exporter::defaultSettings();
     settings.startUs = clip.srcIn;
     settings.endUs = clip.srcOut;
-    if (clip.repeat) { // past its nested timeline there is only its repetition: render the clip itself, plain
+    if (clip.repeat || clip.held()) { // past its nested timeline there is only its repetition: render the clip itself, plain
         drift::Clip plain;
         plain.id = clip.id;
         plain.type = clip.type;
@@ -22329,7 +22410,9 @@ bool AppController::flattenComposite(int trackIndex, int clipIndex)
         plain.srcIn = clip.srcIn;
         plain.srcOut = clip.srcOut;
         plain.timelineDuration = clip.srcOut - clip.srcIn;
-        plain.repeat = true;
+        plain.repeat = clip.repeat;
+        plain.holdAtUs = clip.holdAtUs;
+        plain.holdUs = clip.holdUs;
         source = m_project;
         source.tracks() = {drift::Track{.type = drift::TrackType::Video, .clips = {plain}}};
         settings.startUs = 0;
@@ -22602,6 +22685,8 @@ void AppController::finishFlatten(const QString &clipId, const QString &sequence
         clip.path = path;
         clip.sequenceId.clear();
         clip.repeat = false;
+        clip.holdAtUs = -1;
+        clip.holdUs = 0;
         clip.srcOut -= clip.srcIn;
         clip.srcIn = 0;
     };
@@ -26307,7 +26392,7 @@ void AppController::setClipScaledSize(int trackIndex, int clipIndex, const QStri
     const double v = qMax(1.0, value);
     const bool keyedBefore = size.stopwatch() || size.keyframes().size() > 1;
     const double sizeBefore = valueAt(oldSize, rel, canvas);
-    writeKeyframeValue(size, rel, v, m_autoKeyEnabled || sizeAnimated, false);
+    writeKeyframeValue(size, rel, v, autoKeyAt(clip, drift::secondsToUs(atSeconds)) || sizeAnimated, false);
     const bool keyed = size.stopwatch() || size.keyframes().size() > 1;
     double &pivot = horizontal ? clip.sizePivotW : clip.sizePivotH;
     // Its stopwatch (0.30): it grows around the anchor from the size it had, drawn so by itself.
@@ -29769,10 +29854,26 @@ QList<drift::TimeRangeUs> AppController::speechKeepRanges(const drift::Clip &cli
             ranges.append({a, b});
         runStart = runEnd = -1;
     };
+    // A voice the recogniser could not write down is still speech: it stays.
+    int nextUnheard = 0;
+    const auto keepUnheardBefore = [&](drift::TimeUs until) {
+        for (; nextUnheard < transcript->unheard.size() && transcript->unheard.at(nextUnheard).first < until; ++nextUnheard) {
+            const drift::TimeUs a = qMax(clip.srcIn, transcript->unheard.at(nextUnheard).first);
+            const drift::TimeUs b = qMin(clip.srcOut, transcript->unheard.at(nextUnheard).second);
+            if (b <= a)
+                continue;
+            if (runStart >= 0 && a - runEnd > gapUs)
+                flush();
+            if (runStart < 0)
+                runStart = a;
+            runEnd = qMax(runEnd, b);
+        }
+    };
     for (const int i : transcript->wordsInRange(clip.srcIn, clip.srcOut)) {
         const drift::TranscriptWord &w = transcript->words.at(i);
         if (w.type == drift::TranscriptTokenType::Spacing || w.type == drift::TranscriptTokenType::AudioEvent)
             continue;
+        keepUnheardBefore(w.startUs);
         const bool filler = w.type == drift::TranscriptTokenType::Filler || drift::isFillerWord(w.text)
                             || drift::cleanSubtitleText(w.text).isEmpty();
         if (filler && removeFillers) {
@@ -29786,8 +29887,119 @@ QList<drift::TimeRangeUs> AppController::speechKeepRanges(const drift::Clip &cli
             runStart = w.startUs;
         runEnd = qMax(runEnd, w.endUs);
     }
+    keepUnheardBefore(clip.srcOut);
     flush();
     return ranges;
+}
+
+int AppController::mainVideoTrackIndex() const
+{
+    const QList<drift::Track> &tracks = m_project.tracks();
+    for (int t = tracks.size() - 1; t >= 0; --t) {
+        if (tracks.at(t).type != drift::TrackType::Video)
+            continue;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.type == drift::ClipType::Video)
+                return t;
+        }
+    }
+    return -1;
+}
+
+// Indexes of a track's clips in the order they play: the list itself is not always sorted.
+static QList<int> clipsInTimeOrder(const drift::Track &track)
+{
+    QList<int> order(track.clips.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+        return track.clips.at(a).timelineStart < track.clips.at(b).timelineStart;
+    });
+    return order;
+}
+
+// A caption clip across the cut: captions in it go, the later ones move up.
+static bool cutCaptions(drift::Clip &clip, const drift::TimeRangeUs &gone)
+{
+    const drift::TimeUs a = qMax<drift::TimeUs>(0, gone.startUs - clip.timelineStart);
+    const drift::TimeUs b = qMin(clip.timelineDuration, gone.endUs - clip.timelineStart);
+    const drift::TimeUs inside = b - a;
+    if (inside <= 0 || inside >= clip.timelineDuration)
+        return false;
+    QList<drift::SubtitleCue> kept;
+    for (drift::SubtitleCue cue : std::as_const(clip.subtitleCues)) {
+        const auto mapTime = [&](drift::TimeUs u) { return u <= a ? u : (u >= b ? u - inside : a); };
+        cue.startUs = mapTime(cue.startUs);
+        cue.endUs = mapTime(cue.endUs);
+        for (drift::TimeUs &end : cue.wordEndsUs)
+            end = mapTime(end);
+        if (cue.endUs - cue.startUs >= 100'000)
+            kept.append(cue);
+    }
+    clip.subtitleCues = kept;
+    clip.timelineDuration -= inside;
+    clip.srcOut = clip.srcIn + clip.timelineDuration;
+    return true;
+}
+
+bool AppController::closeOnOtherTracks(const QSet<int> &cutTracks, drift::TimeRangeUs gone,
+                                       const drift::Project &before)
+{
+    const drift::TimeUs length = gone.length();
+    if (length <= 0)
+        return false;
+    bool changed = false;
+    for (int t = 0; t < m_project.tracks().size(); ++t) {
+        if (cutTracks.contains(t) || isTrackLocked(t))
+            continue;
+        const drift::Track &was = before.tracks().at(t);
+        QList<drift::Clip> &clips = m_project.tracks()[t].clips;
+        // How far the clips before this one reached, then and now: two that did not overlap still do not.
+        drift::TimeUs oldEnd = 0;
+        drift::TimeUs newEnd = 0;
+        for (const int i : clipsInTimeOrder(was)) {
+            const drift::TimeUs start = was.clips.at(i).timelineStart;
+            drift::Clip &clip = clips[i];
+            if (clip.timelineStart == start && clip.timelineEnd() > gone.startUs) {
+                if (clip.type == drift::ClipType::Subtitle && start < gone.endUs)
+                    changed |= cutCaptions(clip, gone);
+                if (start > gone.startUs) {
+                    const drift::TimeUs room = newEnd - qMax<drift::TimeUs>(0, oldEnd - start);
+                    const drift::TimeUs to = qMin(start, qMax(qMax(gone.startUs, start - length), room));
+                    changed |= to != start;
+                    clip.timelineStart = to;
+                }
+            }
+            oldEnd = qMax(oldEnd, was.clips.at(i).timelineEnd());
+            newEnd = qMax(newEnd, clip.timelineEnd());
+        }
+    }
+    return changed;
+}
+
+void AppController::openOnOtherTracks(const QSet<int> &cutTracks, drift::TimeUs atUs, drift::TimeUs length,
+                                      const drift::Project &before)
+{
+    for (int t = 0; t < m_project.tracks().size(); ++t) {
+        if (cutTracks.contains(t) || isTrackLocked(t))
+            continue;
+        const drift::Track &was = before.tracks().at(t);
+        QList<drift::Clip> &clips = m_project.tracks()[t].clips;
+        drift::TimeUs heldEnd = -1; // end of the run playing across the point: what follows it back to back stays
+        for (const int i : clipsInTimeOrder(was)) {
+            const drift::Clip &old = was.clips.at(i);
+            if (old.timelineStart < atUs) {
+                if (old.timelineEnd() > atUs)
+                    heldEnd = qMax(heldEnd, old.timelineEnd());
+                continue;
+            }
+            if (heldEnd >= 0 && old.timelineStart <= heldEnd + 40'000) {
+                heldEnd = qMax(heldEnd, old.timelineEnd());
+                continue;
+            }
+            if (clips.at(i).timelineStart == old.timelineStart)
+                clips[i].timelineStart += length;
+        }
+    }
 }
 
 void AppController::rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> gone)
@@ -29800,41 +30012,9 @@ void AppController::rippleOtherTracks(int cutTrack, QList<drift::TimeRangeUs> go
     });
     const drift::Project before = m_project;
     bool changed = false;
-    for (int t = 0; t < m_project.tracks().size(); ++t) {
-        if (t == cutTrack || isTrackLocked(t))
-            continue;
-        for (drift::Clip &clip : m_project.tracks()[t].clips) {
-            for (const drift::TimeRangeUs &g : std::as_const(gone)) {
-                const drift::TimeUs length = g.length();
-                if (clip.timelineStart >= g.endUs) {
-                    clip.timelineStart -= length; // wholly after: moves up
-                    changed = true;
-                    continue;
-                }
-                if (clip.type != drift::ClipType::Subtitle || clip.timelineEnd() <= g.startUs)
-                    continue;
-                // A caption clip across the cut: captions in it go, the later ones move up.
-                const drift::TimeUs a = qMax<drift::TimeUs>(0, g.startUs - clip.timelineStart);
-                const drift::TimeUs b = qMin(clip.timelineDuration, g.endUs - clip.timelineStart);
-                const drift::TimeUs inside = b - a;
-                if (inside <= 0)
-                    continue;
-                QList<drift::SubtitleCue> kept;
-                for (drift::SubtitleCue cue : std::as_const(clip.subtitleCues)) {
-                    const auto mapTime = [&](drift::TimeUs u) { return u <= a ? u : (u >= b ? u - inside : a); };
-                    cue.startUs = mapTime(cue.startUs);
-                    cue.endUs = mapTime(cue.endUs);
-                    for (drift::TimeUs &end : cue.wordEndsUs)
-                        end = mapTime(end);
-                    if (cue.endUs - cue.startUs >= 100'000)
-                        kept.append(cue);
-                }
-                clip.subtitleCues = kept;
-                clip.timelineDuration -= inside;
-                clip.srcOut = clip.srcIn + clip.timelineDuration;
-                changed = true;
-            }
-        }
+    for (const drift::TimeRangeUs &g : std::as_const(gone)) {
+        const drift::Project now = m_project;
+        changed |= closeOnOtherTracks({cutTrack}, g, now);
     }
     if (!changed)
         return;

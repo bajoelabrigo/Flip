@@ -7032,6 +7032,46 @@
         <translation>Riempi modello</translation>
     </message>
     <message>
+        <source>The template stays on screen before its exit</source>
+        <translation>Il modello resta sullo schermo prima dell’uscita</translation>
+    </message>
+    <message>
+        <source>The template repeats</source>
+        <translation>Il modello si ripete</translation>
+    </message>
+    <message>
+        <source>Time on screen updated</source>
+        <translation>Tempo sullo schermo aggiornato</translation>
+    </message>
+    <message>
+        <source>The next clip is in the way: the template stays until it starts</source>
+        <translation>La clip successiva non lascia spazio: il modello resta fino al suo inizio</translation>
+    </message>
+    <message>
+        <source>Template exit updated</source>
+        <translation>Uscita del modello aggiornata</translation>
+    </message>
+    <message>
+        <source>Put the playhead over the template first</source>
+        <translation>Metti prima la testina sul modello</translation>
+    </message>
+    <message>
+        <source>Template sound on</source>
+        <translation>Audio del modello attivato</translation>
+    </message>
+    <message>
+        <source>Template sound off</source>
+        <translation>Audio del modello disattivato</translation>
+    </message>
+    <message>
+        <source>Photo or video shown</source>
+        <translation>Foto o video visibile</translation>
+    </message>
+    <message>
+        <source>Photo or video hidden</source>
+        <translation>Foto o video nascosto</translation>
+    </message>
+    <message>
         <source>Template text</source>
         <translation>Testo del modello</translation>
     </message>
@@ -28698,12 +28738,28 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Aggiungi</translation>
     </message>
     <message>
+        <source>Show this photo or video</source>
+        <translation>Mostra questa foto o video</translation>
+    </message>
+    <message>
+        <source>Hide this photo or video</source>
+        <translation>Nascondi questa foto o video</translation>
+    </message>
+    <message>
         <source>Slot %1 (from %2): click to choose a photo or video, or drop one here</source>
         <translation>Spazio %1 (da %2): fai clic per scegliere una foto o un video, oppure trascinalo qui</translation>
     </message>
     <message>
         <source>%1 — click to change it</source>
         <translation>%1 — fai clic per cambiarlo</translation>
+    </message>
+    <message>
+        <source>Show photos and videos</source>
+        <translation>Mostra foto e video</translation>
+    </message>
+    <message>
+        <source>Show photo or video</source>
+        <translation>Mostra foto o video</translation>
     </message>
     <message>
         <source>Texts</source>
@@ -28742,6 +28798,58 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>When it lasts longer</source>
+        <translation>Quando dura di più</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Ripeti</translation>
+    </message>
+    <message>
+        <source>The template plays again from the start</source>
+        <translation>Il modello ricomincia dall’inizio</translation>
+    </message>
+    <message>
+        <source>Stay on screen</source>
+        <translation>Resta sullo schermo</translation>
+    </message>
+    <message>
+        <source>It enters once, stays on screen and leaves at the end</source>
+        <translation>Entra una volta, resta sullo schermo ed esce alla fine</translation>
+    </message>
+    <message>
+        <source>Extra time before the exit</source>
+        <translation>Tempo extra prima dell’uscita</translation>
+    </message>
+    <message>
+        <source>Or pull the end of the clip on the timeline. The exit starts at %1 of the template.</source>
+        <translation>Oppure trascina la fine della clip sulla timeline. L’uscita inizia a %1 del modello.</translation>
+    </message>
+    <message>
+        <source>Stop at the playhead</source>
+        <translation>Ferma alla testina</translation>
+    </message>
+    <message>
+        <source>What you see now is what stays on screen; the exit goes on from here</source>
+        <translation>Quello che vedi ora resta sullo schermo; l’uscita prosegue da qui</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>Finds where the template starts to leave</source>
+        <translation>Trova il momento in cui il modello inizia a uscire</translation>
+    </message>
+    <message>
+        <source>Template sound</source>
+        <translation>Audio del modello</translation>
+    </message>
+    <message>
+        <source>Puts the template&apos;s sound on its own audio track, to move it, trim it or delete it</source>
+        <translation>Mette l’audio del modello su una traccia propria, per spostarlo, tagliarlo o eliminarlo</translation>
     </message>
     <message>
         <source>Music</source>
@@ -31792,6 +31900,14 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Apri composito</translation>
     </message>
     <message>
+        <source>Repeat when longer</source>
+        <translation>Ripeti se più lungo</translation>
+    </message>
+    <message>
+        <source>Stay on screen when longer</source>
+        <translation>Resta sullo schermo se più lungo</translation>
+    </message>
+    <message>
         <source>Remove template</source>
         <translation>Rimuovi modello</translation>
     </message>
@@ -32087,6 +32203,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Salva predefinito effetto</translation>
     </message>
     <message>
+        <source>You are inside: %1</source>
+        <translation>Sei dentro: %1</translation>
+    </message>
+    <message>
         <source>Add new track</source>
         <translation>Aggiungi nuova traccia</translation>
     </message>
@@ -32193,6 +32313,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Close Gap</source>
         <translation>Chiudi spazio</translation>
+    </message>
+    <message>
+        <source>Back to the video</source>
+        <translation>Torna al video</translation>
     </message>
 </context>
 <context>
