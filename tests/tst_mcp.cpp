@@ -99,6 +99,7 @@ private slots:
     void setTransformWrites3dPose();
     void validateEnumAndRange();
     void effectParamWritesRejectUnknownKeys();
+    void subtitleCuesGrowTheirClip();
     void setTransformKeysOnlyAnimatedOrAutoKeyed();
     void transformLayerTools();
     void faceAndDepthEffectsStayOffAdjustmentLayers();
@@ -4444,10 +4445,55 @@ void McpTest::faceAndDepthEffectsStayOffAdjustmentLayers()
                              {QStringLiteral("effect"), QStringLiteral("adjust.contrast")}});
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
 
+    // The reply's index is the stack position, not the clip's place on its track (0.34).
+    state.addTextClip(QStringLiteral("Second"), 10.0);
+    int row = -1, place = 0;
+    for (int t = 0; t < state.project()->tracks().size(); ++t) {
+        const auto &clips = state.project()->tracks().at(t).clips;
+        for (int i = 1; i < clips.size(); ++i) {
+            if (clips.at(i).type == drift::ClipType::Text) {
+                row = t;
+                place = i;
+            }
+        }
+    }
+    if (place > 0) { // on one row with the first text
+        r = dispatcher.applyOne(QStringLiteral("add_effect"),
+                                {{QStringLiteral("track"), row}, {QStringLiteral("index"), place},
+                                 {QStringLiteral("effect"), QStringLiteral("adjust.contrast")}});
+        QVERIFY(r.value(QStringLiteral("ok")).toBool());
+        QCOMPARE(r.value(QStringLiteral("index")).toInt(), 0);
+    }
+    state.undo();
+
     // On a clip it is still welcome, and a gap drop refuses it instead of making a dud layer.
     const int textTrack = adjustmentTrack == 0 ? 1 : 0;
     QVERIFY(state.effectFitsTrack(textTrack, QStringLiteral("depth.fog")));
     QVERIFY(!state.effectFitsTrack(-1, QStringLiteral("depth.fog")));
+}
+
+// A new caption clip lasts 30 s: cues past that were stored and never shown (a 23-minute sermon).
+void McpTest::subtitleCuesGrowTheirClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("add_subtitle_clip"), {{QStringLiteral("at"), 0}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    const QString clip = r.value(QStringLiteral("id")).toString();
+    const auto cue = [](double start, double end) {
+        return QJsonObject{{QStringLiteral("start"), start}, {QStringLiteral("end"), end},
+                           {QStringLiteral("text"), QStringLiteral("Hola")}};
+    };
+    r = dispatcher.applyOne(QStringLiteral("set_subtitle_cues"),
+                            {{QStringLiteral("clip"), clip},
+                             {QStringLiteral("cues"), QJsonArray{cue(0, 2), cue(95, 100)}}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QCOMPARE(r.value(QStringLiteral("dur")).toDouble(), 100.0);
+    // Fewer cues do not shrink it.
+    r = dispatcher.applyOne(QStringLiteral("set_subtitle_cues"),
+                            {{QStringLiteral("clip"), clip}, {QStringLiteral("cues"), QJsonArray{cue(0, 2)}}});
+    QCOMPARE(r.value(QStringLiteral("dur")).toDouble(), 100.0);
 }
 
 // These writes used to return ok whatever you sent them: a misspelt key was stored in the project

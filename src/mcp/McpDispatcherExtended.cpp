@@ -1984,7 +1984,16 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         if (cueArray.isEmpty())
             return err("bad_args", QStringLiteral("cues required"));
         m_controller->setSubtitleCues(ref.track, ref.clip, subtitleCuesFromJson(cueArray));
-        return ok(clipFeedback(ref, {{QStringLiteral("n"), cueArray.size()}}));
+        // A fresh caption clip is 30 s long: cues past its end were stored and never shown.
+        double last = 0.0;
+        for (const QJsonValue &cue : cueArray)
+            last = qMax(last, jsonNumber(cue.toObject().value(QStringLiteral("end")), 0));
+        const QVariantMap clip = m_controller->mcp()->compactClip(ref.track, ref.clip);
+        const double needed = last - clip.value(QStringLiteral("inPoint")).toDouble();
+        if (needed > clip.value(QStringLiteral("duration")).toDouble() + 0.001)
+            m_controller->setClipDuration(ref.track, ref.clip, needed);
+        const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), ref.id}});
+        return ok(clipFeedback(after.valid() ? after : ref, {{QStringLiteral("n"), cueArray.size()}}));
     }
 
     if (tool == QLatin1String("upsert_subtitle_cue")) {

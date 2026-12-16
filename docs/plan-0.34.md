@@ -85,3 +85,12 @@ Anotado, sin tocar:
   la borró como pausa. Ahora la transcripción vuelve a escuchar, por separado, los huecos de más de 2,5 s que suenan como la voz
   (`voicedGaps`, `LocalTranscription.cpp` 3b); lo que siga sin entenderse queda en `Transcript::unheard` y el corte lo respeta.
 - MCP: `transcribe` y `get_transcript` aceptan el nombre del archivo, como las demás herramientas.
+
+## Segunda edición del video largo (2026-12-15)
+
+Rehecho desde el máster (`E:\FlipStudio\pruebas\apostasia`, scripts `n1.py` → `n6.py`, `subs.py`, proyecto `n6.drift`): corte de pausas
+con el versículo de Amós, 51 planos de Pexels/Pixabay (créditos en `stock\creditos.json`), 15 plantillas con foto, transiciones, efectos, subtítulos y música.
+Errores encontrados y corregidos en la app:
+
+- `add_effect` y `add_audio_effect` devolvían en `index` el lugar del clip en su pista, no el del efecto en su pila (solo se veía con más de un clip).
+- `set_subtitle_cues` dejaba el clip en 30 s: los subtítulos siguientes se guardaban y no se veían. Ahora el clip crece.
