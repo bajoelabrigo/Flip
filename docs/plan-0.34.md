@@ -102,4 +102,4 @@ Errores encontrados y corregidos en la app:
 - Video v3 aprobado por Jorge: `E:\FlipStudio\pruebas\apostasia\LA APOSTASIA editado v3.mp4` (proyecto .drift, .srt y texto para YouTube al lado).
 - Compilación final: Actions 49747191606, en verde (portable en `E:\FlipStudio\pruebas\run-034h`). Comprobado en ventana: versículo de Amós transcrito y conservado al quitar silencios, índice de efectos, subtítulos largos, «Empujar», id de clip tras abrir otro proyecto.
 - Detalle menor sin arreglar: si está abierto el aviso de «trabajo sin guardar» y se abre un proyecto por MCP, el aviso se queda en pantalla y dice «Proyecto sin título».
-- Jorge dio el «sí» a publicar la 0.34.0 (2026-12-16). Falta su «sí» para subir a Stock los 93 paquetes con las fotos dentro de su forma.
+- **Publicada la 0.34.0** (2026-12-16, PR 75) y **subidos a Stock los 93 paquetes** con las fotos dentro de su forma. Se cambió solo `project.json` sobre los paquetes en vivo (`E:\FlipStudio\pruebas\stock-93\arma.py`); la carpeta anterior queda en el VPS como `flipstudio-templates.antes-fotos`. Probadas ocho bajándolas de Stock con la versión publicada.
