@@ -66,3 +66,13 @@ Anotado, sin tocar:
 - En `E:\FlipStudio\pruebas\apostasia`: abrir la portable con un proyecto vacío y Acceso de agente, poner su pid en `pid.txt`, `python master.py`
   (transcribe, corta y edita el máster `Videos\2026-12-15 14-02-46.mp4`), `python onda.py` (Cerrar huecos), exportar en 1080p con tamaño
   explícito y revisar con `hojas.py` y `sync.py`. Al final: registro desde `respaldo\`, y el «sí» de Jorge para publicar.
+
+## Fotos dentro de su forma (Jorge, 2026-12-15)
+- Con «JOEL 2:28» (`fx-l54-e01`) la foto salía cuadrada por encima del círculo. Revisadas las 710 plantillas con huecos de foto
+  sin máscara: 93 tenían el defecto (círculos, tarjetas redondeadas, marcos inclinados). Ahora cada hueco lleva su máscara dentro de la
+  plantilla, así que sirve igual en la app, el celular y la web. Corrector: `tools/scene_templates/fit_photos.py write` (lee las medidas de
+  `E:\FlipStudio\pruebas\fotos-forma\ver.py`); originales en `E:\FlipStudio\pruebas\paquetes-antes-fotos-forma`.
+- App: el logo de «Mi marca» entra entero dentro del círculo, también si el hueco se mueve (`containInBox`, prueba
+  `brandLogoFitsInsideItsCircle`). Compilación 49700370813.
+- **Falta, con el «sí» de Jorge:** subir esos 93 paquetes a Stock (`publish.py`, `publish_delta.py`). Quien ya los tenga los recibe solo al
+  volver a usarlos (`stockTemplateOutdated`).
