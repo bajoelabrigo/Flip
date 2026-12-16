@@ -3457,7 +3457,14 @@ void EditorStateTest::sceneTemplateSlotTurnsOff()
 void EditorStateTest::brandLogoFitsInsideItsCircle()
 {
     QStandardPaths::setTestModeEnabled(true);
-    const auto restore = qScopeGuard([] {
+    const QString org = QCoreApplication::organizationName();
+    const QString app = QCoreApplication::applicationName();
+    QCoreApplication::setOrganizationName(QStringLiteral("DriftTest")); // the brand lives in the settings
+    QCoreApplication::setApplicationName(QStringLiteral("DriftTestBrand"));
+    const auto restore = qScopeGuard([org, app] {
+        QSettings().remove(QStringLiteral("brandKit"));
+        QCoreApplication::setOrganizationName(org);
+        QCoreApplication::setApplicationName(app);
         QStandardPaths::setTestModeEnabled(false);
         reloadSceneTemplateCatalog();
     });
@@ -3500,11 +3507,6 @@ void EditorStateTest::brandLogoFitsInsideItsCircle()
 
     AssetLibrary library;
     AppController state(&library);
-    const QVariantMap kitBefore = state.brandKit();
-    const auto restoreKit = qScopeGuard([&] {
-        state.setBrandKit({{QStringLiteral("logo"), kitBefore.value(QStringLiteral("logoPath"))},
-                           {QStringLiteral("autoApply"), kitBefore.value(QStringLiteral("autoApply"))}});
-    });
     QVERIFY(state.setBrandKit({{QStringLiteral("logo"), QString()}, {QStringLiteral("autoApply"), false}}));
     const QString compositeId = state.insertSceneTemplate(QStringLiteral("circulo"));
     QVERIFY(!compositeId.isEmpty());
