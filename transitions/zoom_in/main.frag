@@ -68,7 +68,9 @@ void main() {
 
     vec4 a = texture(u_fromTexture, uv);
     vec4 b = texture(u_toTexture, uvB);
-    a.a *= 1.0 - u_progress;
+    // B fades in over a solid A, so the track underneath never shows through where both are
+    // solid (0.34). A leaves at the very end, and only where B does not cover it.
+    a.a *= 1.0 - smoothstep(0.85, 1.0, u_progress) * (1.0 - b.a);
     b.a *= u_progress;
 
     fragColor = over(b, a);
