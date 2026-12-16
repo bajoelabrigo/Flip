@@ -704,27 +704,52 @@ QHash<QString, QString> originalTemplateTexts(const QString &templateId)
     return texts;
 }
 
-void containInBox(drift::Clip &clip, const QSizeF &media, int canvasW, int canvasH)
+// Fits a picture whole inside its slot's box, at every key the box has. `share` is how much of that fit it keeps,
+// for a box that was cut to a circle.
+void containInBox(drift::Clip &clip, const QSizeF &media, int canvasW, int canvasH, double share = 1.0)
 {
-    const auto single = [](const drift::KeyframeTrack<double> &track) { return track.keyframes().size() <= 1; };
-    if (media.isEmpty() || !single(clip.transformX) || !single(clip.transformY) || !single(clip.transformW)
-        || !single(clip.transformH)) {
+    if (media.isEmpty())
         return;
-    }
-    const double x = clip.transformX.isEmpty() ? 0.0 : clip.transformX.evaluateAt(0);
-    const double y = clip.transformY.isEmpty() ? 0.0 : clip.transformY.evaluateAt(0);
-    const double w = clip.transformW.isEmpty() ? canvasW : clip.transformW.evaluateAt(0);
-    const double h = clip.transformH.isEmpty() ? canvasH : clip.transformH.evaluateAt(0);
-    const double scale = qMin(w / media.width(), h / media.height());
-    const double nw = media.width() * scale;
-    const double nh = media.height() * scale;
-    const auto put = [](drift::KeyframeTrack<double> &track, double value) {
-        track.setKeyframe(track.keyframes().isEmpty() ? 0 : track.keyframes().firstKey(), value);
+    const auto fit = [&media, share](drift::KeyframeTrack<double> &pos, drift::KeyframeTrack<double> &size,
+                                     const drift::KeyframeTrack<double> &other, double canvas, double otherCanvas,
+                                     bool isWidth) {
+        const drift::KeyframeTrack<double> oldPos = pos;
+        const drift::KeyframeTrack<double> oldSize = size;
+        const auto fitted = [&](drift::TimeUs at) {
+            const double own = oldSize.isEmpty() ? canvas : oldSize.evaluateAt(at);
+            const double across = other.isEmpty() ? otherCanvas : other.evaluateAt(at);
+            const double w = isWidth ? own : across;
+            const double h = isWidth ? across : own;
+            const double scale = qMin(w / media.width(), h / media.height()) * share;
+            return qMakePair(own, (isWidth ? media.width() : media.height()) * scale);
+        };
+        // A key keeps its own curve when only its value changes; a still box has a single one.
+        QSet<drift::TimeUs> times;
+        for (const auto *track : {&oldSize, &other}) {
+            if (track->keyframes().size() > 1) {
+                for (auto it = track->keyframes().constBegin(); it != track->keyframes().constEnd(); ++it)
+                    times.insert(it.key());
+            }
+        }
+        const auto timesOf = [&times](const drift::KeyframeTrack<double> &track) {
+            QSet<drift::TimeUs> all = times;
+            for (auto it = track.keyframes().constBegin(); it != track.keyframes().constEnd(); ++it)
+                all.insert(it.key());
+            if (all.isEmpty())
+                all.insert(0);
+            return all;
+        };
+        for (drift::TimeUs at : timesOf(oldPos)) {
+            const auto [own, now] = fitted(at);
+            pos.setKeyframe(at, (oldPos.isEmpty() ? 0.0 : oldPos.evaluateAt(at)) + (own - now) / 2.0);
+        }
+        for (drift::TimeUs at : timesOf(oldSize))
+            size.setKeyframe(at, fitted(at).second);
     };
-    put(clip.transformX, x + (w - nw) / 2.0);
-    put(clip.transformY, y + (h - nh) / 2.0);
-    put(clip.transformW, nw);
-    put(clip.transformH, nh);
+    const drift::KeyframeTrack<double> boxW = clip.transformW;
+    const drift::KeyframeTrack<double> boxH = clip.transformH;
+    fit(clip.transformX, clip.transformW, boxH, canvasW, canvasH, true);
+    fit(clip.transformY, clip.transformH, boxW, canvasH, canvasW, false);
 }
 
 // The stand-in a slot shows until it is filled: dark card, a picture glyph, its number and
@@ -2404,6 +2429,7 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
     // A slot may show up more than once (a picture repeated on the beat): every clip of it, in the
     // same template, takes the picture.
     QList<drift::Clip *> targets;
+    QHash<QString, drift::Clip *> cutouts; // the circle or rounded box a slot is cut to, by the slot's clip
     m_project.forEachTrackList([&](QList<drift::Track> &tracks) {
         bool here = false;
         for (const drift::Track &track : tracks) {
@@ -2412,6 +2438,16 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
         }
         if (!here)
             return;
+        for (drift::Track &track : tracks) {
+            for (drift::Clip &clip : track.clips) {
+                const drift::Mask &mask = clip.mask;
+                if (clip.adjustmentKind == drift::AdjustmentKind::Mask && !clip.linkedClipId.isEmpty() && mask.enabled
+                    && !mask.invert && mask.w > 0.98 && mask.h > 0.98
+                    && (mask.shape == drift::MaskShape::Ellipse || mask.shape == drift::MaskShape::Freeform)) {
+                    cutouts.insert(clip.linkedClipId, &clip);
+                }
+            }
+        }
         for (drift::Track &track : tracks) {
             for (drift::Clip &clip : track.clips) {
                 if (clip.placeholderId == placeholderId && clip.type != drift::ClipType::Text)
@@ -2441,12 +2477,20 @@ bool AppController::fillTemplateSlotWithAsset(const QString &slotClipId, const Q
         if (clip->rotationCorrection == 90 || clip->rotationCorrection == 270)
             mediaSize.transpose();
         if (contain) {
-            // A logo is shown whole, fitted inside the slot's box, never cut.
+            // A logo is shown whole, fitted inside the slot's box (or the circle it is cut to), never cut.
+            double share = 1.0;
+            if (drift::Clip *cutout = cutouts.value(clip->id)) {
+                const double w = mediaSize.width() * clip->sourceFrame.width();
+                const double h = mediaSize.height() * clip->sourceFrame.height();
+                const double flat = qMin(w, h) / qMax(1.0, qMax(w, h)); // its corners touch the circle
+                share = cutout->mask.shape == drift::MaskShape::Ellipse ? 1.0 / std::sqrt(1.0 + flat * flat) : 0.86;
+                cutout->mask.enabled = false;
+            }
             clip->sourceFrame = media->sourceFrame.isValid() ? media->sourceFrame : QRectF(0, 0, 1, 1);
             containInBox(*clip,
                          QSizeF(mediaSize.width() * clip->sourceFrame.width(),
                                 mediaSize.height() * clip->sourceFrame.height()),
-                         m_project.width(), m_project.height());
+                         m_project.width(), m_project.height(), share);
         } else {
             clip->sourceFrame = drift::coverSourceFrame(
                 mediaSize, slotSize(*clip, m_project.width(), m_project.height()), media->sourceFrame);

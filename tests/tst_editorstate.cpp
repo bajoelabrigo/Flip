@@ -1,4 +1,6 @@
 #include "core/TextAnimationPreset.h"
+#include <cmath>
+
 #include <QtTest>
 
 #include <QAccessible>
@@ -378,6 +380,7 @@ private slots:
     void sceneTemplateStaysBeforeItsExit();
     void sceneTemplateSoundComesOutLoose();
     void sceneTemplateSlotTurnsOff();
+    void brandLogoFitsInsideItsCircle();
     void sceneTemplatesShareARow();
     void autoKeyframesNeedThePlayheadOnTheClip();
     void templateFieldWithAnotherFieldsTextStaysListed();
@@ -3447,6 +3450,88 @@ void EditorStateTest::sceneTemplateSlotTurnsOff()
     QCOMPARE(offClips(), 2);
     state.setTemplateSlotShown(composite.assetId, QString(), true);
     QCOMPARE(offClips(), 0);
+}
+
+// A slot cut to a circle (0.34, Jorge: the photo stuck out of it): a photo fills the circle, the brand's logo goes
+// in whole, its corners inside, and keeps following a box that moves.
+void EditorStateTest::brandLogoFitsInsideItsCircle()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    drift::Clip photo;
+    photo.id = QStringLiteral("a");
+    photo.type = drift::ClipType::Image;
+    photo.placeholderId = QStringLiteral("p1");
+    photo.placeholderLabel = QStringLiteral("Tu logo");
+    photo.timelineDuration = drift::secondsToUs(2.0);
+    photo.srcOut = photo.timelineDuration;
+    photo.transformX.setKeyframe(0, 100.0);
+    photo.transformX.setKeyframe(drift::secondsToUs(1.0), 300.0);
+    photo.transformY.setKeyframe(0, 200.0);
+    photo.transformW.setKeyframe(0, 400.0);
+    photo.transformH.setKeyframe(0, 400.0);
+    drift::Track pictures{.type = drift::TrackType::Video, .clips = {photo}};
+    pictures.id = QStringLiteral("host");
+    drift::Clip cut;
+    cut.id = QStringLiteral("cut");
+    cut.type = drift::ClipType::Adjustment;
+    cut.adjustmentKind = drift::AdjustmentKind::Mask;
+    cut.linkedClipId = photo.id;
+    cut.timelineDuration = photo.timelineDuration;
+    cut.srcOut = photo.timelineDuration;
+    cut.mask.shape = drift::MaskShape::Ellipse;
+    cut.mask.w = 1.0;
+    cut.mask.h = 1.0;
+    drift::Track lane{.type = drift::TrackType::Adjustment, .clips = {cut}};
+    lane.adjustmentScope = drift::AdjustmentScope::ParentTrack;
+    lane.parentTrackId = pictures.id;
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("circulo"), QStringLiteral("intro"), {pictures, lane}, 2.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    QImage wide(800, 400, QImage::Format_RGB32);
+    wide.fill(Qt::red);
+    const QString logoPath = QDir(root.path()).filePath(QStringLiteral("logo.png"));
+    QVERIFY(wide.save(logoPath));
+
+    AssetLibrary library;
+    AppController state(&library);
+    const QVariantMap kitBefore = state.brandKit();
+    const auto restoreKit = qScopeGuard([&] {
+        state.setBrandKit({{QStringLiteral("logo"), kitBefore.value(QStringLiteral("logoPath"))},
+                           {QStringLiteral("autoApply"), kitBefore.value(QStringLiteral("autoApply"))}});
+    });
+    QVERIFY(state.setBrandKit({{QStringLiteral("logo"), QString()}, {QStringLiteral("autoApply"), false}}));
+    const QString compositeId = state.insertSceneTemplate(QStringLiteral("circulo"));
+    QVERIFY(!compositeId.isEmpty());
+    const drift::Clip composite = state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip());
+    const auto find = [&](bool mask) -> const drift::Clip * {
+        for (const drift::Track &track : state.project()->sequenceTracks(composite.sequenceId)) {
+            for (const drift::Clip &clip : track.clips) {
+                if ((clip.adjustmentKind == drift::AdjustmentKind::Mask) == mask)
+                    return &clip;
+            }
+        }
+        return nullptr;
+    };
+    QVERIFY(find(true) && find(false));
+    QVERIFY(find(true)->mask.enabled);
+
+    QVERIFY(state.setBrandKit({{QStringLiteral("logo"), logoPath}, {QStringLiteral("autoApply"), false}}));
+    QVERIFY(state.applyBrandKitToTemplate(composite.assetId));
+    QVERIFY(!find(true)->mask.enabled);
+    const drift::Clip logo = *find(false);
+    const double w = logo.transformW.evaluateAt(0);
+    const double h = logo.transformH.evaluateAt(0);
+    QVERIFY2(qAbs(w - 2.0 * h) < 0.01, qPrintable(QStringLiteral("%1x%2").arg(w).arg(h)));
+    QVERIFY(qAbs(std::hypot(w, h) - 400.0) < 0.01);
+    QVERIFY(qAbs(logo.transformX.evaluateAt(0) + w / 2.0 - 300.0) < 0.01);
+    QVERIFY(qAbs(logo.transformX.evaluateAt(drift::secondsToUs(1.0)) + w / 2.0 - 500.0) < 0.01);
+    QVERIFY(qAbs(logo.transformY.evaluateAt(0) + h / 2.0 - 400.0) < 0.01);
 }
 
 // Titles one after another over a long video share a row (0.34: ten titles made ten rows); two at the same moment do
