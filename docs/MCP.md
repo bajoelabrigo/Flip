@@ -111,7 +111,7 @@ Pinned endpoints (`/mcp/timeline`, `/mcp/project`, …) list that toolbox’s op
 | Validation | Toolbox op args are checked against the op's schema before it runs (the homepage tools `inspect`, `capture`, `frames`, `activity` are not): a missing required key → `bad_args` naming it; a wrong JSON type → `type_mismatch` (numeric strings like `"1"` are still accepted); an enum or declared min/max violation → `bad_args` listing the allowed values or range. Unknown keys are not errors; they come back as `ignored:[…]` on success. A clip-ref op with neither `clip` nor `track`+`index` gets `bad_args` saying so; a stale uuid gets `not_found` with a hint to re-read `inspect` |
 | Effects | `list_effects` / `list_audio_effects` / `list_transitions` are compact by default (`cats:{<cat>:[{id,label}]}`); pass `id`, `cat`, or `q` to get parameters. Ids are accepted with `.` or `_` interchangeably; an unknown id returns `not_found` with the closest matches. Effect stacks live on an **adjustment clip linked to the target**, created on its own lane the first time; `add_effect`/`add_audio_effect` report it as `host:{track,index,clip}`. Keep addressing the original clip in every effect op, and expect that extra lane in `inspect` |
 | Images | `capture`, `frames`, and `get_waveform({image:true})` return a text block (JSON meta) followed by an image block. Times are always in the text block; never rely on burned-in labels alone. Sheets fit one vision image (≤1456 px long edge) |
-| Overlap | Off by default — place/move snap to gaps unless `set_overlap` enables overlap; the reply reports `requested` vs `placed`. With overlap off, moving several clips toward zero must be sequenced **back-to-front**. `set_ripple` / `close_gap` close holes after a delete |
+| Overlap | Off by default — place/move snap to gaps unless `set_overlap` enables overlap; the reply reports `requested` vs `placed`. With overlap off, moving several clips toward zero must be sequenced **back-to-front**. `set_ripple` / `close_gap` close holes after a delete; `shift_after({at, by})` makes or takes room for everything later, every track, one undo step |
 | Composites | `make_composite` (selection-based) moves the selected clips into a nested timeline and leaves one `composite` clip plus a bin item. `open_composite({clip})` / `({sequence})` makes that timeline the one every op edits; `open_composite({main:true})` returns. Adding content past a composite's end never lengthens placed instances, and shortening the content never shortens them (or the adjustment clips hosted on them) — trim them with `set_duration`; their trim limit follows the content. `set_clip_speed` retimes a composite as a unit: on an untrimmed instance, `speed = currentDuration / target` makes it end at `target`. `set_speed_curve` also works on composites. One level only: no composites inside composites. `flatten_composite` renders the clip to a video file (async, poll `export_status`) and swaps it in. `export_video` always renders the main timeline |
 | Export | `export_video` is async — poll `inspect().export` or `export_status`. The output path is normalised, so use the `path` echoed back. Named sizes: `list_export_presets` + `export_with_preset` |
 | Atomicity | `apply` is **not** atomic: on failure the ops before it stay applied. The failure reply is `{ok:false, error:"apply_failed", stopped:<index>, tool, failed:<that op's error>, done:[results of the ops that ran]}` — `done` never contains the failed op. Since 0.33 a later op can use a value an earlier op of the same batch returned: `{"$ref":"N.path"}` (N = that op's index, path into its result: `"0.id"`, `"2.ids.1"`; bare `"N"` = its id) |
@@ -294,6 +294,27 @@ at the cuts.
 butt cut between two clips' audio can take a real crossfade: `add_transition` works on audio
 tracks. With media past the cut on both sides it is a true crossfade; a side with no media dips
 through silence instead.
+
+### Editing by what is said (0.35)
+
+- **`find_words({text})`** gives the timeline times of a phrase, whatever its case, accents or punctuation. `place_clip`,
+  `add_text` and `insert_template` take **`at_words:"the phrase"`** instead of `at` (`"grace#2"` = the second time).
+- **`fix_transcript({replace:[{from,to}], insert:[{start,end,text}]})`** corrects names and verses in the transcript and in the
+  captions already made. `get_transcript` returns `unheard`: stretches where someone speaks and nothing was written.
+- **`generate_subtitles`** breaks lines at pauses and sentences (`max_chars`, `min_duration`, `style`, `size`, `position`,
+  `replace`). `track` alone captions the whole track.
+- **`place_clip`** takes `in`, `duration`, `volume`, `fade_in`, `fade_out` and `motion:"zoom_in"|"zoom_out"`: a shot in one
+  call. With a duration it only takes that room on the track.
+- **`insert_template({id, at|at_words, duration, texts:[…], photos:[…]})`**: texts in reading order, the same order as
+  `template_info`. `photos:"none"` leaves its photos out: only its titles, over your video. `list_templates({q})` has
+  the ones installed.
+- `add_text` takes `duration` and `style` in the same call, and goes to a track of its own where there is text already.
+- `place_clip` and `move_clip` answer **`pushed:[{clip, start, by}]`** when other clips moved to make room.
+- **`for_each_clip({op, track|clips, args, min_spacing})`**: the same op on many clips, one undo step; a list of args is taken
+  in turns.
+- **`add_music_bed({asset, volume, duck})`**: the song repeated under the whole video, faded and lowered under the voice.
+- **`review_timeline()`** before exporting; **`list_credits()`** for the description.
+- **`get_job({id, wait})`** waits for anything slow: transcribe, captions, cuts, voices, exports.
 
 ### The app's own voice (0.33.1)
 
@@ -716,3 +737,11 @@ list. Run it after touching the MCP layer to see what an agent will pay.
 - Turn Agent access off when finished.
 
 **Flatpak:** host file import may need `flatpak override --filesystem=home org.cutwire.Drift`.
+
+### Less to read (0.35)
+
+- `inspect({from, to})` returns only the clips that play in that stretch (lanes with none left out); `assets:false` leaves the media list out. A 2-minute video with every clip is about 18 KB; one minute of it without assets is a third of that.
+- `normalize_volume` measures through the clip's effects and, past volume 2, puts a limiter on the clip that makes up the rest with the peaks under -1 dB (`limiter:{index, drive}`, `result_lufs`, `short_db` if it still cannot). Local voice takes already come out at about -16 LUFS.
+- `move_to_track` with the clip given by id reads `track` as the destination; without either it fails instead of moving to track 0.
+- `search` ranks a whole word of an op's name first (`trim` → `set_trim`, `move clip` → `move_clip`); words in dozens of names (`clip`, `set`) weigh little.
+- New clips from `add_subtitle_clip` and the import ops say `start` and `dur`; a second subtitle clip at a time already covered gets a lane of its own.

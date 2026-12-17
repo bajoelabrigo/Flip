@@ -110,6 +110,26 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.35.0)**. Lo nuevo desde la 0.34.0 (si la 0.34.0 no llegó a aprobarse, pegar también sus notas debajo).
+
+> Novedades de la 0.35
+> - Pídele a tu asistente de IA (Claude u otro) que edite por lo que se dice: pone fotos, títulos y plantillas justo en la frase.
+> - Corrige una palabra mal transcrita una sola vez y queda bien en todo el texto y los subtítulos.
+> - Subtítulos mejor cortados, sin palabras sueltas.
+> - Música de fondo que se repite, entra y sale suave y baja cuando alguien habla.
+> - Revisión antes de exportar: avisa de huecos negros, textos encimados, subtítulos muy rápidos y volumen bajo.
+> - La voz de IA gratis sale con buen volumen, y tu asistente iguala el volumen sin saturar.
+> - Créditos de Pexels y Pixabay listos para pegar.
+
+> What's new in 0.35
+> - Ask your AI assistant (Claude or another) to edit by what is said: photos, titles and templates land on the phrase.
+> - Fix a misheard word once and it is right in the whole transcript and the captions.
+> - Better caption line breaks, no words left alone.
+> - Background music that loops, fades in and out and dips when someone speaks.
+> - A check before exporting: black gaps, overlapping text, captions too fast and low volume.
+> - The free AI voice comes out at a good level, and your assistant evens out the volume without distortion.
+> - Pexels and Pixabay credits ready to paste.
+
 **Notas para la Store (0.34.0)**. Lo nuevo desde la 0.33.1.
 
 > Novedades de la 0.34

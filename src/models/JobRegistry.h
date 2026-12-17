@@ -46,6 +46,17 @@ public:
     QString start(const QString &kind, const QString &target, Lane lane,
                   std::function<void(JobContext &)> work,
                   std::function<QJsonObject(const QJsonObject &job)> done = {});
+    // A job whose work runs elsewhere (an export, a cut that waits for its transcript), reported here
+    // so everything slow is followed the same way (0.35). `onCancel` asks that work to stop; it ends
+    // with close(). update() and close() on a job already closed do nothing.
+    QString open(const QString &kind, const QString &target, std::function<void()> onCancel = {});
+    void update(const QString &id, double fraction, const QString &status = {});
+    void close(const QString &id, bool ok, const QJsonObject &result, const QString &code = {},
+               const QString &message = {});
+    // True while the registry still knows the job and it has not ended.
+    // Adds to a job's result: what came of it after it ended (the clip a voice became).
+    void annotate(const QString &id, const QJsonObject &extra);
+    bool active(const QString &id) const;
     bool cancel(const QString &id);
     QJsonObject job(const QString &id) const;
     QJsonArray jobs() const;
@@ -57,6 +68,7 @@ signals:
 
 private:
     struct Entry;
+    std::shared_ptr<Entry> add(const QString &kind, const QString &target);
     QHash<QString, std::shared_ptr<Entry>> m_jobs;
     QStringList m_order;
     QThreadPool m_modelPool;

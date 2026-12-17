@@ -55,6 +55,7 @@ class TtsController : public QObject
 
 public:
     TtsController(AppController *app, QObject *parent = nullptr);
+    ~TtsController() override;
 
     void setVoices(VoiceLibrary *voices) { m_voices = voices; }
 
@@ -89,7 +90,10 @@ public:
     Q_INVOKABLE void retune(double speed, double pitch);
     // The take on the timeline at the playhead (or in place of the clip being edited), with its
     // captions when asked; then the take is cleared.
-    Q_INVOKABLE void insertTake(bool captions);
+    // Returns the clip it became, empty when nothing was placed.
+    Q_INVOKABLE QString insertTake(bool captions);
+    // Where the next take goes, seconds, even past the end of the timeline; -1 = the playhead.
+    void setInsertAt(double seconds) { m_insertAtSeconds = seconds; }
     Q_INVOKABLE void discardTake();
     // A voice the app spoke keeps its script (MediaAsset::generator): read it, or open it in the
     // Voz tab to change and speak again (editRequested), replacing that clip's audio.

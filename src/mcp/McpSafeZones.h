@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/Clip.h"
+
 #include <QJsonObject>
 #include <QRectF>
 #include <QString>
@@ -24,5 +26,9 @@ QRectF safeRect(const SafeMargins &margins, int canvasWidth, int canvasHeight);
 // check_safe_zones: the safe rect for the canvas plus every visible text, caption, sticker or
 // picture whose drawn area leaves it, with which edges it crosses and when.
 QJsonObject checkSafeZones(const AppController *controller, const QJsonObject &args);
+
+// The area a clip draws at timeline time `at`, canvas px: the letters' ink for texts and captions, else
+// its placed box. Empty when it draws nothing then.
+QRectF clipInkRect(const Clip &clip, TimeUs at, int canvasWidth, int canvasHeight);
 
 } // namespace drift::mcp

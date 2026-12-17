@@ -192,7 +192,25 @@ public:
     QJsonObject sfxGenerate(const QJsonObject &args);
     QJsonObject listVoices(const QJsonObject &args) const;
     QJsonObject cloudProviderStatus() const;
-    QJsonObject getJob(const QString &id) const;
+    // waitSeconds > 0 blocks (up to 600 s) until the job ends.
+    QJsonObject getJob(const QString &id, double waitSeconds = 0.0);
+    // The export the editor is about to start, as a job: progress, then {path, bytes, settings}.
+    QString openExportJob(const QString &path, const QJsonObject &settings);
+    // cutSilencesAndFillers with its outcome: at once when there is a transcript, else {job_id}.
+    QJsonObject cutSilences(int trackIndex, int clipIndex, double minPause, bool fillers);
+    // Timeline [start, end] pairs where a voice is heard and the transcript has no words.
+    QJsonArray unheardOnTimeline(const QString &onlyClipId, drift::TimeUs from, drift::TimeUs to) const;
+    // Corrects what the recogniser wrote (and the captions made from it). `insert` times are timeline
+    // seconds when clipId is given, else the asset's.
+    QJsonObject fixTranscript(const QStringList &assetIds, const QString &clipId, const QJsonArray &replace,
+                              const QJsonArray &insert, bool captions);
+    struct CaptionSource {
+        QString clipId;
+        drift::TimeUs startUs = 0; // the part of the clip to caption, timeline
+        drift::TimeUs endUs = 0;
+    };
+    // One caption clip over `sources`, from their transcripts; transcribes first ({job_id}) if needed.
+    QJsonObject captionSources(QList<CaptionSource> sources, const QJsonObject &options);
     QJsonObject cancelJob(const QString &id);
 
     int bookmarkBeats(double startSeconds, double durSeconds, const QString &unit,
@@ -209,6 +227,7 @@ public:
     QJsonObject analyzeLoudness(int trackIndex, int clipIndex, double startSeconds,
                                    double durSeconds) const;
     QJsonObject normalizeVolume(int trackIndex, int clipIndex, double targetLufs);
+    QJsonObject shiftAfter(double atSeconds, double bySeconds, const QList<int> &onlyTracks);
     QJsonObject duckUnder(int musicTrack, int musicClip, int overTrack,
                              const QStringList &overClips, double amount, double attack,
                              double release);
@@ -225,6 +244,7 @@ signals:
     void startOnLaunchChanged();
 
 private:
+    QJsonObject buildCaptions(const QList<CaptionSource> &sources, const QJsonObject &options);
     void rebuildClipIndexIfNeeded() const;
     // An error object when `provider` can't be used yet (no key, no consent); empty when it can.
     QJsonObject cloudUnavailable(const QString &provider) const;

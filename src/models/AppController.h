@@ -583,6 +583,9 @@ public:
     // Same, but the new track goes at insertIndex rather than always on top, so
     // a timeline drop can create a lane below the tracks as well as above them.
     Q_INVOKABLE void addClipFromAssetOnNewTrackAt(int assetIndex, int insertIndex, double atSeconds);
+    // The source range the next addClipFromAssetAt / addClipFromAssetOnNewTrackAt calls place, so the
+    // clip takes that room and no more (place_clip's `in` and `duration`, 0.35). Negative = not set.
+    void setPlacementRange(double inSeconds, double lengthSeconds);
     Q_INVOKABLE int clipCountForAsset(int assetIndex) const;
     Q_INVOKABLE bool removeAsset(int assetIndex);
     // Multi-select bulk removal, one undo step for the whole batch. Like removeAsset, refuses
@@ -612,6 +615,8 @@ public:
     Q_INVOKABLE bool trackAcceptsKind(int trackIndex, const QString &mediaKind) const;
     Q_INVOKABLE QString trackTypeForKind(const QString &mediaKind) const;
     // presetId applies a built-in style pack on create; empty keeps the default text style.
+    // trackIndex kFreeTextTrack: a text track free at that moment, or a new one, whatever atSeconds says.
+    static constexpr int kFreeTextTrack = -2;
     Q_INVOKABLE void addTextClip(const QString &text, double atSeconds,
                                  const QString &presetId = QString(), int trackIndex = -1);
     Q_INVOKABLE void addSubtitleClip(double atSeconds);
@@ -2005,7 +2010,8 @@ public:
     // Returns the composition clip's id, or empty. A liquid / VFX transition (sceneTemplateIsTransition) goes on a
     // cut instead when there is one to take: the selected transition's, the selected clip's, or one of a video track
     // within 2 s of the playhead (placeTransitionTemplate).
-    Q_INVOKABLE QString insertSceneTemplate(const QString &templateId);
+    // `ask` false never asks for the format: an agent gets its clip instead of a dialog (0.35).
+    Q_INVOKABLE QString insertSceneTemplate(const QString &templateId, bool ask = true);
     // A liquid / VFX transition on the cut after `leftClip` (addTransition with kind "scene:<id>", 0.32.2): placed so
     // its cutSec lands on the cut, on top of the stack, one undo step. A Stock one not installed yet is downloaded
     // first and goes on that cut when it lands. Returns the composition clip's id (empty while it downloads).
@@ -2956,6 +2962,9 @@ protected:
     QList<QList<drift::SubtitleCue>> subtitleSidecarCues(const drift::Project &project, drift::TimeUs rangeStart,
                                                          drift::TimeUs rangeEnd) const;
     void writeSubtitleSidecars(const QString &videoPath, const QList<QList<drift::SubtitleCue>> &tracks);
+    QVariantMap withPlacementRange(QVariantMap asset) const;
+    double m_placeInSeconds = -1.0;
+    double m_placeLengthSeconds = -1.0;
     void finalizeGeneratedSubtitles(drift::TimeUs timelineStart, drift::TimeUs timelineDuration,
                                     const QList<drift::SubtitleCue> &cues, bool translated = false);
     // Defaulted severity so the existing call sites, which report ordinary status,

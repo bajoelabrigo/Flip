@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.34.0 LANGUAGES CXX C)
+project(Drift VERSION 0.35.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -478,6 +478,8 @@ add_library(driftcore STATIC
     src/core/SubtitleCue.cpp
     src/core/Transcript.h
     src/core/Transcript.cpp
+    src/core/SpeechText.h
+    src/core/SpeechText.cpp
     src/core/GuideSet.h
     src/core/GuideSet.cpp
     src/core/SrtIO.h
@@ -983,6 +985,7 @@ qt_add_executable(drift
     src/models/SceneTemplates.cpp
     src/models/McpController.h
     src/models/McpController.cpp
+    src/models/McpSpeech.cpp
     src/models/PreferencesController.h
     src/models/PreferencesController.cpp
     src/models/ProjectFileController.h
@@ -1086,6 +1089,8 @@ target_sources(drift PRIVATE
     src/mcp/McpMarket.cpp
     src/mcp/McpLocalVoice.cpp
     src/mcp/McpSafeZones.cpp
+    src/mcp/McpEditing.cpp
+    src/mcp/McpReview.cpp
     src/mcp/McpUiRecorderHooks.cpp
     src/mcp/McpUiRecorder.cpp
     src/mcp/McpServer.h

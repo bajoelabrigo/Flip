@@ -4597,6 +4597,10 @@
         <translation>Pan traccia modificato</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Sposta le clip</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Mantieni intervalli</translation>
     </message>

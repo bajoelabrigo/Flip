@@ -77,7 +77,9 @@ QByteArray postJson(quint16 port, const QString &token, const QByteArray &body, 
     socket.waitForBytesWritten(2000);
 
     QByteArray response;
-    while (socket.waitForReadyRead(15000) || socket.bytesAvailable() > 0)
+    // As long as the longest op that waits on purpose (get_job and export_video with wait, 600 s): the
+    // editor closing the connection, or closing itself, ends this at once (0.35).
+    while (socket.waitForReadyRead(660'000) || socket.bytesAvailable() > 0)
         response += socket.readAll();
 
     const int sep = response.indexOf("\r\n\r\n");

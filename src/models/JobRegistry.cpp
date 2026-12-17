@@ -50,12 +50,15 @@ struct JobRegistry::Entry
     QString kind;
     QString target;
     qint64 startedMs = 0;
+    qint64 endedMs = 0;
     bool active = true;
+    bool external = false;
+    std::function<void()> onCancel;
     JobContext context;
 };
 
 namespace {
-constexpr int kMaxRetainedJobs = 64;
+constexpr int kMaxRetainedJobs = 256; // a long edit runs hundreds: "Unknown job" for one just finished (0.35)
 }
 
 JobRegistry::JobRegistry(QObject *parent)
@@ -75,9 +78,7 @@ JobRegistry::~JobRegistry()
     m_networkPool.waitForDone();
 }
 
-QString JobRegistry::start(const QString &kind, const QString &target, Lane lane,
-                           std::function<void(JobContext &)> work,
-                           std::function<QJsonObject(const QJsonObject &)> done)
+std::shared_ptr<JobRegistry::Entry> JobRegistry::add(const QString &kind, const QString &target)
 {
     auto entry = std::make_shared<Entry>();
     entry->id = QUuid::createUuid().toString(QUuid::Id128).left(12);
@@ -99,7 +100,70 @@ QString JobRegistry::start(const QString &kind, const QString &target, Lane lane
             ++i;
         }
     }
+    return entry;
+}
 
+QString JobRegistry::open(const QString &kind, const QString &target, std::function<void()> onCancel)
+{
+    const auto entry = add(kind, target);
+    entry->external = true;
+    entry->onCancel = std::move(onCancel);
+    entry->context.m_state->status = QStringLiteral("running");
+    emit jobChanged(entry->id);
+    return entry->id;
+}
+
+void JobRegistry::update(const QString &id, double fraction, const QString &status)
+{
+    const auto entry = m_jobs.value(id);
+    if (!entry || !entry->external || !entry->active)
+        return;
+    entry->context.progress(fraction, status);
+    emit jobChanged(id);
+}
+
+void JobRegistry::close(const QString &id, bool ok, const QJsonObject &result, const QString &code,
+                        const QString &message)
+{
+    const auto entry = m_jobs.value(id);
+    if (!entry || !entry->external || !entry->active)
+        return;
+    if (ok) {
+        entry->context.progress(1.0);
+        entry->context.succeed(result);
+    } else if (entry->context.cancelled()) {
+        entry->context.fail(QStringLiteral("cancelled"), QStringLiteral("Cancelled"));
+    } else {
+        entry->context.fail(code.isEmpty() ? QStringLiteral("failed") : code, message);
+    }
+    entry->active = false;
+    entry->endedMs = QDateTime::currentMSecsSinceEpoch();
+    entry->onCancel = {};
+    emit jobChanged(id);
+    emit jobFinished(id, ok);
+}
+
+void JobRegistry::annotate(const QString &id, const QJsonObject &extra)
+{
+    const std::shared_ptr<Entry> entry = m_jobs.value(id);
+    if (!entry)
+        return;
+    QMutexLocker lock(&entry->context.m_state->mutex);
+    for (auto it = extra.begin(); it != extra.end(); ++it)
+        entry->context.m_state->result.insert(it.key(), it.value());
+}
+
+bool JobRegistry::active(const QString &id) const
+{
+    const auto entry = m_jobs.value(id);
+    return entry && entry->active;
+}
+
+QString JobRegistry::start(const QString &kind, const QString &target, Lane lane,
+                           std::function<void(JobContext &)> work,
+                           std::function<QJsonObject(const QJsonObject &)> done)
+{
+    const auto entry = add(kind, target);
     QPointer<JobRegistry> self(this);
     const QString id = entry->id;
     QThreadPool &pool = lane == Lane::Model ? m_modelPool : m_networkPool;
@@ -125,6 +189,7 @@ QString JobRegistry::start(const QString &kind, const QString &target, Lane lane
                 if (!self)
                     return;
                 entry->active = false;
+                entry->endedMs = QDateTime::currentMSecsSinceEpoch();
                 if (done) {
                     const QJsonObject extra = done(self->job(id));
                     QMutexLocker lock(&entry->context.m_state->mutex);
@@ -146,6 +211,10 @@ bool JobRegistry::cancel(const QString &id)
     if (!entry || !entry->active)
         return false;
     entry->context.m_cancel.storeRelaxed(1);
+    if (entry->onCancel) {
+        const std::function<void()> stop = entry->onCancel; // closing the job drops the original
+        stop();
+    }
     emit jobChanged(id);
     return true;
 }
@@ -162,10 +231,10 @@ QJsonObject JobRegistry::job(const QString &id) const
         {QStringLiteral("kind"), entry->kind},
         {QStringLiteral("target"), entry->target},
         {QStringLiteral("active"), entry->active},
-        {QStringLiteral("progress"), state.progress},
-        {QStringLiteral("status"), state.status},
+        {QStringLiteral("progress"), !entry->active && state.ok ? 1.0 : state.progress},
+        {QStringLiteral("status"), !entry->active && state.ok ? QStringLiteral("Done") : state.status},
         {QStringLiteral("elapsed"),
-         (QDateTime::currentMSecsSinceEpoch() - entry->startedMs) / 1000.0},
+         ((entry->endedMs > 0 ? entry->endedMs : QDateTime::currentMSecsSinceEpoch()) - entry->startedMs) / 1000.0},
     };
     if (!entry->active) {
         json.insert(QStringLiteral("ok"), state.ok);

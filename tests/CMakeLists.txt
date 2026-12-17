@@ -25,6 +25,7 @@ qt_add_executable(tst_editorstate
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
     ../src/models/McpController.cpp
+    ../src/models/McpSpeech.cpp
     ../src/models/PreferencesController.cpp
     ../src/models/ProjectFileController.cpp
     ../src/models/AssetPreviewController.cpp
@@ -72,6 +73,8 @@ qt_add_executable(tst_editorstate
     ../src/mcp/McpMarket.cpp
     ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpSafeZones.cpp
+    ../src/mcp/McpEditing.cpp
+    ../src/mcp/McpReview.cpp
     ../src/mcp/McpUiRecorderHooks.cpp
     ../src/models/MarketClient.cpp
     ../src/models/AccountController.cpp
@@ -225,6 +228,7 @@ qt_add_executable(tst_mcp
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
     ../src/models/McpController.cpp
+    ../src/models/McpSpeech.cpp
     ../src/models/PreferencesController.cpp
     ../src/models/ProjectFileController.cpp
     ../src/models/AssetPreviewController.cpp
@@ -264,6 +268,8 @@ qt_add_executable(tst_mcp
     ../src/mcp/McpMarket.cpp
     ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpSafeZones.cpp
+    ../src/mcp/McpEditing.cpp
+    ../src/mcp/McpReview.cpp
     ../src/mcp/McpUiRecorderHooks.cpp
     ../src/models/MarketClient.cpp
     ../src/models/AccountController.cpp

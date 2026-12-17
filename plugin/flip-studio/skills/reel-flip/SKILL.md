@@ -79,6 +79,16 @@ Sin voz generada por la app: `generate_subtitles({language:"es"})`. Estilo con `
 2. `frames()` sobre todo el reel: lee cada fotograma como lo vería alguien en el celular.
 3. `capture({at})` en el gancho y en el cierre.
 
+4. `review_timeline({loudness:true})` → sin huecos negros, subtítulos legibles y sonido cerca de -14 LUFS.
+   Si falta volumen: `normalize_volume({clip, target_lufs:-14})` en cada voz (pone un limitador si hace falta).
+
+## Gastar pocos tokens
+
+- `search({q})` antes que cargar una caja entera; `toolbox({ops:[…]})` solo con las que vas a usar.
+- `inspect({from, to, assets:false})` para mirar un tramo; `inspect({clips:true})` entero solo una vez.
+- Varias operaciones en un `apply`, con `$ref` para usar el id que dio la anterior.
+- Para hacer lugar a una toma más larga: `shift_after({at, by})`, no mover clip por clip.
+
 ## 7. Exportar
 
 `list_export_presets` y `export_with_preset({preset, path})`. Archivo en una carpeta del

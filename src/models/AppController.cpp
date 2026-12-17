@@ -7626,12 +7626,36 @@ void AppController::addClipFromAssetOnNewTrack(int assetIndex, double atSeconds)
     addClipFromAssetOnNewTrackAt(assetIndex, 0, atSeconds);
 }
 
+void AppController::setPlacementRange(double inSeconds, double lengthSeconds)
+{
+    m_placeInSeconds = inSeconds;
+    m_placeLengthSeconds = lengthSeconds;
+}
+
+// The asset as if its bin preview had been trimmed to the asked range: the clip then takes only that
+// much room. Placing a 20 s shot and trimming it to 3 s after had already pushed the whole track.
+QVariantMap AppController::withPlacementRange(QVariantMap asset) const
+{
+    if (asset.isEmpty() || (m_placeInSeconds < 0.0 && m_placeLengthSeconds <= 0.0)
+        || asset.value(QStringLiteral("durationSeconds")).toDouble() <= 0.0)
+        return asset;
+    const QString kind = asset.value(QStringLiteral("kind")).toString();
+    if (kind != QLatin1String("video") && kind != QLatin1String("audio"))
+        return asset;
+    const double in = m_placeInSeconds >= 0.0 ? m_placeInSeconds
+                                              : qMax(0.0, asset.value(QStringLiteral("trimInSeconds"), 0.0).toDouble());
+    asset.insert(QStringLiteral("trimInSeconds"), in);
+    if (m_placeLengthSeconds > 0.0)
+        asset.insert(QStringLiteral("trimOutSeconds"), in + m_placeLengthSeconds);
+    return asset;
+}
+
 void AppController::addClipFromAssetOnNewTrackAt(int assetIndex, int insertIndex, double atSeconds)
 {
     if (!m_assetLibrary)
         return;
 
-    const QVariantMap asset = m_assetLibrary->assetAt(assetIndex);
+    const QVariantMap asset = withPlacementRange(m_assetLibrary->assetAt(assetIndex));
     if (asset.isEmpty())
         return;
     if (!compositeAssetPlaceable(asset))
@@ -7646,7 +7670,9 @@ void AppController::addClipFromAssetOnNewTrackAt(int assetIndex, int insertIndex
     const QString filmstripPath = m_assetLibrary->filmstripAt(assetIndex);
 
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs duration = clipDurationForAssetIndex(assetIndex);
+    const drift::TimeUs duration = clipType == drift::ClipType::Image && m_placeLengthSeconds > 0.0
+                                       ? qMax(drift::kMinClipDurationUs, drift::secondsToUs(m_placeLengthSeconds))
+                                       : clipDurationForAssetIndex(assetIndex);
     // See addClipFromAsset: placement must size against the trimmed length, not the asset's full
     // duration.
     const drift::TimeUs placementDuration = trimmedClipDurationUs(asset, duration);
@@ -7685,7 +7711,7 @@ void AppController::addClipFromAssetAt(int assetIndex, int trackIndex, double at
     if (!m_assetLibrary || trackIndex < 0 || trackIndex >= m_project.tracks().size())
         return;
 
-    const QVariantMap asset = m_assetLibrary->assetAt(assetIndex);
+    const QVariantMap asset = withPlacementRange(m_assetLibrary->assetAt(assetIndex));
     if (asset.isEmpty())
         return;
     if (!compositeAssetPlaceable(asset))
@@ -7704,7 +7730,9 @@ void AppController::addClipFromAssetAt(int assetIndex, int trackIndex, double at
     // the append below mutate `before` as well, and Ctrl+Z would be a no-op.
     const drift::Project before = m_project;
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs duration = clipDurationForAssetIndex(assetIndex);
+    const drift::TimeUs duration = clipType == drift::ClipType::Image && m_placeLengthSeconds > 0.0
+                                       ? qMax(drift::kMinClipDurationUs, drift::secondsToUs(m_placeLengthSeconds))
+                                       : clipDurationForAssetIndex(assetIndex);
     // See addClipFromAsset: placement must size against the trimmed length, not the asset's full
     // duration.
     const drift::TimeUs placementDuration = trimmedClipDurationUs(asset, duration);
@@ -9852,7 +9880,8 @@ void AppController::addTextClip(const QString &text, double atSeconds, const QSt
     // track free at that moment or a new one on top of everything, as After Effects and CapCut — the
     // first text track pushed it past its clips instead, to the end of the work (0.29).
     const auto textTrackFreeAtPlayhead = [this, startSeconds]() {
-        const drift::TimeUs end = startSeconds + drift::defaultTextDurationUs();
+        const drift::TimeUs end = startSeconds + (m_placeLengthSeconds > 0.0 ? drift::secondsToUs(m_placeLengthSeconds)
+                                                                             : drift::defaultTextDurationUs());
         const QList<drift::Track> &tracks = m_project.tracks();
         for (int i = 0; i < tracks.size(); ++i) {
             const drift::Track &t = tracks.at(i);
@@ -9868,7 +9897,7 @@ void AppController::addTextClip(const QString &text, double atSeconds, const QSt
         return drift::insertTrackAtTopForClipType(m_project, drift::ClipType::Text);
     };
     const int trackIndex = requestedFits ? requestedTrack
-        : atSeconds < 0.0 ? textTrackFreeAtPlayhead()
+        : atSeconds < 0.0 || requestedTrack == kFreeTextTrack ? textTrackFreeAtPlayhead()
                           : drift::ensureTrackForClipType(m_project, drift::ClipType::Text, true);
     if (trackIndex < 0)
         return;
@@ -9961,13 +9990,34 @@ void AppController::addTextTemplate(const drift::TextPreset &preset, double atSe
 void AppController::addSubtitleClip(double atSeconds)
 {
     const drift::Project before = m_project;
-    const int trackIndex =
-        drift::ensureTrackForClipType(m_project, drift::ClipType::Subtitle, true);
+    const drift::TimeUs startSeconds = atSeconds < 0.0 ? m_playheadUs : drift::secondsToUs(atSeconds);
+    // A second subtitle clip asked for at a time the first already covers (a translation, the lines
+    // of the footage) gets a subtitle track free there or a new one, not pushed past the first.
+    int trackIndex = -1;
+    if (atSeconds >= 0.0) {
+        const drift::TimeUs end = startSeconds + drift::kSubtitleClipDurationUs;
+        const QList<drift::Track> &tracks = m_project.tracks();
+        bool anySubtitle = false;
+        for (int i = 0; i < tracks.size() && trackIndex < 0; ++i) {
+            const drift::Track &t = tracks.at(i);
+            if (t.locked || t.type != drift::trackTypeForClipType(drift::ClipType::Subtitle))
+                continue;
+            anySubtitle = true;
+            const bool busy = std::any_of(t.clips.cbegin(), t.clips.cend(), [&](const drift::Clip &c) {
+                return startSeconds < c.timelineEnd() && c.timelineStart < end;
+            });
+            if (!busy)
+                trackIndex = i;
+        }
+        if (trackIndex < 0 && anySubtitle)
+            trackIndex = drift::insertTrackAtTopForClipType(m_project, drift::ClipType::Subtitle);
+    }
+    if (trackIndex < 0)
+        trackIndex = drift::ensureTrackForClipType(m_project, drift::ClipType::Subtitle, true);
     if (trackIndex < 0)
         return;
 
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs startSeconds = atSeconds < 0.0 ? m_playheadUs : drift::secondsToUs(atSeconds);
     const drift::TimeUs start = drift::resolveClipStart(m_project, track, -1, startSeconds,
                                                         drift::kSubtitleClipDurationUs, m_snapEnabled,
                                                         m_playheadUs);

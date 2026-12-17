@@ -2612,6 +2612,10 @@ drift::LoudnessResult blockingLoudness(const drift::Project &snap, double startS
 void muteAllButClip(drift::Project &snap, const QString &clipId)
 {
     for (drift::Track &track : snap.tracks()) {
+        // A clip's audio effects live on an adjustment lane: muting it measured the clip without its
+        // compressor and limiter, so normalize_volume never saw them (0.35). Adjustments make no sound.
+        if (track.isAdjustment())
+            continue;
         bool has = false;
         for (drift::Clip &clip : track.clips) {
             if (clip.id == clipId) {
@@ -3109,6 +3113,75 @@ QJsonObject McpController::normalizeVolume(int trackIndex, int clipIndex, double
         out.insert(QStringLiteral("projected_true_peak_db"), projectedPeakDb);
     }
     return out;
+}
+
+// Everything that starts at or after `at` moves by `by` seconds, every track at once, in one undo step: a
+// longer voice take in the middle of a video needed each later clip moved by hand (0.35). Linked A/V
+// partners follow their clip; a clip that straddles `at` stays and is reported, so nothing is cut.
+QJsonObject McpController::shiftAfter(double atSeconds, double bySeconds, const QList<int> &onlyTracks)
+{
+    using namespace drift::mcp;
+    if (qAbs(bySeconds) < 1e-6)
+        return err("bad_args", QStringLiteral("by required (seconds, negative to pull back)"));
+    const drift::TimeUs at = drift::secondsToUs(qMax(0.0, atSeconds)) - 1000;  // 1 ms of slack for rounding
+    const drift::TimeUs by = drift::secondsToUs(bySeconds);
+    const drift::Project before = m_app->m_project;
+    QList<drift::Track> &tracks = m_app->m_project.tracks();
+    const auto chosen = [&](int t) {
+        return (onlyTracks.isEmpty() || onlyTracks.contains(t)) && !tracks.at(t).locked;
+    };
+    QSet<QString> links;
+    for (int t = 0; t < tracks.size(); ++t) {
+        if (!chosen(t))
+            continue;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.timelineStart >= at && !clip.linkId.isEmpty())
+                links.insert(clip.linkId);
+        }
+    }
+    const auto moves = [&](int t, const drift::Clip &clip) {
+        return (chosen(t) && clip.timelineStart >= at) || (!clip.linkId.isEmpty() && links.contains(clip.linkId));
+    };
+    QJsonArray spanning;
+    for (int t = 0; t < tracks.size(); ++t) {
+        drift::TimeUs stayEnd = 0;
+        drift::TimeUs firstMoved = -1;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (moves(t, clip)) {
+                firstMoved = firstMoved < 0 ? clip.timelineStart : qMin(firstMoved, clip.timelineStart);
+            } else {
+                stayEnd = qMax(stayEnd, clip.timelineEnd());
+                if (chosen(t) && clip.timelineStart < at && clip.timelineEnd() > at + 1000)
+                    spanning.append(QJsonObject{{QStringLiteral("clip"), clip.id}, {QStringLiteral("track"), t},
+                                                {QStringLiteral("start"), drift::usToSeconds(clip.timelineStart)},
+                                                {QStringLiteral("end"), drift::usToSeconds(clip.timelineEnd())}});
+            }
+        }
+        if (firstMoved >= 0 && by < 0 && firstMoved + by < 0)
+            return err("bad_args", QStringLiteral("Track %1 would start before 0").arg(t));
+        if (firstMoved >= 0 && by < 0 && firstMoved + by < stayEnd - 1000)
+            return err("conflict", QStringLiteral("On track %1 the clips would run into one ending at %2 s; "
+                                                  "pull back at most %3 s")
+                                       .arg(t).arg(drift::usToSeconds(stayEnd), 0, 'f', 3)
+                                       .arg(drift::usToSeconds(firstMoved - stayEnd), 0, 'f', 3));
+    }
+    int moved = 0;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (drift::Clip &clip : tracks[t].clips) {
+            if (moves(t, clip)) {
+                clip.timelineStart += by;
+                ++moved;
+            }
+        }
+    }
+    if (moved == 0)
+        return ok({{QStringLiteral("moved"), 0}, {QStringLiteral("spanning"), spanning}});
+    m_app->pushProjectEdit(before, AppController::tr("Shift clips"));
+    m_app->finishEdit(AppController::tr("Shift clips"));
+    QJsonObject out{{QStringLiteral("moved"), moved}, {QStringLiteral("by"), bySeconds}};
+    if (!spanning.isEmpty())
+        out.insert(QStringLiteral("spanning"), spanning);
+    return ok(out);
 }
 
 QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrack,
@@ -3799,6 +3872,20 @@ QJsonObject McpController::getTranscript(const QString &assetId, int trackIndex,
         {QStringLiteral("stale"), primaryAsset ? !primary->source.matches(primaryAsset->path) : false},
         {QStringLiteral("speakers"), speakers},
     };
+
+    // A voice the recogniser heard and wrote nothing for: fix_transcript's insert fills these (0.35).
+    QJsonArray unheard;
+    if (mode == QLatin1String("source")) {
+        for (const auto &gap : primary->unheard)
+            unheard.append(QJsonArray{round3(drift::usToSeconds(gap.first)), round3(drift::usToSeconds(gap.second))});
+    } else if (trackIndex >= 0 && clipIndex >= 0) {
+        const drift::Clip &clip = m_app->m_project.tracks().at(trackIndex).clips.at(clipIndex);
+        unheard = unheardOnTimeline(clip.id, clip.timelineStart, clip.timelineEnd());
+    } else {
+        unheard = unheardOnTimeline({}, drift::secondsToUs(startSeconds), drift::secondsToUs(endSeconds));
+    }
+    if (!unheard.isEmpty())
+        meta.insert(QStringLiteral("unheard"), unheard);
 
     const bool multiAsset = QSet<QString>(sourceAsset.cbegin(), sourceAsset.cend()).size() > 1;
     if (view == QLatin1String("words")) {
@@ -4497,15 +4584,6 @@ QJsonObject McpController::cutWords(int trackIndex, int clipIndex, const QJsonOb
     result.insert(QStringLiteral("clips"), QJsonArray::fromStringList(replaced.ids));
     result.insert(QStringLiteral("delta"), drift::usToSeconds(replaced.deltaUs));
     return ok(result);
-}
-
-QJsonObject McpController::getJob(const QString &id) const
-{
-    using namespace drift::mcp;
-    const QJsonObject job = m_app->m_jobs->job(id);
-    if (job.isEmpty())
-        return err("not_found", QStringLiteral("Unknown job"));
-    return ok(job);
 }
 
 QJsonObject McpController::cancelJob(const QString &id)

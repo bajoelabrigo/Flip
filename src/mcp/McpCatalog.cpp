@@ -4,6 +4,7 @@
 #include "core/ShapeStyle.h"
 
 #include <QHash>
+#include <QSet>
 
 #include <algorithm>
 
@@ -65,6 +66,11 @@ QJsonObject effectKindProp()
 {
     return enumProp(QStringLiteral("Which catalog the package belongs to"),
                     {QStringLiteral("effect"), QStringLiteral("transition"), QStringLiteral("audio_effect")});
+}
+
+QJsonObject objectProp(const QString &description)
+{
+    return {{QStringLiteral("type"), QStringLiteral("object")}, {QStringLiteral("description"), description}};
 }
 
 QJsonObject animPropProp()
@@ -613,9 +619,21 @@ const QList<Op> &ops()
           "reason:\"gap\" when they differ. Note `track` means two different things: with "
           "new_track:true it is the insert position of the new track, otherwise it is the destination "
           "track and a type mismatch fails type_mismatch. With `track` omitted, the first track "
-          "accepting this asset is used, and a new track is created if none does.",
+          "accepting this asset is used, and a new track is created if none does. Pass duration (and in) "
+          "here rather than trimming after: the clip then only takes that room. `pushed` lists the clips moved "
+          "later to make room, with their new starts. volume, "
+          "fades and a slow zoom (motion) can be set in the same call.",
           objectSchema(mergeProps({{QStringLiteral("asset"), assetRefProp()},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Timeline start seconds (default: playhead)"))},
+                                   {QStringLiteral("at_words"), stringProp(QStringLiteral("Instead of at: start when these words are said on the timeline (needs a transcript). \"grace#2\" = the second time."))},
+                                   {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds it lasts (default: all the media, 5 s for a photo)"))},
+                                   {QStringLiteral("in"), numberProp(QStringLiteral("Second of the media it starts from"), 0, 1e6)},
+                                   {QStringLiteral("volume"), numberProp(QStringLiteral("0..2, 1 = as recorded"), 0, 2)},
+                                   {QStringLiteral("fade_in"), numberProp(QStringLiteral("Seconds"))},
+                                   {QStringLiteral("fade_out"), numberProp(QStringLiteral("Seconds"))},
+                                   {QStringLiteral("motion"), enumProp(QStringLiteral("Slow zoom over the whole clip"),
+                                                                       {QStringLiteral("none"), QStringLiteral("zoom_in"), QStringLiteral("zoom_out")})},
+                                   {QStringLiteral("motion_scale"), numberProp(QStringLiteral("How far the zoom goes (default 1.08)"), 1.01, 2)},
                                    {QStringLiteral("track"), integerProp(QStringLiteral("Destination track, or insert position when new_track is true"))},
                                    {QStringLiteral("new_track"), boolProp(QStringLiteral("Insert a new matching track above"))}},
                                   {})) },
@@ -642,11 +660,11 @@ const QList<Op> &ops()
                                   clipRefProps()),
                        {QStringLiteral("in"), QStringLiteral("out")}) },
         { "move_to_track", "timeline", "Move a clip to another lane",
-          "Move a clip to another track. Type must match the destination, else type_mismatch.",
+          "Move a clip to another track. Type must match the destination, else type_mismatch. With the clip "
+          "given by id, `track` is read as the destination too.",
           objectSchema(mergeProps({{QStringLiteral("to_track"), integerProp(QStringLiteral("Destination track"))},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: current)"))}},
-                                  clipRefProps()),
-                       {QStringLiteral("to_track")}) },
+                                  clipRefProps())) },
         { "split_clip", "timeline", "Cut a clip in two",
           "Split a clip at `at` seconds (default: playhead). `at` must fall strictly inside the clip, "
           "else bad_args. Returns {clips:[original id, new id], at}; the original id keeps the left "
@@ -757,9 +775,13 @@ const QList<Op> &ops()
 
         { "add_text", "text", "Put a title or caption on the timeline",
           "Add a text clip on a text track, creating one if needed, and return the new clip's id. "
-          "Empty text becomes \"Text\".",
+          "Empty text becomes \"Text\". Where there is text already, it gets a track of its own.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("Caption"))},
                         {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: playhead)"))},
+                        {QStringLiteral("at_words"), stringProp(QStringLiteral("Instead of at: start when these words are said on the timeline (needs a transcript). \"grace#2\" = the second time."))},
+                        {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds it lasts"))},
+                        {QStringLiteral("track"), integerProp(QStringLiteral("Destination text track (default: one free at that moment)"))},
+                        {QStringLiteral("style"), objectProp(QStringLiteral("Same keys as set_text style"))},
                         {QStringLiteral("preset"), stringProp(QStringLiteral("Optional text style pack id from list_text_presets"))}}) },
         { "set_text", "text", "Change caption copy or style",
           "Set text content and/or a partial style patch. Only supplied style keys change; omitted "
@@ -802,7 +824,8 @@ const QList<Op> &ops()
           "stored on an adjustment clip linked to the target (created on its own lane the first "
           "time, and reported as host:{track,index,clip}); keep addressing the original clip in "
           "every effect op, and expect that extra lane in inspect.",
-          objectSchema(mergeProps({{QStringLiteral("effect"), stringProp(QStringLiteral("Effect catalog id from list_effects"))}},
+          objectSchema(mergeProps({{QStringLiteral("effect"), stringProp(QStringLiteral("Effect catalog id from list_effects"))},
+                                   {QStringLiteral("params"), objectProp(QStringLiteral("{key: value} set in the same call; the ones it does not have come back in rejected"))}},
                                   clipRefProps()),
                        {QStringLiteral("effect")}) },
         { "remove_effect", "effects", "Remove a video effect",
@@ -828,7 +851,8 @@ const QList<Op> &ops()
           "audio stack is numbered separately from the video effect stack. Fails not_found on an "
           "unknown id. Like add_effect, the stack lives on a linked adjustment clip reported as "
           "host; keep addressing the original clip.",
-          objectSchema(mergeProps({{QStringLiteral("effect"), stringProp(QStringLiteral("Audio effect catalog id from list_audio_effects"))}},
+          objectSchema(mergeProps({{QStringLiteral("effect"), stringProp(QStringLiteral("Audio effect catalog id from list_audio_effects"))},
+                                   {QStringLiteral("params"), objectProp(QStringLiteral("{key: value} set in the same call; the ones it does not have come back in rejected"))}},
                                   clipRefProps()),
                        {QStringLiteral("effect")}) },
         { "remove_audio_effect", "effects", "Remove an audio effect",
@@ -847,7 +871,8 @@ const QList<Op> &ops()
                        {QStringLiteral("index"), QStringLiteral("key"), QStringLiteral("value")}) },
         { "add_transition", "effects", "Bridge two adjacent clips",
           "Add or replace a transition between this clip and the next eligible clip on the same track "
-          "(the neighbour with the earliest start after it); fails bad_args when there is none. Video, "
+          "(the neighbour with the earliest start after it); fails no_neighbour, with the gap's size, when "
+          "none touches it: close_gap:true closes that gap first. Video, "
           "shape, text and audio tracks take transitions; on an audio track only the sound matters, so "
           "only crossfade and dip kinds are accepted. Where clips only touch (a butt cut), the audio "
           "plays on into the media past the cut for a true crossfade, and dips through silence on a "
@@ -864,17 +889,34 @@ const QList<Op> &ops()
                 propWithDefault(stringProp(QStringLiteral("Transition id from list_transitions; an unknown id fails not_found with the nearest ids")),
                                 QStringLiteral("crossfade"))},
                {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds (ignored when clips already overlap)"))},
-               {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)}},
+               {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)},
+               {QStringLiteral("close_gap"), boolProp(QStringLiteral("Close the gap to the next clip first"))}},
               clipRefProps())) },
+        { "list_templates", "effects", "Scene templates ready to insert",
+          "Titles, lower thirds, intros and scenes installed on this computer: {templates:[{id, name, category, w, h, "
+          "dur, texts, photos}], n}. More are in Stock, for the user to download.",
+          objectSchema({{QStringLiteral("q"), stringProp(QStringLiteral("Words in its name, category or tags"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Most rows"), 1, 500), 40)}}),
+          true, false, true },
         { "insert_template", "effects", "Put a scene template on the timeline",
           "Put an installed scene template (Templates / Stock) on the timeline the way the Templates tab does: at the "
-          "playhead, fitted to the project's shape; a liquid / VFX transition template goes on the best cut. Returns "
-          "{clip_id} (empty when nothing was placed; read notice in inspect).",
-          objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Template id (e.g. fx-t21-e01)"))}},
+          "playhead (or at), fitted to the project's shape; a liquid / VFX transition template goes on the best cut. "
+          "duration, texts and photos in the same call make it ready: texts are in reading order, as template_info "
+          "lists them. Returns {clip_id}, plus {track, start, dur, texts, empty_slots, problems} when any was given.",
+          objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Template id (e.g. fx-t21-e01)"))},
+                        {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: playhead)"))},
+                        {QStringLiteral("at_words"), stringProp(QStringLiteral("Instead of at: start when these words are said on the timeline (needs a transcript). \"grace#2\" = the second time."))},
+                        {QStringLiteral("duration"), numberProp(QStringLiteral("Total seconds; longer than the template = it stays on screen before its exit"))},
+                        {QStringLiteral("hold"), numberProp(QStringLiteral("Instead of duration: extra seconds on screen before its exit"))},
+                        {QStringLiteral("texts"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("object")}},
+                                                              {QStringLiteral("description"), QStringLiteral("New texts in reading order (null keeps one), or {\"current text\": \"new text\"}")}}},
+                        {QStringLiteral("photos"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("string")}},
+                                                               {QStringLiteral("description"), QStringLiteral("Bin assets for its photo slots, in order; \"none\" = without photos, only its texts over your video")}}}},
                        {QStringLiteral("id")}) },
         { "template_info", "effects", "A template's photo slots and texts",
           "The slots (photos / videos to put in) and texts of a template on the timeline, as its panel shows them: "
-          "{slots:[{clipId, slotId, label, ...}], texts:[{clipId, text, original, pixelSize}], ...}.",
+          "{slots:[{clipId, slotId, label, ...}], texts:[{order, clipId, text, original, pixelSize}], ...}; texts "
+          "come in reading order.",
           objectSchema(clipRefProps()) },
         { "fill_template_slot", "effects", "Put a photo or video in a template slot",
           "Fill one slot of a template (clipId from template_info) with a bin asset, as dropping it on the slot does.",
@@ -942,13 +984,13 @@ const QList<Op> &ops()
           "those live in the export_video schema.",
           objectSchema({}), true, false, true },
         { "export_video", "project", "Render the timeline to a file",
-          "Start an async encode and return immediately with {started, path, busy}. Poll "
-          "inspect().export.{active,progress} or export_status until active is false. Fails export_busy "
+          "Start an async encode and return immediately with {started, job_id, path, output:{w, h, fps, crf…}}: "
+          "check output is what you meant, then get_job({id, wait}) until it ends. Fails export_busy "
           "when an encode is already running — cancel_export first. The output path is normalised: a "
           "directory gets <project name>.<ext> appended and a suffix-less path gets the container "
-          "extension added, so use the path echoed in the reply, not the one you sent. Omitted settings "
-          "inherit from the last export in this app profile, then defaults — pass every setting you "
-          "care about rather than relying on them.",
+          "extension added, so use the path echoed in the reply, not the one you sent. Size, fps, range and "
+          "quality left out come from the project and the defaults; only the codecs and the audio bitrate "
+          "are remembered from your last export.",
           objectSchema(mergeProps({{QStringLiteral("path"), stringProp(QStringLiteral("Absolute output path, or a directory to auto-name inside"))}},
                                   exportSettingsProps()),
                        {QStringLiteral("path")}) },
@@ -964,10 +1006,10 @@ const QList<Op> &ops()
         { "list_keyframes", "keyframes", "Read keys for one property",
           "Returns {prop, enabled, keys:[{seconds, value, inDx, inDy, outDx, outDy, corner, hold, "
           "easing, custom}]}. Times are timeline seconds. enabled is false when the property was muted "
-          "via set_property_keyframes_enabled.",
+          "via set_property_keyframes_enabled. Without prop: every animated property as "
+          "{props:{x:[[seconds, value], …]}}.",
           objectSchema(mergeProps({{QStringLiteral("prop"), animPropProp()}},
-                                  clipRefProps()),
-                       {QStringLiteral("prop")}),
+                                  clipRefProps())),
           true, false, true },
         { "set_keyframe", "keyframes", "Add or update a key",
           "Add a keyframe, or overwrite the value of an existing one at that time. Creates the "
@@ -1480,7 +1522,8 @@ QJsonArray homepageTools()
                        "use or still sits at its default: an absent boolean is false; transform "
                        "{x,y,w,h,rotation,opacity} is always present (values at the playhead) and "
                        "animated lists the keyframed properties. verbose=true returns every field. "
-                       "clip=<uuid> returns just that clip (detail on); track=<n> just that track. "
+                       "clip=<uuid> returns just that clip (detail on); track=<n> just that track; from/to just the clips in "
+                       "that stretch; assets:false leaves the media list out. "
                        "Async jobs appear under jobs {package|subtitleGen|reverseRender|sceneDetect|market} only while "
                        "active, and jobs.list holds get_job's records; beats only once analysed. since=<revision> returns {unchanged:true, revision}."),
         objectSchema({{QStringLiteral("clips"), boolProp(QStringLiteral("Include per-clip rows under tracks[].items"))},
@@ -1495,6 +1538,9 @@ QJsonArray homepageTools()
                        stringProp(QStringLiteral("Clip uuid: return only that clip's detail row (implies clips and detail)"))},
                       {QStringLiteral("track"),
                        integerProp(QStringLiteral("Track index: return only that track"))},
+                      {QStringLiteral("from"), numberProp(QStringLiteral("Only clips that play after this second (implies clips); lanes with none are left out"))},
+                      {QStringLiteral("to"), numberProp(QStringLiteral("Only clips that play before this second (implies clips)"))},
+                      {QStringLiteral("assets"), boolProp(QStringLiteral("false leaves the media list out"))},
                       {QStringLiteral("since"),
                        integerProp(QStringLiteral("Revision from a prior inspect; returns {unchanged:true} when current"))}}),
         toolAnnotations(true, false, true)));
@@ -1681,6 +1727,18 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         return err("bad_args", QStringLiteral("q required"));
     limit = qBound(1, limit, 50);
 
+    // How many op names carry each word: "clip" or "set" is in dozens and says little about which.
+    static const QHash<QString, int> wordCount = [] {
+        QHash<QString, int> counts;
+        for (const Op &op : ops()) {
+            const QStringList words = QString::fromUtf8(op.name).split(QLatin1Char('_'), Qt::SkipEmptyParts);
+            for (const QString &w : QSet<QString>(words.cbegin(), words.cend()))
+                ++counts[w];
+        }
+        return counts;
+    }();
+    const QString joined = tokens.join(QLatin1Char('_'));
+
     QList<QPair<int, const Op *>> scored;
     for (const Op &op : ops()) {
         const QString name = QString::fromUtf8(op.name);
@@ -1688,10 +1746,15 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         const QString when = QString::fromUtf8(op.when).toLower();
         const QString description = QString::fromUtf8(op.description).toLower();
         const QJsonObject props = op.schema.value(QStringLiteral("properties")).toObject();
+        const QStringList nameWords = name.split(QLatin1Char('_'), Qt::SkipEmptyParts);
         int score = 0;
         for (const QString &token : tokens) {
+            // A whole word of the name ("trim" in set_trim) beats the word buried in a description:
+            // "trim" listed link_clips first and "trim clip end" never reached set_trim (0.35).
             if (name == token)
                 score += 100;
+            else if (nameWords.contains(token))
+                score += wordCount.value(token) <= 12 ? 80 : 15;
             else if (name.startsWith(token))
                 score += 50;
             else if (name.contains(token))
@@ -1712,6 +1775,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
             }
             score += (inKeys ? 5 : 0) + (inDescriptions ? 5 : 0);
         }
+        if (tokens.size() > 1 && name == joined)
+            score += 100;  // "move clip" is move_clip
         if (score > 0)
             scored.append({score, &op});
     }
@@ -1719,6 +1784,9 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
                      [](const QPair<int, const Op *> &a, const QPair<int, const Op *> &b) {
                          if (a.first != b.first)
                              return a.first > b.first;
+                         const size_t la = qstrlen(a.second->name), lb = qstrlen(b.second->name);
+                         if (la != lb)
+                             return la < lb;  // the plain op before its variants
                          return qstrcmp(a.second->name, b.second->name) < 0;
                      });
 

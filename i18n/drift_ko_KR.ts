@@ -4580,6 +4580,10 @@
         <translation>트랙 패닝이 변경됨</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>클립 이동</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>범위 유지</translation>
     </message>

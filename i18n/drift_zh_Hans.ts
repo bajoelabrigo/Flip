@@ -4580,6 +4580,10 @@
         <translation>已更改轨道声像</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>平移片段</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>保留范围</translation>
     </message>

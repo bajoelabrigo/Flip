@@ -1,4 +1,6 @@
 #include "mcp/McpDispatcher.h"
+
+#include "mcp/McpEditing.h"
 #include "mcp/McpUiRecorder.h"
 #include "mcp/McpCatalog.h"
 #include "mcp/McpJson.h"
@@ -16,6 +18,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QObject>
+#include <QScopeGuard>
 #include <QSet>
 #include <QTimer>
 #include <QUrl>
@@ -279,14 +282,20 @@ QVariantMap mergedExportSettings(AppController *c)
 {
     QVariantMap merged = c->exportDefaultSettings();
     const QVariantMap last = c->mcp()->lastExportSettings();
-    for (auto it = last.begin(); it != last.end(); ++it) {
-        // Carrying a codec or a bitrate over is a convenience. Carrying a *mode* over is a trap:
-        // one build asked for a video export, left audio_only out of the args, inherited the true
-        // from an earlier audio-only mix check, and got an audio file back with no warning.
-        if (it.key() == QLatin1String("audioOnly") || it.key() == QLatin1String("gifExport"))
-            continue;
-        merged.insert(it.key(), it.value());
+    // Carrying the codecs over is a convenience. Carrying anything else over is a trap: one build asked
+    // for a video export, left audio_only out of the args, inherited the true from an earlier audio-only
+    // mix check, and got an audio file back with no warning; a 26-minute sermon came out at 640x360
+    // because the test before it had asked for a small one (0.35). Size, rate, quality and range come
+    // from the project and the defaults unless this call says otherwise.
+    for (const char *key : {"videoCodecId", "audioCodecId", "audioBitrateKbps"}) {
+        const QString name = QLatin1String(key);
+        if (last.contains(name))
+            merged.insert(name, last.value(name));
     }
+    // The preset's names belong to the codec.
+    if (merged.value(QStringLiteral("videoCodecId")) != c->exportDefaultSettings().value(QStringLiteral("videoCodecId"))
+        && last.contains(QStringLiteral("videoPreset")))
+        merged.insert(QStringLiteral("videoPreset"), last.value(QStringLiteral("videoPreset")));
     return merged;
 }
 
@@ -643,7 +652,35 @@ QJsonObject McpDispatcher::inspect(const QJsonObject &args) const
                         ? jsonInt(args.value(QStringLiteral("track")), -1)
                         : -1;
     options.clip = args.value(QStringLiteral("clip")).toString();
-    return m_controller->mcp()->inspect(options);
+    const bool ranged = args.contains(QStringLiteral("from")) || args.contains(QStringLiteral("to"));
+    if (ranged)
+        options.clips = true;
+    QJsonObject out = m_controller->mcp()->inspect(options);
+    // Fewer tokens for an agent that only needs a stretch (0.35): a 2-minute video with clips was 18 KB.
+    if (args.contains(QStringLiteral("assets")) && !jsonBool(args.value(QStringLiteral("assets"))))
+        out.remove(QStringLiteral("assets"));
+    if (ranged && out.contains(QStringLiteral("tracks"))) {
+        const double from = jsonNumber(args.value(QStringLiteral("from")), 0.0);
+        const double to = jsonNumber(args.value(QStringLiteral("to")), 1e12);
+        QJsonArray tracks;
+        for (const QJsonValue &tv : out.value(QStringLiteral("tracks")).toArray()) {
+            QJsonObject track = tv.toObject();
+            QJsonArray items;
+            for (const QJsonValue &iv : track.value(QStringLiteral("items")).toArray()) {
+                const QJsonObject item = iv.toObject();
+                const double start = item.value(QStringLiteral("start")).toDouble();
+                const double end = start + item.value(QStringLiteral("duration")).toDouble();
+                if (end > from && start < to)
+                    items.append(item);
+            }
+            if (items.isEmpty())
+                continue;  // an empty lane in the stretch says nothing
+            track.insert(QStringLiteral("items"), items);
+            tracks.append(track);
+        }
+        out.insert(QStringLiteral("tracks"), tracks);
+    }
+    return out;
 }
 
 bool McpDispatcher::isUndoable(const QString &tool) const
@@ -727,7 +764,7 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
     int i = 0;
     for (; i < ops.size(); ++i) {
         const QJsonObject op = ops.at(i).toObject();
-        const QString tool = op.value(QStringLiteral("tool")).toString();
+        const QString tool = canonicalOpName(op.value(QStringLiteral("tool")).toString());
         // {"$ref":"N.path"} anywhere in the args takes a value from op N's result (0.33), so a
         // batch can place a clip and key it in one go.
         QString refError;
@@ -764,13 +801,18 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
     return ok({{QStringLiteral("n"), ops.size()}, {QStringLiteral("done"), results}});
 }
 
-QJsonObject McpDispatcher::applyOne(const QString &tool, const QJsonObject &args)
+QJsonObject McpDispatcher::applyOne(const QString &name, const QJsonObject &args)
 {
+    const QString tool = canonicalOpName(name);
     if (!isKnownOp(tool))
         return unknownOpError(tool);
     QJsonObject checked = args;
     QStringList ignored;
-    const QJsonObject invalid = validateArgs(tool, opInputSchema(tool), checked, &ignored);
+    const QJsonObject schema = opInputSchema(tool);
+    const QJsonObject unsettled = settleArgs(m_controller, schema, checked);
+    if (!unsettled.isEmpty())
+        return unsettled;
+    const QJsonObject invalid = validateArgs(tool, schema, checked, &ignored);
     if (!invalid.isEmpty())
         return invalid;
     // A recording of the window logs what was done and when, for the edit's callouts.
@@ -779,6 +821,12 @@ QJsonObject McpDispatcher::applyOne(const QString &tool, const QJsonObject &args
     QJsonObject result = applyOneUnchecked(tool, checked);
     if (!ignored.isEmpty() && result.value(QStringLiteral("ok")).toBool())
         result.insert(QStringLiteral("ignored"), QJsonArray::fromStringList(ignored));
+    if (!ignored.isEmpty() && !result.value(QStringLiteral("ok")).toBool()) {
+        // The call failed and some of what it sent is not a parameter: say which ones are.
+        result.insert(QStringLiteral("ignored"), QJsonArray::fromStringList(ignored));
+        result.insert(QStringLiteral("accepts"),
+                      QJsonArray::fromStringList(schema.value(QStringLiteral("properties")).toObject().keys()));
+    }
     return result;
 }
 
@@ -867,9 +915,27 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         if (id.isEmpty())
             return err("bad_args", QStringLiteral("id required"));
         if (!sceneTemplateForId(id))
-            return err("not_found", QStringLiteral("Template %1 is not installed").arg(id));
-        const QString clipId = m_controller->insertSceneTemplate(id);
-        return ok({{QStringLiteral("clip_id"), clipId}});
+            return err("not_found", QStringLiteral("Template %1 is not installed; list_templates has the ones that are").arg(id));
+        const bool dressed = args.contains(QStringLiteral("at")) || args.contains(QStringLiteral("duration"))
+                             || args.contains(QStringLiteral("hold")) || args.contains(QStringLiteral("texts"))
+                             || args.contains(QStringLiteral("photos"));
+        const double playhead = m_controller->playheadSeconds();
+        m_controller->mcp()->beginBatch();
+        if (args.contains(QStringLiteral("at"))) {
+            m_controller->clearSelection(); // a transition template would take the selected clip's cut
+            m_controller->setPlayheadSeconds(jsonNumber(args.value(QStringLiteral("at")), playhead));
+        }
+        const QString clipId = m_controller->insertSceneTemplate(id, /*ask=*/false);
+        if (args.contains(QStringLiteral("at")))
+            m_controller->setPlayheadSeconds(playhead);
+        QJsonObject reply;
+        if (clipId.isEmpty() || m_controller->mcp()->locateClip(clipId).first < 0)
+            reply = err("failed", m_controller->lastMessage().isEmpty() ? QStringLiteral("The template was not placed")
+                                                                        : m_controller->lastMessage());
+        else
+            reply = dressed ? dressTemplate(*this, m_controller, clipId, args) : ok({{QStringLiteral("clip_id"), clipId}});
+        m_controller->mcp()->endBatch(QStringLiteral("MCP: insert_template"), true);
+        return reply;
     }
     // A template's slots and texts, filled the way its panel does (0.32.7).
     if (tool == QLatin1String("template_info") || tool == QLatin1String("fill_template_slot")
@@ -904,6 +970,7 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
             return err("not_found", QStringLiteral("That clip is not a template"));
         QJsonObject info = QJsonObject::fromVariantMap(m_controller->sceneTemplateInfo(assetId));
         info.insert(QStringLiteral("asset"), assetId);
+        orderTemplateTexts(info);
         return ok(info);
     }
     if (tool == QLatin1String("apply_effect_preset")) {
@@ -1317,6 +1384,33 @@ QJsonObject McpDispatcher::opSetTrack(const QJsonObject &args)
                {QStringLiteral("hidden"), m_controller->trackHidden(track)}});
 }
 
+namespace {
+
+QHash<QString, drift::TimeUs> clipStarts(AppController *c)
+{
+    QHash<QString, drift::TimeUs> starts;
+    for (const drift::Track &t : std::as_const(*c).project()->tracks()) {
+        for (const drift::Clip &clip : t.clips)
+            starts.insert(clip.id, clip.timelineStart);
+    }
+    return starts;
+}
+
+// Without room, the timeline opens it by moving what comes after: say so, or the next op aims at old times (0.35).
+QJsonArray pushedClips(const QHash<QString, drift::TimeUs> &before, const QHash<QString, drift::TimeUs> &after, const QString &own)
+{
+    QJsonArray out;
+    for (auto it = before.cbegin(); it != before.cend(); ++it) {
+        const auto now = after.constFind(it.key());
+        if (it.key() != own && now != after.cend() && qAbs(*now - it.value()) > 1000)
+            out.append(QJsonObject{{QStringLiteral("clip"), it.key()}, {QStringLiteral("start"), drift::usToSeconds(*now)},
+                                   {QStringLiteral("by"), drift::usToSeconds(*now - it.value())}});
+    }
+    return out;
+}
+
+} // namespace
+
 QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
 {
     const int asset = resolveAsset(args.value(QStringLiteral("asset")));
@@ -1325,6 +1419,19 @@ QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
     const double at = args.contains(QStringLiteral("at"))
                           ? jsonNumber(args.value(QStringLiteral("at")), m_controller->playheadSeconds())
                           : m_controller->playheadSeconds();
+    const bool ranged = args.contains(QStringLiteral("in")) || args.contains(QStringLiteral("duration"));
+    const double in = jsonNumber(args.value(QStringLiteral("in")), -1.0);
+    const double length = jsonNumber(args.value(QStringLiteral("duration")), -1.0);
+    if (args.contains(QStringLiteral("duration")) && length <= 0.0)
+        return err("bad_args", QStringLiteral("duration must be > 0"));
+    const QString motion = args.value(QStringLiteral("motion")).toString();
+    m_controller->mcp()->beginBatch();
+    m_controller->setPlacementRange(in, length);
+    const auto leave = qScopeGuard([this] {
+        m_controller->setPlacementRange(-1.0, -1.0);
+        m_controller->mcp()->endBatch(QStringLiteral("MCP: place_clip"), true);
+    });
+    const QHash<QString, drift::TimeUs> starts = clipStarts(m_controller);
     const QSet<QString> before = clipIdSet(m_controller);
     if (jsonBool(args.value(QStringLiteral("new_track")))) {
         const int insert = jsonInt(args.value(QStringLiteral("track")), 0);
@@ -1357,6 +1464,24 @@ QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
     ClipRef ref{loc.first, loc.second, newId};
     moveClipToRequested(ref, at);
     const ClipRef placedRef = resolveClip(QJsonObject{{QStringLiteral("clip"), newId}});
+    if (length > 0.0) {
+        // What a source range does not settle: a composition, or a file whose length is still unknown.
+        const double now = m_controller->mcp()->compactClip(placedRef.track, placedRef.clip, false)
+                               .value(QStringLiteral("duration")).toDouble();
+        if (now > length + 0.02 || (now < length - 0.02 && m_controller->allowClipOverlap()))
+            m_controller->setClipDuration(placedRef.track, placedRef.clip, length);
+    }
+    if (args.contains(QStringLiteral("volume")))
+        m_controller->mcp()->setClipVolume(placedRef.track, placedRef.clip,
+                                           jsonNumber(args.value(QStringLiteral("volume")), 1.0), false, 0.0);
+    if (args.contains(QStringLiteral("fade_in")) || args.contains(QStringLiteral("fade_out")))
+        m_controller->setClipFade(placedRef.track, placedRef.clip, jsonNumber(args.value(QStringLiteral("fade_in")), 0.0),
+                                  jsonNumber(args.value(QStringLiteral("fade_out")), 0.0));
+    if (motion == QLatin1String("zoom_in") || motion == QLatin1String("zoom_out")) {
+        if (clipKind(placedRef) != QLatin1String("audio"))
+            addSlowZoom(m_controller, placedRef.track, placedRef.clip, motion == QLatin1String("zoom_in"),
+                        jsonNumber(args.value(QStringLiteral("motion_scale")), 1.08));
+    }
     const QVariantMap clip = m_controller->mcp()->compactClip(placedRef.track, placedRef.clip);
     const double placed = clip.value(QStringLiteral("start")).toDouble();
     QJsonObject extra{{QStringLiteral("requested"), at}};
@@ -1364,6 +1489,12 @@ QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
         extra.insert(QStringLiteral("reason"), QStringLiteral("gap"));
     extra.insert(QStringLiteral("placed"), placed);
     extra.insert(QStringLiteral("asset"), asset);
+    const double lasts = clip.value(QStringLiteral("duration")).toDouble();
+    if (ranged && length > 0.0 && lasts < length - 0.05)
+        extra.insert(QStringLiteral("shorter"), QStringLiteral("the media has only %1 s from there").arg(lasts, 0, 'f', 2));
+    const QJsonArray pushed = pushedClips(starts, clipStarts(m_controller), newId);
+    if (!pushed.isEmpty())
+        extra.insert(QStringLiteral("pushed"), pushed);
     return ok(clipFeedback(placedRef, extra));
 }
 
@@ -1375,6 +1506,7 @@ QJsonObject McpDispatcher::opMoveClip(const QJsonObject &args)
     if (!args.contains(QStringLiteral("at")))
         return err("bad_args", QStringLiteral("at required"));
     const double requested = jsonNumber(args.value(QStringLiteral("at")), 0);
+    const QHash<QString, drift::TimeUs> starts = clipStarts(m_controller);
     if (m_controller->allowClipOverlap()) {
         m_controller->selectClip(ref.track, ref.clip);
         m_controller->moveClip(ref.track, ref.clip, requested);
@@ -1387,6 +1519,9 @@ QJsonObject McpDispatcher::opMoveClip(const QJsonObject &args)
     QJsonObject extra{{QStringLiteral("requested"), requested}, {QStringLiteral("placed"), placed}};
     if (qAbs(placed - requested) > 0.001)
         extra.insert(QStringLiteral("reason"), QStringLiteral("gap"));
+    const QJsonArray pushed = pushedClips(starts, clipStarts(m_controller), ref.id);
+    if (!pushed.isEmpty())
+        extra.insert(QStringLiteral("pushed"), pushed);
     return ok(clipFeedback(after, extra));
 }
 
@@ -1419,10 +1554,21 @@ QJsonObject McpDispatcher::opSetTrim(const QJsonObject &args)
 
 QJsonObject McpDispatcher::opMoveToTrack(const QJsonObject &args)
 {
-    const ClipRef ref = resolveClip(args);
+    // With the clip named by id, `track` can only mean where it goes: without to_track the clip went
+    // to track 0 without a word (0.35).
+    QJsonObject source = args;
+    QJsonValue destination = args.value(QStringLiteral("to_track"));
+    if (destination.isUndefined() && args.contains(QStringLiteral("clip")) && args.contains(QStringLiteral("track"))
+        && !args.contains(QStringLiteral("index"))) {
+        destination = args.value(QStringLiteral("track"));
+        source.remove(QStringLiteral("track"));
+    }
+    if (destination.isUndefined())
+        return err("bad_args", QStringLiteral("to_track required (the destination track)"));
+    const ClipRef ref = resolveClip(source);
     if (!ref.valid())
-        return clipRefError(args);
-    const int toTrack = jsonInt(args.value(QStringLiteral("to_track")));
+        return clipRefError(source);
+    const int toTrack = jsonInt(destination);
     if (toTrack < 0 || toTrack >= m_controller->tracks().size())
         return err("not_found", QStringLiteral("No such track"));
     const QVariantMap before = m_controller->mcp()->compactClip(ref.track, ref.clip);
@@ -1621,8 +1767,21 @@ QJsonObject McpDispatcher::opAddText(const QJsonObject &args)
     const double at = args.contains(QStringLiteral("at"))
                           ? jsonNumber(args.value(QStringLiteral("at")), m_controller->playheadSeconds())
                           : m_controller->playheadSeconds();
+    const double length = jsonNumber(args.value(QStringLiteral("duration")), -1.0);
+    if (args.contains(QStringLiteral("duration")) && length <= 0.0)
+        return err("bad_args", QStringLiteral("duration must be > 0"));
+    m_controller->mcp()->beginBatch();
+    const auto leave = qScopeGuard([this] {
+        m_controller->setPlacementRange(-1.0, -1.0);
+        m_controller->mcp()->endBatch(QStringLiteral("MCP: add_text"), true);
+    });
     const QSet<QString> before = clipIdSet(m_controller);
-    m_controller->addTextClip(text, at, preset);
+    // Text already there at that moment: a layer of its own, as by hand, not after it (0.35).
+    m_controller->setPlacementRange(-1.0, length);
+    m_controller->addTextClip(text, at, preset,
+                              args.contains(QStringLiteral("track")) ? jsonInt(args.value(QStringLiteral("track")), -1)
+                              : m_controller->allowClipOverlap()     ? -1
+                                                                     : AppController::kFreeTextTrack);
     const QString newId = findNewClipId(before, clipIdSet(m_controller));
     if (newId.isEmpty())
         return err("bad_args", QStringLiteral("Text clip not added"));
@@ -1630,6 +1789,10 @@ QJsonObject McpDispatcher::opAddText(const QJsonObject &args)
     const ClipRef ref{loc.first, loc.second, newId};
     moveClipToRequested(ref, at);
     const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), newId}});
+    if (length > 0.0)
+        m_controller->setClipDuration(after.track, after.clip, length);
+    if (args.contains(QStringLiteral("style")))
+        m_controller->setTextStyle(after.track, after.clip, args.value(QStringLiteral("style")).toObject().toVariantMap());
     return ok(clipFeedback(after));
 }
 
@@ -1674,6 +1837,46 @@ QJsonObject McpDispatcher::opListTransitions(const QJsonObject &args) const
     return catalogListing(transitionCatalog(), args, "transitions", "transition", "list_transitions");
 }
 
+namespace {
+
+// The parameter of effect `index` in `stack` meant by `asked`: its key, whatever the case, or its label.
+// `keys` gets the ones it has, for the error.
+QString paramKey(const QVariantList &stack, int index, const QString &asked, QStringList *keys)
+{
+    const QVariantList params = stack.value(index).toMap().value(QStringLiteral("params")).toList();
+    QString label;
+    for (const QVariant &v : params) {
+        const QVariantMap p = v.toMap();
+        const QString key = p.value(QStringLiteral("key")).toString();
+        keys->append(key);
+        if (key.compare(asked, Qt::CaseInsensitive) == 0)
+            label = key;
+        else if (label.isEmpty() && p.value(QStringLiteral("label")).toString().compare(asked, Qt::CaseInsensitive) == 0)
+            label = key;
+    }
+    return label.isEmpty() ? asked : label;
+}
+
+// Why a transition found no partner: how far the next clip is, or that there is none.
+QJsonObject noNeighbourError(const drift::Track &track, int clipIndex)
+{
+    const drift::Clip &from = track.clips.at(clipIndex);
+    drift::TimeUs next = -1;
+    for (const drift::Clip &clip : track.clips) {
+        if (clip.timelineStart >= from.timelineEnd() && (next < 0 || clip.timelineStart < next))
+            next = clip.timelineStart;
+    }
+    if (next < 0)
+        return err("no_neighbour", QStringLiteral("This is the last clip on its track: a transition needs a clip right after it"));
+    return err("no_neighbour", QStringLiteral("There is a gap of %1 s before the next clip (%2 to %3): pass close_gap:true "
+                                              "to close it, or call close_gap({track, at:%2})")
+                                   .arg(drift::usToSeconds(next - from.timelineEnd()), 0, 'f', 3)
+                                   .arg(drift::usToSeconds(from.timelineEnd()), 0, 'f', 3)
+                                   .arg(drift::usToSeconds(next), 0, 'f', 3));
+}
+
+} // namespace
+
 QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
 {
     const ClipRef ref = resolveClip(args);
@@ -1697,9 +1900,21 @@ QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
                                      {QStringLiteral("note"), QStringLiteral("Finding the hair, then colouring it, as color_hair does")}}));
     if (after.size() <= before.size())
         return err("not_found", QStringLiteral("Unknown effect id"));
+    const int added = int(after.size()) - 1;
+    QJsonObject rejected;
+    const QJsonObject params = args.value(QStringLiteral("params")).toObject();
+    for (auto it = params.begin(); it != params.end(); ++it) {
+        const QJsonObject set = applyOne(QStringLiteral("set_effect_param"),
+                                         {{QStringLiteral("clip"), ref.id}, {QStringLiteral("index"), added},
+                                          {QStringLiteral("key"), it.key()}, {QStringLiteral("value"), it.value()}});
+        if (!set.value(QStringLiteral("ok")).toBool())
+            rejected.insert(it.key(), set.value(QStringLiteral("detail")));
+    }
     // clipFeedback's own index is the clip's place on its track: here index is the stack position.
     QJsonObject reply = clipFeedback(ref, effectHost(ref, {{QStringLiteral("effect"), effect}}));
-    reply.insert(QStringLiteral("index"), after.size() - 1);
+    reply.insert(QStringLiteral("index"), added);
+    if (!rejected.isEmpty())
+        reply.insert(QStringLiteral("rejected"), rejected);
     return ok(reply);
 }
 
@@ -1723,7 +1938,9 @@ QJsonObject McpDispatcher::opSetEffectParam(const QJsonObject &args)
     if (!ref.valid())
         return clipRefError(args);
     const int index = jsonInt(args.value(QStringLiteral("index")));
-    const QString key = args.value(QStringLiteral("key")).toString();
+    QStringList keys;
+    const QString key = paramKey(m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList(), index,
+                                 args.value(QStringLiteral("key")).toString(), &keys);
     // A string value is a clip id for a "clip" param (depth.occlude's target); "" is automatic.
     const QJsonValue value = args.value(QStringLiteral("value"));
     const bool set = value.isString()
@@ -1733,11 +1950,14 @@ QJsonObject McpDispatcher::opSetEffectParam(const QJsonObject &args)
                                                         jsonNumber(value, 0));
     if (!set) {
         return err("not_found",
-                   QStringLiteral("no parameter '%1' on effect %2 — check the stack index in "
-                                  "inspect({clips:true, detail:true}) and the parameter names in "
-                                  "list_effects({id})")
-                       .arg(key)
-                       .arg(index));
+                   keys.isEmpty() ? QStringLiteral("no parameter '%1' on effect %2 — check the stack index in "
+                                                   "inspect({clips:true, detail:true})")
+                                        .arg(key)
+                                        .arg(index)
+                                  : QStringLiteral("no parameter '%1' on effect %2; it has: %3")
+                                        .arg(key)
+                                        .arg(index)
+                                        .arg(keys.join(QStringLiteral(", "))));
     }
     return ok(clipFeedback(ref));
 }
@@ -1759,8 +1979,19 @@ QJsonObject McpDispatcher::opAddAudioEffect(const QJsonObject &args)
         m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("audioEffects")).toList().size();
     if (after <= before)
         return err("not_found", QStringLiteral("Unknown audio effect id"));
+    QJsonObject rejected;
+    const QJsonObject params = args.value(QStringLiteral("params")).toObject();
+    for (auto it = params.begin(); it != params.end(); ++it) {
+        const QJsonObject set = applyOne(QStringLiteral("set_audio_effect_param"),
+                                         {{QStringLiteral("clip"), ref.id}, {QStringLiteral("index"), after - 1},
+                                          {QStringLiteral("key"), it.key()}, {QStringLiteral("value"), it.value()}});
+        if (!set.value(QStringLiteral("ok")).toBool())
+            rejected.insert(it.key(), set.value(QStringLiteral("detail")));
+    }
     QJsonObject reply = clipFeedback(ref, effectHost(ref, {{QStringLiteral("effect"), effect}}));
     reply.insert(QStringLiteral("index"), after - 1); // the stack position, as in opAddEffect
+    if (!rejected.isEmpty())
+        reply.insert(QStringLiteral("rejected"), rejected);
     return ok(reply);
 }
 
@@ -1803,15 +2034,20 @@ QJsonObject McpDispatcher::opSetAudioEffectParam(const QJsonObject &args)
     if (!ref.valid())
         return clipRefError(args);
     const int index = jsonInt(args.value(QStringLiteral("index")));
-    const QString key = args.value(QStringLiteral("key")).toString();
+    QStringList keys;
+    const QString key = paramKey(m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("audioEffects")).toList(),
+                                 index, args.value(QStringLiteral("key")).toString(), &keys);
     if (!m_controller->setAudioEffectParam(ref.track, ref.clip, index, key,
                                            jsonNumber(args.value(QStringLiteral("value")), 0))) {
         return err("not_found",
-                   QStringLiteral("no parameter '%1' on audio effect %2 — check the stack index in "
-                                  "inspect({clips:true, detail:true}) and the parameter names in "
-                                  "list_audio_effects({id})")
-                       .arg(key)
-                       .arg(index));
+                   keys.isEmpty() ? QStringLiteral("no parameter '%1' on audio effect %2 — check the stack index in "
+                                                   "inspect({clips:true, detail:true})")
+                                        .arg(key)
+                                        .arg(index)
+                                  : QStringLiteral("no parameter '%1' on audio effect %2; it has: %3")
+                                        .arg(key)
+                                        .arg(index)
+                                        .arg(keys.join(QStringLiteral(", "))));
     }
     return ok(clipFeedback(ref));
 }
@@ -1822,13 +2058,17 @@ QJsonObject McpDispatcher::opAddTransition(const QJsonObject &args)
     if (!ref.valid())
         return clipRefError(args);
     const QString raw = args.value(QStringLiteral("kind")).toString().trimmed();
+    if (jsonBool(args.value(QStringLiteral("close_gap")))) {
+        const drift::Clip &from = std::as_const(*m_controller).project()->tracks().at(ref.track).clips.at(ref.clip);
+        m_controller->closeGap(ref.track, drift::usToSeconds(from.timelineEnd()));
+    }
     // "scene:<template id>": a liquid / VFX transition template, placed on the cut as its own clip (0.32.2).
     if (raw.startsWith(QLatin1String("scene:"))) {
         if (!sceneTemplateForId(raw.mid(6)))
-            return err("bad_args", QStringLiteral("Template %1 is not installed").arg(raw.mid(6)));
+            return err("bad_args", QStringLiteral("Template %1 is not installed; list_templates has the ones that are").arg(raw.mid(6)));
         const QString clipId = m_controller->placeTransitionTemplate(raw.mid(6), ref.track, ref.clip);
         if (clipId.isEmpty())
-            return err("bad_args", QStringLiteral("No neighbour clip for a transition"));
+            return noNeighbourError(std::as_const(*m_controller).project()->tracks().at(ref.track), ref.clip);
         return ok({{QStringLiteral("clip_id"), clipId}, {QStringLiteral("kind"), raw}});
     }
     QString kind = QStringLiteral("crossfade");
@@ -1852,7 +2092,7 @@ QJsonObject McpDispatcher::opAddTransition(const QJsonObject &args)
     m_controller->addTransition(ref.track, ref.clip, kind, duration, linkedAudio);
     const QVariantMap tr = m_controller->transitionBetweenClips(ref.track, ref.clip);
     if (tr.isEmpty())
-        return err("bad_args", QStringLiteral("No neighbour clip for a transition"));
+        return noNeighbourError(std::as_const(*m_controller).project()->tracks().at(ref.track), ref.clip);
     return ok({{QStringLiteral("id"), tr.value(QStringLiteral("id")).toString()},
                {QStringLiteral("kind"), tr.value(QStringLiteral("kind")).toString()},
                {QStringLiteral("dur"), tr.value(QStringLiteral("duration")).toDouble()},
@@ -2008,6 +2248,27 @@ QJsonObject McpDispatcher::opExport(const QJsonObject &args)
     if (!folder.isEmpty() && !QDir().mkpath(folder))
         return err("bad_args", QStringLiteral("Could not create output folder"));
 
+    // What will really come out, so a wrong size is seen before the wait and not after it (0.35).
+    QJsonObject output;
+    {
+        const drift::Project &project = *std::as_const(*m_controller).project();
+        const int height = compact.value(QStringLiteral("height")).toInt();
+        const double fps = compact.value(QStringLiteral("fps")).toDouble();
+        if (!map.value(QStringLiteral("audioOnly")).toBool()) {
+            const int h = height > 0 ? height : project.height();
+            const int w = project.height() > 0 ? qRound(double(project.width()) * h / project.height() / 2.0) * 2 : 0;
+            output.insert(QStringLiteral("w"), w);
+            output.insert(QStringLiteral("h"), h);
+            output.insert(QStringLiteral("fps"), fps > 0.0 ? fps : double(project.fps()));
+        }
+        for (const char *key : {"video", "audio", "rate", "crf", "bitrate", "audio_only", "in", "out"}) {
+            if (compact.contains(QLatin1String(key)))
+                output.insert(QLatin1String(key), compact.value(QLatin1String(key)));
+        }
+        output.remove(compact.value(QStringLiteral("rate")).toString() == QLatin1String("bitrate") ? QStringLiteral("crf")
+                                                                                                    : QStringLiteral("bitrate"));
+    }
+
     const bool wait = jsonBool(args.value(QStringLiteral("wait")), true);
     const double timeoutSec = jsonNumber(args.value(QStringLiteral("timeout")), 0);
 
@@ -2024,6 +2285,7 @@ QJsonObject McpDispatcher::opExport(const QJsonObject &args)
     // Remember what the agent chose in the agent's own store, so the export dialog still
     // offers the user what they last picked themselves.
     m_controller->mcp()->rememberExportSettings(map);
+    const QString job = m_controller->mcp()->openExportJob(info.absoluteFilePath(), output);
     m_controller->exportWithSettings(QUrl::fromLocalFile(info.absoluteFilePath()), map,
                                      /*rememberChoice=*/false);
 
@@ -2032,7 +2294,9 @@ QJsonObject McpDispatcher::opExport(const QJsonObject &args)
         if (finished && !success)
             return err("export_failed", m_controller->lastMessage());
         return ok({{QStringLiteral("started"), true},
+                   {QStringLiteral("job_id"), job},
                    {QStringLiteral("path"), info.absoluteFilePath()},
+                   {QStringLiteral("output"), output},
                    {QStringLiteral("busy"), m_controller->exportInProgress()}});
     }
 
@@ -2048,11 +2312,13 @@ QJsonObject McpDispatcher::opExport(const QJsonObject &args)
     QObject::disconnect(conn);
 
     if (!finished)
-        return err("export_timeout", QStringLiteral("Still encoding; call export_status or cancel_export"));
+        return err("export_timeout", QStringLiteral("Still encoding; follow it with get_job({id:\"%1\", wait:60}) or stop it "
+                                                    "with cancel_export").arg(job));
     if (!success)
         return err("export_failed", m_controller->lastMessage());
 
     QJsonObject extra = compact;
+    extra.insert(QStringLiteral("output"), output);
     extra.insert(QStringLiteral("path"), info.absoluteFilePath());
     extra.insert(QStringLiteral("bytes"), QFile(info.absoluteFilePath()).size());
     return ok(extra);
@@ -2122,8 +2388,19 @@ QJsonObject McpDispatcher::opListKeyframes(const QJsonObject &args) const
     if (!ref.valid())
         return clipRefError(args);
     const QString prop = args.value(QStringLiteral("prop")).toString().trimmed();
-    if (prop.isEmpty())
-        return err("bad_args", QStringLiteral("prop required"));
+    if (prop.isEmpty()) { // every animated property, a line each
+        QJsonObject all;
+        for (const QString &name : m_controller->clipAnimatedProperties(ref.track, ref.clip)) {
+            QJsonArray row;
+            for (const QVariant &entry : m_controller->clipKeyframes(ref.track, ref.clip, name)) {
+                const QVariantMap map = entry.toMap();
+                row.append(QJsonArray{map.value(QStringLiteral("seconds")).toDouble(),
+                                      map.value(QStringLiteral("value")).toDouble()});
+            }
+            all.insert(name, row);
+        }
+        return ok({{QStringLiteral("props"), all}});
+    }
     const QVariantList keys = m_controller->clipKeyframes(ref.track, ref.clip, prop);
     QJsonArray points;
     for (const QVariant &entry : keys) {

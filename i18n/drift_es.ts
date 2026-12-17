@@ -4597,6 +4597,10 @@
         <translation>Panorámica de pista cambiada</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Correr clips</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Mantener intervalos</translation>
     </message>

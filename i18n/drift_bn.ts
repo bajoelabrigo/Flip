@@ -4697,6 +4697,10 @@
         <translation type="unfinished">ট্র্যাক প্যান পরিবর্তন করা হয়েছে।</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>ক্লিপ সরান</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation type="unfinished">রেঞ্জ রাখুন</translation>
     </message>

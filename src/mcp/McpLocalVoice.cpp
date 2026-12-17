@@ -2,6 +2,7 @@
 
 #include "mcp/McpJson.h"
 #include "models/AppController.h"
+#include "models/JobRegistry.h"
 #include "models/TtsController.h"
 #include "models/VoiceLibrary.h"
 
@@ -72,11 +73,11 @@ QJsonArray readyVoices(const VoiceLibrary *voices)
     return out;
 }
 
-void place(AppController *controller, TtsController *tts, double at, bool captions)
+QString place(TtsController *tts, double at, bool captions)
 {
     if (at >= 0.0)
-        controller->setPlayheadSeconds(at);
-    tts->insertTake(captions);
+        tts->setInsertAt(at);
+    return tts->insertTake(captions);
 }
 
 } // namespace
@@ -147,6 +148,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
             auto connections = std::make_shared<QList<QMetaObject::Connection>>();
             const QPointer<AppController> app(controller);
             const QPointer<TtsController> self(tts);
+            const QString job = tts->jobId();
             const auto disconnectAll = [connections]() {
                 for (const auto &c : *connections)
                     QObject::disconnect(c);
@@ -156,7 +158,9 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                 if (!self || !app || self->running() || !self->hasTake())
                     return;
                 disconnectAll();
-                place(app, self, at, captions);
+                const QString clip = place(self, at, captions);
+                if (!clip.isEmpty())
+                    app->jobRegistry()->annotate(job, {{QStringLiteral("clip"), clip}});
             }));
             connections->append(QObject::connect(tts, &TtsController::finished, tts, [=](bool done, const QString &) {
                 if (!done)
@@ -175,9 +179,9 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
             return err("busy", QStringLiteral("Still speaking; wait for local_voice_status.running = false"));
         if (!tts->hasTake())
             return err("not_found", QStringLiteral("No take waiting"));
-        place(controller, tts, args.value(QStringLiteral("at")).toDouble(-1.0),
-              args.value(QStringLiteral("captions")).toBool(false));
-        return ok({{QStringLiteral("status"), tts->status()}});
+        const QString clip = place(tts, args.value(QStringLiteral("at")).toDouble(-1.0),
+                                   args.value(QStringLiteral("captions")).toBool(false));
+        return ok({{QStringLiteral("status"), tts->status()}, {QStringLiteral("clip"), clip}});
     }
     if (tool == QLatin1String("local_tts_discard")) {
         if (tts->running()) {
