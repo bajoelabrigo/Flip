@@ -892,6 +892,13 @@ const QList<Op> &ops()
                {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)},
                {QStringLiteral("close_gap"), boolProp(QStringLiteral("Close the gap to the next clip first"))}},
               clipRefProps())) },
+        { "list_sounds", "audio", "Music and sound effects installed",
+          "Songs (Música libre) and sound effects from the installed packs: {sounds:[{id, label, category, dur, path}], "
+          "n, categories}. Bring one in with import_media {paths:[path]}, then place_clip or add_music_bed. A label "
+          "with \u26a0 YouTube is claimed by Content ID: avoid it in videos for YouTube.",
+          objectSchema({{QStringLiteral("q"), stringProp(QStringLiteral("Words in its name or category (alegre, epica, cine, electronica, suspenso…)"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Most rows"), 1, 500), 40)}}),
+          true, false, true },
         { "list_templates", "effects", "Scene templates ready to insert",
           "Titles, lower thirds, intros and scenes installed on this computer: {templates:[{id, name, category, w, h, "
           "dur, texts, photos}], n}. More are in Stock, for the user to download.",
@@ -1757,7 +1764,10 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         {QStringLiteral("stock"), {QStringLiteral("market_search")}},
         {QStringLiteral("pexels"), {QStringLiteral("market_search")}},
         {QStringLiteral("pixabay"), {QStringLiteral("market_search")}},
-        {QStringLiteral("music"), {QStringLiteral("add_music_bed")}},
+        {QStringLiteral("music"), {QStringLiteral("add_music_bed"), QStringLiteral("list_sounds")}},
+        {QStringLiteral("song"), {QStringLiteral("list_sounds")}},
+        {QStringLiteral("sound"), {QStringLiteral("list_sounds")}},
+        {QStringLiteral("sfx"), {QStringLiteral("list_sounds")}},
         {QStringLiteral("voiceover"), {QStringLiteral("local_tts_generate")}},
         {QStringLiteral("narration"), {QStringLiteral("local_tts_generate")}},
     };

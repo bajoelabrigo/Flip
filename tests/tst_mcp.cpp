@@ -1730,7 +1730,7 @@ void McpTest::audioToolboxReturnsSchemas()
     const QJsonObject payload = drift::mcp::toolboxPayload(QStringLiteral("audio"));
     QVERIFY(payload.value(QStringLiteral("ok")).toBool());
     const QJsonArray tools = payload.value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 15);
+    QCOMPARE(tools.size(), 16); // list_sounds (0.36)
 
     QStringList names;
     for (const QJsonValue &v : tools) {
@@ -6483,6 +6483,10 @@ void McpTest::editsByWhatIsSaid()
     QVERIFY2(r.value(QStringLiteral("ok")).toBool(), text(r));
     QVERIFY(r.value(QStringLiteral("counts")).toObject().value(QStringLiteral("no_picture")).toInt() > 0); // it is all sound
     QVERIFY(d.applyOne(QStringLiteral("list_credits"), {}).value(QStringLiteral("ok")).toBool());
+    // 0.36: the Audio panel's songs and effects reach an agent (none installed here: an empty list, not an error).
+    r = d.applyOne(QStringLiteral("list_sounds"), {{QStringLiteral("q"), QStringLiteral("epica")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), text(r));
+    QVERIFY(r.value(QStringLiteral("sounds")).isArray());
 }
 
 void McpTest::transitionSaysTheGap()
