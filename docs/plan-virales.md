@@ -1,0 +1,53 @@
+# Reels virales hechos con Flip Studio (desde el 2026-12-17)
+
+Pedido de Jorge (2026-12-17): estudiar los videos virales de `C:\Users\bajoe\Videos\aTubeCatcher` (casi todos
+tutoriales de CapCut), ver cuáles se pueden replicar con Flip Studio y hacer **nuestra versión** de cada uno para
+las redes de Flip. **Jorge los sube a mano** (nadie publica ni programa nada). Si al editar algo falla, se corrige el
+MCP o la app (y se anota aquí y en `docs/plan-0.36.md` cuando exista).
+
+**Este archivo es el estado.** Lo puede continuar cualquiera: Claude, Hermes (`E:\FlipStudio\Hermes\HERMES-Flip.md`)
+o Claude Code con el modelo local. Al terminar cada video: marcarlo ✅ en la tabla, anotar los archivos y lo que
+falló, y hacer commit de este archivo.
+
+---
+
+## Reglas (Jorge)
+
+1. **De a uno.** Terminar un video (estudio → guion → armado → revisión → exportar) antes de empezar el siguiente.
+2. **Variar las plantillas:** ninguna plantilla de Stock se repite entre videos. Usar sobre todo las de **VFX**
+   (`fx-*`) y las de los **packs** (kits de YouTube, Instagram, TikTok: `yp*`, `kit-*`, `llt*`, `tit*`). Anotar en
+   la tabla «Plantillas usadas» cuáles se usaron, para no repetirlas.
+3. **No copiar:** el video de referencia se estudia para entender el efecto y el ritmo; el nuestro muestra cómo se
+   hace **en Flip Studio**, con nuestras tomas y textos. Nunca se usan cuadros del video original.
+4. **Sin la cara de Jorge.** Sin marcas ajenas (logos de CapCut, TikTok, Nike…). Fotos y videos de Stock (Pexels,
+   Pixabay) o generados en la PC (ComfyUI: Flux/Wan/LTX; MOSS para imágenes con texto).
+5. **Música:** solo de «Música libre», **nunca** las canciones de Rafael Krux (Content ID las reclama): Adventure,
+   Emotional Blockbuster 2, Dreams of Vain, Magic in the Garden, Hopeful, Llama in Pajama, The Celebrated Minuet for
+   Piano, Cursed Intro, Hidden Truth, One Step Closer.
+6. **Formato:** vertical 1080×1920, 15–45 s, gancho en los primeros 2 s, subtítulos, cierre con «Hecho en Flip
+   Studio · gratis en la Microsoft Store» (o el botón de seguir de un pack). Respetar las zonas seguras
+   (`check_safe_zones`).
+7. Antes de exportar: `review` sin problemas, volumen ~-14 LUFS, y mirar `frames` del video entero.
+8. **Jorge revisa cada video antes de subirlo:** al terminar uno, mandárselo (SendUserFile o decirle la ruta) y
+   marcarlo «✅ listo para revisar»; pasa a «✅ subido» solo cuando él lo diga.
+9. Si se acaba el saldo a mitad de un video: commit de lo que haya y anotar aquí en qué paso quedó.
+
+## Cómo se arma (por MCP)
+
+- Abrir Flip Studio con **Acceso de agente** encendido. Proyecto nuevo 1080×1920 por video, guardado en
+  `E:\FlipStudio\pruebas\virales\<clave>\<clave>.drift`; export en `...\<clave>\export\<clave>.mp4`.
+- Hojas de cuadros de cada video de referencia: `E:\FlipStudio\pruebas\virales\hojas\<clave>.jpg`
+  (se generan con `E:\FlipStudio\pruebas\virales\hojas.py`).
+- Para mostrar la app: `start_ui_recording` / `stop_ui_recording` (graba solo la ventana de Flip).
+- Pasos típicos: `search` el efecto → `toolbox` → `apply` en una sola llamada con varias ops → `frames` para
+  revisar → `review` → `export`.
+
+---
+
+## Lista (orden en que se hacen)
+
+Estado: ⬜ por hacer · 🔄 en curso · ✅ hecho · ⛔ no se puede (anotar por qué)
+
+| # | Clave | Video de referencia | Qué muestra | Cómo en Flip | Estado | Plantillas usadas | Notas |
+|---|---|---|---|---|---|---|---|
+| 1 | textdetras | Text BEHIND Viral Effect | texto detrás de la persona | Pexels 8929211; copia del clip con recorte rvm (`segment_clip`), texto «BAILA» entre las dos; la copia se oculta 3–9 s para mostrar los pasos | ✅ listo para revisar (`E:\FlipStudio\pruebas\virales\textdetras\export\textdetras.mp4`) | fx-y92-e05 (gancho), fx-y34-e09, fx-y23-e09 (pasos), fx-z24-e01 (destello), fx-y63-e05 («¡LISTO!»), r-guardalo (cierre); música Funky Energy Loop | -15,9 LUFS (normalize a -14 recortaba). Las plantillas ya usadas están en `virales\usadas.txt` |
