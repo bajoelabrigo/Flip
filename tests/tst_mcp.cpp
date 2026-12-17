@@ -348,7 +348,7 @@ void McpTest::catalogOpsIncludeWhen()
     QVERIFY(!compact.contains(QStringLiteral("guide")));
     QVERIFY(!compact.contains(QStringLiteral("hint")));
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
-    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 23300);  // + phrases, review, beds (0.35)
+    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 23400);  // + phrases, review, beds (0.35)
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
                 .toJson(QJsonDocument::Compact).size() < 11300);  // + phrases, review, beds (0.35)
 
@@ -1294,9 +1294,19 @@ void McpTest::placeHonorsOverlapToggle()
         QStringLiteral("add_text"),
         {{QStringLiteral("text"), QStringLiteral("B")}, {QStringLiteral("at"), 1.0}});
     QVERIFY(gapped.value(QStringLiteral("ok")).toBool());
-    QVERIFY(gapped.value(QStringLiteral("start")).toDouble() > 4.0);
+    // Where there is text already, it is a layer of its own there, not a title after it (0.35).
+    QCOMPARE(gapped.value(QStringLiteral("start")).toDouble(), 1.0);
 
     QVERIFY(state.undoAvailable());
+    state.undo();
+
+    // On a track asked for by number it still waits for room.
+    const QJsonObject after = dispatcher.applyOne(
+        QStringLiteral("add_text"),
+        {{QStringLiteral("text"), QStringLiteral("C")}, {QStringLiteral("at"), 1.0},
+         {QStringLiteral("track"), first.value(QStringLiteral("track"))}, {QStringLiteral("duration"), 2.0}});
+    QVERIFY(after.value(QStringLiteral("start")).toDouble() > 4.0);
+    QCOMPARE(after.value(QStringLiteral("dur")).toDouble(), 2.0);
     state.undo();
 
     const QJsonObject overlapOn = dispatcher.applyOne(

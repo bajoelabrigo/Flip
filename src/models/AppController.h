@@ -615,6 +615,8 @@ public:
     Q_INVOKABLE bool trackAcceptsKind(int trackIndex, const QString &mediaKind) const;
     Q_INVOKABLE QString trackTypeForKind(const QString &mediaKind) const;
     // presetId applies a built-in style pack on create; empty keeps the default text style.
+    // trackIndex kFreeTextTrack: a text track free at that moment, or a new one, whatever atSeconds says.
+    static constexpr int kFreeTextTrack = -2;
     Q_INVOKABLE void addTextClip(const QString &text, double atSeconds,
                                  const QString &presetId = QString(), int trackIndex = -1);
     Q_INVOKABLE void addSubtitleClip(double atSeconds);

@@ -774,10 +774,13 @@ const QList<Op> &ops()
 
         { "add_text", "text", "Put a title or caption on the timeline",
           "Add a text clip on a text track, creating one if needed, and return the new clip's id. "
-          "Empty text becomes \"Text\".",
+          "Empty text becomes \"Text\". Where there is text already, it gets a track of its own.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("Caption"))},
                         {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: playhead)"))},
                         {QStringLiteral("at_words"), stringProp(QStringLiteral("Instead of at: start when these words are said on the timeline (needs a transcript). \"grace#2\" = the second time."))},
+                        {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds it lasts"))},
+                        {QStringLiteral("track"), integerProp(QStringLiteral("Destination text track (default: one free at that moment)"))},
+                        {QStringLiteral("style"), objectProp(QStringLiteral("Same keys as set_text style"))},
                         {QStringLiteral("preset"), stringProp(QStringLiteral("Optional text style pack id from list_text_presets"))}}) },
         { "set_text", "text", "Change caption copy or style",
           "Set text content and/or a partial style patch. Only supplied style keys change; omitted "

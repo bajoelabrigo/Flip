@@ -9880,7 +9880,8 @@ void AppController::addTextClip(const QString &text, double atSeconds, const QSt
     // track free at that moment or a new one on top of everything, as After Effects and CapCut — the
     // first text track pushed it past its clips instead, to the end of the work (0.29).
     const auto textTrackFreeAtPlayhead = [this, startSeconds]() {
-        const drift::TimeUs end = startSeconds + drift::defaultTextDurationUs();
+        const drift::TimeUs end = startSeconds + (m_placeLengthSeconds > 0.0 ? drift::secondsToUs(m_placeLengthSeconds)
+                                                                             : drift::defaultTextDurationUs());
         const QList<drift::Track> &tracks = m_project.tracks();
         for (int i = 0; i < tracks.size(); ++i) {
             const drift::Track &t = tracks.at(i);
@@ -9896,7 +9897,7 @@ void AppController::addTextClip(const QString &text, double atSeconds, const QSt
         return drift::insertTrackAtTopForClipType(m_project, drift::ClipType::Text);
     };
     const int trackIndex = requestedFits ? requestedTrack
-        : atSeconds < 0.0 ? textTrackFreeAtPlayhead()
+        : atSeconds < 0.0 || requestedTrack == kFreeTextTrack ? textTrackFreeAtPlayhead()
                           : drift::ensureTrackForClipType(m_project, drift::ClipType::Text, true);
     if (trackIndex < 0)
         return;

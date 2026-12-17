@@ -1728,8 +1728,21 @@ QJsonObject McpDispatcher::opAddText(const QJsonObject &args)
     const double at = args.contains(QStringLiteral("at"))
                           ? jsonNumber(args.value(QStringLiteral("at")), m_controller->playheadSeconds())
                           : m_controller->playheadSeconds();
+    const double length = jsonNumber(args.value(QStringLiteral("duration")), -1.0);
+    if (args.contains(QStringLiteral("duration")) && length <= 0.0)
+        return err("bad_args", QStringLiteral("duration must be > 0"));
+    m_controller->mcp()->beginBatch();
+    const auto leave = qScopeGuard([this] {
+        m_controller->setPlacementRange(-1.0, -1.0);
+        m_controller->mcp()->endBatch(QStringLiteral("MCP: add_text"), true);
+    });
     const QSet<QString> before = clipIdSet(m_controller);
-    m_controller->addTextClip(text, at, preset);
+    // Text already there at that moment: a layer of its own, as by hand, not after it (0.35).
+    m_controller->setPlacementRange(-1.0, length);
+    m_controller->addTextClip(text, at, preset,
+                              args.contains(QStringLiteral("track")) ? jsonInt(args.value(QStringLiteral("track")), -1)
+                              : m_controller->allowClipOverlap()     ? -1
+                                                                     : AppController::kFreeTextTrack);
     const QString newId = findNewClipId(before, clipIdSet(m_controller));
     if (newId.isEmpty())
         return err("bad_args", QStringLiteral("Text clip not added"));
@@ -1737,6 +1750,10 @@ QJsonObject McpDispatcher::opAddText(const QJsonObject &args)
     const ClipRef ref{loc.first, loc.second, newId};
     moveClipToRequested(ref, at);
     const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), newId}});
+    if (length > 0.0)
+        m_controller->setClipDuration(after.track, after.clip, length);
+    if (args.contains(QStringLiteral("style")))
+        m_controller->setTextStyle(after.track, after.clip, args.value(QStringLiteral("style")).toObject().toVariantMap());
     return ok(clipFeedback(after));
 }
 

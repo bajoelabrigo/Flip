@@ -308,6 +308,7 @@ through silence instead.
 - **`insert_template({id, at|at_words, duration, texts:[…], photos:[…]})`**: texts in reading order, the same order as
   `template_info`. `photos:"none"` leaves its photos out: only its titles, over your video. `list_templates({q})` has
   the ones installed.
+- `add_text` takes `duration` and `style` in the same call, and goes to a track of its own where there is text already.
 - `place_clip` and `move_clip` answer **`pushed:[{clip, start, by}]`** when other clips moved to make room.
 - **`for_each_clip({op, track|clips, args, min_spacing})`**: the same op on many clips, one undo step; a list of args is taken
   in turns.
