@@ -32,6 +32,13 @@ falló, y hacer commit de este archivo.
    marcarlo «✅ listo para revisar»; pasa a «✅ subido» solo cuando él lo diga.
 9. Si se acaba el saldo a mitad de un video: commit de lo que haya y anotar aquí en qué paso quedó.
 
+## Herramientas (en `E:\FlipStudio\pruebas\virales\`)
+
+- `plantillas.py <template|vfx> <categoría> <hoja.jpg> [vertical|-] [q]`: hoja de las plantillas de Stock sin usar.
+- `shots.py <hoja.jpg> t1 t2 …`: cuadros del proyecto abierto en esos segundos.
+- Música: `list_sounds` (desde la 0.36); antes, importar el `.m4a` de `addons\musica.libre\sound-effects\musica`.
+- Títulos VFX de letras: `set_template_text size` funciona desde la 0.36; antes, agrandar con `set_transform` de la plantilla.
+
 ## Cómo se arma (por MCP)
 
 - Abrir Flip Studio con **Acceso de agente** encendido. Proyecto nuevo 1080×1920 por video, guardado en
