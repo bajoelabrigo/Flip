@@ -46,3 +46,10 @@ errores que respondió el MCP. Idea: lo que hubo que programar fuera de la app p
 - Pruebas en `tests/tst_mcp.cpp` por cada operación, y el presupuesto de tamaño del catálogo.
 - Rehacer un trozo de la prédica solo con MCP, sin scripts de cálculo: es la prueba de que sirve.
 - `precheck`, una sola compilación por tanda y comprobación en ventana antes de publicar.
+
+## Estado
+
+- 2026-12-16: Jorge aprobó las tandas 1 y 2. Escritas en la rama `flip/v0.35-mcp`, con sus pruebas.
+- Prueba real: en vez de rehacer un trozo de la prédica, un video nuevo sobre la marca de la bestia con el tráiler de
+  «Judas» (pedido de Jorge, 2026-12-16), en `E:\FlipStudio\pruebas\judas`.
+- La tanda 3 (Hermes) viene después de esa prueba.

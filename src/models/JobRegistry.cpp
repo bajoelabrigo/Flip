@@ -107,7 +107,7 @@ QString JobRegistry::open(const QString &kind, const QString &target, std::funct
     const auto entry = add(kind, target);
     entry->external = true;
     entry->onCancel = std::move(onCancel);
-    entry->context.m_state->status = tr("Starting…");
+    entry->context.m_state->status = QStringLiteral("running");
     emit jobChanged(entry->id);
     return entry->id;
 }

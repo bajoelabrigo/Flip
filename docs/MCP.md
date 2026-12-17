@@ -295,6 +295,24 @@ butt cut between two clips' audio can take a real crossfade: `add_transition` wo
 tracks. With media past the cut on both sides it is a true crossfade; a side with no media dips
 through silence instead.
 
+### Editing by what is said (0.35)
+
+- **`find_words({text})`** gives the timeline times of a phrase, whatever its case, accents or punctuation. `place_clip`,
+  `add_text` and `insert_template` take **`at_words:"the phrase"`** instead of `at` (`"grace#2"` = the second time).
+- **`fix_transcript({replace:[{from,to}], insert:[{start,end,text}]})`** corrects names and verses in the transcript and in the
+  captions already made. `get_transcript` returns `unheard`: stretches where someone speaks and nothing was written.
+- **`generate_subtitles`** breaks lines at pauses and sentences (`max_chars`, `min_duration`, `style`, `size`, `position`,
+  `replace`). `track` alone captions the whole track.
+- **`place_clip`** takes `in`, `duration`, `volume`, `fade_in`, `fade_out` and `motion:"zoom_in"|"zoom_out"`: a shot in one
+  call. With a duration it only takes that room on the track.
+- **`insert_template({id, at|at_words, duration, texts:[…], photos:[…]})`**: texts in reading order, the same order as
+  `template_info`.
+- **`for_each_clip({op, track|clips, args, min_spacing})`**: the same op on many clips, one undo step; a list of args is taken
+  in turns.
+- **`add_music_bed({asset, volume, duck})`**: the song repeated under the whole video, faded and lowered under the voice.
+- **`review_timeline()`** before exporting; **`list_credits()`** for the description.
+- **`get_job({id, wait})`** waits for anything slow: transcribe, captions, cuts, voices, exports.
+
 ### The app's own voice (0.33.1)
 
 Free and offline: the Chatterbox Multilingual voice of Audio › Voice, including voices the user

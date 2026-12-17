@@ -22,6 +22,7 @@
 #include "core/ShapePathEdit.h"
 #include "core/SrtIO.h"
 #include "core/SubtitleCue.h"
+#include "core/SpeechText.h"
 #include "core/Transcript.h"
 #include "core/TextStyle.h"
 #include "core/commands/ProjectCommands.h"
@@ -88,6 +89,7 @@ private slots:
     void sourceRangeToTimelineMapsSpeedAndReverse();
     void audioHandlesForwardReverseSpeed();
     void audioTransitionEdgeOwnsButtCutOnly();
+    void speechTextFindsFixesAndCaptions();
     void transcriptWordsFollowClipsOnTimeline();
     void keyframeHoldInterpolation();
     void keyframeLinearInterpolation();
@@ -7746,6 +7748,44 @@ void CoreTest::audioTransitionEdgeOwnsButtCutOnly()
     // Overlapping clips have real audio across the window: no ownership.
     track.clips[1].timelineStart = drift::secondsToUs(0.8);
     QVERIFY(!drift::audioTransitionEdgeFor(track, track.clips[0], media).ownsOut);
+}
+
+// Phrases found and corrected by what was said, and captions broken as an editor breaks them (0.35).
+void CoreTest::speechTextFindsFixesAndCaptions()
+{
+    drift::Transcript t;
+    double at = 0.0;
+    for (const char *word : {"En", "el", "día", "de", "Pentecostés,", "Pedro", "predicó", "a", "la", "multitud", "y", "se",
+                             "añadieron", "tres", "mil."}) {
+        drift::TranscriptWord w;
+        w.startUs = drift::secondsToUs(at);
+        w.endUs = drift::secondsToUs(at + 0.3);
+        w.text = QString::fromUtf8(word);
+        t.words.append(w);
+        at += 0.35;
+    }
+    const QList<drift::PhraseMatch> hits = drift::findPhrase(t.words, QStringLiteral("dia de pentecostes"));
+    QCOMPARE(hits.size(), 1);
+    QCOMPARE(hits.first().first, 2);
+    QCOMPARE(hits.first().last, 4);
+
+    QCOMPARE(drift::replacePhrase(t, QStringLiteral("Pedro"), QStringLiteral("Simón Pedro")), 1);
+    QCOMPARE(drift::findPhrase(t.words, QStringLiteral("simon pedro predico")).size(), 1);
+    QCOMPARE(drift::replacePhrase(t, QStringLiteral("zebra"), QStringLiteral("x")), 0);
+
+    drift::CaptionOptions options;
+    options.maxChars = 26;
+    const QList<drift::SubtitleCue> cues = drift::captionsFromWords(t.words, options);
+    QVERIFY(cues.size() >= 3);
+    for (int i = 0; i < cues.size(); ++i) {
+        QVERIFY2(cues.at(i).text.size() <= 30, qPrintable(cues.at(i).text));
+        if (i + 1 < cues.size()) {
+            QVERIFY(cues.at(i).endUs <= cues.at(i + 1).startUs);
+            const QString last = cues.at(i).text.section(QLatin1Char(' '), -1).toLower();
+            QVERIFY2(!QStringList({QStringLiteral("el"), QStringLiteral("la"), QStringLiteral("de"), QStringLiteral("a")}).contains(last),
+                     qPrintable(cues.at(i).text));
+        }
+    }
 }
 
 void CoreTest::transcriptWordsFollowClipsOnTimeline()
