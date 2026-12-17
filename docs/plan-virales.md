@@ -32,6 +32,26 @@ falló, y hacer commit de este archivo.
    marcarlo «✅ listo para revisar»; pasa a «✅ subido» solo cuando él lo diga.
 9. Si se acaba el saldo a mitad de un video: commit de lo que haya y anotar aquí en qué paso quedó.
 
+## Qué videos de Stock bajar (Jorge, 2026-12-17)
+
+Lo que aprendimos con el reel 1 (la cabeza de la bailarina se difuminaba al cruzar las letras):
+
+- **Resolución real de 1080×1920 o más.** Pexels a veces llama «1080×1920» a un archivo de 720×1280. Después de
+  `market_download`, comprobar con `ffprobe` el tamaño del archivo; si es menor de 1080 de ancho, buscar otro clip.
+  Mejor si hay variante 4K (2160×3840).
+- **Vertical** (`filters:{orientation:"portrait"}`), la persona entera o de cintura para arriba, centrada.
+- **Movimiento tranquilo**: caminar, girar despacio, posar, hablar. Nada de brazos o pelo que se agiten rápido:
+  traen desenfoque de movimiento y el recorte queda semitransparente (se ve el texto a través).
+- **Pelo recogido o corto, ropa con borde nítido** y de color distinto al texto (camiseta blanca + texto blanco se
+  pierde).
+- **Fondo liso o despejado y con contraste** con la persona (pared, cielo, calle abierta); que no haya otras
+  personas detrás (el recorte de personas se las llevaría también).
+- **Buena luz, sin contraluz**, enfocado y sin cámara temblorosa (el texto queda fijo y la persona debe moverse
+  contra él, no el cuadro entero).
+- **Espacio para el texto**: que la cabeza quede por encima de donde irán las letras, o que las letras pasen por detrás
+  del cuerpo, no del pelo.
+- Antes de armar el reel, hoja de 4 cuadros del clip (`ffmpeg`) para comprobar todo lo anterior.
+
 ## Herramientas (en `E:\FlipStudio\pruebas\virales\`)
 
 - Exportar un vertical: `export_video({height:1080})` (alto = lado corto). Antes de la 0.36, `height:1920` sacaba
