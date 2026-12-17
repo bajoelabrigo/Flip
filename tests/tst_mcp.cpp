@@ -1716,7 +1716,7 @@ void McpTest::audioToolboxReturnsSchemas()
     const QJsonObject payload = drift::mcp::toolboxPayload(QStringLiteral("audio"));
     QVERIFY(payload.value(QStringLiteral("ok")).toBool());
     const QJsonArray tools = payload.value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 14);
+    QCOMPARE(tools.size(), 15);
 
     QStringList names;
     for (const QJsonValue &v : tools) {
@@ -6306,7 +6306,7 @@ void McpTest::editsByWhatIsSaid()
 
     // The same thing to every clip of the track, as one undo step.
     const int track = state.mcp()->locateClip(clip).first;
-    QVERIFY(d.applyOne(QStringLiteral("cut_silences"), {{QStringLiteral("clip"), clip}}).value(QStringLiteral("cut")).toInt() > 0);
+    QVERIFY(d.applyOne(QStringLiteral("cut_silences"), {{QStringLiteral("clip"), clip}}).value(QStringLiteral("cut")).toBool());
     const auto steps = [&] { return d.applyOne(QStringLiteral("list_history"), {}).value(QStringLiteral("current")).toInt(); };
     const int undo = steps();
     r = d.applyOne(QStringLiteral("for_each_clip"),
