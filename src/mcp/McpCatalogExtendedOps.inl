@@ -1535,6 +1535,15 @@
           "left to close the hole. Off (default): every delete leaves a gap. Not undoable.",
           objectSchema({{QStringLiteral("enabled"), boolProp(QStringLiteral("Ripple later clips into holes"))}},
                        {QStringLiteral("enabled")}) },
+        { "shift_after", "timeline", "Make or take room in the middle of a video",
+          "Move every clip that starts at or after `at` by `by` seconds (negative pulls back), on all tracks "
+          "or only `tracks`, in one undo step. Linked A/V partners follow. A clip straddling `at` stays put "
+          "and comes back in spanning. Fails conflict (with the room there is) when pulling back would "
+          "run into a clip. Returns {moved}.",
+          objectSchema({{QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
+                        {QStringLiteral("by"), numberProp(QStringLiteral("Seconds; negative to pull back"))},
+                        {QStringLiteral("tracks"), arrayProp(integerProp(QStringLiteral("Track index")), QStringLiteral("Only these tracks (default all)"))}},
+                       {QStringLiteral("at"), QStringLiteral("by")}) },
         { "close_gap", "timeline", "Close one hole on a track",
           "Shift every clip on `track` that starts at or after `at` left by the width of the gap "
           "whose left edge is `at` (typically the end of the preceding clip). Linked A/V partners "
@@ -1937,8 +1946,9 @@
               clipRefProps())),
           true, false, true },
         { "normalize_volume", "audio", "Match a LUFS target",
-          "Measure the clip, then set its scalar volume so integrated loudness matches target_lufs. "
-          "Clamped to 0..2.",
+          "Measure the clip (through its effects), then set its volume so integrated loudness matches target_lufs. "
+          "Past volume 2 (+6 dB) a limiter on the clip makes up the rest with peaks held under -1 dB (reply limiter). "
+          "Returns result_lufs, measured again; short_db if still short.",
           objectSchema(mergeProps(
               {{QStringLiteral("target_lufs"), propWithDefault(numberProp(QStringLiteral("Target integrated LUFS")), -16.0)}},
               clipRefProps())) },

@@ -101,6 +101,9 @@ private slots:
     void validateEnumAndRange();
     void effectParamWritesRejectUnknownKeys();
     void subtitleCuesGrowTheirClip();
+    void shiftAfterMovesEveryTrack();
+    void moveToTrackReadsTrackAsDestination();
+    void inspectOnlyAStretch();
     void clipIdsFollowALoadedProject();
     void setTransformKeysOnlyAnimatedOrAutoKeyed();
     void transformLayerTools();
@@ -4511,6 +4514,77 @@ void McpTest::clipIdsFollowALoadedProject()
         QStringLiteral("set_text"), {{QStringLiteral("clip"), clip}, {QStringLiteral("text"), QStringLiteral("Otra vez")}});
     QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
     QCOMPARE(r.value(QStringLiteral("track")).toInt(), 0);
+}
+
+// A longer take in the middle of a video: everything later moves at once (0.35).
+void McpTest::shiftAfterMovesEveryTrack()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const auto text = [&](const QString &t, double at) {
+        return dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), t}, {QStringLiteral("at"), at},
+                                                                {QStringLiteral("duration"), 2.0}});
+    };
+    const QJsonObject a = text(QStringLiteral("A"), 0.0);
+    const QJsonObject b = text(QStringLiteral("B"), 5.0);
+    const QJsonObject c = text(QStringLiteral("C"), 6.0);  // its own track: B is there at 6
+    QVERIFY(b.value(QStringLiteral("track")) != c.value(QStringLiteral("track")));
+    const QJsonObject r = dispatcher.applyOne(QStringLiteral("shift_after"),
+                                              {{QStringLiteral("at"), 4.0}, {QStringLiteral("by"), 3.0}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    QCOMPARE(r.value(QStringLiteral("moved")).toInt(), 2);
+    const auto startOf = [&](const QJsonObject &clip) {
+        const QPair<int, int> at = state.mcp()->locateClip(clip.value(QStringLiteral("id")).toString());
+        return state.mcp()->compactClip(at.first, at.second).value(QStringLiteral("start")).toDouble();
+    };
+    QCOMPARE(startOf(a), 0.0);
+    QCOMPARE(startOf(b), 8.0);
+    QCOMPARE(startOf(c), 9.0);
+    // One undo step puts both back.
+    state.undo();
+    QCOMPARE(startOf(b), 5.0);
+    QCOMPARE(startOf(c), 6.0);
+    // Pulling back past the clip before is refused, saying how much room there is.
+    const QJsonObject tooFar = dispatcher.applyOne(QStringLiteral("shift_after"),
+                                                   {{QStringLiteral("at"), 4.0}, {QStringLiteral("by"), -4.0},
+                                                    {QStringLiteral("tracks"), QJsonArray{a.value(QStringLiteral("track"))}}});
+    QCOMPARE(tooFar.value(QStringLiteral("error")).toString(), QStringLiteral("conflict"));
+}
+
+// Without to_track the clip went to track 0 without a word (0.35).
+void McpTest::moveToTrackReadsTrackAsDestination()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject a = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("A")}, {QStringLiteral("at"), 0.0}});
+    const QJsonObject b = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("B")}, {QStringLiteral("at"), 0.0}});
+    const int bTrack = b.value(QStringLiteral("track")).toInt();
+    QVERIFY(a.value(QStringLiteral("track")).toInt() != bTrack);
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("move_to_track"), {{QStringLiteral("clip"), a.value(QStringLiteral("id"))}})
+                 .value(QStringLiteral("error")).toString(),
+             QStringLiteral("bad_args"));
+    const QJsonObject moved = dispatcher.applyOne(QStringLiteral("move_to_track"),
+                                                  {{QStringLiteral("clip"), a.value(QStringLiteral("id"))},
+                                                   {QStringLiteral("track"), bTrack}, {QStringLiteral("at"), 5.0}});
+    QVERIFY2(moved.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(moved).toJson(QJsonDocument::Compact)));
+    QCOMPARE(moved.value(QStringLiteral("track")).toInt(), state.mcp()->locateClip(b.value(QStringLiteral("id")).toString()).first);
+}
+
+void McpTest::inspectOnlyAStretch()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("A")}, {QStringLiteral("at"), 0.0}, {QStringLiteral("duration"), 2.0}});
+    dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("B")}, {QStringLiteral("at"), 10.0}, {QStringLiteral("duration"), 2.0}});
+    const QJsonObject r = dispatcher.inspect({{QStringLiteral("from"), 9.0}, {QStringLiteral("to"), 20.0}, {QStringLiteral("assets"), false}});
+    QVERIFY(!r.contains(QStringLiteral("assets")));
+    int n = 0;
+    for (const QJsonValue &t : r.value(QStringLiteral("tracks")).toArray())
+        n += t.toObject().value(QStringLiteral("items")).toArray().size();
+    QCOMPARE(n, 1);
 }
 
 // A new caption clip lasts 30 s: cues past that were stored and never shown (a 23-minute sermon).

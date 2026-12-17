@@ -4597,6 +4597,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Ilipat ang mga clip</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation type="unfinished"></translation>
     </message>

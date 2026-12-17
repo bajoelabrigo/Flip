@@ -4588,6 +4588,10 @@
         <translation>Đã thay đổi xoay track</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Dời các clip</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Giữ phạm vi</translation>
     </message>

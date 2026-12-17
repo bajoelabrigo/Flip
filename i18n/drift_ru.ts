@@ -4614,6 +4614,10 @@
         <translation>Панорама дорожки изменена</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Сдвинуть клипы</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Сохранить диапазоны</translation>
     </message>

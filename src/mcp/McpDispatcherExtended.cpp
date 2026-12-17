@@ -28,6 +28,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QSet>
+#include <QtMath>
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -2758,6 +2759,16 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         return ok({{QStringLiteral("ripple"), m_controller->rippleEnabled()}});
     }
 
+    if (tool == QLatin1String("shift_after")) {
+        if (!args.contains(QStringLiteral("at")) || !args.contains(QStringLiteral("by")))
+            return err("bad_args", QStringLiteral("at and by required"));
+        QList<int> only;
+        for (const QJsonValue &v : args.value(QStringLiteral("tracks")).toArray())
+            only.append(jsonInt(v));
+        return m_controller->mcp()->shiftAfter(jsonNumber(args.value(QStringLiteral("at")), 0.0),
+                                               jsonNumber(args.value(QStringLiteral("by")), 0.0), only);
+    }
+
     if (tool == QLatin1String("close_gap")) {
         if (!args.contains(QStringLiteral("track")) || !args.contains(QStringLiteral("at")))
             return err("bad_args", QStringLiteral("track and at required"));
@@ -3086,8 +3097,68 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const ClipRef ref = resolveClip(args);
         if (!ref.valid())
             return clipRefError(args);
-        return m_controller->mcp()->normalizeVolume(
-            ref.track, ref.clip, jsonNumber(args.value(QStringLiteral("target_lufs")), -16.0));
+        const double target = jsonNumber(args.value(QStringLiteral("target_lufs")), -16.0);
+        QJsonObject out = m_controller->mcp()->normalizeVolume(ref.track, ref.clip, target);
+        if (!out.value(QStringLiteral("ok")).toBool())
+            return out;
+        // Volume tops out at 2 (+6 dB). A quiet take (a local voice is about -27 LUFS) never got there and
+        // the reply warned of clipping instead (0.35, the mark-of-the-beast video): the rest is made up by a
+        // limiter, which lifts the level without letting the peaks over -1 dB.
+        double measured = m_controller->mcp()->analyzeLoudness(ref.track, ref.clip, 0, 0)
+                              .value(QStringLiteral("lufs")).toDouble(target);
+        double short_ = target - measured;
+        if (short_ > 0.5) {
+            const QVariantList stack = m_controller->clipAt(ref.track, ref.clip)
+                                           .value(QStringLiteral("audioEffects")).toList();
+            int limiter = -1;
+            double drive = 1.0;
+            for (int i = 0; i < stack.size(); ++i) {
+                const QVariantMap fx = stack.at(i).toMap();
+                if (fx.value(QStringLiteral("catalogId")).toString() != QLatin1String("utility.limiter"))
+                    continue;
+                limiter = i;
+                for (const QVariant &p : fx.value(QStringLiteral("params")).toList()) {
+                    if (p.toMap().value(QStringLiteral("key")).toString() == QLatin1String("drive"))
+                        drive = p.toMap().value(QStringLiteral("value")).toDouble();
+                }
+            }
+            if (limiter < 0) {
+                const QJsonObject added = applyOne(QStringLiteral("add_audio_effect"),
+                                                   {{QStringLiteral("clip"), ref.id},
+                                                    {QStringLiteral("effect"), QStringLiteral("utility.limiter")}});
+                limiter = added.value(QStringLiteral("index")).toInt(-1);
+            }
+            // The stack plays before the clip's volume, so a limiter under a volume of 2 lets the peaks
+            // through again: the volume goes back to 1 and the limiter's drive carries the whole lift.
+            // Drive lifts the loud parts less than the quiet ones, so step it and measure again.
+            double gainNeeded = out.value(QStringLiteral("value")).toDouble(1.0) * qPow(10.0, short_ / 20.0);
+            if (limiter >= 0)
+                applyOne(QStringLiteral("set_volume"), {{QStringLiteral("clip"), ref.id}, {QStringLiteral("value"), 1.0}});
+            for (int pass = 0; limiter >= 0 && pass < 4 && short_ > 0.5 && drive < 3.99; ++pass) {
+                drive = qMin(4.0, drive * (pass == 0 ? gainNeeded : qPow(10.0, short_ / 20.0)));
+                applyOne(QStringLiteral("set_audio_effect_param"),
+                         {{QStringLiteral("clip"), ref.id}, {QStringLiteral("index"), limiter},
+                          {QStringLiteral("key"), QStringLiteral("drive")}, {QStringLiteral("value"), drive}});
+                applyOne(QStringLiteral("set_audio_effect_param"),
+                         {{QStringLiteral("clip"), ref.id}, {QStringLiteral("index"), limiter},
+                          {QStringLiteral("key"), QStringLiteral("ceiling")}, {QStringLiteral("value"), 0.89}});
+                measured = m_controller->mcp()->analyzeLoudness(ref.track, ref.clip, 0, 0)
+                               .value(QStringLiteral("lufs")).toDouble(measured);
+                short_ = target - measured;
+            }
+            if (limiter >= 0) {
+                out.insert(QStringLiteral("value"), 1.0);
+                out.remove(QStringLiteral("clamped"));
+                out.insert(QStringLiteral("limiter"), QJsonObject{{QStringLiteral("index"), limiter},
+                                                                   {QStringLiteral("drive"), qRound(drive * 1000.0) / 1000.0}});
+                out.remove(QStringLiteral("clipping"));
+                out.remove(QStringLiteral("projected_true_peak_db"));
+            }
+        }
+        out.insert(QStringLiteral("result_lufs"), qRound(measured * 1000.0) / 1000.0);
+        if (short_ > 1.0)
+            out.insert(QStringLiteral("short_db"), qRound(short_ * 1000.0) / 1000.0);
+        return out;
     }
 
     if (tool == QLatin1String("duck_under")) {

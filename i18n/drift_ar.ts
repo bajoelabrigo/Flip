@@ -6759,6 +6759,10 @@
         <translation>تعديل الطبقة</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>إزاحة المقاطع</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>الاحتفاظ بالنطاقات</translation>
     </message>

@@ -4597,6 +4597,10 @@
         <translation>ට්‍රැක් පෑන් වෙනස් කරන ලදී</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>ක්ලිප් මාරු කරන්න</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>පරාසයන් තබාගන්න</translation>
     </message>

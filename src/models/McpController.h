@@ -227,6 +227,7 @@ public:
     QJsonObject analyzeLoudness(int trackIndex, int clipIndex, double startSeconds,
                                    double durSeconds) const;
     QJsonObject normalizeVolume(int trackIndex, int clipIndex, double targetLufs);
+    QJsonObject shiftAfter(double atSeconds, double bySeconds, const QList<int> &onlyTracks);
     QJsonObject duckUnder(int musicTrack, int musicClip, int overTrack,
                              const QStringList &overClips, double amount, double attack,
                              double release);

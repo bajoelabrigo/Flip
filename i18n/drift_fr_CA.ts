@@ -4602,6 +4602,10 @@
         <translation>Panoramique de la piste modifié</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Décaler les clips</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Conserver les plages</translation>
     </message>

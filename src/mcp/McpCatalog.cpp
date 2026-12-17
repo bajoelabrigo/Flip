@@ -660,7 +660,8 @@ const QList<Op> &ops()
                                   clipRefProps()),
                        {QStringLiteral("in"), QStringLiteral("out")}) },
         { "move_to_track", "timeline", "Move a clip to another lane",
-          "Move a clip to another track. Type must match the destination, else type_mismatch.",
+          "Move a clip to another track. Type must match the destination, else type_mismatch. With the clip "
+          "given by id, `track` is read as the destination too.",
           objectSchema(mergeProps({{QStringLiteral("to_track"), integerProp(QStringLiteral("Destination track"))},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: current)"))}},
                                   clipRefProps()),
@@ -1522,7 +1523,8 @@ QJsonArray homepageTools()
                        "use or still sits at its default: an absent boolean is false; transform "
                        "{x,y,w,h,rotation,opacity} is always present (values at the playhead) and "
                        "animated lists the keyframed properties. verbose=true returns every field. "
-                       "clip=<uuid> returns just that clip (detail on); track=<n> just that track. "
+                       "clip=<uuid> returns just that clip (detail on); track=<n> just that track; from/to just the clips in "
+                       "that stretch; assets:false leaves the media list out. "
                        "Async jobs appear under jobs {package|subtitleGen|reverseRender|sceneDetect|market} only while "
                        "active, and jobs.list holds get_job's records; beats only once analysed. since=<revision> returns {unchanged:true, revision}."),
         objectSchema({{QStringLiteral("clips"), boolProp(QStringLiteral("Include per-clip rows under tracks[].items"))},
@@ -1537,6 +1539,9 @@ QJsonArray homepageTools()
                        stringProp(QStringLiteral("Clip uuid: return only that clip's detail row (implies clips and detail)"))},
                       {QStringLiteral("track"),
                        integerProp(QStringLiteral("Track index: return only that track"))},
+                      {QStringLiteral("from"), numberProp(QStringLiteral("Only clips that play after this second (implies clips); lanes with none are left out"))},
+                      {QStringLiteral("to"), numberProp(QStringLiteral("Only clips that play before this second (implies clips)"))},
+                      {QStringLiteral("assets"), boolProp(QStringLiteral("false leaves the media list out"))},
                       {QStringLiteral("since"),
                        integerProp(QStringLiteral("Revision from a prior inspect; returns {unchanged:true} when current"))}}),
         toolAnnotations(true, false, true)));

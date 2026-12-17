@@ -4597,6 +4597,10 @@
         <translation>Pan da faixa alterado</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Deslocar clipes</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Manter intervalos</translation>
     </message>

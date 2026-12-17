@@ -3111,6 +3111,75 @@ QJsonObject McpController::normalizeVolume(int trackIndex, int clipIndex, double
     return out;
 }
 
+// Everything that starts at or after `at` moves by `by` seconds, every track at once, in one undo step: a
+// longer voice take in the middle of a video needed each later clip moved by hand (0.35). Linked A/V
+// partners follow their clip; a clip that straddles `at` stays and is reported, so nothing is cut.
+QJsonObject McpController::shiftAfter(double atSeconds, double bySeconds, const QList<int> &onlyTracks)
+{
+    using namespace drift::mcp;
+    if (qAbs(bySeconds) < 1e-6)
+        return err("bad_args", QStringLiteral("by required (seconds, negative to pull back)"));
+    const drift::TimeUs at = drift::secondsToUs(qMax(0.0, atSeconds)) - 1000;  // 1 ms of slack for rounding
+    const drift::TimeUs by = drift::secondsToUs(bySeconds);
+    const drift::Project before = m_app->m_project;
+    QList<drift::Track> &tracks = m_app->m_project.tracks();
+    const auto chosen = [&](int t) {
+        return (onlyTracks.isEmpty() || onlyTracks.contains(t)) && !tracks.at(t).locked;
+    };
+    QSet<QString> links;
+    for (int t = 0; t < tracks.size(); ++t) {
+        if (!chosen(t))
+            continue;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (clip.timelineStart >= at && !clip.linkId.isEmpty())
+                links.insert(clip.linkId);
+        }
+    }
+    const auto moves = [&](int t, const drift::Clip &clip) {
+        return (chosen(t) && clip.timelineStart >= at) || (!clip.linkId.isEmpty() && links.contains(clip.linkId));
+    };
+    QJsonArray spanning;
+    for (int t = 0; t < tracks.size(); ++t) {
+        drift::TimeUs stayEnd = 0;
+        drift::TimeUs firstMoved = -1;
+        for (const drift::Clip &clip : tracks.at(t).clips) {
+            if (moves(t, clip)) {
+                firstMoved = firstMoved < 0 ? clip.timelineStart : qMin(firstMoved, clip.timelineStart);
+            } else {
+                stayEnd = qMax(stayEnd, clip.timelineEnd());
+                if (chosen(t) && clip.timelineStart < at && clip.timelineEnd() > at + 1000)
+                    spanning.append(QJsonObject{{QStringLiteral("clip"), clip.id}, {QStringLiteral("track"), t},
+                                                {QStringLiteral("start"), drift::usToSeconds(clip.timelineStart)},
+                                                {QStringLiteral("end"), drift::usToSeconds(clip.timelineEnd())}});
+            }
+        }
+        if (firstMoved >= 0 && by < 0 && firstMoved + by < 0)
+            return err("bad_args", QStringLiteral("Track %1 would start before 0").arg(t));
+        if (firstMoved >= 0 && by < 0 && firstMoved + by < stayEnd - 1000)
+            return err("conflict", QStringLiteral("On track %1 the clips would run into one ending at %2 s; "
+                                                  "pull back at most %3 s")
+                                       .arg(t).arg(drift::usToSeconds(stayEnd), 0, 'f', 3)
+                                       .arg(drift::usToSeconds(firstMoved - stayEnd), 0, 'f', 3));
+    }
+    int moved = 0;
+    for (int t = 0; t < tracks.size(); ++t) {
+        for (drift::Clip &clip : tracks[t].clips) {
+            if (moves(t, clip)) {
+                clip.timelineStart += by;
+                ++moved;
+            }
+        }
+    }
+    if (moved == 0)
+        return ok({{QStringLiteral("moved"), 0}, {QStringLiteral("spanning"), spanning}});
+    m_app->pushProjectEdit(before, AppController::tr("Shift clips"));
+    m_app->finishEdit(AppController::tr("Shift clips"));
+    QJsonObject out{{QStringLiteral("moved"), moved}, {QStringLiteral("by"), bySeconds}};
+    if (!spanning.isEmpty())
+        out.insert(QStringLiteral("spanning"), spanning);
+    return ok(out);
+}
+
 QJsonObject McpController::duckUnder(int musicTrack, int musicClip, int overTrack,
                                         const QStringList &overClips, double amount, double attack,
                                         double release)

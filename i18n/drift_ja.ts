@@ -4580,6 +4580,10 @@
         <translation>トラックパンを変更しました</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>クリップをずらす</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>範囲を保持</translation>
     </message>

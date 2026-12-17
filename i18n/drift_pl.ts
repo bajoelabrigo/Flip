@@ -4614,6 +4614,10 @@
         <translation>Zmieniono panoramę ścieżki</translation>
     </message>
     <message>
+        <source>Shift clips</source>
+        <translation>Przesuń klipy</translation>
+    </message>
+    <message>
         <source>Keep ranges</source>
         <translation>Zachowaj zakresy</translation>
     </message>

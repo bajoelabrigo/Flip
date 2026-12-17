@@ -652,7 +652,35 @@ QJsonObject McpDispatcher::inspect(const QJsonObject &args) const
                         ? jsonInt(args.value(QStringLiteral("track")), -1)
                         : -1;
     options.clip = args.value(QStringLiteral("clip")).toString();
-    return m_controller->mcp()->inspect(options);
+    const bool ranged = args.contains(QStringLiteral("from")) || args.contains(QStringLiteral("to"));
+    if (ranged)
+        options.clips = true;
+    QJsonObject out = m_controller->mcp()->inspect(options);
+    // Fewer tokens for an agent that only needs a stretch (0.35): a 2-minute video with clips was 18 KB.
+    if (args.contains(QStringLiteral("assets")) && !jsonBool(args.value(QStringLiteral("assets"))))
+        out.remove(QStringLiteral("assets"));
+    if (ranged && out.contains(QStringLiteral("tracks"))) {
+        const double from = jsonNumber(args.value(QStringLiteral("from")), 0.0);
+        const double to = jsonNumber(args.value(QStringLiteral("to")), 1e12);
+        QJsonArray tracks;
+        for (const QJsonValue &tv : out.value(QStringLiteral("tracks")).toArray()) {
+            QJsonObject track = tv.toObject();
+            QJsonArray items;
+            for (const QJsonValue &iv : track.value(QStringLiteral("items")).toArray()) {
+                const QJsonObject item = iv.toObject();
+                const double start = item.value(QStringLiteral("start")).toDouble();
+                const double end = start + item.value(QStringLiteral("duration")).toDouble();
+                if (end > from && start < to)
+                    items.append(item);
+            }
+            if (items.isEmpty())
+                continue;  // an empty lane in the stretch says nothing
+            track.insert(QStringLiteral("items"), items);
+            tracks.append(track);
+        }
+        out.insert(QStringLiteral("tracks"), tracks);
+    }
+    return out;
 }
 
 bool McpDispatcher::isUndoable(const QString &tool) const
@@ -1526,10 +1554,21 @@ QJsonObject McpDispatcher::opSetTrim(const QJsonObject &args)
 
 QJsonObject McpDispatcher::opMoveToTrack(const QJsonObject &args)
 {
-    const ClipRef ref = resolveClip(args);
+    // With the clip named by id, `track` can only mean where it goes: without to_track the clip went
+    // to track 0 without a word (0.35).
+    QJsonObject source = args;
+    QJsonValue destination = args.value(QStringLiteral("to_track"));
+    if (destination.isUndefined() && args.contains(QStringLiteral("clip")) && args.contains(QStringLiteral("track"))
+        && !args.contains(QStringLiteral("index"))) {
+        destination = args.value(QStringLiteral("track"));
+        source.remove(QStringLiteral("track"));
+    }
+    if (destination.isUndefined())
+        return err("bad_args", QStringLiteral("to_track required (the destination track)"));
+    const ClipRef ref = resolveClip(source);
     if (!ref.valid())
-        return clipRefError(args);
-    const int toTrack = jsonInt(args.value(QStringLiteral("to_track")));
+        return clipRefError(source);
+    const int toTrack = jsonInt(destination);
     if (toTrack < 0 || toTrack >= m_controller->tracks().size())
         return err("not_found", QStringLiteral("No such track"));
     const QVariantMap before = m_controller->mcp()->compactClip(ref.track, ref.clip);
