@@ -36,6 +36,11 @@ falló, y hacer commit de este archivo.
 
 - `plantillas.py <template|vfx> <categoría> <hoja.jpg> [vertical|-] [q]`: hoja de las plantillas de Stock sin usar.
 - `shots.py <hoja.jpg> t1 t2 …`: cuadros del proyecto abierto en esos segundos.
+- Esperas: `lib.job(r)` (exportar, voz…) y `lib.recorte(r)` (segment_clip) vuelven en cuanto termina; nunca un bucle
+  propio con `sleep`. Los clics en la ventana: `tools/e2e/click.ps1`, `drag.ps1`, `type.ps1`, `shot.ps1` (con `-Title`
+  para un diálogo) y `virales\ventanas.py` (qué ventanas tiene abiertas la app).
+- Tutorial grabado: `start_ui_recording {cursor:true}`; en la edición, las esperas del motor (recorte, exportar) se
+  aceleran a 2–3 s (Jorge: que nadie piense que el motor demora).
 - Música: `list_sounds` (desde la 0.36); antes, importar el `.m4a` de `addons\musica.libre\sound-effects\musica`.
 - Títulos VFX de letras: `set_template_text size` funciona desde la 0.36; antes, agrandar con `set_transform` de la plantilla.
 
