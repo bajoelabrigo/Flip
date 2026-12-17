@@ -1750,6 +1750,16 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
     // background" found set_background and never segment_clip, whose text never says background (0.36).
     static const QHash<QString, QStringList> aliases = {
         {QStringLiteral("background"), {QStringLiteral("segment_clip")}},
+        // Whole phrases from editors' tutorials: worth more than one of their words in another op's name
+        // («remove background» went to set_background, 0.36 CI).
+        {QStringLiteral("remove_background"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("background_remover"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("text_behind"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("text_behind_person"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("speed_ramp"), {QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("auto_captions"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("pexels_video"), {QStringLiteral("market_search")}},
+        {QStringLiteral("stock_video"), {QStringLiteral("market_search")}},
         {QStringLiteral("cutout"), {QStringLiteral("segment_clip")}},
         {QStringLiteral("behind"), {QStringLiteral("segment_clip"), QStringLiteral("show_inside_below")}},
         {QStringLiteral("rotoscope"), {QStringLiteral("segment_clip")}},
@@ -1812,6 +1822,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         }
         if (tokens.size() > 1 && name == joined)
             score += 100;  // "move clip" is move_clip
+        if (tokens.size() > 1 && aliases.value(joined).contains(name))
+            score += 200;
         if (score > 0)
             scored.append({score, &op});
     }

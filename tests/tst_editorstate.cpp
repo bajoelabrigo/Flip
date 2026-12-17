@@ -3008,7 +3008,8 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
 
     // 0.36 (viral reels by MCP): writing what it already says is not a failure, the size grows the word as one
     // (every letter and the gaps between them), and a two-word title reads back with its space.
-    QVERIFY(state.setTemplateText(key, QStringLiteral("ADIOS")));
+    QVERIFY(state.setTemplateText(letterFields().first().toMap().value(QStringLiteral("clipId")).toString(),
+                                  QStringLiteral("ADIOS")));
     const auto frontLetters = [&] {
         QList<const drift::Clip *> out;
         for (const drift::Track &track : state.project()->sequenceTracks(sequenceId))
