@@ -81,12 +81,19 @@ QString McpController::openExportJob(const QString &path, const QJsonObject &set
 {
     AppController *app = m_app;
     const QString id = app->m_jobs->open(QStringLiteral("export"), path, [app] { app->cancelExport(); });
+    m_exportByAgent = true;
+    emit exportByAgentChanged();
     auto *watch = new QObject(this);
     connect(app, &AppController::exportProgressChanged, watch, [app, id] {
         app->m_jobs->update(id, app->exportProgress(), app->lastMessage());
     });
-    connect(app, &AppController::exportFinished, watch, [app, id, watch, path, settings](bool success) {
+    connect(app, &AppController::exportFinished, watch, [this, app, id, watch, path, settings](bool success) {
         watch->deleteLater();
+        // Cleared after the handlers of this same ending have read it (the dialog closes on exportInProgress).
+        QTimer::singleShot(0, this, [this] {
+            m_exportByAgent = false;
+            emit exportByAgentChanged();
+        });
         QJsonObject result = settings;
         result.insert(QStringLiteral("path"), path);
         result.insert(QStringLiteral("bytes"), double(QFileInfo(path).size()));

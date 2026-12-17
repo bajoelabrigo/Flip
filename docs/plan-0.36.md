@@ -16,7 +16,12 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - `list_sounds`: la música libre y los efectos de sonido instalados con su ruta (para `import_media` y
   `add_music_bed`). Antes el agente no tenía forma de llegar a la música.
 
+- El diálogo «Exportación terminada» se cierra solo cuando la exportación la empezó el agente (`mcp.exportByAgent`);
+  queda el aviso con «Mostrar en la carpeta». Jorge lo vio abierto tras el reel 1. (Va en la compilación siguiente.)
+
 ## Pendiente
+
+- `normalize_volume` decía pico -1 dB y la revisión dio +0,5 dB (música sola, reel 1): no puso el limitador.
 
 - `market_download` y `segment_clip` deberían devolver un `job_id` para `get_job` (hoy: esperar con `wait` o mirar
   `inspect().notice`).
