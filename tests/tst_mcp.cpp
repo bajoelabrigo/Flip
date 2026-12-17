@@ -4922,6 +4922,19 @@ void McpTest::searchFindsOps()
         QCOMPARE(drift::mcp::searchOps(q).value(QStringLiteral("hits")).toArray().at(0).toObject()
                      .value(QStringLiteral("name")).toString(), QStringLiteral("set_trim"));
 
+    // The words of CapCut tutorials reach our op (0.36: "remove background" found set_background).
+    const QList<QPair<QString, QString>> editorWords = {
+        {QStringLiteral("remove background"), QStringLiteral("segment_clip")},
+        {QStringLiteral("text behind person"), QStringLiteral("segment_clip")},
+        {QStringLiteral("speed ramp"), QStringLiteral("set_speed_curve")},
+        {QStringLiteral("auto captions"), QStringLiteral("generate_subtitles")},
+        {QStringLiteral("pexels video"), QStringLiteral("market_search")},
+    };
+    for (const auto &w : editorWords)
+        QVERIFY2(drift::mcp::searchOps(w.first).value(QStringLiteral("hits")).toArray().at(0).toObject()
+                     .value(QStringLiteral("name")).toString() == w.second,
+                 qPrintable(w.first));
+
     QCOMPARE(drift::mcp::searchOps(QStringLiteral("   ")).value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
 
     // toolbox({ops}) reaches across toolboxes.

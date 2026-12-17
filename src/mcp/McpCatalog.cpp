@@ -1739,6 +1739,29 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
     }();
     const QString joined = tokens.join(QLatin1Char('_'));
 
+    // The words editors bring from CapCut and tutorials, mapped to the op that does it here. "remove
+    // background" found set_background and never segment_clip, whose text never says background (0.36).
+    static const QHash<QString, QStringList> aliases = {
+        {QStringLiteral("background"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("cutout"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("behind"), {QStringLiteral("segment_clip"), QStringLiteral("show_inside_below")}},
+        {QStringLiteral("rotoscope"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("person"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("ramp"), {QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("slowmo"), {QStringLiteral("set_clip_speed"), QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("slow"), {QStringLiteral("set_clip_speed"), QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("captions"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("caption"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("inside"), {QStringLiteral("show_inside_below"), QStringLiteral("set_track_matte")}},
+        {QStringLiteral("reverse"), {QStringLiteral("set_clip_reverse")}},
+        {QStringLiteral("stock"), {QStringLiteral("market_search")}},
+        {QStringLiteral("pexels"), {QStringLiteral("market_search")}},
+        {QStringLiteral("pixabay"), {QStringLiteral("market_search")}},
+        {QStringLiteral("music"), {QStringLiteral("add_music_bed")}},
+        {QStringLiteral("voiceover"), {QStringLiteral("local_tts_generate")}},
+        {QStringLiteral("narration"), {QStringLiteral("local_tts_generate")}},
+    };
+
     QList<QPair<int, const Op *>> scored;
     for (const Op &op : ops()) {
         const QString name = QString::fromUtf8(op.name);
@@ -1759,6 +1782,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
                 score += 50;
             else if (name.contains(token))
                 score += 30;
+            if (aliases.value(token).contains(name))
+                score += 100;
             if (toolbox == token)
                 score += 20;
             if (when.contains(token))
