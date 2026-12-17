@@ -887,7 +887,7 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         if (id.isEmpty())
             return err("bad_args", QStringLiteral("id required"));
         if (!sceneTemplateForId(id))
-            return err("not_found", QStringLiteral("Template %1 is not installed").arg(id));
+            return err("not_found", QStringLiteral("Template %1 is not installed; list_templates has the ones that are").arg(id));
         const bool dressed = args.contains(QStringLiteral("at")) || args.contains(QStringLiteral("duration"))
                              || args.contains(QStringLiteral("hold")) || args.contains(QStringLiteral("texts"))
                              || args.contains(QStringLiteral("photos"));
@@ -1356,6 +1356,33 @@ QJsonObject McpDispatcher::opSetTrack(const QJsonObject &args)
                {QStringLiteral("hidden"), m_controller->trackHidden(track)}});
 }
 
+namespace {
+
+QHash<QString, drift::TimeUs> clipStarts(AppController *c)
+{
+    QHash<QString, drift::TimeUs> starts;
+    for (const drift::Track &t : std::as_const(*c).project()->tracks()) {
+        for (const drift::Clip &clip : t.clips)
+            starts.insert(clip.id, clip.timelineStart);
+    }
+    return starts;
+}
+
+// Without room, the timeline opens it by moving what comes after: say so, or the next op aims at old times (0.35).
+QJsonArray pushedClips(const QHash<QString, drift::TimeUs> &before, const QHash<QString, drift::TimeUs> &after, const QString &own)
+{
+    QJsonArray out;
+    for (auto it = before.cbegin(); it != before.cend(); ++it) {
+        const auto now = after.constFind(it.key());
+        if (it.key() != own && now != after.cend() && qAbs(*now - it.value()) > 1000)
+            out.append(QJsonObject{{QStringLiteral("clip"), it.key()}, {QStringLiteral("start"), drift::usToSeconds(*now)},
+                                   {QStringLiteral("by"), drift::usToSeconds(*now - it.value())}});
+    }
+    return out;
+}
+
+} // namespace
+
 QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
 {
     const int asset = resolveAsset(args.value(QStringLiteral("asset")));
@@ -1376,6 +1403,7 @@ QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
         m_controller->setPlacementRange(-1.0, -1.0);
         m_controller->mcp()->endBatch(QStringLiteral("MCP: place_clip"), true);
     });
+    const QHash<QString, drift::TimeUs> starts = clipStarts(m_controller);
     const QSet<QString> before = clipIdSet(m_controller);
     if (jsonBool(args.value(QStringLiteral("new_track")))) {
         const int insert = jsonInt(args.value(QStringLiteral("track")), 0);
@@ -1436,6 +1464,9 @@ QJsonObject McpDispatcher::opPlaceClip(const QJsonObject &args)
     const double lasts = clip.value(QStringLiteral("duration")).toDouble();
     if (ranged && length > 0.0 && lasts < length - 0.05)
         extra.insert(QStringLiteral("shorter"), QStringLiteral("the media has only %1 s from there").arg(lasts, 0, 'f', 2));
+    const QJsonArray pushed = pushedClips(starts, clipStarts(m_controller), newId);
+    if (!pushed.isEmpty())
+        extra.insert(QStringLiteral("pushed"), pushed);
     return ok(clipFeedback(placedRef, extra));
 }
 
@@ -1447,6 +1478,7 @@ QJsonObject McpDispatcher::opMoveClip(const QJsonObject &args)
     if (!args.contains(QStringLiteral("at")))
         return err("bad_args", QStringLiteral("at required"));
     const double requested = jsonNumber(args.value(QStringLiteral("at")), 0);
+    const QHash<QString, drift::TimeUs> starts = clipStarts(m_controller);
     if (m_controller->allowClipOverlap()) {
         m_controller->selectClip(ref.track, ref.clip);
         m_controller->moveClip(ref.track, ref.clip, requested);
@@ -1459,6 +1491,9 @@ QJsonObject McpDispatcher::opMoveClip(const QJsonObject &args)
     QJsonObject extra{{QStringLiteral("requested"), requested}, {QStringLiteral("placed"), placed}};
     if (qAbs(placed - requested) > 0.001)
         extra.insert(QStringLiteral("reason"), QStringLiteral("gap"));
+    const QJsonArray pushed = pushedClips(starts, clipStarts(m_controller), ref.id);
+    if (!pushed.isEmpty())
+        extra.insert(QStringLiteral("pushed"), pushed);
     return ok(clipFeedback(after, extra));
 }
 
@@ -1974,7 +2009,7 @@ QJsonObject McpDispatcher::opAddTransition(const QJsonObject &args)
     // "scene:<template id>": a liquid / VFX transition template, placed on the cut as its own clip (0.32.2).
     if (raw.startsWith(QLatin1String("scene:"))) {
         if (!sceneTemplateForId(raw.mid(6)))
-            return err("bad_args", QStringLiteral("Template %1 is not installed").arg(raw.mid(6)));
+            return err("bad_args", QStringLiteral("Template %1 is not installed; list_templates has the ones that are").arg(raw.mid(6)));
         const QString clipId = m_controller->placeTransitionTemplate(raw.mid(6), ref.track, ref.clip);
         if (clipId.isEmpty())
             return noNeighbourError(std::as_const(*m_controller).project()->tracks().at(ref.track), ref.clip);

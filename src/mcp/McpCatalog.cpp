@@ -619,7 +619,8 @@ const QList<Op> &ops()
           "new_track:true it is the insert position of the new track, otherwise it is the destination "
           "track and a type mismatch fails type_mismatch. With `track` omitted, the first track "
           "accepting this asset is used, and a new track is created if none does. Pass duration (and in) "
-          "here rather than trimming after: the clip then only takes that room and pushes nothing. volume, "
+          "here rather than trimming after: the clip then only takes that room. `pushed` lists the clips moved "
+          "later to make room, with their new starts. volume, "
           "fades and a slow zoom (motion) can be set in the same call.",
           objectSchema(mergeProps({{QStringLiteral("asset"), assetRefProp()},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Timeline start seconds (default: playhead)"))},
@@ -887,6 +888,12 @@ const QList<Op> &ops()
                {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)},
                {QStringLiteral("close_gap"), boolProp(QStringLiteral("Close the gap to the next clip first"))}},
               clipRefProps())) },
+        { "list_templates", "effects", "Scene templates ready to insert",
+          "Titles, lower thirds, intros and scenes installed on this computer: {templates:[{id, name, category, w, h, "
+          "dur, texts, photos}], n}. More are in Stock, for the user to download.",
+          objectSchema({{QStringLiteral("q"), stringProp(QStringLiteral("Words in its name, category or tags"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Most rows"), 1, 500), 40)}}),
+          true, false, true },
         { "insert_template", "effects", "Put a scene template on the timeline",
           "Put an installed scene template (Templates / Stock) on the timeline the way the Templates tab does: at the "
           "playhead (or at), fitted to the project's shape; a liquid / VFX transition template goes on the best cut. "
@@ -899,8 +906,8 @@ const QList<Op> &ops()
                         {QStringLiteral("hold"), numberProp(QStringLiteral("Instead of duration: extra seconds on screen before its exit"))},
                         {QStringLiteral("texts"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("object")}},
                                                               {QStringLiteral("description"), QStringLiteral("New texts in reading order (null keeps one), or {\"current text\": \"new text\"}")}}},
-                        {QStringLiteral("photos"), arrayProp(QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("string"), QStringLiteral("integer"), QStringLiteral("null")}}},
-                                                             QStringLiteral("Bin assets for its photo slots, in order"))}},
+                        {QStringLiteral("photos"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("string")}},
+                                                               {QStringLiteral("description"), QStringLiteral("Bin assets for its photo slots, in order; \"none\" = without photos, only its texts over your video")}}}},
                        {QStringLiteral("id")}) },
         { "template_info", "effects", "A template's photo slots and texts",
           "The slots (photos / videos to put in) and texts of a template on the timeline, as its panel shows them: "

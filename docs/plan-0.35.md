@@ -52,4 +52,8 @@ errores que respondió el MCP. Idea: lo que hubo que programar fuera de la app p
 - 2026-12-16: Jorge aprobó las tandas 1 y 2. Escritas en la rama `flip/v0.35-mcp`, con sus pruebas.
 - Prueba real: en vez de rehacer un trozo de la prédica, un video nuevo sobre la marca de la bestia con el tráiler de
   «Judas» (pedido de Jorge, 2026-12-16), en `E:\FlipStudio\pruebas\judas`.
+- Lo que salió al editarlo en ventana y se corrigió (segunda compilación): por la ventana toda llamada de más de 15 s se
+  cortaba; la voz pedida más allá del final caía en el final; el cronómetro de un trabajo terminado seguía; una toma
+  empujaba a las siguientes sin decirlo (`pushed`); no había cómo ver las plantillas instaladas (`list_templates`) ni
+  ponerlas sin sus fotos (`photos:"none"`); «Judas.» quedaba al inicio del subtítulo siguiente y salían puntos dobles.
 - La tanda 3 (Hermes) viene después de esa prueba.

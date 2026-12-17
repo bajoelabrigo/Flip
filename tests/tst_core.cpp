@@ -7786,6 +7786,25 @@ void CoreTest::speechTextFindsFixesAndCaptions()
                      qPrintable(cues.at(i).text));
         }
     }
+
+    // A sentence's last word is not left to open the next caption, and its full stop is written once.
+    t.words.clear();
+    at = 0.0;
+    for (const char *word : {"Es", "el", "tráiler", "de", "un", "videojuego", "llamado", "Judas.", ".", "La", "empresa",
+                             "no", "existe", "y", "el", "implante", "tampoco."}) {
+        drift::TranscriptWord w;
+        w.startUs = drift::secondsToUs(at);
+        w.endUs = drift::secondsToUs(at + 0.3);
+        w.text = QString::fromUtf8(word);
+        t.words.append(w);
+        at += 0.35;
+    }
+    options.maxChars = 40;
+    QStringList said;
+    for (const drift::SubtitleCue &cue : drift::captionsFromWords(t.words, options))
+        said.append(cue.text);
+    QCOMPARE(said, QStringList({QStringLiteral("Es el tráiler de un videojuego"), QStringLiteral("llamado Judas."),
+                                QStringLiteral("La empresa no existe y el implante tampoco.")}));
 }
 
 void CoreTest::transcriptWordsFollowClipsOnTimeline()

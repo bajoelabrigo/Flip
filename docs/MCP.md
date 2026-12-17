@@ -306,7 +306,9 @@ through silence instead.
 - **`place_clip`** takes `in`, `duration`, `volume`, `fade_in`, `fade_out` and `motion:"zoom_in"|"zoom_out"`: a shot in one
   call. With a duration it only takes that room on the track.
 - **`insert_template({id, at|at_words, duration, texts:[…], photos:[…]})`**: texts in reading order, the same order as
-  `template_info`.
+  `template_info`. `photos:"none"` leaves its photos out: only its titles, over your video. `list_templates({q})` has
+  the ones installed.
+- `place_clip` and `move_clip` answer **`pushed:[{clip, start, by}]`** when other clips moved to make room.
 - **`for_each_clip({op, track|clips, args, min_spacing})`**: the same op on many clips, one undo step; a list of args is taken
   in turns.
 - **`add_music_bed({asset, volume, duck})`**: the song repeated under the whole video, faded and lowered under the voice.

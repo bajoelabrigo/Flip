@@ -272,6 +272,25 @@ int speechTrack(const Project &project)
     return best;
 }
 
+QJsonObject listTemplates(const QJsonObject &args)
+{
+    const QStringList wanted = args.value(QStringLiteral("q")).toString().simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    const int limit = std::clamp(args.value(QStringLiteral("limit")).toInt(40), 1, 500);
+    QJsonArray rows;
+    int n = 0;
+    for (const SceneTemplateEntry &t : sceneTemplateCatalog()) {
+        const QString where = spokenKey(t.id + t.displayName + t.category + t.tags.join(QString()));
+        const bool matches = std::all_of(wanted.cbegin(), wanted.cend(), [&](const QString &w) { return where.contains(spokenKey(w)); });
+        if (!matches || ++n > limit)
+            continue;
+        rows.append(QJsonObject{{QStringLiteral("id"), t.id}, {QStringLiteral("name"), t.displayName},
+                                {QStringLiteral("category"), t.category}, {QStringLiteral("w"), t.width},
+                                {QStringLiteral("h"), t.height}, {QStringLiteral("dur"), round2(usToSeconds(t.durationUs))},
+                                {QStringLiteral("texts"), t.textCount}, {QStringLiteral("photos"), t.slotCount}});
+    }
+    return ok({{QStringLiteral("templates"), rows}, {QStringLiteral("n"), n}});
+}
+
 int trackIndexOf(const Project &project, const QString &trackId)
 {
     for (int t = 0; t < project.tracks().size(); ++t) {
@@ -588,6 +607,11 @@ QJsonObject dressTemplate(McpDispatcher &d, AppController *c, const QString &cli
             problems.append(QStringLiteral("a text was not changed (\"%1\")").arg(it.value().toString().left(40)));
     }
 
+    // "none": only its texts and drawing, over the video below, as unticking its photo in the panel.
+    if (args.value(QStringLiteral("photos")).toString().compare(QLatin1String("none"), Qt::CaseInsensitive) == 0) {
+        for (const QJsonValue &v : photoSlots)
+            c->setTemplateSlotShown(asset, v.toObject().value(QStringLiteral("slotId")).toString(), false);
+    }
     const QJsonArray photos = args.value(QStringLiteral("photos")).toArray();
     for (int i = 0; i < photos.size(); ++i) {
         if (photos.at(i).isNull())
@@ -633,6 +657,8 @@ QJsonObject editingOp(McpDispatcher &d, AppController *c, const QString &tool, c
         return forEachClip(d, c, args);
     if (tool == QLatin1String("add_music_bed"))
         return addMusicBed(d, c, args);
+    if (tool == QLatin1String("list_templates"))
+        return listTemplates(args);
     if (tool == QLatin1String("review_timeline"))
         return reviewTimeline(c, args);
     if (tool == QLatin1String("list_credits"))

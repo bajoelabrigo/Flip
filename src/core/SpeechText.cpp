@@ -228,7 +228,8 @@ QList<SubtitleCue> captionsFromWords(const QList<TranscriptWord> &words, const C
             continue;
         // Punctuation the recogniser gave as a token of its own belongs to the word before it.
         if (spokenKey(w.text).isEmpty()) {
-            if (!line.isEmpty())
+            // Some write it twice, in the word and on its own.
+            if (!line.isEmpty() && !line.last().text.endsWith(w.text))
                 line.last().text += w.text;
             continue;
         }
@@ -262,7 +263,7 @@ QList<SubtitleCue> captionsFromWords(const QList<TranscriptWord> &words, const C
         for (int i = 1; i < lines.size();) {
             QList<TranscriptWord> &a = lines[i - 1];
             const QList<TranscriptWord> &b = lines.at(i);
-            const bool sentence = endsSentence(a.last().text) && a.size() > 1;
+            const bool sentence = endsSentence(a.last().text);
             const bool fits = lineLength(a) + 1 + lineLength(b) <= maxChars + 4
                               && (options.maxWords <= 0 || a.size() + b.size() <= options.maxWords);
             if ((lone(a) || lone(b)) && fits && !sentence && b.first().speaker == a.last().speaker
@@ -272,6 +273,30 @@ QList<SubtitleCue> captionsFromWords(const QList<TranscriptWord> &words, const C
             } else {
                 ++i;
             }
+        }
+    }
+
+    // The tail of a sentence left almost alone ("…un videojuego llamado / Judas.") takes words from the line
+    // above until both weigh about the same.
+    if (options.maxWords <= 0) {
+        for (int i = 1; i < lines.size(); ++i) {
+            QList<TranscriptWord> &a = lines[i - 1];
+            QList<TranscriptWord> &b = lines[i];
+            if (lineLength(b) * 3 > maxChars || endsSentence(a.last().text) || endsClause(a.last().text)
+                || b.first().speaker != a.last().speaker || b.first().startUs - a.last().endUs > options.breakOnGapUs)
+                continue;
+            int cut = int(a.size());
+            for (int k = int(a.size()) - 1; k >= 2; --k) {
+                const int above = lineLength(a.mid(0, k));
+                if (above < lineLength(a.mid(k) + b))
+                    break;
+                if (!leansForward(a.at(k - 1).text))
+                    cut = k;
+                if (endsClause(a.at(k - 1).text))
+                    break;
+            }
+            b = a.mid(cut) + b;
+            a.resize(cut);
         }
     }
 
