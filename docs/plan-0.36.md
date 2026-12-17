@@ -23,11 +23,17 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
   `inspect().notice` en bucle y la espera se alargaba; Jorge, 2026-12-17).
 - `start_ui_recording` pinta encima los diálogos de la app (Recortar sujeto…): antes salía el editor en gris.
 
+- **Velocidad del recorte** (Jorge: «ningún usuario va a esperar»). Medido el 2026-12-17 con 13,5 s de 1080×1920 (408
+  cuadros): RVM tarda 96–118 s; el modelo solo, 204 ms por cuadro con 24 hilos y 118 ms con los núcleos físicos. RVM y
+  Restorer pasan a `kPhysicalCores` (lo que la 0.34 hizo con los demás): ~60 s esperados. RVM sigue en el procesador a
+  propósito (con WebGPU el recorte sale vacío). La vez de 7 min la causaba el bucle de espera del agente (un proceso
+  de Flip nuevo cada 5 s); con `job_id` ya no hace falta. SAM 2 con WebGPU no cabe (449 MiB contiguos) y cae al
+  procesador: minutos por segundo de video. La descripción de `segment_clip` lo dice y manda a `rvm` para personas.
+
 ## Pendiente
 
-- **Velocidad del recorte:** SAM 2 corrió en el procesador (GPU al 1 %, más de 13 min para 16 s, cancelado) y RVM tardó
-  ~7 min para 13,5 s (408 cuadros). Jorge: «ningún usuario va a esperar 13 minutos». Ver por qué no usa la GPU
-  (WebGPU instalado) y cuánto tarda RVM en la GPU.
+- SAM 2 en la GPU: partir la atención o usar CUDA/DirectML; hoy en el procesador es inservible para videos de más de
+  unos segundos.
 
 - `normalize_volume` decía pico -1 dB y la revisión dio +0,5 dB (música sola, reel 1): no puso el limitador.
 
