@@ -43,6 +43,8 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 
 - `insert_template` con `at`/`duration` no devuelve el id del clip (sin ellos da `clip_id`): devolver siempre `id`.
 - `set_clip_speed` llega hasta 4×: una espera de 60 s no se puede acelerar a 2 s en un solo clip (se corta en dos).
+- `review_timeline({loudness})` dio pico +0,2 dB y el archivo exportado mide -1,7 dBFS: no siempre coincide con lo exportado.
+- `mask.expand` en una máscara de recorte (shape media) no cambia nada visible: revisar si se aplica al mate.
 - `stop_ui_recording` dice `frames: 0` aunque el video tenga todos sus cuadros.
 
 - SAM 2 en la GPU: partir la atención o usar CUDA/DirectML; hoy en el procesador es inservible para videos de más de
