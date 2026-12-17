@@ -3800,6 +3800,20 @@ QJsonObject McpController::getTranscript(const QString &assetId, int trackIndex,
         {QStringLiteral("speakers"), speakers},
     };
 
+    // A voice the recogniser heard and wrote nothing for: fix_transcript's insert fills these (0.35).
+    QJsonArray unheard;
+    if (mode == QLatin1String("source")) {
+        for (const auto &gap : primary->unheard)
+            unheard.append(QJsonArray{round3(drift::usToSeconds(gap.first)), round3(drift::usToSeconds(gap.second))});
+    } else if (trackIndex >= 0 && clipIndex >= 0) {
+        const drift::Clip &clip = m_app->m_project.tracks().at(trackIndex).clips.at(clipIndex);
+        unheard = unheardOnTimeline(clip.id, clip.timelineStart, clip.timelineEnd());
+    } else {
+        unheard = unheardOnTimeline({}, drift::secondsToUs(startSeconds), drift::secondsToUs(endSeconds));
+    }
+    if (!unheard.isEmpty())
+        meta.insert(QStringLiteral("unheard"), unheard);
+
     const bool multiAsset = QSet<QString>(sourceAsset.cbegin(), sourceAsset.cend()).size() > 1;
     if (view == QLatin1String("words")) {
         QJsonArray words;
@@ -4497,15 +4511,6 @@ QJsonObject McpController::cutWords(int trackIndex, int clipIndex, const QJsonOb
     result.insert(QStringLiteral("clips"), QJsonArray::fromStringList(replaced.ids));
     result.insert(QStringLiteral("delta"), drift::usToSeconds(replaced.deltaUs));
     return ok(result);
-}
-
-QJsonObject McpController::getJob(const QString &id) const
-{
-    using namespace drift::mcp;
-    const QJsonObject job = m_app->m_jobs->job(id);
-    if (job.isEmpty())
-        return err("not_found", QStringLiteral("Unknown job"));
-    return ok(job);
 }
 
 QJsonObject McpController::cancelJob(const QString &id)

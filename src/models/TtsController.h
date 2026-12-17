@@ -55,6 +55,7 @@ class TtsController : public QObject
 
 public:
     TtsController(AppController *app, QObject *parent = nullptr);
+    ~TtsController() override;
 
     void setVoices(VoiceLibrary *voices) { m_voices = voices; }
 

@@ -146,6 +146,11 @@ QList<TimeUs> sampleTimes(const Clip &clip, TimeUs from, TimeUs to)
 
 } // namespace
 
+QRectF clipInkRect(const Clip &clip, TimeUs at, int canvasWidth, int canvasHeight)
+{
+    return drawnRect(clip, at, canvasWidth, canvasHeight);
+}
+
 SafeMargins safeMarginsFor(const QString &platform, int canvasWidth, int canvasHeight)
 {
     const double sx = canvasWidth / 1080.0;

@@ -1846,8 +1846,14 @@ ApplicationWindow {
         // whichever request this is, it's the one the start screen (if up) is waiting on.
         function onAgentProjectCreated() { window.showStartScreen = false }
         function onProjectLoadFinished(ok) {
-            if (ok)
+            if (ok) {
                 window.showStartScreen = false
+                // An agent opened a project while the question about the last session was up: it was
+                // answered by that, and it covered the window (0.35). The saved copy stays.
+                recoveryOpenTimer.stop()
+                if (recoveryDialogLoader.shown)
+                    recoveryDialogLoader.ensure().close()
+            }
             window.openPendingLaunch()
             // Media deleted, renamed or moved since the project was saved: offer to find it, as
             // Premiere does on open.

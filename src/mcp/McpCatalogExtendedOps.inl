@@ -848,13 +848,20 @@
           "Transcribe audio with Whisper into a new subtitle clip. Sources: clips (several UUIDs), "
           "else track+start+end (every video/audio clip on that track in the range), else one clip "
           "ref. Several sources produce ONE subtitle clip spanning them; they must not overlap in "
-          "time (bad_args). Async: returns {started:true} immediately — poll "
-          "inspect({detail:true}).jobs.subtitleGen.{active,progress,status} until active is false. Cancel "
-          "with cancel_subtitle_generation. For word-by-word captions pass max_words_per_cue:1. Run "
-          "this AFTER remove_silence — silence removal shifts the timeline and would invalidate cue "
-          "times.",
+          "time (bad_args); track alone captions the whole track. Media already transcribed: done at once, "
+          "{done, clip, n, fastest_cps, unheard}; else {started, job_id}: get_job({id, wait}). Lines break at "
+          "pauses and sentences, never after an article or preposition, and no short word is left alone. "
+          "style, size and position dress them in the same call. For word-by-word captions pass "
+          "max_words_per_cue:1. Run this AFTER cutting, and after fix_transcript: the captions say what the "
+          "transcript says.",
           objectSchema(mergeProps({{QStringLiteral("language"), stringProp(QStringLiteral("Language id from list_whisper_languages; omitted auto-detects"))},
-                                   {QStringLiteral("max_words_per_cue"), numberProp(QStringLiteral("Cap words per caption; omit or 0 for the recommended length. Short caps drift slightly out of sync."))},
+                                   {QStringLiteral("max_words_per_cue"), numberProp(QStringLiteral("Cap words per caption; omit or 0 for whole lines"))},
+                                   {QStringLiteral("max_chars"), integerProp(QStringLiteral("Letters per caption (default by shape: 42 wide, 26 vertical)"), 8, 120)},
+                                   {QStringLiteral("min_duration"), numberProp(QStringLiteral("Shortest time on screen, seconds (default 0.9)"), 0, 10)},
+                                   {QStringLiteral("style"), stringProp(QStringLiteral("Text preset id from list_text_presets"))},
+                                   {QStringLiteral("size"), numberProp(QStringLiteral("Letter size, project px"), 8, 600)},
+                                   {QStringLiteral("position"), enumProp(QStringLiteral("Where on the frame"), {QStringLiteral("bottom"), QStringLiteral("middle"), QStringLiteral("top")})},
+                                   {QStringLiteral("replace"), boolProp(QStringLiteral("Remove the captions already in that stretch"))},
                                    {QStringLiteral("clips"), arrayProp(stringProp(QStringLiteral("Clip UUID")),
                                                                         QStringLiteral("Video/audio clips to caption together"))},
                                    {QStringLiteral("start"), numberProp(QStringLiteral("Range start seconds (with track and end)"))},
@@ -879,6 +886,34 @@
                {QStringLiteral("keyterms"), arrayProp(stringProp(QStringLiteral("Term")), QStringLiteral("elevenlabs: names and jargon to bias recognition toward"))},
                {QStringLiteral("force"), propWithDefault(boolProp(QStringLiteral("Re-transcribe even if a transcript exists")), false)}},
               clipRefProps())) },
+        { "find_words", "transcript", "Find when something is said",
+          "Timeline times of a phrase, whatever its case, accents and punctuation: {hits:[{start, end, clip, "
+          "text, context}], n}; with none, near = how far it matched. at_words on place_clip, add_text and "
+          "insert_template does this in one step.",
+          objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("Two to six words as they are said"))},
+                        {QStringLiteral("clip"), stringProp(QStringLiteral("Only in this clip"))},
+                        {QStringLiteral("start"), numberProp(QStringLiteral("Timeline range start"))},
+                        {QStringLiteral("end"), numberProp(QStringLiteral("Timeline range end"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Most hits"), 1, 200), 20)}},
+                       {QStringLiteral("text")}),
+          true, false, true },
+        { "fix_transcript", "transcript", "Correct misheard words everywhere",
+          "replace changes every time a phrase was written wrong (names, Bible references), keeping the times, "
+          "in the transcript and in the captions already made. insert writes words the recogniser skipped "
+          "(see unheard). Returns {replaced:[{from, to, n}], missed, captions, inserted, refused}. The "
+          "transcript part is not undoable: replace it back. Word indexes change: read again before cut_words.",
+          objectSchema({{QStringLiteral("replace"), arrayProp(objectSchema({{QStringLiteral("from"), stringProp(QStringLiteral("As it was written"))},
+                                                                              {QStringLiteral("to"), stringProp(QStringLiteral("As it should read; empty removes it"))}},
+                                                                             {QStringLiteral("from"), QStringLiteral("to")}),
+                                                                QStringLiteral("Corrections"))},
+                        {QStringLiteral("insert"), arrayProp(objectSchema({{QStringLiteral("start"), numberProp(QStringLiteral("Seconds: timeline with clip, media with asset"))},
+                                                                             {QStringLiteral("end"), numberProp(QStringLiteral("Seconds"))},
+                                                                             {QStringLiteral("text"), stringProp(QStringLiteral("What is said there"))}},
+                                                                            {QStringLiteral("start"), QStringLiteral("end"), QStringLiteral("text")}),
+                                                               QStringLiteral("Missing words; needs clip or asset"))},
+                        {QStringLiteral("clip"), stringProp(QStringLiteral("This clip's media (default: every transcript)"))},
+                        {QStringLiteral("asset"), assetRefProp()},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Correct existing captions too")), true)}}) },
         { "get_transcript", "transcript", "Read what was said, with times",
           "The primary way to read footage. Pass asset (source seconds), clip (timeline seconds, "
           "only the part of the media that clip plays) or start+end (timeline, every audible clip). "
@@ -886,7 +921,8 @@
           "plus `compact` text \"[start-end] S1 text\" — the cheapest way to read a whole take. "
           "view words: every word with a stable index i (into the asset's transcript) for cut_words. "
           "Paginate with offset/limit; next_offset is set when more remain. Fillers and audio events "
-          "are included unless include narrows it. `stale` = the source file changed since.",
+          "are included unless include narrows it. `stale` = the source file changed since. `unheard` = "
+          "[start, end] where someone speaks and nothing was written: listen, then fix_transcript insert.",
           objectSchema(mergeProps(
               {{QStringLiteral("asset"), stringProp(QStringLiteral("Asset id"))},
                {QStringLiteral("start"), numberProp(QStringLiteral("Timeline start seconds (range mode)"))},
@@ -921,8 +957,8 @@
         { "cut_silences", "transcript", "Cut pauses and filler words",
           "The editor's Remove silences button: keeps only the spoken parts of a video/audio clip, "
           "dropping pauses longer than min_pause and hesitations (eh, mmm, um), from a word-level "
-          "transcript of its media. Transcribes first when there is none (async: the cut lands "
-          "when that job finishes; poll inspect). One undo step.",
+          "transcript of its media. Returns {done, cut, pieces, removed_seconds}; when it has to "
+          "transcribe first, {started, job_id}: get_job({id, wait}) ends with the cut made. One undo step.",
           objectSchema(mergeProps(
               {{QStringLiteral("min_pause"), propWithDefault(numberProp(QStringLiteral("Shortest pause to remove, seconds"), 0.2, 3), 0.6)},
                {QStringLiteral("fillers"), propWithDefault(boolProp(QStringLiteral("Also remove hesitations")), true)}},
@@ -1401,6 +1437,45 @@
                {QStringLiteral("prefix"), propWithDefault(stringProp(QStringLiteral("Bookmark label prefix; the shot number is appended")), QStringLiteral("Scene"))}},
               clipRefProps())) },
 
+        { "review_timeline", "project", "Find what is wrong before exporting",
+          "What an editor checks last. issues:[{kind, at, end, clip, detail}] and counts by kind: no_picture "
+          "(only the background is seen), media_missing, empty_slot, text_off_frame, texts_overlap, "
+          "caption_fast, caption_short, caption_long, sound_low, sound_clips; plus lufs and true_peak_db. "
+          "Texts inside templates are not looked at: capture those. Read-only.",
+          objectSchema({{QStringLiteral("start"), numberProp(QStringLiteral("Range start seconds (default 0)"))},
+                        {QStringLiteral("end"), numberProp(QStringLiteral("Range end seconds (default: the end)"))},
+                        {QStringLiteral("loudness"), boolProp(QStringLiteral("Measure the sound (default: only up to 10 minutes; it is slow)"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Rows per kind"), 1, 200), 20)}}),
+          true, false, true },
+        { "list_credits", "project", "Who made the stock photos, videos and music used",
+          "Authors and pages of the Pexels and Pixabay files in this project, plus text: a block ready for the "
+          "video's description. author is missing for old downloads.",
+          objectSchema({}), true, false, true },
+        { "for_each_clip", "timeline", "Do the same thing to many clips",
+          "Run one clip op on many clips in one undo step: a zoom on every third cut, the same colour on "
+          "a whole track. Returns {done, first, failures, failed}. args may be a list, taken in turns "
+          "(zoom in, zoom out, zoom in…).",
+          objectSchema({{QStringLiteral("op"), stringProp(QStringLiteral("An op that takes clip (add_effect, set_fade, add_transition, set_transform…)"))},
+                        {QStringLiteral("args"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("object"), QStringLiteral("array")}},
+                                                             {QStringLiteral("description"), QStringLiteral("Its args without clip, or a list of them taken in turns")}}},
+                        {QStringLiteral("clips"), arrayProp(stringProp(QStringLiteral("Clip UUID")), QStringLiteral("These clips; or give track"))},
+                        {QStringLiteral("track"), integerProp(QStringLiteral("Every clip on this track"))},
+                        {QStringLiteral("from"), numberProp(QStringLiteral("With track: clips starting from this second"))},
+                        {QStringLiteral("to"), numberProp(QStringLiteral("With track: and before this one"))},
+                        {QStringLiteral("min_spacing"), numberProp(QStringLiteral("Skip clips starting less than this many seconds after the last one taken"))}},
+                       {QStringLiteral("op")}) },
+        { "add_music_bed", "audio", "Music under the whole video, lower when someone speaks",
+          "Puts a song from the bin on its own track from start to end, repeating it if it is short, with a "
+          "fade at both ends, and lowers it while the voice speaks. One undo step. Returns {clips, track, "
+          "duck_keys}. For one piece already placed, duck_under does only the last part.",
+          objectSchema({{QStringLiteral("asset"), assetRefProp()},
+                        {QStringLiteral("volume"), propWithDefault(numberProp(QStringLiteral("Level with nobody speaking, 0..2"), 0, 2), 0.25)},
+                        {QStringLiteral("duck"), propWithDefault(numberProp(QStringLiteral("Share of that level left under the voice; 1 = no ducking"), 0, 1), 0.35)},
+                        {QStringLiteral("fade"), propWithDefault(numberProp(QStringLiteral("Seconds of fade at each end"), 0, 20), 1.5)},
+                        {QStringLiteral("start"), numberProp(QStringLiteral("Default 0"))},
+                        {QStringLiteral("end"), numberProp(QStringLiteral("Default: the end of the timeline"))},
+                        {QStringLiteral("over_track"), integerProp(QStringLiteral("The voice's track (default: the one with most transcribed sound)"))}},
+                       {QStringLiteral("asset")}) },
         { "check_safe_zones", "project", "Keep texts clear of the TikTok, Reels and Shorts buttons",
           "For vertical videos. Returns the safe rect {x,y,w,h} and margins for the platform (canvas px, "
           "scaled from 1080x1920: tiktok 160/400/60/140 top/bottom/left/right, reels 220/420/60/140, "
@@ -1816,10 +1891,13 @@
           "stt_model}. Keys are never returned.",
           objectSchema({}), true, false, true },
         { "get_job", "ai", "Progress of a background job",
-          "State of a job started by transcribe, diarize, tts_generate or sfx_generate: {id, kind, "
-          "target, active, progress, status}; once active is false, ok plus result or error. "
-          "inspect({detail:true}).jobs.list shows every recent job.",
-          objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Job id"))}}, {QStringLiteral("id")}),
+          "State of anything slow (transcribe, diarize, voices, generate_subtitles, cut_silences, "
+          "export_video): {id, kind, target, active, progress, status}; once active is false, ok plus "
+          "result or error. wait blocks until it ends or that many seconds pass: use it instead of "
+          "polling. inspect({detail:true}).jobs.list shows every recent job.",
+          objectSchema({{QStringLiteral("id"), stringProp(QStringLiteral("Job id"))},
+                        {QStringLiteral("wait"), propWithDefault(numberProp(QStringLiteral("Seconds to wait for the end"), 0, 600), 0)}},
+                       {QStringLiteral("id")}),
           true, false, true },
         { "cancel_job", "ai", "Stop a background job",
           "Cancel a running job by id. Returns {cancelled}; false when it had already finished.",

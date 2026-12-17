@@ -1098,7 +1098,7 @@ drift::OverlayFit overlayFitFor(const SceneTemplateEntry &entry)
 }
 } // namespace
 
-QString AppController::insertSceneTemplate(const QString &templateId)
+QString AppController::insertSceneTemplate(const QString &templateId, bool ask)
 {
     // A YouTube-kit overlay into an empty timeline: the shape is the user's to choose (a Short or a normal video), not
     // the template's. Asked only where a window listens (the tests and MCP go straight in).
@@ -1107,7 +1107,7 @@ QString AppController::insertSceneTemplate(const QString &templateId)
         for (const drift::Track &track : m_project.tracks())
             timelineEmpty = timelineEmpty && track.clips.isEmpty();
         static const QMetaMethod asked = QMetaMethod::fromSignal(&AppController::templateFormatRequested);
-        if (timelineEmpty && isSignalConnected(asked)) {
+        if (ask && timelineEmpty && isSignalConnected(asked)) {
             emit templateFormatRequested(templateId, entry->displayName);
             return {};
         }
@@ -2280,6 +2280,10 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
             if (isText) {
                 map.insert(QStringLiteral("text"), clip.textContent);
                 map.insert(QStringLiteral("pixelSize"), clip.textStyle.pixelSize);
+                // Where it is read, at the middle of its time: an agent lists the texts as they are seen (0.35).
+                const drift::TimeUs middle = clip.timelineDuration / 2;
+                map.insert(QStringLiteral("x"), clip.transformX.evaluateAt(middle) + clip.transformW.evaluateAt(middle) / 2.0);
+                map.insert(QStringLiteral("y"), clip.transformY.evaluateAt(middle) + clip.transformH.evaluateAt(middle) / 2.0);
                 texts.append({clip.timelineStart, t, map});
             } else if (seenSlots.contains(clip.placeholderId)) {
                 // A repeat of a slot already listed: one fill fills them all. The slot is numbered by
@@ -2345,6 +2349,8 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
                                   {QStringLiteral("label"), title.text},
                                   {QStringLiteral("text"), title.text},
                                   {QStringLiteral("letters"), true},
+                                  {QStringLiteral("x"), title.lines.first().cells.first().centre().x()},
+                                  {QStringLiteral("y"), title.lines.first().cells.first().centre().y()},
                                   {QStringLiteral("pixelSize"), title.px},
                                   {QStringLiteral("startSec"), drift::usToSeconds(title.start)}}});
     }

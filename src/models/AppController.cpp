@@ -7626,12 +7626,36 @@ void AppController::addClipFromAssetOnNewTrack(int assetIndex, double atSeconds)
     addClipFromAssetOnNewTrackAt(assetIndex, 0, atSeconds);
 }
 
+void AppController::setPlacementRange(double inSeconds, double lengthSeconds)
+{
+    m_placeInSeconds = inSeconds;
+    m_placeLengthSeconds = lengthSeconds;
+}
+
+// The asset as if its bin preview had been trimmed to the asked range: the clip then takes only that
+// much room. Placing a 20 s shot and trimming it to 3 s after had already pushed the whole track.
+QVariantMap AppController::withPlacementRange(QVariantMap asset) const
+{
+    if (asset.isEmpty() || (m_placeInSeconds < 0.0 && m_placeLengthSeconds <= 0.0)
+        || asset.value(QStringLiteral("durationSeconds")).toDouble() <= 0.0)
+        return asset;
+    const QString kind = asset.value(QStringLiteral("kind")).toString();
+    if (kind != QLatin1String("video") && kind != QLatin1String("audio"))
+        return asset;
+    const double in = m_placeInSeconds >= 0.0 ? m_placeInSeconds
+                                              : qMax(0.0, asset.value(QStringLiteral("trimInSeconds"), 0.0).toDouble());
+    asset.insert(QStringLiteral("trimInSeconds"), in);
+    if (m_placeLengthSeconds > 0.0)
+        asset.insert(QStringLiteral("trimOutSeconds"), in + m_placeLengthSeconds);
+    return asset;
+}
+
 void AppController::addClipFromAssetOnNewTrackAt(int assetIndex, int insertIndex, double atSeconds)
 {
     if (!m_assetLibrary)
         return;
 
-    const QVariantMap asset = m_assetLibrary->assetAt(assetIndex);
+    const QVariantMap asset = withPlacementRange(m_assetLibrary->assetAt(assetIndex));
     if (asset.isEmpty())
         return;
     if (!compositeAssetPlaceable(asset))
@@ -7646,7 +7670,9 @@ void AppController::addClipFromAssetOnNewTrackAt(int assetIndex, int insertIndex
     const QString filmstripPath = m_assetLibrary->filmstripAt(assetIndex);
 
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs duration = clipDurationForAssetIndex(assetIndex);
+    const drift::TimeUs duration = clipType == drift::ClipType::Image && m_placeLengthSeconds > 0.0
+                                       ? qMax(drift::kMinClipDurationUs, drift::secondsToUs(m_placeLengthSeconds))
+                                       : clipDurationForAssetIndex(assetIndex);
     // See addClipFromAsset: placement must size against the trimmed length, not the asset's full
     // duration.
     const drift::TimeUs placementDuration = trimmedClipDurationUs(asset, duration);
@@ -7685,7 +7711,7 @@ void AppController::addClipFromAssetAt(int assetIndex, int trackIndex, double at
     if (!m_assetLibrary || trackIndex < 0 || trackIndex >= m_project.tracks().size())
         return;
 
-    const QVariantMap asset = m_assetLibrary->assetAt(assetIndex);
+    const QVariantMap asset = withPlacementRange(m_assetLibrary->assetAt(assetIndex));
     if (asset.isEmpty())
         return;
     if (!compositeAssetPlaceable(asset))
@@ -7704,7 +7730,9 @@ void AppController::addClipFromAssetAt(int assetIndex, int trackIndex, double at
     // the append below mutate `before` as well, and Ctrl+Z would be a no-op.
     const drift::Project before = m_project;
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs duration = clipDurationForAssetIndex(assetIndex);
+    const drift::TimeUs duration = clipType == drift::ClipType::Image && m_placeLengthSeconds > 0.0
+                                       ? qMax(drift::kMinClipDurationUs, drift::secondsToUs(m_placeLengthSeconds))
+                                       : clipDurationForAssetIndex(assetIndex);
     // See addClipFromAsset: placement must size against the trimmed length, not the asset's full
     // duration.
     const drift::TimeUs placementDuration = trimmedClipDurationUs(asset, duration);

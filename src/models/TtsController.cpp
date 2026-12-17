@@ -9,6 +9,7 @@
 #include "engine/SpeechAudio.h"
 #include "core/ZipArchive.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -77,6 +78,19 @@ TtsController::TtsController(AppController *app, QObject *parent)
     m_poll.setInterval(150);
     connect(&m_poll, &QTimer::timeout, this, &TtsController::pollJob);
     refreshAvailability();
+    // Sentence files of takes the app was closed on: nothing points at them any more. A day old, so
+    // another window's take in progress keeps its own.
+    const QDir dir(drift::generatedAudioDir());
+    const QDateTime yesterday = QDateTime::currentDateTime().addDays(-1);
+    for (const QFileInfo &file : dir.entryInfoList({QStringLiteral("tts-line-*.flac")}, QDir::Files)) {
+        if (file.lastModified() < yesterday)
+            QFile::remove(file.absoluteFilePath());
+    }
+}
+
+TtsController::~TtsController()
+{
+    clearTakeFiles(/*keepTake=*/true);
 }
 
 void TtsController::refreshAvailability()

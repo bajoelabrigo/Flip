@@ -1,5 +1,6 @@
 #include "mcp/McpCatalog.h"
 #include "mcp/McpDispatcher.h"
+#include "mcp/McpEditing.h"
 
 #include <QColor>
 
@@ -35,6 +36,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <limits>
 #include <memory>
 
 namespace drift::mcp {
@@ -583,6 +585,13 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QJsonObject local = localVoiceOp(m_controller, tool, args, &handled);
         if (handled)
             return local;
+    }
+    // --- editing by what is said, many clips at once, review before exporting (0.35) ---
+    {
+        bool handled = false;
+        const QJsonObject edited = editingOp(*this, m_controller, tool, args, &handled);
+        if (handled)
+            return edited;
     }
     // --- project: vertical safe zones (0.33) ---
     if (tool == QLatin1String("check_safe_zones"))
@@ -2011,41 +2020,44 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         return ok({{QStringLiteral("languages"), compactCatalogList(m_controller->whisperLanguages())}});
 
     if (tool == QLatin1String("generate_subtitles")) {
-        const QString language = args.value(QStringLiteral("language")).toString();
-        const int maxWords =
-            static_cast<int>(jsonNumber(args.value(QStringLiteral("max_words_per_cue")), 0.0));
+        QList<McpController::CaptionSource> sources;
+        const QList<drift::Track> &tracks = std::as_const(*m_controller).project()->tracks();
         const QJsonArray ids = args.value(QStringLiteral("clips")).toArray();
+        const bool ranged = args.contains(QStringLiteral("start")) || args.contains(QStringLiteral("end"));
         if (!ids.isEmpty()) {
-            QList<QPair<int, int>> pairs;
             for (const QJsonValue &v : ids) {
                 const QString id = v.toString().trimmed();
                 const QPair<int, int> loc = m_controller->mcp()->locateClip(id);
                 if (loc.first < 0)
                     return clipRefError(QJsonObject{{QStringLiteral("clip"), id}});
-                pairs.append(loc);
+                const drift::Clip &clip = tracks.at(loc.first).clips.at(loc.second);
+                sources.append({clip.id, clip.timelineStart, clip.timelineEnd()});
             }
-            if (!m_controller->generateSubtitlesForClips(pairs, language, maxWords))
-                return err("bad_args", m_controller->lastMessage());
-            return ok({{QStringLiteral("started"), true}});
-        }
-        if (args.contains(QStringLiteral("start")) || args.contains(QStringLiteral("end"))) {
-            if (!args.contains(QStringLiteral("track")) || !args.contains(QStringLiteral("start"))
-                || !args.contains(QStringLiteral("end")))
-                return err("bad_args", QStringLiteral("track, start and end are required together"));
+        } else if (ranged || (args.contains(QStringLiteral("track")) && !args.contains(QStringLiteral("index"))
+                              && !args.contains(QStringLiteral("clip")))) {
+            if (!args.contains(QStringLiteral("track")) || args.contains(QStringLiteral("start")) != args.contains(QStringLiteral("end")))
+                return err("bad_args", QStringLiteral("track, start and end are required together (track alone = all of it)"));
             const int track = jsonInt(args.value(QStringLiteral("track")));
-            if (track < 0 || track >= m_controller->tracks().size())
+            if (track < 0 || track >= tracks.size())
                 return err("bad_args", QStringLiteral("track out of range"));
-            if (!m_controller->generateSubtitlesForRange(track, jsonNumber(args.value(QStringLiteral("start")), 0.0),
-                                                         jsonNumber(args.value(QStringLiteral("end")), 0.0),
-                                                         language, maxWords))
-                return err("bad_args", m_controller->lastMessage());
-            return ok({{QStringLiteral("started"), true}});
+            const drift::TimeUs from = ranged ? drift::secondsToUs(jsonNumber(args.value(QStringLiteral("start")), 0.0)) : 0;
+            const drift::TimeUs to = ranged ? drift::secondsToUs(jsonNumber(args.value(QStringLiteral("end")), 0.0))
+                                            : std::numeric_limits<drift::TimeUs>::max();
+            for (const drift::Clip &clip : tracks.at(track).clips) {
+                if ((clip.type == drift::ClipType::Video || clip.type == drift::ClipType::Audio)
+                    && clip.timelineEnd() > from && clip.timelineStart < to)
+                    sources.append({clip.id, qMax(from, clip.timelineStart), qMin(to, clip.timelineEnd())});
+            }
+            if (sources.isEmpty())
+                return err("bad_args", QStringLiteral("No video or audio clips in that range"));
+        } else {
+            const ClipRef ref = resolveClip(args);
+            if (!ref.valid())
+                return clipRefError(args);
+            const drift::Clip &clip = tracks.at(ref.track).clips.at(ref.clip);
+            sources.append({clip.id, clip.timelineStart, clip.timelineEnd()});
         }
-        const ClipRef ref = resolveClip(args);
-        if (!ref.valid())
-            return clipRefError(args);
-        m_controller->generateSubtitlesForClip(ref.track, ref.clip, language, maxWords);
-        return ok(clipFeedback(ref, {{QStringLiteral("started"), true}}));
+        return m_controller->mcp()->captionSources(sources, args);
     }
 
     // --- transcript ---
@@ -2118,12 +2130,9 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const ClipRef ref = resolveClip(args);
         if (!ref.valid())
             return clipRefError(args);
-        const QString error = m_controller->cutSilencesAndFillers(
+        return m_controller->mcp()->cutSilences(
             ref.track, ref.clip, jsonNumber(args.value(QStringLiteral("min_pause")), 0.6),
             !args.contains(QStringLiteral("fillers")) || jsonBool(args.value(QStringLiteral("fillers"))));
-        if (!error.isEmpty())
-            return err("failed", error);
-        return ok({{QStringLiteral("started"), true}});
     }
 
     if (tool == QLatin1String("cut_words")) {
@@ -2155,7 +2164,8 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         return m_controller->mcp()->cloudProviderStatus();
 
     if (tool == QLatin1String("get_job"))
-        return m_controller->mcp()->getJob(argString(args, QStringLiteral("id"), QStringLiteral("job_id")));
+        return m_controller->mcp()->getJob(argString(args, QStringLiteral("id"), QStringLiteral("job_id")),
+                                             jsonNumber(args.value(QStringLiteral("wait")), 0.0));
     if (tool == QLatin1String("cancel_job"))
         return m_controller->mcp()->cancelJob(argString(args, QStringLiteral("id"), QStringLiteral("job_id")));
 
