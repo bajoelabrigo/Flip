@@ -9990,13 +9990,34 @@ void AppController::addTextTemplate(const drift::TextPreset &preset, double atSe
 void AppController::addSubtitleClip(double atSeconds)
 {
     const drift::Project before = m_project;
-    const int trackIndex =
-        drift::ensureTrackForClipType(m_project, drift::ClipType::Subtitle, true);
+    const drift::TimeUs startSeconds = atSeconds < 0.0 ? m_playheadUs : drift::secondsToUs(atSeconds);
+    // A second subtitle clip asked for at a time the first already covers (a translation, the lines
+    // of the footage) gets a subtitle track free there or a new one, not pushed past the first.
+    int trackIndex = -1;
+    if (atSeconds >= 0.0) {
+        const drift::TimeUs end = startSeconds + drift::kSubtitleClipDurationUs;
+        const QList<drift::Track> &tracks = m_project.tracks();
+        bool anySubtitle = false;
+        for (int i = 0; i < tracks.size() && trackIndex < 0; ++i) {
+            const drift::Track &t = tracks.at(i);
+            if (t.locked || t.type != drift::trackTypeForClipType(drift::ClipType::Subtitle))
+                continue;
+            anySubtitle = true;
+            const bool busy = std::any_of(t.clips.cbegin(), t.clips.cend(), [&](const drift::Clip &c) {
+                return startSeconds < c.timelineEnd() && c.timelineStart < end;
+            });
+            if (!busy)
+                trackIndex = i;
+        }
+        if (trackIndex < 0 && anySubtitle)
+            trackIndex = drift::insertTrackAtTopForClipType(m_project, drift::ClipType::Subtitle);
+    }
+    if (trackIndex < 0)
+        trackIndex = drift::ensureTrackForClipType(m_project, drift::ClipType::Subtitle, true);
     if (trackIndex < 0)
         return;
 
     drift::Track &track = m_project.tracks()[trackIndex];
-    const drift::TimeUs startSeconds = atSeconds < 0.0 ? m_playheadUs : drift::secondsToUs(atSeconds);
     const drift::TimeUs start = drift::resolveClipStart(m_project, track, -1, startSeconds,
                                                         drift::kSubtitleClipDurationUs, m_snapEnabled,
                                                         m_playheadUs);

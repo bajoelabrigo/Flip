@@ -231,8 +231,8 @@ QJsonObject JobRegistry::job(const QString &id) const
         {QStringLiteral("kind"), entry->kind},
         {QStringLiteral("target"), entry->target},
         {QStringLiteral("active"), entry->active},
-        {QStringLiteral("progress"), state.progress},
-        {QStringLiteral("status"), state.status},
+        {QStringLiteral("progress"), !entry->active && state.ok ? 1.0 : state.progress},
+        {QStringLiteral("status"), !entry->active && state.ok ? QStringLiteral("Done") : state.status},
         {QStringLiteral("elapsed"),
          ((entry->endedMs > 0 ? entry->endedMs : QDateTime::currentMSecsSinceEpoch()) - entry->startedMs) / 1000.0},
     };

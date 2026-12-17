@@ -57,3 +57,9 @@ errores que respondió el MCP. Idea: lo que hubo que programar fuera de la app p
   empujaba a las siguientes sin decirlo (`pushed`); no había cómo ver las plantillas instaladas (`list_templates`) ni
   ponerlas sin sus fotos (`photos:"none"`); «Judas.» quedaba al inicio del subtítulo siguiente y salían puntos dobles.
 - La tanda 3 (Hermes) viene después de esa prueba.
+
+### Tras el video de la marca (2026-12-17, en ventana con la compilación e0904b1)
+
+- Hecho: un segundo `add_subtitle_clip` en un momento ya cubierto va a una pista libre (antes caía detrás y todos los textos salían tarde); los clips nuevos dicen `start` y `dur`; `search` pone primero la palabra del nombre (`trim` → `set_trim`, `move clip` → `move_clip`) y pesa poco las palabras comunes (`clip`, `set`); un trabajo terminado dice `progress:1, status:"Done"`.
+- Pendiente: `normalize_volume` mide la voz antes de sus efectos (no ve el compresor y avisa de un recorte que el limitador evita); una operación para correr todo lo que viene después de un punto (hubo que mover clip por clip); `move_to_track` pide `to_track`, no `track`.
+- Idea del MCP de DaVinci Resolve (samuelgursky): ellos agrupan 390 funciones en 37 herramientas con `action`; nosotros ya cargamos por partes (`catalog` breve ~11 KB, `search`, `toolbox`). Lo que más gasta es `inspect` con clips (18 KB en un video de 2 min): falta un `inspect` que pida solo un tramo o unas pistas.

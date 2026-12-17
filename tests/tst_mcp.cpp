@@ -4535,6 +4535,13 @@ void McpTest::subtitleCuesGrowTheirClip()
     r = dispatcher.applyOne(QStringLiteral("set_subtitle_cues"),
                             {{QStringLiteral("clip"), clip}, {QStringLiteral("cues"), QJsonArray{cue(0, 2)}}});
     QCOMPARE(r.value(QStringLiteral("dur")).toDouble(), 100.0);
+
+    // A second caption clip asked for at 0 (the footage's lines under the narration) starts at 0 on a
+    // subtitle track of its own; it was pushed past the first and every cue came out late (0.35).
+    const QJsonObject second = dispatcher.applyOne(QStringLiteral("add_subtitle_clip"), {{QStringLiteral("at"), 0}});
+    QVERIFY(second.value(QStringLiteral("ok")).toBool());
+    QCOMPARE(second.value(QStringLiteral("start")).toDouble(), 0.0);
+    QVERIFY(second.value(QStringLiteral("id")).toString() != clip);
 }
 
 // These writes used to return ok whatever you sent them: a misspelt key was stored in the project
@@ -4796,6 +4803,11 @@ void McpTest::searchFindsOps()
     QCOMPARE(withSchema.value(QStringLiteral("hits")).toArray().size(), 1);
     if (withSchema.value(QStringLiteral("n")).toInt() <= 3)
         QVERIFY(withSchema.value(QStringLiteral("hits")).toArray().at(0).toObject().contains(QStringLiteral("inputSchema")));
+
+    // A word of the name ranks first, also among several words (0.35: "trim" listed link_clips first).
+    for (const QString &q : {QStringLiteral("trim"), QStringLiteral("trim clip end")})
+        QCOMPARE(drift::mcp::searchOps(q).value(QStringLiteral("hits")).toArray().at(0).toObject()
+                     .value(QStringLiteral("name")).toString(), QStringLiteral("set_trim"));
 
     QCOMPARE(drift::mcp::searchOps(QStringLiteral("   ")).value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
 

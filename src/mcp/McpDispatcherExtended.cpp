@@ -162,6 +162,12 @@ QJsonObject replyMintedClips(AppController *c, const QSet<QString> &before)
         extra.insert(QStringLiteral("id"), first);
         extra.insert(QStringLiteral("track"), track);
         extra.insert(QStringLiteral("index"), index);
+        // Where it landed, so a clip moved off the time asked for is seen at once (0.35).
+        const QVariantMap clip = c->mcp()->compactClip(track, index);
+        if (clip.contains(QStringLiteral("start")))
+            extra.insert(QStringLiteral("start"), clip.value(QStringLiteral("start")).toDouble());
+        if (clip.contains(QStringLiteral("duration")))
+            extra.insert(QStringLiteral("dur"), clip.value(QStringLiteral("duration")).toDouble());
     }
     extra.insert(QStringLiteral("ids"), ids);
     extra.insert(QStringLiteral("n"), ids.size());

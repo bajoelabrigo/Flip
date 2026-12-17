@@ -4,6 +4,7 @@
 #include "core/ShapeStyle.h"
 
 #include <QHash>
+#include <QSet>
 
 #include <algorithm>
 
@@ -1722,6 +1723,18 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         return err("bad_args", QStringLiteral("q required"));
     limit = qBound(1, limit, 50);
 
+    // How many op names carry each word: "clip" or "set" is in dozens and says little about which.
+    static const QHash<QString, int> wordCount = [] {
+        QHash<QString, int> counts;
+        for (const Op &op : ops()) {
+            const QStringList words = QString::fromUtf8(op.name).split(QLatin1Char('_'), Qt::SkipEmptyParts);
+            for (const QString &w : QSet<QString>(words.cbegin(), words.cend()))
+                ++counts[w];
+        }
+        return counts;
+    }();
+    const QString joined = tokens.join(QLatin1Char('_'));
+
     QList<QPair<int, const Op *>> scored;
     for (const Op &op : ops()) {
         const QString name = QString::fromUtf8(op.name);
@@ -1729,10 +1742,15 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         const QString when = QString::fromUtf8(op.when).toLower();
         const QString description = QString::fromUtf8(op.description).toLower();
         const QJsonObject props = op.schema.value(QStringLiteral("properties")).toObject();
+        const QStringList nameWords = name.split(QLatin1Char('_'), Qt::SkipEmptyParts);
         int score = 0;
         for (const QString &token : tokens) {
+            // A whole word of the name ("trim" in set_trim) beats the word buried in a description:
+            // "trim" listed link_clips first and "trim clip end" never reached set_trim (0.35).
             if (name == token)
                 score += 100;
+            else if (nameWords.contains(token))
+                score += wordCount.value(token) <= 12 ? 80 : 15;
             else if (name.startsWith(token))
                 score += 50;
             else if (name.contains(token))
@@ -1753,6 +1771,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
             }
             score += (inKeys ? 5 : 0) + (inDescriptions ? 5 : 0);
         }
+        if (tokens.size() > 1 && name == joined)
+            score += 100;  // "move clip" is move_clip
         if (score > 0)
             scored.append({score, &op});
     }
@@ -1760,6 +1780,9 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
                      [](const QPair<int, const Op *> &a, const QPair<int, const Op *> &b) {
                          if (a.first != b.first)
                              return a.first > b.first;
+                         const size_t la = qstrlen(a.second->name), lb = qstrlen(b.second->name);
+                         if (la != lb)
+                             return la < lb;  // the plain op before its variants
                          return qstrcmp(a.second->name, b.second->name) < 0;
                      });
 
