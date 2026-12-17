@@ -3006,6 +3006,42 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     }
     state.undo();
 
+    // 0.36 (viral reels by MCP): writing what it already says is not a failure, the size grows the word as one
+    // (every letter and the gaps between them), and a two-word title reads back with its space.
+    QVERIFY(state.setTemplateText(key, QStringLiteral("ADIOS")));
+    const auto frontLetters = [&] {
+        QList<const drift::Clip *> out;
+        for (const drift::Track &track : state.project()->sequenceTracks(sequenceId))
+            for (const drift::Clip &clip : track.clips) {
+                const int num = clip.placeholderId.mid(1).toInt();
+                if (clip.type == drift::ClipType::Text && clip.textContent.size() == 1 && num >= 1000 && num % 8 == 0)
+                    out.append(&clip);
+            }
+        std::sort(out.begin(), out.end(), [](const drift::Clip *a, const drift::Clip *b) {
+            return a->transformX.keyframes().first().value < b->transformX.keyframes().first().value;
+        });
+        return out;
+    };
+    const auto centreX = [](const drift::Clip *clip) {
+        return clip->transformX.keyframes().first().value + clip->transformW.keyframes().first().value / 2.0;
+    };
+    QList<const drift::Clip *> before = frontLetters();
+    QCOMPARE(before.size(), 5);
+    const double oldPx = before.first()->textStyle.pixelSize;
+    const double oldSpan = centreX(before.last()) - centreX(before.first());
+    const QString adiosKey = letterFields().first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(state.setTemplateTextSize(adiosKey, oldPx * 1.5));
+    QList<const drift::Clip *> after = frontLetters();
+    QCOMPARE(after.size(), 5);
+    QVERIFY(qAbs(after.first()->textStyle.pixelSize - oldPx * 1.5) < 0.5);
+    QVERIFY2(qAbs((centreX(after.last()) - centreX(after.first())) - oldSpan * 1.5) < 2.0,
+             qPrintable(QString::number(centreX(after.last()) - centreX(after.first()))));
+    QCOMPARE(letterFields().size(), 1);
+    state.undo();
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{adiosKey, QStringLiteral("QUITA EL")}}), 1);
+    QCOMPARE(letterFields().first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("QUITA EL"));
+    state.undo();
+
     state.undo();
     fields = letterFields();
     QCOMPARE(fields.size(), 1);
