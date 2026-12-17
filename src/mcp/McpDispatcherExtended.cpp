@@ -18,6 +18,8 @@
 
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
+#include "models/JobRegistry.h"
+#include "models/SegmentationController.h"
 #include "models/ProjectFileController.h"
 
 #include <QByteArray>
@@ -2429,10 +2431,30 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         if (!rvm && pointArray.isEmpty())
             return err("bad_args", QStringLiteral("points required for the sam2 backend"));
         const QString output = argString(args, QStringLiteral("output"));
-        m_controller->segmentation()->segmentClip(ref.track, ref.clip, segmentationPointsFromJson(pointArray),
-                                  output.isEmpty() ? QStringLiteral("adjustment") : output, backend);
-        return ok(clipFeedback(ref, {{QStringLiteral("output"), output.isEmpty() ? QStringLiteral("adjustment") : output},
-                                     {QStringLiteral("backend"), rvm ? QStringLiteral("rvm") : QStringLiteral("sam2")}}));
+        SegmentationController *seg = m_controller->segmentation();
+        seg->segmentClip(ref.track, ref.clip, segmentationPointsFromJson(pointArray),
+                         output.isEmpty() ? QStringLiteral("adjustment") : output, backend);
+        QJsonObject extra{{QStringLiteral("output"), output.isEmpty() ? QStringLiteral("adjustment") : output},
+                          {QStringLiteral("backend"), rvm ? QStringLiteral("rvm") : QStringLiteral("sam2")}};
+        // A job to wait on (0.36): get_job {id, wait} returns the moment the cutout ends, in any UI language,
+        // instead of an agent reading inspect().notice over and over (viral reels: waits ran long).
+        if (seg->running()) {
+            JobRegistry *jobs = m_controller->jobRegistry();
+            const QString clipId = m_controller->project()->tracks().at(ref.track).clips.at(ref.clip).id;
+            const QString id = jobs->open(QStringLiteral("cutout"), clipId, [seg] { seg->cancel(); });
+            auto *watch = new QObject(seg);
+            QObject::connect(seg, &SegmentationController::progressChanged, watch,
+                             [jobs, seg, id] { jobs->update(id, seg->progress(), seg->status()); });
+            QObject::connect(seg, &SegmentationController::finished, watch,
+                             [jobs, id, watch, clipId](bool success, const QString &message) {
+                                 watch->deleteLater();
+                                 jobs->close(id, success, QJsonObject{{QStringLiteral("clip"), clipId},
+                                                                      {QStringLiteral("message"), message}},
+                                             QStringLiteral("cutout_failed"), message);
+                             });
+            extra.insert(QStringLiteral("job_id"), id);
+        }
+        return ok(clipFeedback(ref, extra));
     }
 
     if (tool == QLatin1String("cancel_segmentation")) {

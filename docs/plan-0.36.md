@@ -19,12 +19,18 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - El diálogo «Exportación terminada» se cierra solo cuando la exportación la empezó el agente (`mcp.exportByAgent`);
   queda el aviso con «Mostrar en la carpeta». Jorge lo vio abierto tras el reel 1. (Va en la compilación siguiente.)
 
+- `segment_clip` devuelve `job_id`: `get_job {id, wait}` avisa al terminar el recorte (antes había que leer
+  `inspect().notice` en bucle y la espera se alargaba; Jorge, 2026-12-17).
+- `start_ui_recording` pinta encima los diálogos de la app (Recortar sujeto…): antes salía el editor en gris.
+
 ## Pendiente
+
+- **Velocidad del recorte:** SAM 2 corrió en el procesador (GPU al 1 %, más de 13 min para 16 s, cancelado) y RVM tardó
+  ~7 min para 13,5 s (408 cuadros). Jorge: «ningún usuario va a esperar 13 minutos». Ver por qué no usa la GPU
+  (WebGPU instalado) y cuánto tarda RVM en la GPU.
 
 - `normalize_volume` decía pico -1 dB y la revisión dio +0,5 dB (música sola, reel 1): no puso el limitador.
 
-- `market_download` y `segment_clip` deberían devolver un `job_id` para `get_job` (hoy: esperar con `wait` o mirar
-  `inspect().notice`).
 - `duplicate_clip` con pista de destino o «encima» (hoy la copia va debajo y hay que crear pista y mover).
 - Quizá una op `text_behind_subject` (duplicar + recorte rvm + texto en medio) de una vez.
 - `insert_template` con `scale` o `size` para los textos (hoy: `set_transform` de toda la plantilla).
