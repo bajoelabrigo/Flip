@@ -34,7 +34,11 @@ falló, y hacer commit de este archivo.
 
 ## Herramientas (en `E:\FlipStudio\pruebas\virales\`)
 
-- `plantillas.py <template|vfx> <categoría> <hoja.jpg> [vertical|-] [q]`: hoja de las plantillas de Stock sin usar.
+- Exportar un vertical: `export_video({height:1080})` (alto = lado corto). Antes de la 0.36, `height:1920` sacaba
+  1920×3412. `set_clip_speed` llega a 4×: una espera larga se corta en dos tramos. `insert_template` con
+  `at`/`duration` no devuelve el id: buscar el `composite` con ese `start` en `inspect`.
+- `lib.c(tool, quiet, timeout_=180, **args)`: el plazo se llama `timeout_` porque `w` es argumento de `set_transform`.
+- `plantillas.py <template|vfx|ytkit> <categoría> <hoja.jpg> [vertical|-] [q]` (categorías: `market_status`): hoja de las plantillas de Stock sin usar.
 - `shots.py <hoja.jpg> t1 t2 …`: cuadros del proyecto abierto en esos segundos.
 - Esperas: `lib.job(r)` (exportar, voz…) y `lib.recorte(r)` (segment_clip) vuelven en cuanto termina; nunca un bucle
   propio con `sleep`. Los clics en la ventana: `tools/e2e/click.ps1`, `drag.ps1`, `type.ps1`, `shot.ps1` (con `-Title`
@@ -62,4 +66,4 @@ Estado: ⬜ por hacer · 🔄 en curso · ✅ hecho · ⛔ no se puede (anotar p
 
 | # | Clave | Video de referencia | Qué muestra | Cómo en Flip | Estado | Plantillas usadas | Notas |
 |---|---|---|---|---|---|---|---|
-| 1 | textdetras | Text BEHIND Viral Effect | texto detrás de la persona | Pexels 8929211; copia del clip con recorte rvm (`segment_clip`), texto «BAILA» entre las dos; la copia se oculta 3–9 s para mostrar los pasos | ✅ listo para revisar (`E:\FlipStudio\pruebas\virales\textdetras\export\textdetras.mp4`) | fx-y92-e05 (gancho), fx-y34-e09, fx-y23-e09 (pasos), fx-z24-e01 (destello), fx-y63-e05 («¡LISTO!»), r-guardalo (cierre); música Funky Energy Loop | -15,9 LUFS (normalize a -14 recortaba). Las plantillas ya usadas están en `virales\usadas.txt`. **Rehacer (Jorge, 2026-12-17):** el ejemplo es un tutorial grabado de la app paso a paso; grabar la ventana de Flip en español haciendo cada paso (Títulos › Título limpio, escribir, fuente Anton, clic derecho › Duplicar, arrastrar la pista del texto al medio, Eliminar fondo › Recortar personas) con la versión 0.36 de prueba, **con el video de la mujer bailando** (no el del hombre), y la espera del recorte acelerada a 2–3 s |
+| 1 | textdetras | Text BEHIND Viral Effect | texto detrás de la persona | Pexels 8929211; copia del clip con recorte rvm (`segment_clip`), texto «BAILA» entre las dos; la copia se oculta 3–9 s para mostrar los pasos | ✅ listo para revisar (`E:\FlipStudio\pruebas\virales\textdetras\export\textdetras.mp4`) | fx-y92-e05 (gancho), fx-y34-e09, fx-y23-e09 (pasos), fx-z24-e01 (destello), fx-y63-e05 («¡LISTO!»), r-guardalo (cierre); música Funky Energy Loop | -15,9 LUFS (normalize a -14 recortaba). Las plantillas ya usadas están en `virales\usadas.txt`. **Rehecho como tutorial (2026-12-17, ✅ listo para revisar):** `E:\FlipStudio\pruebas\virales\tutorial1\` — grabación de la ventana en español con la 0.36 de prueba (`grabacion.mp4`, pasos con clics reales), resultado `export\resultado.mp4`, reel armado por `tutorial1\armar.py` (cada paso: tramo de la grabación acercado con `set_transform`, acelerado, con su rótulo; la espera del recorte en dos tramos a 4×), gancho `fx-y23-e07`, cierre `ytk-cinetico-grande-chico-vertical`, música «Fresh Focus». Exportado `export\tutorial-texto-detras.mp4` (1080×1920, 40,9 s, -15 LUFS) |
