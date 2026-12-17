@@ -34,6 +34,8 @@ falló, y hacer commit de este archivo.
 
 ## Qué videos de Stock bajar (Jorge, 2026-12-17)
 
+**Cada reel con un video de Stock distinto (Jorge, 2026-12-17):** nunca repetir un clip de otro reel, para que no se vean iguales. Los clips ya usados se anotan en `E:\FlipStudio\pruebas\virales\usadas.txt` (líneas `pexels:<id>`) junto con las plantillas; mirar esa lista antes de elegir.
+
 Lo que aprendimos con el reel 1 (la cabeza de la bailarina se difuminaba al cruzar las letras):
 
 - **Resolución real de 1080×1920 o más.** Pexels a veces llama «1080×1920» a un archivo de 720×1280. Después de
