@@ -482,7 +482,10 @@ QJsonObject exportSettingsProps()
 {
     return {
         {QStringLiteral("scale"), stringProp(QStringLiteral("Scale id from list_export_options"))},
-        {QStringLiteral("height"), integerProp(QStringLiteral("Target height in pixels; 0 = project height"))},
+        {QStringLiteral("height"), integerProp(QStringLiteral("Output size by its short side: 1080 = 1080p, which is 1920x1080 or, for a vertical "
+                                                    "project, 1080x1920; 0 = the project's size. width+height of the frame "
+                                                    "(1080, 1920) is understood too"))},
+        {QStringLiteral("width"), integerProp(QStringLiteral("With height: the frame's width; the smaller of the two is the short side"))},
         {QStringLiteral("fps"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("number"), QStringLiteral("string")}},
                                             {QStringLiteral("description"), QStringLiteral("Output fps; 0 = project rate. An fps id from list_export_options is also accepted as a string.")}}},
         {QStringLiteral("video"), stringProp(QStringLiteral("Video codec id from list_export_options.video (h264, hevc, …)"))},

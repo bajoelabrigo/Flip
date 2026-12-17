@@ -380,9 +380,19 @@ bool applyExportPatch(AppController *c, QVariantMap &map, const QJsonObject &arg
         applyScaleId(c, map, scale);
 
     if (args.contains(QStringLiteral("height")) || args.contains(QStringLiteral("targetHeight"))) {
-        const int height = jsonInt(args.contains(QStringLiteral("height")) ? args.value(QStringLiteral("height"))
-                                                                          : args.value(QStringLiteral("targetHeight")),
-                                   0);
+        int height = jsonInt(args.contains(QStringLiteral("height")) ? args.value(QStringLiteral("height"))
+                                                                    : args.value(QStringLiteral("targetHeight")),
+                             0);
+        // The exporter reads targetHeight as the SHORT side ("1080p" is 1080x1920 for a Short). An
+        // agent writing a vertical frame's own size (width 1080, height 1920, or just height 1920 on a
+        // 1080x1920 project) means that frame, not "1920p": it came out 1920x3412 (0.36).
+        const drift::Project &project = *std::as_const(*c).project();
+        const int projectShort = qMin(project.width(), project.height());
+        const int projectLong = qMax(project.width(), project.height());
+        if (args.contains(QStringLiteral("height")) && args.contains(QStringLiteral("width")))
+            height = qMin(height, jsonInt(args.value(QStringLiteral("width")), height));
+        else if (projectShort > 0 && projectLong != projectShort && height == projectLong)
+            height = projectShort;
         map.insert(QStringLiteral("targetHeight"), qMax(0, height));
     }
 
@@ -2255,8 +2265,11 @@ QJsonObject McpDispatcher::opExport(const QJsonObject &args)
         const int height = compact.value(QStringLiteral("height")).toInt();
         const double fps = compact.value(QStringLiteral("fps")).toDouble();
         if (!map.value(QStringLiteral("audioOnly")).toBool()) {
-            const int h = height > 0 ? height : project.height();
-            const int w = project.height() > 0 ? qRound(double(project.width()) * h / project.height() / 2.0) * 2 : 0;
+            // Same rule as the exporter's scaleSize: the target is the short side.
+            const int shortSide = qMin(project.width(), project.height());
+            const double factor = height > 0 && shortSide > 0 ? double(height) / shortSide : 1.0;
+            const int w = qRound(project.width() * factor / 2.0) * 2;
+            const int h = qRound(project.height() * factor / 2.0) * 2;
             output.insert(QStringLiteral("w"), w);
             output.insert(QStringLiteral("h"), h);
             output.insert(QStringLiteral("fps"), fps > 0.0 ? fps : double(project.fps()));

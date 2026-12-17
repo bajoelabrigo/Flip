@@ -193,6 +193,7 @@ private slots:
     void transitionSaysTheGap();
     void templateTextsComeInReadingOrder();
     void exportKeepsOnlyCodecsFromTheLastOne();
+    void exportVerticalSizeIsTheFrame();
     void transcribeReportsCachedAndJobs();
     void cloudOpsNeedKeyAndConsent();
     void scribeResponseBecomesTranscript();
@@ -6539,6 +6540,43 @@ void McpTest::exportKeepsOnlyCodecsFromTheLastOne()
     const QJsonObject job = d.applyOne(QStringLiteral("get_job"), {{QStringLiteral("id"), r.value(QStringLiteral("job_id"))},
                                                                    {QStringLiteral("wait"), 170}});
     QVERIFY2(job.value(QStringLiteral("ok")).toBool() && !job.value(QStringLiteral("active")).toBool(), QJsonDocument(job).toJson());
+    QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
+}
+
+// A Short asked for as its own frame (1080x1920) comes out 1080x1920, not "1920p" = 1920x3412 (0.36).
+void McpTest::exportVerticalSizeIsTheFrame()
+{
+    QTemporaryDir dir;
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hi"), 0.0);
+    drift::mcp::McpDispatcher d(&state);
+    QJsonObject r = d.applyOne(QStringLiteral("set_project_setup"), {{QStringLiteral("width"), 1080},
+                                                                     {QStringLiteral("height"), 1920},
+                                                                     {QStringLiteral("fps"), 30}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), QJsonDocument(r).toJson());
+    const QList<QJsonObject> asks = {
+        {{QStringLiteral("width"), 1080}, {QStringLiteral("height"), 1920}},
+        {{QStringLiteral("height"), 1920}},
+        {{QStringLiteral("height"), 1080}},
+    };
+    for (QJsonObject ask : asks) {
+        ask.insert(QStringLiteral("path"), dir.filePath(QStringLiteral("v.mp4")));
+        r = d.applyOne(QStringLiteral("export_video"), ask);
+        QVERIFY2(r.value(QStringLiteral("ok")).toBool(), QJsonDocument(r).toJson());
+        const QJsonObject out = r.value(QStringLiteral("output")).toObject();
+        QCOMPARE(out.value(QStringLiteral("w")).toInt(), 1080);
+        QCOMPARE(out.value(QStringLiteral("h")).toInt(), 1920);
+        const QJsonObject job = d.applyOne(QStringLiteral("get_job"), {{QStringLiteral("id"), r.value(QStringLiteral("job_id"))},
+                                                                       {QStringLiteral("wait"), 170}});
+        QVERIFY2(job.value(QStringLiteral("ok")).toBool() && !job.value(QStringLiteral("active")).toBool(), QJsonDocument(job).toJson());
+        QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
+    }
+    // 4K of a Short is 2160 on its short side.
+    r = d.applyOne(QStringLiteral("export_video"), {{QStringLiteral("path"), dir.filePath(QStringLiteral("k.mp4"))},
+                                                    {QStringLiteral("height"), 2160}, {QStringLiteral("wait"), false}});
+    QCOMPARE(r.value(QStringLiteral("output")).toObject().value(QStringLiteral("w")).toInt(), 2160);
+    d.applyOne(QStringLiteral("cancel_export"), {});
     QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
 }
 

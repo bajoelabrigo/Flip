@@ -30,7 +30,20 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
   de Flip nuevo cada 5 s); con `job_id` ya no hace falta. SAM 2 con WebGPU no cabe (449 MiB contiguos) y cae al
   procesador: minutos por segundo de video. La descripción de `segment_clip` lo dice y manda a `rvm` para personas.
 
+- **Exportar un vertical a su tamaño** (2026-12-17): `export_video({width:1080, height:1920})` sacaba 1920×3412 —
+  el exportador lee `height` como el lado corto («1080p»)— y la respuesta anunciaba 1080×1920. Ahora el par
+  ancho/alto, o el alto largo del propio proyecto, se toman como el cuadro; `output` usa la misma regla que el
+  exportador. Prueba `exportVerticalSizeIsTheFrame`.
+- **Búsqueda por frases de tutoriales** («remove background», «text behind», «speed ramp», «auto captions»,
+  «stock video») va a la operación correcta aunque una palabra suelta coincida con otra.
+- Medido en ventana con la compilación de prueba: recorte RVM de 16 s en 1080×1920 = 51–61 s (antes 96–118 s),
+  `segment_clip` devuelve `job_id`, la grabación muestra el diálogo «Recortar sujeto».
+
 ## Pendiente
+
+- `insert_template` con `at`/`duration` no devuelve el id del clip (sin ellos da `clip_id`): devolver siempre `id`.
+- `set_clip_speed` llega hasta 4×: una espera de 60 s no se puede acelerar a 2 s en un solo clip (se corta en dos).
+- `stop_ui_recording` dice `frames: 0` aunque el video tenga todos sus cuadros.
 
 - SAM 2 en la GPU: partir la atención o usar CUDA/DirectML; hoy en el procesador es inservible para videos de más de
   unos segundos.
