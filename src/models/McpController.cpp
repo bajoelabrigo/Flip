@@ -2612,6 +2612,10 @@ drift::LoudnessResult blockingLoudness(const drift::Project &snap, double startS
 void muteAllButClip(drift::Project &snap, const QString &clipId)
 {
     for (drift::Track &track : snap.tracks()) {
+        // A clip's audio effects live on an adjustment lane: muting it measured the clip without its
+        // compressor and limiter, so normalize_volume never saw them (0.35). Adjustments make no sound.
+        if (track.isAdjustment())
+            continue;
         bool has = false;
         for (drift::Clip &clip : track.clips) {
             if (clip.id == clipId) {

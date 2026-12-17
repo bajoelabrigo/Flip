@@ -425,34 +425,43 @@ void levelSpeech(std::vector<float> &pcm, int rate)
 {
     if (pcm.empty())
         return;
-    const auto loudness = drift::measureLoudness(
-        qint64(pcm.size()), rate, [&pcm](float *out, qint64 offset, int maxFrames) {
-            const int n = int(std::min<qint64>(maxFrames, qint64(pcm.size()) - offset));
-            for (int i = 0; i < n; ++i)
-                out[i * 2] = out[i * 2 + 1] = pcm[size_t(offset + i)];
-            return n;
-        });
-    if (!loudness.ok || loudness.integratedLufs < -70.0)
-        return;
-    const float gain = float(std::min(std::pow(10.0, (-16.0 - loudness.integratedLufs) / 20.0), 8.0));
+    const auto measure = [&pcm, rate]() {
+        return drift::measureLoudness(
+            qint64(pcm.size()), rate, [&pcm](float *out, qint64 offset, int maxFrames) {
+                const int n = int(std::min<qint64>(maxFrames, qint64(pcm.size()) - offset));
+                // As the timeline plays a mono take: the decoder's upmix puts it at 0.707 on each side.
+                // Measured at full level on both, the take came out 3 dB under the target there.
+                for (int i = 0; i < n; ++i)
+                    out[i * 2] = out[i * 2 + 1] = 0.70710678f * pcm[size_t(offset + i)];
+                return n;
+            });
+    };
+    constexpr double kTarget = -16.0;
     constexpr float kCeiling = 0.89f;  // -1 dB
-    const int ahead = std::max(1, rate / 200);           // 5 ms
+    const int ahead = std::max(1, rate / 200);                       // 5 ms
     const float release = std::exp(-1.0f / (0.08f * float(rate)));  // 80 ms
     const size_t n = pcm.size();
-    // Gain each sample may take so the loudest sample within the next 5 ms stays under the ceiling.
-    std::vector<float> allowed(n, 1.0f);
-    for (size_t i = 0; i < n; ++i) {
-        const float a = std::abs(pcm[i] * gain);
-        if (a > kCeiling) {
-            const float g = kCeiling / a;
-            for (size_t j = i > size_t(ahead) ? i - size_t(ahead) : 0; j <= i; ++j)
-                allowed[j] = std::min(allowed[j], g);
+    // The limiter takes back part of what the gain gave, so measure again: three passes reach the target.
+    for (int pass = 0; pass < 3; ++pass) {
+        const auto loudness = measure();
+        if (!loudness.ok || loudness.integratedLufs < -70.0 || loudness.integratedLufs > kTarget - 0.3)
+            return;
+        const float gain = float(std::min(std::pow(10.0, (kTarget - loudness.integratedLufs) / 20.0), 8.0));
+        // Gain each sample may take so the loudest sample within the next 5 ms stays under the ceiling.
+        std::vector<float> allowed(n, 1.0f);
+        for (size_t i = 0; i < n; ++i) {
+            const float level = std::abs(pcm[i] * gain);
+            if (level > kCeiling) {
+                const float g = kCeiling / level;
+                for (size_t j = i > size_t(ahead) ? i - size_t(ahead) : 0; j <= i; ++j)
+                    allowed[j] = std::min(allowed[j], g);
+            }
         }
-    }
-    float env = 1.0f;
-    for (size_t i = 0; i < n; ++i) {
-        env = allowed[i] < env ? allowed[i] : allowed[i] + (env - allowed[i]) * release;
-        pcm[i] = std::clamp(pcm[i] * gain * env, -kCeiling, kCeiling);
+        float env = 1.0f;
+        for (size_t i = 0; i < n; ++i) {
+            env = allowed[i] < env ? allowed[i] : allowed[i] + (env - allowed[i]) * release;
+            pcm[i] = std::clamp(pcm[i] * gain * env, -kCeiling, kCeiling);
+        }
     }
 }
 

@@ -664,8 +664,7 @@ const QList<Op> &ops()
           "given by id, `track` is read as the destination too.",
           objectSchema(mergeProps({{QStringLiteral("to_track"), integerProp(QStringLiteral("Destination track"))},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: current)"))}},
-                                  clipRefProps()),
-                       {QStringLiteral("to_track")}) },
+                                  clipRefProps())) },
         { "split_clip", "timeline", "Cut a clip in two",
           "Split a clip at `at` seconds (default: playhead). `at` must fall strictly inside the clip, "
           "else bad_args. Returns {clips:[original id, new id], at}; the original id keeps the left "
