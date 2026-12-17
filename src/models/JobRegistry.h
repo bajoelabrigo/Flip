@@ -54,6 +54,8 @@ public:
     void close(const QString &id, bool ok, const QJsonObject &result, const QString &code = {},
                const QString &message = {});
     // True while the registry still knows the job and it has not ended.
+    // Adds to a job's result: what came of it after it ended (the clip a voice became).
+    void annotate(const QString &id, const QJsonObject &extra);
     bool active(const QString &id) const;
     bool cancel(const QString &id);
     QJsonObject job(const QString &id) const;

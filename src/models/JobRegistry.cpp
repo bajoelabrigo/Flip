@@ -50,6 +50,7 @@ struct JobRegistry::Entry
     QString kind;
     QString target;
     qint64 startedMs = 0;
+    qint64 endedMs = 0;
     bool active = true;
     bool external = false;
     std::function<void()> onCancel;
@@ -136,9 +137,20 @@ void JobRegistry::close(const QString &id, bool ok, const QJsonObject &result, c
         entry->context.fail(code.isEmpty() ? QStringLiteral("failed") : code, message);
     }
     entry->active = false;
+    entry->endedMs = QDateTime::currentMSecsSinceEpoch();
     entry->onCancel = {};
     emit jobChanged(id);
     emit jobFinished(id, ok);
+}
+
+void JobRegistry::annotate(const QString &id, const QJsonObject &extra)
+{
+    const std::shared_ptr<Entry> entry = m_jobs.value(id);
+    if (!entry)
+        return;
+    QMutexLocker lock(&entry->context.m_state->mutex);
+    for (auto it = extra.begin(); it != extra.end(); ++it)
+        entry->context.m_state->result.insert(it.key(), it.value());
 }
 
 bool JobRegistry::active(const QString &id) const
@@ -177,6 +189,7 @@ QString JobRegistry::start(const QString &kind, const QString &target, Lane lane
                 if (!self)
                     return;
                 entry->active = false;
+                entry->endedMs = QDateTime::currentMSecsSinceEpoch();
                 if (done) {
                     const QJsonObject extra = done(self->job(id));
                     QMutexLocker lock(&entry->context.m_state->mutex);
@@ -221,7 +234,7 @@ QJsonObject JobRegistry::job(const QString &id) const
         {QStringLiteral("progress"), state.progress},
         {QStringLiteral("status"), state.status},
         {QStringLiteral("elapsed"),
-         (QDateTime::currentMSecsSinceEpoch() - entry->startedMs) / 1000.0},
+         ((entry->endedMs > 0 ? entry->endedMs : QDateTime::currentMSecsSinceEpoch()) - entry->startedMs) / 1000.0},
     };
     if (!entry->active) {
         json.insert(QStringLiteral("ok"), state.ok);

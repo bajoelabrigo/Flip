@@ -688,10 +688,10 @@ void TtsController::retune(double speed, double pitch)
         });
 }
 
-void TtsController::insertTake(bool captions)
+QString TtsController::insertTake(bool captions)
 {
     if (m_running || m_takePath.isEmpty())
-        return;
+        return {};
     const QJsonObject generator{{QStringLiteral("engine"), QStringLiteral("chatterbox")},
                                 {QStringLiteral("voice"), m_voices->nameFor(m_takeVoice)},
                                 {QStringLiteral("voiceId"), m_takeVoice},
@@ -729,7 +729,7 @@ void TtsController::insertTake(bool captions)
         if (!imported.ok || !m_app->swapClipAudio(m_replaceClipId, imported.assetId)) {
             setStatus(imported.ok ? tr("Could not replace the voice") : imported.error);
             emit finished(false, m_status);
-            return;
+            return {};
         }
         clipId = m_replaceClipId;
     } else {
@@ -738,7 +738,7 @@ void TtsController::insertTake(bool captions)
         if (!imported.ok) {
             setStatus(imported.error);
             emit finished(false, imported.error);
-            return;
+            return {};
         }
         clipId = imported.clipId;
     }
@@ -764,6 +764,7 @@ void TtsController::insertTake(bool captions)
             m_app->generateSubtitlesForClip(at.first, at.second, lang);
         }
     }
+    return clipId;
 }
 
 void TtsController::discardTake()
