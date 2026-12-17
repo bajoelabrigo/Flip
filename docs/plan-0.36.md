@@ -41,6 +41,7 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 
 ## Pendiente
 - Vista previa borrosa tras importar un video 4K (2160×3840): queda en baja calidad hasta reiniciar la app, aun con otro proyecto (2026-12-17, run-036a).
+- `export_video` informa `w: 608` con `height:1080` en un proyecto 1080×1920 aunque el archivo sale 1080×1920 (run-036a; revisar con el arreglo del tamaño).
 
 - `insert_template` con `at`/`duration` no devuelve el id del clip (sin ellos da `clip_id`): devolver siempre `id`.
 - `set_clip_speed` llega hasta 4×: una espera de 60 s no se puede acelerar a 2 s en un solo clip (se corta en dos).
