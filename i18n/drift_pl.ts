@@ -27142,8 +27142,8 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Resetuj</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Zastosowano jako kopię na nowej ścieżce — oryginalny klip pozostaje nietknięty.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Zastępuje klip w jego miejscu; na nowej ścieżce powyżej, jeśli najeżdża na następny klip.</translation>
     </message>
     <message>
         <source>Cancel</source>

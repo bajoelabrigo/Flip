@@ -239,9 +239,21 @@ void SpeedCurveController::apply()
     for (const drift::ClipRef &ref : drift::linkedPartners(m_app->m_project, source))
         replacedIds.insert(m_app->m_project.tracks().at(ref.trackIndex).clips.at(ref.clipIndex).id);
 
-    const int newTrack =
-        drift::insertTrackAboveForClipType(m_app->m_project, m_track, source.type);
-    m_app->m_project.tracks()[newTrack].clips.append(retimed);
+    // As in CapCut, the ramp stays where the clip was when its new length fits there. Only when it
+    // would run into the next clip on that track does it go on a new track above (0.36: it always
+    // went up, leaving the source track empty while the window said the original was kept).
+    bool fitsInPlace = true;
+    for (const drift::Clip &other : track.clips) {
+        if (replacedIds.contains(other.id))
+            continue;
+        if (other.timelineStart < retimed.timelineEnd() && other.timelineEnd() > retimed.timelineStart) {
+            fitsInPlace = false;
+            break;
+        }
+    }
+    const int targetTrack = fitsInPlace
+        ? m_track
+        : drift::insertTrackAboveForClipType(m_app->m_project, m_track, source.type);
 
     for (drift::Track &t : m_app->m_project.tracks()) {
         for (int i = t.clips.size() - 1; i >= 0; --i) {
@@ -255,8 +267,14 @@ void SpeedCurveController::apply()
         }
     }
 
+    QList<drift::Clip> &clips = m_app->m_project.tracks()[targetTrack].clips;
+    int at = 0;
+    while (at < clips.size() && clips.at(at).timelineStart <= retimed.timelineStart)
+        ++at;
+    clips.insert(at, retimed);
+
     m_app->pushProjectEdit(before, tr("Custom speed applied"));
     m_app->finishEdit(tr("Custom speed applied"));
-    m_app->selectClip(newTrack, m_app->m_project.tracks().at(newTrack).clips.size() - 1);
+    m_app->selectClip(targetTrack, at);
     emit applied();
 }

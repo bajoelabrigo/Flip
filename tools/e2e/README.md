@@ -70,7 +70,16 @@ mouse (they post window messages, like the harness does):
 .\tools\e2e\shot.ps1 -TargetPid 1234 -OutFile "$env:TEMP\shot.png"
 # a click at a coordinate of that picture (frame included)
 .\tools\e2e\click.ps1 -TargetPid 1234 -X 975 -Y 120
+# a drag (curve points, sliders); -Title picks a tool window such as "Velocidad personalizada"
+.\tools\e2e\drag.ps1 -TargetPid 1234 -X 19 -Y 589 -ToX 19 -ToY 536 -Steps 14 -Title "Velocidad personalizada"
+# Escape, to end the drag loop a simulated drag from Medios leaves open
+.\tools\e2e\esc.ps1 -TargetPid 1234
 ```
+
+- **Dragging a Medios card to the timeline:** the posted drag starts Qt's drag loop, which never
+  sees the drop and swallows every later click until `esc.ps1`. For a recording, drag the card so the
+  pointer moves, place the clip with `place_clip`, then post Escape. The card's right-click menu
+  (a `TapHandler`) and its hover "+" button do not answer posted messages either.
 
 - **`--headless` has no account session.** `AccountController` loads the stored session in the
   windowed editor, so every `market_*` op comes back `authenticated:false` and the service answers

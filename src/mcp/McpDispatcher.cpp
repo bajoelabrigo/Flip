@@ -925,7 +925,8 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
         if (id.isEmpty())
             return err("bad_args", QStringLiteral("id required"));
         if (!sceneTemplateForId(id))
-            return err("not_found", QStringLiteral("Template %1 is not installed; list_templates has the ones that are").arg(id));
+            return err("not_found", QStringLiteral("Template %1 is not installed; list_templates has the ones that are. A Stock one installs with "
+                                        "market_search {type:template} then market_download {id:\"flip:template:%1\", wait:60}").arg(id));
         const bool dressed = args.contains(QStringLiteral("at")) || args.contains(QStringLiteral("duration"))
                              || args.contains(QStringLiteral("hold")) || args.contains(QStringLiteral("texts"))
                              || args.contains(QStringLiteral("photos"));

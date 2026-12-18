@@ -39,6 +39,19 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - Medido en ventana con la compilación de prueba: recorte RVM de 16 s en 1080×1920 = 51–61 s (antes 96–118 s),
   `segment_clip` devuelve `job_id`, la grabación muestra el diálogo «Recortar sujeto».
 
+### Hallado en el reel 2 (rampa de velocidad, 2026-12-18; sin compilar todavía)
+- **Velocidad personalizada › Aplicar** ponía la rampa siempre en una pista nueva y dejaba vacía la del clip, mientras la
+  ventana decía «Aplicado como una copia… el clip original no se modifica» (falso: lo reemplaza). Ahora, como CapCut,
+  queda en su sitio si cabe y solo sube a una pista nueva si choca con el clip siguiente; el aviso dice eso (15
+  idiomas). Lo mismo por MCP (`set_speed_curve`). Pruebas `speedCurveOnAudioClipRetimesAndReplaces` (ajustada) y
+  `speedCurveApplyMovesUpWhenItRunsIntoTheNextClip`.
+- **Reproducir con la línea de tiempo vacía** corría el cabezal sin fin (01:13 / 00:00). Ahora no hace nada, salvo al
+  grabar voz. Prueba `playOnEmptyTimelineDoesNothing`.
+- `insert_template` de una plantilla no instalada ahora dice cómo bajarla (`market_download {id, wait:60}`).
+- Herramientas: `drag.ps1 -Title` (arrastrar en la ventana de la curva), `esc.ps1` (cierra el arrastre que deja colgado
+  arrastrar una tarjeta de Medios); anotado en `tools/e2e/README.md`.
+- **Por ver en ventana con la próxima compilación:** las tres cosas de arriba.
+
 ## Pendiente
 - Vista previa borrosa tras importar un video 4K (2160×3840): queda en baja calidad hasta reiniciar la app, aun con otro proyecto (2026-12-17, run-036a).
 - `export_video` informa `w: 608` con `height:1080` en un proyecto 1080×1920 aunque el archivo sale 1080×1920 (run-036a; revisar con el arreglo del tamaño).

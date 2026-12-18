@@ -27030,7 +27030,7 @@ If playback stutters, try another.</source>
         <translation>I-reset</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

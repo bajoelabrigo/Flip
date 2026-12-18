@@ -27043,8 +27043,8 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Réinitialiser</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Appliqué comme copie sur une nouvelle piste — le clip d’origine reste inchangé.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Remplace le clip à sa place; sur une nouvelle piste au-dessus s’il empiète sur le clip suivant.</translation>
     </message>
     <message>
         <source>Cancel</source>

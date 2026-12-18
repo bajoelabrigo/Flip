@@ -6225,6 +6225,11 @@ void AppController::setPlaying(bool playing)
 {
     if (m_playing == playing)
         return;
+    // Nothing to play: an empty timeline ran the playhead on past its end (01:13 / 00:00, 0.36). A
+    // voiceover or a recording still plays over an empty timeline, as the user records onto it.
+    if (playing && m_project.durationUs() <= 0 && !m_playback.isVoiceoverRecording()
+        && !m_audioRecorder.isRecording())
+        return;
 
     // Sliders and preview handles lock while playing; land the drag in progress while the
     // commit's seek is still legal.

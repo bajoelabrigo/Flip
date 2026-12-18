@@ -694,7 +694,7 @@ ToolWindow {
         ThemedLabel {
             anchors.verticalCenter: parent.verticalCenter
             tone: "muted"
-            text: qsTr("Applied as a copy on a new track — the original clip is left alone.")
+            text: qsTr("Replaces the clip where it is; on a new track above if it runs into the next clip.")
         }
 
         ThemedButton {

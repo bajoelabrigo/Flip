@@ -1087,7 +1087,8 @@ const QList<Op> &ops()
           "(no continuous source: text, shape, still image).",
           objectSchema(clipRefProps()), false, false, true },
         { "set_speed_curve", "speed", "Apply a custom speed ramp",
-          "Replace the clip with a retimed copy carrying the curve. Needs at least two points. Returns "
+          "Replace the clip with a retimed copy carrying the curve, in place (on a new track above only when the "
+          "new length runs into the next clip). Needs at least two points. Returns "
           "{id, track, index, retimedDuration} with a NEW id — the old clip UUID is dead. The new id "
           "can be read by later ops of the same batch through {\"$ref\":\"N.id\"} (see apply), or end the "
           "batch after this op and use the returned id in the next apply. Works on video, audio and composite clips "

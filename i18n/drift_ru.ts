@@ -27142,8 +27142,8 @@ If playback stutters, try another.</source>
         <translation>Сбросить</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Применяется как копия на новой дорожке — исходный клип не меняется.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Заменяет клип на его месте; на новой дорожке сверху, если он наезжает на следующий клип.</translation>
     </message>
     <message>
         <source>Cancel</source>

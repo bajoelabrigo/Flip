@@ -26939,8 +26939,8 @@ If playback stutters, try another.</source>
         <translation>초기화</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>새 트랙에 복사본으로 적용되며 원본 클립은 그대로 유지됩니다.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>클립을 제자리에서 바꿉니다. 다음 클립과 겹치면 위의 새 트랙에 놓습니다.</translation>
     </message>
     <message>
         <source>Cancel</source>
