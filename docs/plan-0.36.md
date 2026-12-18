@@ -50,7 +50,13 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - `insert_template` de una plantilla no instalada ahora dice cómo bajarla (`market_download {id, wait:60}`).
 - Herramientas: `drag.ps1 -Title` (arrastrar en la ventana de la curva), `esc.ps1` (cierra el arrastre que deja colgado
   arrastrar una tarjeta de Medios); anotado en `tools/e2e/README.md`.
-- **Por ver en ventana con la próxima compilación:** las tres cosas de arriba.
+- **Comprobado en ventana (2026-12-18, compilación de prueba run 50241514855, commit a22af, portable en
+  `pruebas\run-036c`):** la rampa queda en «Video 1» sin pista vacía y el aviso nuevo se lee; Play con la línea de tiempo
+  vacía no se mueve de 00:00; `insert_template` de una plantilla que falta dice cómo bajarla; con el paquete en inglés
+  (`DRIFT_TEXT_STYLES_DIR`) Títulos muestra «Faith and verses», «Verse», «Thy word is a lamp…».
+- **Pendiente (Stock, no la app):** en Títulos › Trending las tarjetas de las plantillas de Stock son imágenes hechas en
+  español («Tu texto aquí», «CHICA LINDA»); con la app en inglés hacen falta sus tarjetas en inglés (como `render_lang.py`
+  hace las `*-es` de las plantillas).
 - **Títulos en el idioma de la app:** con la app en inglés, las categorías («Fe y versículos»…) y las tarjetas («Tu texto
   aquí») de Títulos salían en español: vienen del paquete de Stock `textos.plantillas`, escrito solo en español. La app
   ahora lee mapas por idioma en los paquetes de estilos de texto (`labels`, `sampleTexts`, `texts` de cada parte) y los
