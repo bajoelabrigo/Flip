@@ -193,6 +193,7 @@ private slots:
     void transitionSaysTheGap();
     void templateTextsComeInReadingOrder();
     void exportKeepsOnlyCodecsFromTheLastOne();
+    void exportVerticalSizeIsTheFrame();
     void transcribeReportsCachedAndJobs();
     void cloudOpsNeedKeyAndConsent();
     void scribeResponseBecomesTranscript();
@@ -1730,7 +1731,7 @@ void McpTest::audioToolboxReturnsSchemas()
     const QJsonObject payload = drift::mcp::toolboxPayload(QStringLiteral("audio"));
     QVERIFY(payload.value(QStringLiteral("ok")).toBool());
     const QJsonArray tools = payload.value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 15);
+    QCOMPARE(tools.size(), 16); // list_sounds (0.36)
 
     QStringList names;
     for (const QJsonValue &v : tools) {
@@ -4922,6 +4923,19 @@ void McpTest::searchFindsOps()
         QCOMPARE(drift::mcp::searchOps(q).value(QStringLiteral("hits")).toArray().at(0).toObject()
                      .value(QStringLiteral("name")).toString(), QStringLiteral("set_trim"));
 
+    // The words of CapCut tutorials reach our op (0.36: "remove background" found set_background).
+    const QList<QPair<QString, QString>> editorWords = {
+        {QStringLiteral("remove background"), QStringLiteral("segment_clip")},
+        {QStringLiteral("text behind person"), QStringLiteral("segment_clip")},
+        {QStringLiteral("speed ramp"), QStringLiteral("set_speed_curve")},
+        {QStringLiteral("auto captions"), QStringLiteral("generate_subtitles")},
+        {QStringLiteral("pexels video"), QStringLiteral("market_search")},
+    };
+    for (const auto &w : editorWords)
+        QVERIFY2(drift::mcp::searchOps(w.first).value(QStringLiteral("hits")).toArray().at(0).toObject()
+                     .value(QStringLiteral("name")).toString() == w.second,
+                 qPrintable(w.first));
+
     QCOMPARE(drift::mcp::searchOps(QStringLiteral("   ")).value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
 
     // toolbox({ops}) reaches across toolboxes.
@@ -6470,6 +6484,10 @@ void McpTest::editsByWhatIsSaid()
     QVERIFY2(r.value(QStringLiteral("ok")).toBool(), text(r));
     QVERIFY(r.value(QStringLiteral("counts")).toObject().value(QStringLiteral("no_picture")).toInt() > 0); // it is all sound
     QVERIFY(d.applyOne(QStringLiteral("list_credits"), {}).value(QStringLiteral("ok")).toBool());
+    // 0.36: the Audio panel's songs and effects reach an agent (none installed here: an empty list, not an error).
+    r = d.applyOne(QStringLiteral("list_sounds"), {{QStringLiteral("q"), QStringLiteral("epica")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), text(r));
+    QVERIFY(r.value(QStringLiteral("sounds")).isArray());
 }
 
 void McpTest::transitionSaysTheGap()
@@ -6522,6 +6540,43 @@ void McpTest::exportKeepsOnlyCodecsFromTheLastOne()
     const QJsonObject job = d.applyOne(QStringLiteral("get_job"), {{QStringLiteral("id"), r.value(QStringLiteral("job_id"))},
                                                                    {QStringLiteral("wait"), 170}});
     QVERIFY2(job.value(QStringLiteral("ok")).toBool() && !job.value(QStringLiteral("active")).toBool(), QJsonDocument(job).toJson());
+    QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
+}
+
+// A Short asked for as its own frame (1080x1920) comes out 1080x1920, not "1920p" = 1920x3412 (0.36).
+void McpTest::exportVerticalSizeIsTheFrame()
+{
+    QTemporaryDir dir;
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hi"), 0.0);
+    drift::mcp::McpDispatcher d(&state);
+    QJsonObject r = d.applyOne(QStringLiteral("set_project_setup"), {{QStringLiteral("width"), 1080},
+                                                                     {QStringLiteral("height"), 1920},
+                                                                     {QStringLiteral("fps"), 30}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), QJsonDocument(r).toJson());
+    const QList<QJsonObject> asks = {
+        {{QStringLiteral("width"), 1080}, {QStringLiteral("height"), 1920}},
+        {{QStringLiteral("height"), 1920}},
+        {{QStringLiteral("height"), 1080}},
+    };
+    for (QJsonObject ask : asks) {
+        ask.insert(QStringLiteral("path"), dir.filePath(QStringLiteral("v.mp4")));
+        r = d.applyOne(QStringLiteral("export_video"), ask);
+        QVERIFY2(r.value(QStringLiteral("ok")).toBool(), QJsonDocument(r).toJson());
+        const QJsonObject out = r.value(QStringLiteral("output")).toObject();
+        QCOMPARE(out.value(QStringLiteral("w")).toInt(), 1080);
+        QCOMPARE(out.value(QStringLiteral("h")).toInt(), 1920);
+        const QJsonObject job = d.applyOne(QStringLiteral("get_job"), {{QStringLiteral("id"), r.value(QStringLiteral("job_id"))},
+                                                                       {QStringLiteral("wait"), 170}});
+        QVERIFY2(job.value(QStringLiteral("ok")).toBool() && !job.value(QStringLiteral("active")).toBool(), QJsonDocument(job).toJson());
+        QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
+    }
+    // 4K of a Short is 2160 on its short side.
+    r = d.applyOne(QStringLiteral("export_video"), {{QStringLiteral("path"), dir.filePath(QStringLiteral("k.mp4"))},
+                                                    {QStringLiteral("height"), 2160}, {QStringLiteral("wait"), false}});
+    QCOMPARE(r.value(QStringLiteral("output")).toObject().value(QStringLiteral("w")).toInt(), 2160);
+    d.applyOne(QStringLiteral("cancel_export"), {});
     QTRY_VERIFY_WITH_TIMEOUT(!state.exportInProgress(), 10000);
 }
 

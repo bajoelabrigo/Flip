@@ -41,6 +41,8 @@
 #include "core/Project.h"
 #include "core/Stabilize.h"
 #include "core/TimelineOps.h"
+#include "core/TextStyle.h"
+#include "engine/TextStyleCatalog.h"
 #include "engine/AudioMixer.h"
 #include "engine/ClipReader.h"
 #include "engine/LoudnessMeter.h"
@@ -140,6 +142,7 @@ class EngineTest : public QObject
 
 private slots:
     void initTestCase();
+    void textStylePackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
@@ -16670,6 +16673,42 @@ void EngineTest::waveformSheetDrawsWordLane()
     const int laneY = opt.height - opt.axisHeight - opt.wordLaneHeight / 2;
     QVERIFY(withWords.pixel(100, laneY) != bare.pixel(100, laneY));
     QVERIFY(withWords.pixel(100, laneY) != withWords.pixel(390, laneY));
+}
+
+// A Stock text-style pack is written in Spanish; its optional "labels" / "sampleTexts" / "texts" maps
+// give the names in the UI language, and the plain strings stay the fallback (0.36: Titles showed
+// "Fe y versículos" with the app in English).
+void EngineTest::textStylePackFollowsUiLanguage()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QVERIFY(QDir(root.path()).mkpath(QStringLiteral("plantillas")));
+    QFile file(root.filePath(QStringLiteral("plantillas/pack.json")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(R"({"id": "plantillas", "order": 1,
+        "categories": [{"id": "fe", "label": "Fe y versículos", "labels": {"en": "Faith and verses"}}],
+        "styles": [{"id": "limpio", "label": "Título limpio", "labels": {"en": "Clean title"},
+                    "category": "fe", "sampleText": "Tu texto aquí", "sampleTexts": {"en": "Your text here"},
+                    "style": {"fontFamily": "Inter", "pixelSize": 64}}]})");
+    file.close();
+
+    const QLocale before;
+    QLocale::setDefault(QLocale(QStringLiteral("en_US")));
+    reloadTextStyleCatalog({root.path()});
+    QCOMPARE(drift::addonTextPresetCategories().size(), 1);
+    QCOMPARE(drift::addonTextPresetCategories().first().second, QStringLiteral("Faith and verses"));
+    QCOMPARE(drift::addonTextPresets().size(), 1);
+    QCOMPARE(drift::addonTextPresets().first().label, QStringLiteral("Clean title"));
+    QCOMPARE(drift::addonTextPresets().first().sampleText, QStringLiteral("Your text here"));
+
+    // A language the pack has no map for keeps the pack's own strings.
+    QLocale::setDefault(QLocale(QStringLiteral("fr_CA")));
+    reloadTextStyleCatalog({root.path()});
+    QCOMPARE(drift::addonTextPresetCategories().first().second, QStringLiteral("Fe y versículos"));
+    QCOMPARE(drift::addonTextPresets().first().sampleText, QStringLiteral("Tu texto aquí"));
+
+    QLocale::setDefault(before);
+    drift::setAddonTextPresets({}, {});
 }
 
 QTEST_MAIN(EngineTest)

@@ -41,6 +41,9 @@ class McpController : public QObject
     // access always starts from an explicit, un-opted-in state rather than quietly
     // carrying an old intent to auto-start past the point the user turned access off.
     Q_PROPERTY(bool startOnLaunch READ startOnLaunch WRITE setStartOnLaunch NOTIFY startOnLaunchChanged)
+    // The export running now was started by an agent (export_video): its progress dialog closes by itself when it
+    // ends, so nobody has to be at the screen to dismiss «Export finished» (0.36, viral reels).
+    Q_PROPERTY(bool exportByAgent READ exportByAgent NOTIFY exportByAgentChanged)
 
 public:
     explicit McpController(AppController *app, QObject *parent = nullptr);
@@ -196,6 +199,7 @@ public:
     QJsonObject getJob(const QString &id, double waitSeconds = 0.0);
     // The export the editor is about to start, as a job: progress, then {path, bytes, settings}.
     QString openExportJob(const QString &path, const QJsonObject &settings);
+    bool exportByAgent() const { return m_exportByAgent; }
     // cutSilencesAndFillers with its outcome: at once when there is a transcript, else {job_id}.
     QJsonObject cutSilences(int trackIndex, int clipIndex, double minPause, bool fillers);
     // Timeline [start, end] pairs where a voice is heard and the transcript has no words.
@@ -242,8 +246,10 @@ signals:
     void runningChanged();
     void errorChanged();
     void startOnLaunchChanged();
+    void exportByAgentChanged();
 
 private:
+    bool m_exportByAgent = false;
     QJsonObject buildCaptions(const QList<CaptionSource> &sources, const QJsonObject &options);
     void rebuildClipIndexIfNeeded() const;
     // An error object when `provider` can't be used yet (no key, no consent); empty when it can.

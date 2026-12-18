@@ -337,9 +337,34 @@ private:
             m_lastResult = stop();
             return;
         }
-        const QImage grabbed = m_window->grabWindow();
+        QImage grabbed = m_window->grabWindow();
         if (!grabbed.isNull())
-            writeFrame(grabbed);
+            writeFrame(withDialogs(grabbed));
+    }
+
+    // The app's own dialogs (Recortar sujeto, Exportar…) are windows of their own: painted over the editor where
+    // they sit, so a tutorial shows the step instead of a greyed editor (0.36, viral reels).
+    QImage withDialogs(QImage frame) const
+    {
+        const QRect main = m_window->geometry();
+        const double dpr = m_window->devicePixelRatio();
+        QPainter painter;
+        for (QWindow *w : QGuiApplication::topLevelWindows()) {
+            auto *dialog = qobject_cast<QQuickWindow *>(w);
+            if (!dialog || dialog == m_window || !dialog->isVisible() || dialog->windowState() == Qt::WindowMinimized)
+                continue;
+            const QRect at = dialog->geometry();
+            if (!at.intersects(main))
+                continue;
+            const QImage picture = dialog->grabWindow();
+            if (picture.isNull())
+                continue;
+            if (!painter.isActive())
+                painter.begin(&frame);
+            const QPointF topLeft = QPointF(at.topLeft() - main.topLeft()) * dpr;
+            painter.drawImage(QRectF(topLeft, QSizeF(at.size()) * dpr), picture);
+        }
+        return frame;
     }
 
     // Keeps the file in real time: when a grab came late, the frame fills the slots it missed.

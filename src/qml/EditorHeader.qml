@@ -281,6 +281,9 @@ Rectangle {
             if (EditorState.exportInProgress) {
                 root.exportProgressDismissed = false
                 exportProgressDialogLoader.ensure().openDialog()
+            } else if (EditorState.mcp.exportByAgent && exportProgressDialogLoader.item) {
+                // An agent's export: nobody may be at the screen to close «Export finished»; the toast stays.
+                exportProgressDialogLoader.item.close()
             }
         }
     }

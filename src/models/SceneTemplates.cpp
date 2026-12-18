@@ -1831,20 +1831,32 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
         // A space where the step between two letters is wider than those two letters need: each step against
         // the pair measured in the letters' own font (a narrow «Í» next to a wide «U» made a plain median miss the
         // space of «TU TÍTULO», window QA).
-        QList<double> ratios;
+        // The step is then set against both readings, the pair side by side and the pair with a space between, at
+        // the line's own scale: a fixed 1.3 lost narrow spaces («QUITA EL» in a condensed face read «QUITAEL»).
+        QList<double> ratios, steps, tight, spaced;
         for (int k = 1; k < line.cells.size(); ++k) {
             const LetterCell &a = line.cells.at(k - 1);
             const LetterCell &b = line.cells.at(k);
             const QList<double> c = characterCentres(a.ch + b.ch, *a.style);
+            const QList<double> w = characterCentres(a.ch + QLatin1Char(' ') + b.ch, *a.style);
             const double expected = c.size() == 2 ? qMax(1e-3, c.at(1) - c.at(0)) : 0.6 * line.px;
-            ratios.append(QLineF(a.centre(), b.centre()).length() / expected);
+            const double withSpace = w.size() == 3 ? qMax(expected, w.at(2) - w.at(0)) : 1.3 * expected;
+            const double step = QLineF(a.centre(), b.centre()).length();
+            ratios.append(step / expected);
+            steps.append(step);
+            tight.append(expected);
+            spaced.append(withSpace);
         }
         QList<double> sorted = ratios;
         std::sort(sorted.begin(), sorted.end());
-        const double median = sorted.at(sorted.size() / 2);
+        const double median = qMax(1e-6, sorted.at(sorted.size() / 2));
         line.text = line.cells.first().ch;
-        for (int k = 1; k < line.cells.size(); ++k)
-            line.text += (ratios.at(k - 1) > 1.3 * median ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
+        for (int k = 1; k < line.cells.size(); ++k) {
+            const double step = steps.at(k - 1) / median; // in the font's own units
+            const double between = (tight.at(k - 1) + spaced.at(k - 1)) / 2.0;
+            const bool space = spaced.at(k - 1) > tight.at(k - 1) * 1.02 ? step > between : ratios.at(k - 1) > 1.3 * median;
+            line.text += (space ? QStringLiteral(" ") : QString()) + line.cells.at(k).ch;
+        }
         lines.append(line);
     }
 
@@ -2817,8 +2829,16 @@ void AppController::retypeTemplateEchoes(const QString &textClipId, const QStrin
 bool AppController::setTemplateText(const QString &textClipId, const QString &text)
 {
     // A title drawn letter by letter: the form's own path lays the new word out along its letters.
-    if (textClipId.startsWith(QLatin1String("letters:")))
-        return setTemplateTexts({{textClipId, text}}) > 0;
+    if (textClipId.startsWith(QLatin1String("letters:"))) {
+        if (setTemplateTexts({{textClipId, text}}) > 0)
+            return true;
+        // It already says so: not a failure (0.36, like a plain text since 0.34).
+        const QString key = textClipId.mid(8);
+        for (const LetterTitle &title : findLetterTitles(m_project.sequenceTracks(sequenceOfClip(m_project, key))))
+            if (title.key == key)
+                return title.text == text.simplified();
+        return false;
+    }
     drift::Clip *probe = findClipAnywhere(m_project, textClipId);
     if (!probe || probe->placeholderId.isEmpty())
         return false;
@@ -2838,6 +2858,55 @@ bool AppController::setTemplateText(const QString &textClipId, const QString &te
 
 bool AppController::setTemplateTextSize(const QString &textClipId, double pixelSize)
 {
+    // A title drawn letter by letter: every letter grows on its own centre and the letters move apart from the
+    // line's middle, so the word grows as one (0.36: size did nothing on them and the call failed).
+    if (textClipId.startsWith(QLatin1String("letters:"))) {
+        const QString key = textClipId.mid(8);
+        const QString sequenceId = sequenceOfClip(m_project, key);
+        QList<drift::Track> *tracks = m_project.mutableSequenceTracks(sequenceId);
+        if (!tracks)
+            return false;
+        LetterTitle found;
+        for (const LetterTitle &title : findLetterTitles(*tracks))
+            if (title.key == key)
+                found = title;
+        if (found.key.isEmpty() || found.px <= 0.0)
+            return false;
+        const double factor = qBound(8.0, pixelSize, 800.0) / found.px;
+        if (qAbs(factor - 1.0) < 0.002)
+            return true;
+        const drift::Project before = m_project.detachedCopy();
+        tracks = m_project.mutableSequenceTracks(sequenceId);
+        QHash<QString, drift::Clip *> byId;
+        for (drift::Track &track : *tracks)
+            for (drift::Clip &clip : track.clips)
+                byId.insert(clip.id, &clip);
+        for (const LetterLine &line : std::as_const(found.lines)) {
+            QPointF middle;
+            for (const LetterCell &cell : line.cells)
+                middle += cell.centre();
+            middle /= double(qMax<qsizetype>(1, line.cells.size()));
+            for (const LetterCell &cell : line.cells) {
+                for (const LetterMember &member : cell.members) {
+                    drift::Clip *clip = byId.value(member.clipId);
+                    if (!clip)
+                        continue;
+                    resizeTextBox(*clip, factor, factor);
+                    drift::scaleTextStyle(clip->textStyle, factor); // its animated size too
+                    const QPointF move = (member.centre - middle) * (factor - 1.0);
+                    if (clip->transformX.isEmpty())
+                        clip->transformX.setKeyframe(0, 0.0);
+                    if (clip->transformY.isEmpty())
+                        clip->transformY.setKeyframe(0, 0.0);
+                    mapKeys(clip->transformX, [move](drift::TimeUs, double v) { return v + move.x(); }, 1.0);
+                    mapKeys(clip->transformY, [move](drift::TimeUs, double v) { return v + move.y(); }, 1.0);
+                }
+            }
+        }
+        pushProjectEdit(before, tr("Text size"));
+        finishEdit(QString());
+        return true;
+    }
     const drift::Clip *probe = findClipAnywhere(m_project, textClipId);
     if (!probe || probe->type != drift::ClipType::Text || probe->textStyle.pixelSize <= 0.0)
         return false;

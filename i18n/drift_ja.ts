@@ -26940,8 +26940,8 @@ If playback stutters, try another.</source>
         <translation>リセット</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>新しいトラックにコピーとして適用されます — 元のクリップはそのままです。</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>クリップをその場で置き換えます。次のクリップに重なる場合は上の新しいトラックに置きます。</translation>
     </message>
     <message>
         <source>Cancel</source>

@@ -27041,8 +27041,8 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Reimposta</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Applicato come copia su una nuova traccia: la clip originale non viene modificata.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Sostituisce la clip dove si trova; su una nuova traccia sopra se tocca la clip successiva.</translation>
     </message>
     <message>
         <source>Cancel</source>

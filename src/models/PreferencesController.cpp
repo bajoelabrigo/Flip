@@ -2,6 +2,7 @@
 
 #include "engine/GpuPreference.h"
 #include "engine/HwAccel.h"
+#include "engine/TextStyleCatalog.h"
 #include "engine/VaapiZeroCopy.h"
 
 #include <QCoreApplication>
@@ -621,6 +622,8 @@ void PreferencesController::setUiLanguage(const QString &language)
     markUiLanguageChosen();
     m_needsUiLanguagePrompt = false;
     installUiTranslators();
+    // Text-style packs carry their names per language: read them again in the new one.
+    reloadTextStyleCatalog();
     emit uiLanguageChanged();
 }
 

@@ -110,6 +110,24 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.36.0)**. Lo nuevo desde la 0.35.0 (si la 0.35.0 no llegó a aprobarse, pegar también sus notas debajo).
+
+> Novedades de la 0.36
+> - Rampa de velocidad: el clip se queda en su lugar, como en CapCut, sin dejar pistas vacías.
+> - Las plantillas de texto se ven en el idioma de la app.
+> - Quitar el fondo de una persona tarda la mitad.
+> - Los videos verticales se exportan a su tamaño exacto.
+> - Tu asistente de IA encuentra cada función con las palabras de los tutoriales, usa la música libre y graba también los diálogos de la app.
+> - Corregido: reproducir sin nada en la línea de tiempo.
+
+> What's new in 0.36
+> - Speed ramp: the clip stays in place, like CapCut, with no empty tracks left behind.
+> - Text templates show in the app's language.
+> - Removing a person's background takes half the time.
+> - Vertical videos export at their exact size.
+> - Your AI assistant finds each feature by the words tutorials use, reaches the free music and records the app's dialogs too.
+> - Fixed: playing with nothing on the timeline.
+
 **Notas para la Store (0.35.0)**. Lo nuevo desde la 0.34.0 (si la 0.34.0 no llegó a aprobarse, pegar también sus notas debajo).
 
 > Novedades de la 0.35

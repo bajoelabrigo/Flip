@@ -482,7 +482,10 @@ QJsonObject exportSettingsProps()
 {
     return {
         {QStringLiteral("scale"), stringProp(QStringLiteral("Scale id from list_export_options"))},
-        {QStringLiteral("height"), integerProp(QStringLiteral("Target height in pixels; 0 = project height"))},
+        {QStringLiteral("height"), integerProp(QStringLiteral("Output size by its short side: 1080 = 1080p, which is 1920x1080 or, for a vertical "
+                                                    "project, 1080x1920; 0 = the project's size. width+height of the frame "
+                                                    "(1080, 1920) is understood too"))},
+        {QStringLiteral("width"), integerProp(QStringLiteral("With height: the frame's width; the smaller of the two is the short side"))},
         {QStringLiteral("fps"), QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("number"), QStringLiteral("string")}},
                                             {QStringLiteral("description"), QStringLiteral("Output fps; 0 = project rate. An fps id from list_export_options is also accepted as a string.")}}},
         {QStringLiteral("video"), stringProp(QStringLiteral("Video codec id from list_export_options.video (h264, hevc, …)"))},
@@ -892,6 +895,13 @@ const QList<Op> &ops()
                {QStringLiteral("linked_audio"), propWithDefault(boolProp(QStringLiteral("Mirror onto the clips' linked audio")), true)},
                {QStringLiteral("close_gap"), boolProp(QStringLiteral("Close the gap to the next clip first"))}},
               clipRefProps())) },
+        { "list_sounds", "audio", "Music and sound effects installed",
+          "Songs (Música libre) and sound effects from the installed packs: {sounds:[{id, label, category, dur, path}], "
+          "n, categories}. Bring one in with import_media {paths:[path]}, then place_clip or add_music_bed. A label "
+          "with \u26a0 YouTube is claimed by Content ID: avoid it in videos for YouTube.",
+          objectSchema({{QStringLiteral("q"), stringProp(QStringLiteral("Words in its name or category (alegre, epica, cine, electronica, suspenso…)"))},
+                        {QStringLiteral("limit"), propWithDefault(integerProp(QStringLiteral("Most rows"), 1, 500), 40)}}),
+          true, false, true },
         { "list_templates", "effects", "Scene templates ready to insert",
           "Titles, lower thirds, intros and scenes installed on this computer: {templates:[{id, name, category, w, h, "
           "dur, texts, photos}], n}. More are in Stock, for the user to download.",
@@ -1077,7 +1087,8 @@ const QList<Op> &ops()
           "(no continuous source: text, shape, still image).",
           objectSchema(clipRefProps()), false, false, true },
         { "set_speed_curve", "speed", "Apply a custom speed ramp",
-          "Replace the clip with a retimed copy carrying the curve. Needs at least two points. Returns "
+          "Replace the clip with a retimed copy carrying the curve, in place (on a new track above only when the "
+          "new length runs into the next clip). Needs at least two points. Returns "
           "{id, track, index, retimedDuration} with a NEW id — the old clip UUID is dead. The new id "
           "can be read by later ops of the same batch through {\"$ref\":\"N.id\"} (see apply), or end the "
           "batch after this op and use the returned id in the next apply. Works on video, audio and composite clips "
@@ -1739,6 +1750,42 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
     }();
     const QString joined = tokens.join(QLatin1Char('_'));
 
+    // The words editors bring from CapCut and tutorials, mapped to the op that does it here. "remove
+    // background" found set_background and never segment_clip, whose text never says background (0.36).
+    static const QHash<QString, QStringList> aliases = {
+        {QStringLiteral("background"), {QStringLiteral("segment_clip")}},
+        // Whole phrases from editors' tutorials: worth more than one of their words in another op's name
+        // («remove background» went to set_background, 0.36 CI).
+        {QStringLiteral("remove_background"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("background_remover"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("text_behind"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("text_behind_person"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("speed_ramp"), {QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("auto_captions"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("pexels_video"), {QStringLiteral("market_search")}},
+        {QStringLiteral("stock_video"), {QStringLiteral("market_search")}},
+        {QStringLiteral("cutout"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("behind"), {QStringLiteral("segment_clip"), QStringLiteral("show_inside_below")}},
+        {QStringLiteral("rotoscope"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("person"), {QStringLiteral("segment_clip")}},
+        {QStringLiteral("ramp"), {QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("slowmo"), {QStringLiteral("set_clip_speed"), QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("slow"), {QStringLiteral("set_clip_speed"), QStringLiteral("set_speed_curve")}},
+        {QStringLiteral("captions"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("caption"), {QStringLiteral("generate_subtitles")}},
+        {QStringLiteral("inside"), {QStringLiteral("show_inside_below"), QStringLiteral("set_track_matte")}},
+        {QStringLiteral("reverse"), {QStringLiteral("set_clip_reverse")}},
+        {QStringLiteral("stock"), {QStringLiteral("market_search")}},
+        {QStringLiteral("pexels"), {QStringLiteral("market_search")}},
+        {QStringLiteral("pixabay"), {QStringLiteral("market_search")}},
+        {QStringLiteral("music"), {QStringLiteral("add_music_bed"), QStringLiteral("list_sounds")}},
+        {QStringLiteral("song"), {QStringLiteral("list_sounds")}},
+        {QStringLiteral("sound"), {QStringLiteral("list_sounds")}},
+        {QStringLiteral("sfx"), {QStringLiteral("list_sounds")}},
+        {QStringLiteral("voiceover"), {QStringLiteral("local_tts_generate")}},
+        {QStringLiteral("narration"), {QStringLiteral("local_tts_generate")}},
+    };
+
     QList<QPair<int, const Op *>> scored;
     for (const Op &op : ops()) {
         const QString name = QString::fromUtf8(op.name);
@@ -1759,6 +1806,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
                 score += 50;
             else if (name.contains(token))
                 score += 30;
+            if (aliases.value(token).contains(name))
+                score += 100;
             if (toolbox == token)
                 score += 20;
             if (when.contains(token))
@@ -1777,6 +1826,8 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         }
         if (tokens.size() > 1 && name == joined)
             score += 100;  // "move clip" is move_clip
+        if (tokens.size() > 1 && aliases.value(joined).contains(name))
+            score += 200;
         if (score > 0)
             scored.append({score, &op});
     }

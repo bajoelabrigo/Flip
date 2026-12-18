@@ -27037,8 +27037,8 @@ If playback stutters, try another.</source>
         <translation>রিসেট করুন</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation type="unfinished">একটি নতুন ট্র্যাকে একটি অনুলিপি হিসাবে প্রয়োগ করা হয়েছে — মূল ক্লিপটি একা রাখা হয়েছে.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>ক্লিপটিকে তার জায়গাতেই বদলে দেয়; পরের ক্লিপে গিয়ে পড়লে উপরে একটি নতুন ট্র্যাকে।</translation>
     </message>
     <message>
         <source>Cancel</source>

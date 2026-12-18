@@ -92,7 +92,7 @@ int probeScale(const QString &path)
         return 0;
     try {
         Ort::SessionOptions opts;
-        opts.SetIntraOpNumThreads(std::max(1, QThread::idealThreadCount()));
+        opts.SetIntraOpNumThreads(drift::ort::kPhysicalCores); // 0.36: RVM 204 -> 118 ms a 1080x1920 frame on 12/24
         Ort::Session session(drift::ort::env(), ortPath(path).c_str(), opts);
         if (session.GetInputCount() != 1 || session.GetOutputCount() < 1)
             return 0;
@@ -276,7 +276,7 @@ std::shared_ptr<Restorer> Restorer::load(const QString &id, QString *error)
     } else {
         try {
             Ort::SessionOptions opts;
-            opts.SetIntraOpNumThreads(std::max(1, QThread::idealThreadCount()));
+            opts.SetIntraOpNumThreads(drift::ort::kPhysicalCores); // 0.36: RVM 204 -> 118 ms a 1080x1920 frame on 12/24
             build(opts);
         } catch (const Ort::Exception &e) {
             loadError = QString::fromUtf8(e.what());

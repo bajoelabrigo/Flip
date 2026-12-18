@@ -310,6 +310,8 @@ private slots:
     void audioRecordingVoiceoverWorkflow();
     void audioMixerTrackControlsAndMetering();
     void speedCurveOnAudioClipRetimesAndReplaces();
+    void playOnEmptyTimelineDoesNothing();
+    void speedCurveApplyMovesUpWhenItRunsIntoTheNextClip();
     void waveformPeaksForSourceRangeSlicesToTheTrimmedWindow();
     void speedCurveSessionExposesTrimmedSourceWindow();
     void shapeStylePartialUpdateAndUndo();
@@ -3004,6 +3006,43 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
         QVERIFY(!sized.isEmpty());
         QVERIFY(qAbs(sized.keyframes().first().value - clip->textStyle.pixelSize) < 0.01);
     }
+    state.undo();
+
+    // 0.36 (viral reels by MCP): writing what it already says is not a failure, the size grows the word as one
+    // (every letter and the gaps between them), and a two-word title reads back with its space.
+    QVERIFY(state.setTemplateText(letterFields().first().toMap().value(QStringLiteral("clipId")).toString(),
+                                  QStringLiteral("ADIOS")));
+    const auto frontLetters = [&] {
+        QList<const drift::Clip *> out;
+        for (const drift::Track &track : state.project()->sequenceTracks(sequenceId))
+            for (const drift::Clip &clip : track.clips) {
+                const int num = clip.placeholderId.mid(1).toInt();
+                if (clip.type == drift::ClipType::Text && clip.textContent.size() == 1 && num >= 1000 && num % 8 == 0)
+                    out.append(&clip);
+            }
+        std::sort(out.begin(), out.end(), [](const drift::Clip *a, const drift::Clip *b) {
+            return a->transformX.keyframes().first().value < b->transformX.keyframes().first().value;
+        });
+        return out;
+    };
+    const auto centreX = [](const drift::Clip *clip) {
+        return clip->transformX.keyframes().first().value + clip->transformW.keyframes().first().value / 2.0;
+    };
+    QList<const drift::Clip *> before = frontLetters();
+    QCOMPARE(before.size(), 5);
+    const double oldPx = before.first()->textStyle.pixelSize;
+    const double oldSpan = centreX(before.last()) - centreX(before.first());
+    const QString adiosKey = letterFields().first().toMap().value(QStringLiteral("clipId")).toString();
+    QVERIFY(state.setTemplateTextSize(adiosKey, oldPx * 1.5));
+    QList<const drift::Clip *> after = frontLetters();
+    QCOMPARE(after.size(), 5);
+    QVERIFY(qAbs(after.first()->textStyle.pixelSize - oldPx * 1.5) < 0.5);
+    QVERIFY2(qAbs((centreX(after.last()) - centreX(after.first())) - oldSpan * 1.5) < 2.0,
+             qPrintable(QString::number(centreX(after.last()) - centreX(after.first()))));
+    QCOMPARE(letterFields().size(), 1);
+    state.undo();
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{adiosKey, QStringLiteral("QUITA EL")}}), 1);
+    QCOMPARE(letterFields().first().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("QUITA EL"));
     state.undo();
 
     state.undo();
@@ -10949,8 +10988,9 @@ void EditorStateTest::speedCurveOnAudioClipRetimesAndReplaces()
 
     state.speedCurve()->apply();
 
-    // The retimed copy lands on a new audio track directly above the source track.
-    QCOMPARE(project.tracks().size(), 3);
+    // Nothing follows the clip on its track, so the retimed copy takes its place there: no new
+    // track, and no empty one left behind.
+    QCOMPARE(project.tracks().size(), 2);
     QCOMPARE(project.tracks().at(1).type, drift::TrackType::Audio);
     QCOMPARE(project.tracks().at(1).clips.size(), 1);
 
@@ -10970,12 +11010,66 @@ void EditorStateTest::speedCurveOnAudioClipRetimesAndReplaces()
              qPrintable(QString::number(retimed.volume.keyframes().lastKey())));
 
     // The clip it was made from is gone rather than left playing underneath at the original rate.
-    QCOMPARE(project.tracks().at(2).clips.size(), 0);
+    QCOMPARE(project.tracks().at(1).clips.at(0).name, clip.name + QStringLiteral(" (retimed)"));
 
     state.undo();
     QCOMPARE(project.tracks().size(), 2);
     QCOMPARE(project.tracks().at(1).clips.size(), 1);
     QVERIFY(!project.tracks().at(1).clips.at(0).hasSpeedCurve());
+}
+
+// An empty timeline has nothing to play: Play used to start the clock anyway and the playhead ran on
+// past the end (01:13 / 00:00).
+void EditorStateTest::playOnEmptyTimelineDoesNothing()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.project()->tracks().clear();
+    state.togglePlayback();
+    QVERIFY(!state.playing());
+    QCOMPARE(state.playheadSeconds(), 0.0);
+}
+
+// A ramp that makes the clip longer than the gap before the next one cannot stay on its track; it
+// goes on a new track above and the source track keeps the clip that follows.
+void EditorStateTest::speedCurveApplyMovesUpWhenItRunsIntoTheNextClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Project &project = *state.project();
+    drift::Clip first;
+    first.id = QStringLiteral("clip-first");
+    first.type = drift::ClipType::Video;
+    first.name = QStringLiteral("First");
+    first.path = QStringLiteral("/tmp/does-not-need-to-exist.mp4");
+    first.timelineStart = 0;
+    first.timelineDuration = drift::secondsToUs(4.0);
+    first.srcIn = 0;
+    first.srcOut = drift::secondsToUs(4.0);
+    drift::Clip second = first;
+    second.id = QStringLiteral("clip-second");
+    second.name = QStringLiteral("Second");
+    second.timelineStart = drift::secondsToUs(4.0);
+    drift::Track track{.type = drift::TrackType::Video};
+    track.clips.append(first);
+    track.clips.append(second);
+    project.tracks().clear();
+    project.tracks().append(track);
+
+    state.speedCurve()->begin(0, 0);
+    QVERIFY2(state.speedCurve()->active(), qPrintable(state.lastMessage()));
+    // Half speed all the way: the clip doubles to 8 s and would cover the second one.
+    state.speedCurve()->setPoints(QVariantList{
+        QVariantMap{{QStringLiteral("pos"), 0.0}, {QStringLiteral("speed"), 0.5}},
+        QVariantMap{{QStringLiteral("pos"), 1.0}, {QStringLiteral("speed"), 0.5}},
+    });
+    state.speedCurve()->apply();
+
+    QCOMPARE(project.tracks().size(), 2);
+    QCOMPARE(project.tracks().at(0).clips.size(), 1);
+    QVERIFY(project.tracks().at(0).clips.at(0).hasSpeedCurve());
+    QCOMPARE(project.tracks().at(1).clips.size(), 1);
+    QCOMPARE(project.tracks().at(1).clips.at(0).name, QStringLiteral("Second"));
 }
 
 // The speed-curve editor plots its ramp over the clip's trimmed source window, so the waveform

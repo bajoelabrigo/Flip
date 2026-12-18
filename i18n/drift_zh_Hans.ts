@@ -26940,8 +26940,8 @@ If playback stutters, try another.</source>
         <translation>重置</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>已作为副本应用到新轨道上，原片段保持不变。</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>在原位置替换片段；如果与下一个片段重叠，则放到上方的新轨道。</translation>
     </message>
     <message>
         <source>Cancel</source>

@@ -27445,8 +27445,8 @@ If playback stutters, try another.</source>
         <translation>إعادة تعيين</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>يُطبَّق كنسخة على مسار جديد — يُترك المقطع الأصلي كما هو.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>يحل محل المقطع في مكانه؛ وعلى مسار جديد في الأعلى إذا تداخل مع المقطع التالي.</translation>
     </message>
     <message>
         <source>Cancel</source>

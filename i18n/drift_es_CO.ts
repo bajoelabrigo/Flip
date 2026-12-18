@@ -27037,8 +27037,8 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Restablecer</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Aplicado como una copia en una nueva pista — el clip original no se modifica.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Reemplaza el clip en su lugar; en una pista nueva arriba si choca con el clip siguiente.</translation>
     </message>
     <message>
         <source>Cancel</source>

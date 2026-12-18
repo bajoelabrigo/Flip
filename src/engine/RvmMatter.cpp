@@ -252,7 +252,7 @@ RvmMatter::Impl::Loaded *RvmMatter::Impl::ensureLoaded(const QString &requested)
     Ort::Env &ortEnv = drift::ort::env();
     try {
         Ort::SessionOptions opts;
-        opts.SetIntraOpNumThreads(std::max(1, QThread::idealThreadCount()));
+        opts.SetIntraOpNumThreads(drift::ort::kPhysicalCores); // 0.36: RVM 204 -> 118 ms a 1080x1920 frame on 12/24
         // sharedArena stays false: RVM is one small session, and the env-wide CUDA allocator exists
         // for SAM2's 449 MiB attention matrix spread across five sessions.
         if (useEp)

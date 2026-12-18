@@ -27041,8 +27041,8 @@ Se a reprodução falhar, experimente outra opção.</translation>
         <translation>Redefinir</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Aplicado como uma cópia em uma nova faixa — o clipe original não é alterado.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Substitui o clipe no lugar; numa nova faixa acima se tocar no clipe seguinte.</translation>
     </message>
     <message>
         <source>Cancel</source>

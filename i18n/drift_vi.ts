@@ -26940,8 +26940,8 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Đặt lại</translation>
     </message>
     <message>
-        <source>Applied as a copy on a new track — the original clip is left alone.</source>
-        <translation>Được áp dụng dưới dạng bản sao trên track mới — clip gốc sẽ được giữ nguyên.</translation>
+        <source>Replaces the clip where it is; on a new track above if it runs into the next clip.</source>
+        <translation>Thay clip ngay tại chỗ; đặt trên track mới phía trên nếu chạm vào clip kế tiếp.</translation>
     </message>
     <message>
         <source>Cancel</source>

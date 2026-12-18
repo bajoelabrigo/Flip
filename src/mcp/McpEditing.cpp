@@ -6,6 +6,7 @@
 #include "core/SpeechText.h"
 #include "core/Track.h"
 #include "engine/SceneTemplateCatalog.h"
+#include "engine/SoundEffectCatalog.h"
 #include "mcp/McpCatalog.h"
 #include "mcp/McpDispatcher.h"
 #include "mcp/McpJson.h"
@@ -289,6 +290,28 @@ QJsonObject listTemplates(const QJsonObject &args)
                                 {QStringLiteral("texts"), t.textCount}, {QStringLiteral("photos"), t.slotCount}});
     }
     return ok({{QStringLiteral("templates"), rows}, {QStringLiteral("n"), n}});
+}
+
+// The Audio panel's songs and sound effects (0.36: an agent had no way to reach the music pack).
+QJsonObject listSounds(const QJsonObject &args)
+{
+    const QStringList wanted = args.value(QStringLiteral("q")).toString().simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    const int limit = std::clamp(args.value(QStringLiteral("limit")).toInt(40), 1, 500);
+    QJsonArray rows;
+    int n = 0;
+    for (const SoundEffectEntry &e : ::soundEffects()) {
+        const QString where = spokenKey(e.id + e.label + e.category);
+        const bool matches = std::all_of(wanted.cbegin(), wanted.cend(), [&](const QString &w) { return where.contains(spokenKey(w)); });
+        if (!matches || ++n > limit)
+            continue;
+        rows.append(QJsonObject{{QStringLiteral("id"), e.id}, {QStringLiteral("label"), e.label},
+                                {QStringLiteral("category"), e.category}, {QStringLiteral("dur"), round2(e.duration)},
+                                {QStringLiteral("path"), e.path}});
+    }
+    QJsonArray categories;
+    for (const SoundEffectCategory &cat : ::soundEffectCategories())
+        categories.append(cat.id);
+    return ok({{QStringLiteral("sounds"), rows}, {QStringLiteral("n"), n}, {QStringLiteral("categories"), categories}});
 }
 
 int trackIndexOf(const Project &project, const QString &trackId)
@@ -659,6 +682,8 @@ QJsonObject editingOp(McpDispatcher &d, AppController *c, const QString &tool, c
         return addMusicBed(d, c, args);
     if (tool == QLatin1String("list_templates"))
         return listTemplates(args);
+    if (tool == QLatin1String("list_sounds"))
+        return listSounds(args);
     if (tool == QLatin1String("review_timeline"))
         return reviewTimeline(c, args);
     if (tool == QLatin1String("list_credits"))
