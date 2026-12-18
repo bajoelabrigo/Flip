@@ -51,6 +51,9 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - Herramientas: `drag.ps1 -Title` (arrastrar en la ventana de la curva), `esc.ps1` (cierra el arrastre que deja colgado
   arrastrar una tarjeta de Medios); anotado en `tools/e2e/README.md`.
 - **Por ver en ventana con la próxima compilación:** las tres cosas de arriba.
+- **Pendiente:** con la app en inglés, Títulos muestra las categorías («Fe y versículos», «Títulos», «Rótulos y nombres»…) y
+  las tarjetas («Tu texto aquí», «CHICA LINDA») en español. Las categorías y los textos de ejemplo tienen que seguir el
+  idioma de la app (visto al grabar los tutoriales en inglés, 2026-12-18).
 
 ## Pendiente
 - Vista previa borrosa tras importar un video 4K (2160×3840): queda en baja calidad hasta reiniciar la app, aun con otro proyecto (2026-12-17, run-036a).
