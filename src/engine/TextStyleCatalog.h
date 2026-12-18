@@ -10,5 +10,8 @@
 //   {"id", "name", "order", "categories": [{"id", "label"}],
 //    "styles": [{"id", "label", "category", "sampleText", "style": {…}}]}
 //
+// "label", "sampleText" and a part's "text" may come with "labels" / "sampleTexts" / "texts": maps by
+// language code ("en", "pt_BR") read in the UI language, the plain string being the fallback.
+//
 // The styles land in core's add-on preset registry under "pack:<pack-id>/<style-id>".
 void reloadTextStyleCatalog(const QStringList &packageRoots = {});

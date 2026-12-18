@@ -51,9 +51,12 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
 - Herramientas: `drag.ps1 -Title` (arrastrar en la ventana de la curva), `esc.ps1` (cierra el arrastre que deja colgado
   arrastrar una tarjeta de Medios); anotado en `tools/e2e/README.md`.
 - **Por ver en ventana con la próxima compilación:** las tres cosas de arriba.
-- **Pendiente:** con la app en inglés, Títulos muestra las categorías («Fe y versículos», «Títulos», «Rótulos y nombres»…) y
-  las tarjetas («Tu texto aquí», «CHICA LINDA») en español. Las categorías y los textos de ejemplo tienen que seguir el
-  idioma de la app (visto al grabar los tutoriales en inglés, 2026-12-18).
+- **Títulos en el idioma de la app:** con la app en inglés, las categorías («Fe y versículos»…) y las tarjetas («Tu texto
+  aquí») de Títulos salían en español: vienen del paquete de Stock `textos.plantillas`, escrito solo en español. La app
+  ahora lee mapas por idioma en los paquetes de estilos de texto (`labels`, `sampleTexts`, `texts` de cada parte) y los
+  vuelve a leer al cambiar de idioma; prueba `textStylePackFollowsUiLanguage`. En `flip-addons` (`textstyles_en.py`) va
+  el paquete en inglés. **Falta, con la tanda:** rehacer el paquete y subirlo a `packages` antes del `index.json`
+  (junto con la música de Krux).
 
 ## Pendiente
 - Vista previa borrosa tras importar un video 4K (2160×3840): queda en baja calidad hasta reiniciar la app, aun con otro proyecto (2026-12-17, run-036a).
