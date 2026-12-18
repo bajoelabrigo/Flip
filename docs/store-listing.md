@@ -114,19 +114,21 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > Novedades de la 0.36
 > - Rampa de velocidad: el clip se queda en su lugar, como en CapCut, sin dejar pistas vacías.
-> - Las plantillas de texto se ven en el idioma de la app.
+> - Las plantillas de texto y sus categorías salen en el idioma de la app (paquete nuevo en inglés).
 > - Quitar el fondo de una persona tarda la mitad.
 > - Los videos verticales se exportan a su tamaño exacto.
-> - Tu asistente de IA encuentra cada función con las palabras de los tutoriales, usa la música libre y graba también los diálogos de la app.
-> - Corregido: reproducir sin nada en la línea de tiempo.
+> - Tu asistente de IA: encuentra cada función con las palabras de los tutoriales, llega a la música libre, cambia el tamaño de los títulos letra a letra, sabe cuándo acaba un recorte, explica cómo bajar una plantilla que falta y graba también los diálogos de la app.
+> - Stock: la música libre marca con «⚠ YouTube» las 10 canciones que YouTube les reclama a los videos que las usan.
+> - Corregido: reproducir sin nada en la línea de tiempo ya no corre el cabezal sin fin, y el aviso de exportación del asistente ya no se queda abierto.
 
 > What's new in 0.36
 > - Speed ramp: the clip stays in place, like CapCut, with no empty tracks left behind.
-> - Text templates show in the app's language.
+> - Text templates and their categories show in the app's language (a new English pack).
 > - Removing a person's background takes half the time.
 > - Vertical videos export at their exact size.
-> - Your AI assistant finds each feature by the words tutorials use, reaches the free music and records the app's dialogs too.
-> - Fixed: playing with nothing on the timeline.
+> - Your AI assistant: finds each feature by the words tutorials use, reaches the free music, resizes titles letter by letter, knows when a cutout is done, explains how to download a missing template and records the app's dialogs too.
+> - Stock: free music marks the 10 songs that get a copyright claim on YouTube when videos use them.
+> - Fixed: playing with an empty timeline no longer runs the head forever, and the assistant's export notice no longer stays open.
 
 **Notas para la Store (0.35.0)**. Lo nuevo desde la 0.34.0 (si la 0.34.0 no llegó a aprobarse, pegar también sus notas debajo).
 

@@ -64,6 +64,13 @@ con «⚠ YouTube» en las canciones de Rafael Krux (`flip-addons` f8bc2).
   el paquete en inglés. **Falta, con la tanda:** rehacer el paquete y subirlo a `packages` antes del `index.json`
   (junto con la música de Krux).
 
+- **Stock subido (2026-12-18, Jorge: «sube solo lo del stock»):** `textos.plantillas` 1.3.0 (inglés) y `musica.libre` 1.1.0
+  («⚠ YouTube» en las 10 de Rafael Krux) en `packages`, índice desplegado (flipstudio-web 16da0); firmas comprobadas
+  bajándolos de internet. La app 0.36.0 se había quedado para la próxima tanda: el PR #77 está unido a main con la
+  versión 0.36.0 y sus notas, pero el tag v0.36.0 se quitó y se cancelaron release y MSIX. **Update (2026-12-18,
+  Jorge):** la 0.36.0 sale ya: notas rehechas incluyendo los paquetes de Stock; el tag v0.36.0 sale sobre main tras
+  su confirmación por Telegram.
+
 ## Pendiente
 - Vista previa borrosa tras importar un video 4K (2160×3840): queda en baja calidad hasta reiniciar la app, aun con otro proyecto (2026-12-17, run-036a).
 - `export_video` informa `w: 608` con `height:1080` en un proyecto 1080×1920 aunque el archivo sale 1080×1920 (run-036a; revisar con el arreglo del tamaño).
