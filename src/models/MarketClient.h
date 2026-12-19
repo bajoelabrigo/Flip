@@ -147,6 +147,9 @@ public:
     QVariantList items() const { return m_items; }
     // The last search's words and filter values (what search() was given), for putting it back.
     QString query() const { return m_query; }
+    // The number of the latest search started, and of the latest whose answer (items or error) has arrived.
+    int searchGeneration() const { return m_searchGeneration; }
+    int searchDoneGeneration() const { return m_searchDoneGeneration; }
     QVariantMap filterValues() const { return m_filterValues; }
     // Results found apart from the panel's grid (an agent's search over MCP), still known to itemById() so
     // they can be downloaded after the panel's own search has been put back.
@@ -514,6 +517,8 @@ private:
     QString m_query;
     QVariantMap m_filterValues;
     QHash<QString, QVariantMap> m_rememberedItems;
+    int m_searchGeneration = 0;
+    int m_searchDoneGeneration = 0;
     QString m_nextCursor;
     QPointer<QNetworkReply> m_searchReply;
     // "All sources" state: one reply and one cursor per source, and a generation so a

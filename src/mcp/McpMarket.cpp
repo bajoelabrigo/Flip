@@ -287,6 +287,14 @@ struct SearchState
     }
 };
 SearchState g_agentSearch;
+
+// Done when the search started last has its answer: «not searching» alone also came true when an older reply
+// (aborted or late) finished, and the items were still the previous search's (0.37 reels).
+bool answered(const MarketClient *client)
+{
+    const int asked = client->searchGeneration();
+    return !client->searching() && (client->searchDoneGeneration() >= asked || client->searchingAll());
+}
 int g_agentShown = 0;
 bool g_agentSearched = false;
 
@@ -317,14 +325,14 @@ QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
         if (!(SearchState::of(client) == g_agentSearch)) {
             // The panel's search was put back: run the agent's again and page up to where it was.
             g_agentSearch.apply(client);
-            if (!waitUntil([client] { return !client->searching(); }, kSearchWaitMs)) {
+            if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
                 client->cancelSearch();
                 putPanelBack(client, panel);
                 return err("market_error", QStringLiteral("The marketplace did not answer in time"));
             }
             while (client->items().size() < g_agentShown && client->hasMore()) {
                 client->loadMore();
-                if (!waitUntil([client] { return !client->searching(); }, kSearchWaitMs))
+                if (!waitUntil([client] { return answered(client); }, kSearchWaitMs))
                     break;
             }
         }
@@ -364,7 +372,7 @@ QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
         const QVariantMap filters = args.value(QStringLiteral("filters")).toObject().toVariantMap();
         client->search(q, filters);
     }
-    if (!waitUntil([client] { return !client->searching(); }, kSearchWaitMs)) {
+    if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
         client->cancelSearch();
         putPanelBack(client, panel);
         return err("market_error", QStringLiteral("The marketplace did not answer in time"));
