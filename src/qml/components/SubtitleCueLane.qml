@@ -482,6 +482,11 @@ Item {
                             width: block.edgeHitW
                             height: parent.height
                             HoverHandler { cursorShape: Qt.SizeHorCursor }
+                            // A cue under ~10 px is nearly all edge: a click there still has to pick it (0.37).
+                            TapHandler {
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+                                onTapped: block.select()
+                            }
                             DragHandler {
                                 target: null
                                 acceptedDevices: block.isSelected
@@ -521,6 +526,11 @@ Item {
                             width: block.edgeHitW
                             height: parent.height
                             HoverHandler { cursorShape: Qt.SizeHorCursor }
+                            // A cue under ~10 px is nearly all edge: a click there still has to pick it (0.37).
+                            TapHandler {
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+                                onTapped: block.select()
+                            }
                             DragHandler {
                                 target: null
                                 acceptedDevices: block.isSelected

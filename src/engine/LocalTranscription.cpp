@@ -12,6 +12,7 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+#include <cmath>
 
 namespace drift {
 
@@ -66,6 +67,19 @@ QList<TranscriptWord> interpolatedWords(const QString &text, TimeUs startUs, Tim
         out.append(w);
     }
     return out;
+}
+
+// Whisper likes to end on words nobody said: a closing «Gracias.», or the last syllable again
+// («disfrutar. estar.»). The aligner finds no sound for them (score ~0, where real words score
+// 0.7+), so a run of such words at the very end goes. Words the aligner did not place stay.
+void dropUnheardTail(QList<TranscriptWord> &words)
+{
+    while (!words.isEmpty()) {
+        const TranscriptWord &last = words.constLast();
+        if (last.interpolated || std::isnan(last.confidence) || last.confidence >= 0.05f)
+            break;
+        words.removeLast();
+    }
 }
 
 LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs offsetUs,
@@ -229,6 +243,10 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs of
             w.endUs = lo + share;
         }
     }
+
+    // Whisper likes to end on words nobody said (0.37, reel 6).
+    if (aligned > 0)
+        dropUnheardTail(transcript->words);
 
     // 3b. Whisper sometimes jumps over ten seconds of clear speech in the middle of a window (a verse
     // read aloud went missing, and Remove silences then cut it out). Listen again, on its own, to every

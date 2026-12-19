@@ -4,6 +4,7 @@
 #include "engine/ChatterboxTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
+#include "engine/LocalTranscription.h"
 #include "engine/KaldiFbank.h"
 #include "engine/SpeakerDiarizer.h"
 #include <set>
@@ -351,6 +352,7 @@ private slots:
     void textFollowsAPath();
     void textDecorationsAreNotCropped();
     void wordAccentRecoloursChosenWords();
+    void unheardTailWordsAreDropped();
     void karaokeAccentFollowsThePlayhead();
     void accentSizeScaleWidensTheBlock();
     void everyStylePackRenders();
@@ -10248,6 +10250,31 @@ QRect inkBounds(const QImage &image)
 }
 
 } // namespace
+
+void EngineTest::unheardTailWordsAreDropped()
+{
+    // Reel 6: Whisper ended «…a disfrutar.» with an invented «estar.» the aligner scored 0.
+    auto word = [](const char *text, float conf, bool guessed = false) {
+        drift::TranscriptWord w;
+        w.text = QString::fromUtf8(text);
+        w.confidence = conf;
+        w.interpolated = guessed;
+        return w;
+    };
+    QList<drift::TranscriptWord> words{word("Licua", 0.73f), word("a", 1.0f), word("disfrutar.", 1.0f),
+                                       word("estar.", 0.0f), word("Gracias.", 0.01f)};
+    drift::dropUnheardTail(words);
+    QCOMPARE(words.size(), 3);
+    QCOMPARE(words.constLast().text, QStringLiteral("disfrutar."));
+
+    // Only the end: a weak word in the middle stays, and so does an unplaced last word.
+    QList<drift::TranscriptWord> kept{word("uno", 0.0f), word("dos", 1.0f), word("tres", NAN, true)};
+    drift::dropUnheardTail(kept);
+    QCOMPARE(kept.size(), 3);
+    QList<drift::TranscriptWord> unscored{word("uno", 1.0f), word("dos", NAN)};
+    drift::dropUnheardTail(unscored);
+    QCOMPARE(unscored.size(), 2);
+}
 
 void EngineTest::wordAccentRecoloursChosenWords()
 {
