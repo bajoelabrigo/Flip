@@ -250,6 +250,7 @@ private slots:
     void animatedSizeGrowsAroundTheAnchor();
     void joinedPositionKeepsPathAndTimingApart();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
+    void keyedTextScaleFollowsTheBox();
 };
 
 // After Effects' gradient handles (0.29): points → gradient → the same points, for each kind.
@@ -8242,6 +8243,29 @@ void CoreTest::keyedSizeGrowsAroundAnchorFromItsPivot()
     QCOMPARE(old.anchorShift(0, 200.0, 100.0, 0.0).x(), 0.0);
     old.transformW.setKeyframe(1000000, 300.0);
     QCOMPARE(old.anchorShift(1000000, 300.0, 100.0, 0.0).x(), -50.0);
+}
+
+// Scale keyed on a text (0.37, tutorial 09): its letters follow the box from the size the stopwatch started at;
+// a box keyed without a pivot (a template's reveal) or squashed apart keeps its layout.
+void CoreTest::keyedTextScaleFollowsTheBox()
+{
+    drift::Clip clip;
+    clip.anchorX.setKeyframe(0, 0.5);
+    clip.anchorY.setKeyframe(0, 0.5);
+    clip.transformW.setKeyframe(0, 34.0);
+    clip.transformW.setKeyframe(1000000, 680.0);
+    clip.transformH.setKeyframe(0, 29.0);
+    clip.transformH.setKeyframe(1000000, 580.0);
+    QCOMPARE(clip.keyedTextScale(0), 0.0); // no pivot: laid out in the box as before
+    clip.transformW.setStopwatch(true);
+    clip.transformH.setStopwatch(true);
+    clip.sizePivotW = 680.0;
+    clip.sizePivotH = 580.0;
+    QVERIFY(qAbs(clip.keyedTextScale(0) - 0.05) < 0.002);
+    QVERIFY(qAbs(clip.keyedTextScale(1000000) - 1.0) < 1e-9);
+    QVERIFY(qAbs(clip.keyedTextScale(500000) - 0.525) < 0.002);
+    clip.transformH.setKeyframe(1000000, 290.0); // squashed: X and Y apart
+    QCOMPARE(clip.keyedTextScale(1000000), 0.0);
 }
 
 void CoreTest::joinedPositionKeepsPathAndTimingApart()

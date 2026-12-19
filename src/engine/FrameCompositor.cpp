@@ -1581,10 +1581,13 @@ GpuLayer buildGpuLayer(const drift::Project &project, const drift::Clip &clip,
         drift::textanim::BlockProps block;
         // Being edited, the text is what the editor holds, empty or not: the clip name is only
         // the stand-in for a clip that has never had text.
+        // A size keyed about its anchor scales the letters with the box, as a layer (Clip::keyedTextScale).
+        const double keyedScale = editingText ? 0.0 : clip.keyedTextScale(clipTimeUs);
         QRectF rasterRect =
             fillTextLayer(layer, textClip->textStyle,
                           editingText || !clip.textContent.isEmpty() ? clip.textContent : clip.name, layoutRect,
-                          renderScale, karaokeWordIndex(clip, timelineUs), clip.timelineStart,
+                          keyedScale > 0.0 ? renderScale * keyedScale : renderScale,
+                          karaokeWordIndex(clip, timelineUs), clip.timelineStart,
                           clip.timelineDuration, timelineUs, &block, editingText);
         if (editingText && !layer.hasPixels()) {
             // Empty or blank text paints nothing, but the layer must exist for the caret's.
