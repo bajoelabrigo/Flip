@@ -115,6 +115,7 @@ private slots:
     void listHistoryLimitAndShort();
     void applyFailureNotDuplicated();
     void searchFindsOps();
+    void queryMeansQ();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
     void applyBatchThatChangesNothingLeavesNoUndoStep();
@@ -4892,6 +4893,22 @@ void McpTest::applyFailureNotDuplicated()
     QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(),
              QStringLiteral("unknown_op"));
     QCOMPARE(dispatcher.inspect({}).value(QStringLiteral("clips")).toInt(), 1);
+}
+
+// The search ops take q: query (and search, keywords, term) is read as q instead of being ignored,
+// which made market_search return everything.
+void McpTest::queryMeansQ()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject byQ = dispatcher.applyOne(QStringLiteral("list_effects"), {{QStringLiteral("q"), QStringLiteral("blur")}});
+    const QJsonObject byQuery = dispatcher.applyOne(QStringLiteral("list_effects"), {{QStringLiteral("query"), QStringLiteral("blur")}});
+    QVERIFY2(byQuery.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(byQuery).toJson(QJsonDocument::Compact)));
+    QVERIFY2(!byQuery.contains(QStringLiteral("ignored")), qPrintable(QJsonDocument(byQuery).toJson(QJsonDocument::Compact)));
+    QCOMPARE(byQuery, byQ);
+    const QJsonObject everything = dispatcher.applyOne(QStringLiteral("list_effects"), {});
+    QVERIFY(byQuery != everything);
 }
 
 void McpTest::searchFindsOps()

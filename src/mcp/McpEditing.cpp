@@ -440,6 +440,10 @@ QJsonObject settleArgs(AppController *c, const QJsonObject &schema, QJsonObject 
         {QStringLiteral("param"), QStringLiteral("key")},        {QStringLiteral("property"), QStringLiteral("prop")},
         {QStringLiteral("dur"), QStringLiteral("duration")},     {QStringLiteral("content"), QStringLiteral("text")},
         {QStringLiteral("file"), QStringLiteral("path")},
+        // The search ops take q; an agent writing query searched for everything (market_search
+        // returned unrelated stock while only "ignored" said why).
+        {QStringLiteral("query"), QStringLiteral("q")},          {QStringLiteral("search"), QStringLiteral("q")},
+        {QStringLiteral("keywords"), QStringLiteral("q")},       {QStringLiteral("term"), QStringLiteral("q")},
     };
     for (const auto &[from, to] : names) {
         if (args.contains(from) && !props.contains(from) && props.contains(to) && !args.contains(to))
