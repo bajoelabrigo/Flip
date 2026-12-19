@@ -442,7 +442,9 @@ struct Clip
         // Only a size keyed since its stopwatch (a pivot, 0.30): templates that key a text's box to reveal it
         // keep laying it out in the box.
         const auto scaleOf = [relative](const KeyframeTrack<double> &track, double pivot) {
-            if (pivot <= 0.0 || !track.stopwatch() || track.isEmpty() || track.behavior().isActive())
+            // A behaviour on top (Motion Tools' Elastic / Bounce) swings the scale too: with it the letters
+            // fell back to the box layout and stayed at the 5 % size (tutorial 09).
+            if (pivot <= 0.0 || !track.stopwatch() || track.isEmpty())
                 return 0.0;
             return track.evaluateAt(relative) / pivot;
         };
@@ -474,7 +476,9 @@ struct Clip
         const auto sizeShift = [relative](const KeyframeTrack<double> &track, double drawn, double fraction,
                                           double pivot) {
             // A behaviour on the size: it grows from the size its keys give (or its own value) at this moment.
-            if (track.behavior().isActive() && !track.isEmpty()) {
+            // A size keyed since its stopwatch keeps growing from its pivot, the behaviour's swing included.
+            const bool pivoted = pivot > 0.0 && track.stopwatch() && !track.isEmpty();
+            if (track.behavior().isActive() && !track.isEmpty() && !pivoted) {
                 const double now = track.evaluateAt(relative);
                 const double rest = track.evaluateKeys(relative);
                 if (std::abs(now) < 1e-9)

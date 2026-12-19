@@ -8264,6 +8264,21 @@ void CoreTest::keyedTextScaleFollowsTheBox()
     QVERIFY(qAbs(clip.keyedTextScale(0) - 0.05) < 0.002);
     QVERIFY(qAbs(clip.keyedTextScale(1000000) - 1.0) < 1e-9);
     QVERIFY(qAbs(clip.keyedTextScale(500000) - 0.525) < 0.002);
+    // Motion Tools' Elastic on the size: the letters keep scaling with the box and swing past it.
+    {
+        drift::Clip elastic = clip;
+        for (auto *track : {&elastic.transformW, &elastic.transformH}) {
+            drift::TrackBehavior b = track->behavior();
+            b.settle = drift::TrackBehavior::Settle::Elastic;
+            b.settleAmplitude = 0.12;
+            b.settleFrequency = 3.0;
+            b.settleDecay = 3.5;
+            track->setBehavior(b);
+        }
+        QVERIFY(qAbs(elastic.keyedTextScale(500000) - 0.525) < 0.002);
+        QVERIFY(elastic.keyedTextScale(1080000) > 1.02); // overshoots the 100 % key
+        QVERIFY(qAbs(elastic.keyedTextScale(3000000) - 1.0) < 0.01); // and settles
+    }
     clip.transformH.setKeyframe(1000000, 290.0); // squashed: X and Y apart
     QCOMPARE(clip.keyedTextScale(1000000), 0.0);
 }
