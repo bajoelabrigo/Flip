@@ -339,7 +339,7 @@
           "a trimmed one plays further into its media. Works on video, audio and composite clips (a "
           "composite plays its nested timeline at that rate); other clips fail bad_args. Clears any "
           "speed curve — use set_speed_curve for a ramp.",
-          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, e.g. 0.5 half speed, 2.0 double"))}},
+          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, 0.25 to 4: 0.5 half speed, 2.0 double"))}},
                                   clipRefProps()),
                        {QStringLiteral("speed")}) },
         { "set_clip_reverse", "canvas", "Play a clip backwards",

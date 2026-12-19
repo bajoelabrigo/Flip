@@ -1233,7 +1233,16 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const double speed = jsonNumber(args.value(QStringLiteral("speed")), 1.0);
         if (!m_controller->setClipSpeed(ref.track, ref.clip, speed))
             return err("bad_args", QStringLiteral("Speed applies to video, audio and composite clips"));
-        return ok(clipFeedback(ref, {{QStringLiteral("speed"), speed}}));
+        // The clip keeps 0.25x to 4x. Say what it got: a reel asked for 6x, was told 6x, and every
+        // caption after that clip landed 4 s early (0.37, reel 6).
+        const double applied = m_controller->project()->tracks().at(ref.track).clips.at(ref.clip).speed;
+        QJsonObject extra{{QStringLiteral("speed"), applied}};
+        if (std::abs(applied - speed) > 1e-6)
+            extra.insert(QStringLiteral("note"),
+                         QStringLiteral("Speed goes from 0.25 to 4; %1 became %2. For more, cut the clip shorter "
+                                        "or use set_speed_curve")
+                             .arg(speed).arg(applied));
+        return ok(clipFeedback(ref, extra));
     }
 
     if (tool == QLatin1String("set_clip_reverse")) {

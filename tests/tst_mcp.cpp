@@ -116,6 +116,7 @@ private slots:
     void applyFailureNotDuplicated();
     void searchFindsOps();
     void queryMeansQ();
+    void clipSpeedReportsWhatItGot();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
     void applyBatchThatChangesNothingLeavesNoUndoStep();
@@ -4909,6 +4910,38 @@ void McpTest::queryMeansQ()
     QCOMPARE(byQuery, byQ);
     const QJsonObject everything = dispatcher.applyOne(QStringLiteral("list_effects"), {});
     QVERIFY(byQuery != everything);
+}
+
+// set_clip_speed keeps 0.25x to 4x; asked for 6x it said 6x while the clip ran at 4x, and the reel's
+// captions after it landed 4 s early (0.37, reel 6). It now answers with what the clip got and why.
+void McpTest::clipSpeedReportsWhatItGot()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Project &project = *state.project();
+    drift::Track track{.type = drift::TrackType::Video};
+    drift::Clip clip;
+    clip.id = QStringLiteral("fast-clip");
+    clip.type = drift::ClipType::Video;
+    clip.path = QStringLiteral("missing.mp4");
+    clip.timelineDuration = drift::secondsToUs(48.0);
+    clip.srcOut = drift::secondsToUs(48.0);
+    track.clips.append(clip);
+    project.tracks().clear();
+    project.tracks().append(track);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject fast = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
+                                                 {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 6.0}});
+    QVERIFY2(fast.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(fast).toJson(QJsonDocument::Compact)));
+    QCOMPARE(fast.value(QStringLiteral("speed")).toDouble(), 4.0);
+    QVERIFY(fast.value(QStringLiteral("note")).toString().contains(QStringLiteral("0.25 to 4")));
+    QCOMPARE(fast.value(QStringLiteral("dur")).toDouble(), 12.0);
+
+    const QJsonObject twice = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
+                                                  {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 2.0}});
+    QCOMPARE(twice.value(QStringLiteral("speed")).toDouble(), 2.0);
+    QVERIFY(!twice.contains(QStringLiteral("note")));
 }
 
 void McpTest::searchFindsOps()
