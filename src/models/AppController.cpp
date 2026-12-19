@@ -20733,8 +20733,13 @@ void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPi
     wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
 
+    // A keyed size already scales the letters with the box (they are laid out at their own size and drawn
+    // into it). Scaling the font too made the change static: a Scale key at 5 % left the title tiny for the
+    // whole clip, after the 100 % key as well (tutorial 17).
+    const bool sizeAnimated = clip.transformW.stopwatch() || clip.transformW.keyframes().size() > 1
+                              || clip.transformH.stopwatch() || clip.transformH.keyframes().size() > 1;
     const double clamped = qBound(8.0, pixelSize, 800.0);
-    if (!qFuzzyCompare(clip.textStyle.pixelSize, clamped) && clip.textStyle.pixelSize > 0) {
+    if (!sizeAnimated && !qFuzzyCompare(clip.textStyle.pixelSize, clamped) && clip.textStyle.pixelSize > 0) {
         drift::scaleTextStyle(clip.textStyle, double(clamped) / clip.textStyle.pixelSize);
         clip.textStyle.pixelSize = clamped;
         wrote = true;
