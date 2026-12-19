@@ -4831,6 +4831,13 @@ void McpTest::listEmojiHasIds()
         QVERIFY(!row.contains(QStringLiteral("emoji")));
     }
 
+    // add_emoji never answers ok without a clip: without the sticker pack it says not_installed (0.37).
+    const QJsonObject emoji = dispatcher.applyOne(QStringLiteral("add_emoji"), {{QStringLiteral("emoji"), QStringLiteral("🍓")}});
+    if (emoji.value(QStringLiteral("ok")).toBool())
+        QVERIFY(!emoji.value(QStringLiteral("ids")).toArray().isEmpty() || emoji.contains(QStringLiteral("id")));
+    else
+        QCOMPARE(emoji.value(QStringLiteral("error")).toString(), QStringLiteral("not_installed"));
+
     const QJsonObject fonts = dispatcher.applyOne(QStringLiteral("list_fonts"), {});
     QVERIFY(fonts.value(QStringLiteral("ok")).toBool());
     const QJsonArray fontRows = fonts.value(QStringLiteral("fonts")).toArray();

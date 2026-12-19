@@ -479,7 +479,8 @@
         { "add_emoji", "shapes", "Put an emoji character on the timeline",
           "Add an emoji clip. Takes the emoji CHARACTER (e.g. \"🎬\"), not a catalog id. Graphics share "
           "one track type, so with the target span already occupied this stacks onto its own lane "
-          "rather than sliding down the timeline; pass track to choose one. Returns {id, track, index}.",
+          "rather than sliding down the timeline; pass track to choose one. Returns {id, track, index}. Needs the "
+          "emoji sticker pack (market_download): without it fails not_installed.",
           objectSchema({{QStringLiteral("emoji"), stringProp(QStringLiteral("The emoji character itself, e.g. 🎬"))},
                         {QStringLiteral("name"), stringProp(QStringLiteral("Optional display name for the clip"))},
                         {QStringLiteral("track"), integerProp(QStringLiteral("Graphic track to place on (default: the first free one)"))},

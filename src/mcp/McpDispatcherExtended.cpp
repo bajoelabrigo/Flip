@@ -1952,6 +1952,11 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
                               : m_controller->playheadSeconds();
         const QSet<QString> before = clipIdSet(m_controller);
         m_controller->addEmojiClip(emoji, name, at, jsonInt(args.value(QStringLiteral("track")), -1));
+        // Without the emoji sticker pack nothing is added: say so instead of ok with no clip (reels, 0.37).
+        if (clipIdSet(m_controller) == before)
+            return err("not_installed", m_controller->lastMessage().isEmpty()
+                                            ? QStringLiteral("No emoji clip was added")
+                                            : m_controller->lastMessage());
         return replyMintedClips(m_controller, before);
     }
 
