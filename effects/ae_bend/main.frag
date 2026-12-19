@@ -67,9 +67,11 @@ void main() {
     vec2 uv = src / size;
     if (along)
         uv = uv.yx;
+    // The whole padded texture, so a stroke or shadow drawn in the padding bends along with the layer.
+    uv = uv * inner + pad;
     if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
         fragColor = vec4(0.0);
         return;
     }
-    fragColor = texture(u_currentTexture, uv * inner + pad);
+    fragColor = texture(u_currentTexture, uv);
 }
