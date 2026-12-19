@@ -150,6 +150,8 @@ public:
     // The number of the latest search started, and of the latest whose answer (items or error) has arrived.
     int searchGeneration() const { return m_searchGeneration; }
     int searchDoneGeneration() const { return m_searchDoneGeneration; }
+    // The "all providers" fan-out (MCP waits on it differently).
+    bool searchingAll() const { return m_activeProviderId == QLatin1String("*"); }
     QVariantMap filterValues() const { return m_filterValues; }
     // Results found apart from the panel's grid (an agent's search over MCP), still known to itemById() so
     // they can be downloaded after the panel's own search has been put back.
@@ -426,7 +428,6 @@ private:
     QVariantMap activeType() const;
     QVariantMap activeProvider() const;
     bool hasCapability(const QString &name) const;
-    bool searchingAll() const { return m_activeProviderId == QLatin1String("*"); }
     QStringList allProviderIds() const;
     void startFanoutSearch(bool append);
     void applyCatalog(const QJsonArray &types);
