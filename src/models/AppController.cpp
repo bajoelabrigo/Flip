@@ -21203,6 +21203,15 @@ void AppController::setClipRotationSnap(int trackIndex, int clipIndex, double de
         snapped += 360.0;
 
     const drift::Project before = m_project;
+    if ((clip.rotation.stopwatch() && !clip.rotation.isEmpty()) || clip.rotation.keyframes().size() >= 2) {
+        // Animating (its stopwatch on): a key at the playhead, as After Effects sets a keyed value. Wiping the
+        // curve threw away the swing being built (tutorial 22: 90° at 0 s, then «0°» at 1 s left one key).
+        const drift::TimeUs at = qBound<drift::TimeUs>(0, m_playheadUs - clip.timelineStart, clip.timelineDuration);
+        clip.rotation.setKeyframe(at, snapped);
+        pushProjectEdit(before, tr("Rotation snapped"));
+        finishEdit(tr("Rotation set to %1°").arg(snapped, 0, 'f', 0));
+        return;
+    }
     // Snap replaces the rotation curve with a single constant key so inspector
     // chips and preview stay in lockstep (no leftover mid-curve keys).
     clip.rotation = {};

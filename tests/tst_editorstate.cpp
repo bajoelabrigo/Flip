@@ -136,6 +136,7 @@ private slots:
     void channelCountIsKnownBeforeAnythingDecodes();
     void separateAudioCarriesAudioEffectsAndSpeedCurve();
     void addTextClip();
+    void rotationSnapKeysWhileAnimating();
     void firstShapeTakesTheEmptyStartingTrack();
     void shapeLayerCombineSeparateAndFrames();
     void shapePartDuplicateAndSplitKeepIdsAndKeys();
@@ -1240,6 +1241,25 @@ void EditorStateTest::shapePartDuplicateAndSplitKeepIdsAndKeys()
     const drift::ShapePart *after = drift::findShapePart(tail.shapeStyle.parts, ellipse);
     QVERIFY(after && after->keyframes.contains(QStringLiteral("x")));
     QVERIFY(qAbs(after->keyframes.value(QStringLiteral("x")).evaluateAt(0) - mid) < 0.5);
+}
+
+// The Rotate 90° chips on an animated angle set a key at the playhead, as After Effects does, instead of
+// throwing the animation away (tutorial 22: 90° at 0 s, then «0°» at 1 s).
+void EditorStateTest::rotationSnapKeysWhileAnimating()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hello"), 0.0);
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    state.setClipKeyframe(t, c, QStringLiteral("rotation"), 0.0, 90.0);
+    state.setClipKeyframe(t, c, QStringLiteral("rotation"), 0.5, 45.0);
+    state.setPlayheadSeconds(1.0);
+    state.setClipRotationSnap(t, c, 0.0);
+    const drift::Clip &clip = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(clip.rotation.keyframes().size(), 3);
+    QCOMPARE(clip.rotation.evaluateAt(0), 90.0);
+    QCOMPARE(clip.rotation.evaluateAt(drift::secondsToUs(1.0)), 0.0);
 }
 
 void EditorStateTest::addTextClip()
