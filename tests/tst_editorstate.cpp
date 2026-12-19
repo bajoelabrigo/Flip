@@ -6510,6 +6510,28 @@ void EditorStateTest::colourWipeTakesUpToThreeAccents()
         }
     }
 
+    // A dark label with white text: the role is a light grey, not the fixed #555 that vanished on it (0.37).
+    AppController dark(&library);
+    dark.createLowerThird({{QStringLiteral("style"), QStringLiteral("line")},
+                           {QStringLiteral("name"), QStringLiteral("Ana")},
+                           {QStringLiteral("role"), QStringLiteral("Chef")},
+                           {QStringLiteral("labelColor"), QStringLiteral("#111418")},
+                           {QStringLiteral("textColor"), QStringLiteral("#ffffff")}});
+    bool roleChecked = false;
+    for (const drift::Track &track : dark.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type != drift::ClipType::Text)
+                continue;
+            for (const drift::TextRun &run : clip.textStyle.runs) {
+                if (run.colorEnabled) {
+                    QVERIFY2(run.color.lightnessF() > 0.6, qPrintable(run.color.name()));
+                    roleChecked = true;
+                }
+            }
+        }
+    }
+    QVERIFY(roleChecked);
+
     // Two more accents, optional: any style's label comes in after them.
     AppController accented(&library);
     accented.createLowerThird({{QStringLiteral("style"), QStringLiteral("line")},

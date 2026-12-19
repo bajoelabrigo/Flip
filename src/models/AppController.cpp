@@ -26025,7 +26025,18 @@ void AppController::createLowerThird(const QVariantMap &o)
     const QColor labelColour = colour("labelColor", "#ffffff");
     const QColor accentColour = colour("accentColor", "#f5c518");
     const QColor textColour = colour("textColor", "#1a1a1a");
-    const QColor roleColour = colour("roleColor", style == QLatin1String("roleBar") ? "#1a1a1a" : "#555555");
+    // The role under the name: the text's colour softened toward the label, so a dark label with white text
+    // gets a light grey role (it was always #555555, unreadable on a dark label; reels, 0.37).
+    const auto softened = [&] {
+        const double k = 0.3;
+        return QColor::fromRgbF(textColour.redF() * (1 - k) + labelColour.redF() * k,
+                                textColour.greenF() * (1 - k) + labelColour.greenF() * k,
+                                textColour.blueF() * (1 - k) + labelColour.blueF() * k);
+    };
+    const QColor roleColour = QColor::isValidColorName(o.value(QStringLiteral("roleColor")).toString())
+                                  ? QColor(o.value(QStringLiteral("roleColor")).toString())
+                              : style == QLatin1String("roleBar") ? QColor(QStringLiteral("#1a1a1a"))
+                                                                  : softened();
     const double W = m_project.width();
     const double H = m_project.height();
     // Sizes are designed at 1080 lines on the short side: a Short's 1920 lines made every text 1.8 times too big
