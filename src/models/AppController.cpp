@@ -4397,9 +4397,13 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
                                      || textFitKey(old->textStyle) != textFitKey(clip.textStyle);
             const bool boxChanged = old->transformW.keyframes() != clip.transformW.keyframes()
                                     || old->transformH.keyframes() != clip.transformH.keyframes();
+            // A size key set on purpose (its stopwatch on: Scale keyed by MCP or the ⊕ button) is animation, not
+            // a box dragged. Width and height are written as two edits, so the first one alone looked like a
+            // narrowed box and made a 5 % key the 100 % (tutorial 09).
+            const bool sizeKeyed = clip.transformW.stopwatch() || clip.transformH.stopwatch();
             // Only the width dragged on a wrapping text (0.30 Academy): the lines that wrap need room below,
             // as in CapCut; without it the box showed only its middle line.
-            if (boxChanged && !textChanged && old->transformH.keyframes() == clip.transformH.keyframes()
+            if (boxChanged && !textChanged && !sizeKeyed && old->transformH.keyframes() == clip.transformH.keyframes()
                 && clip.textStyle.wordWrap && !clip.textStyle.shrinkToFit
                 && clip.transformW.keyframes().size() <= 1 && clip.transformH.keyframes().size() <= 1) {
                 const double w = layoutKeyValue(clip.transformW, canvasW);
@@ -4431,7 +4435,7 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
             const double newW = layoutKeyValue(clip.transformW, canvasW), newH = layoutKeyValue(clip.transformH, canvasH);
             const bool uniformScale = oldW > 0.0 && oldH > 0.0 && qAbs(newW - oldW) > 0.5 && qAbs(newH - oldH) > 0.5
                                       && qAbs(newW / oldW - newH / oldH) < 0.01;
-            if (boxChanged && !textChanged && !uniformScale && clip.transformW.keyframes().size() <= 1
+            if (boxChanged && !textChanged && !uniformScale && !sizeKeyed && clip.transformW.keyframes().size() <= 1
                 && clip.transformH.keyframes().size() <= 1) {
                 if (clip.restW > 0.0)
                     clip.restW = layoutKeyValue(clip.transformW, canvasW);
