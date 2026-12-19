@@ -276,8 +276,17 @@ int followFaceSlot(const QList<QRectF> &faces, const QRectF &last, int current)
     if (best >= 0)
         return best;
     // Nobody where the face was. Its own slot moving fast is still that person (the scan keeps a
-    // face in its slot from frame to frame); any other slot would be somebody else.
-    return valid(current) ? current : -1;
+    // face in its slot from frame to frame); any other slot would be somebody else. A fast face keeps
+    // its size and stays within a few face widths, though: a box far off and much smaller or larger
+    // is the scan mistaking something else for the face (a phone, a pattern on a coat) while the
+    // real one looks away, and following it would uncover the face it was hiding.
+    if (!valid(current) || distance(current) > reach * 3.0)
+        return -1;
+    const double was = qMax(last.width(), last.height());
+    const double now = qMax(faces.at(current).width(), faces.at(current).height());
+    if (was > 0.0 && (now < was * 0.7 || now > was / 0.7))
+        return -1;
+    return current;
 }
 
 } // namespace drift
