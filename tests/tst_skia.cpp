@@ -320,6 +320,7 @@ private slots:
     void textPrimitivesRender();
     void fragmentAnimationRendersPerCharacter();
     void bleedIsTimeInvariant();
+    void softShadowFitsInsideTheBleed();
     void shadingLayersCompositeInOrder();
     void inkBoundsFollowTheStrokeWidth();
     void justifyWordSpacingAndStrike();
@@ -1921,6 +1922,28 @@ void SkiaTest::bleedIsTimeInvariant()
     QRectF plainRect;
     skiaTextAt(plain, text, layout, 1.0, 0, &plainRect);
     QVERIFY2(r0.height() > plainRect.height() + 10, qPrintable(QStringLiteral("%1 vs %2").arg(r0.height()).arg(plainRect.height())));
+}
+
+// A soft shadow's gaussian runs to three sigma (sigma ~ blur): a margin of two left its cut edge as
+// a hard line across the picture (a big title with a 111 px shadow over sky, reel 7).
+void SkiaTest::softShadowFitsInsideTheBleed()
+{
+    reloadFontCatalog({QString::fromUtf8(DRIFT_TEST_FONTS_DIR)});
+    SKIP_WITHOUT_FONTS();
+    TextStyle style;
+    style.fontFamily = QStringLiteral("Inter");
+    style.pixelSize = 200;
+    style.layers = {shadowLayer(QColor(0, 0, 0), 0.0, 0.0, 40.0, 1.0), solidFillLayer(Qt::white)};
+    const QString text = QStringLiteral("HELLO");
+    const QImage image = skiaText(textClip(style, text), text, QRectF(0, 0, 700, 260), 1.0, -1, nullptr)
+                             .convertToFormat(QImage::Format_ARGB32);
+    QVERIFY(!image.isNull());
+    int edge = 0;
+    for (int y = 0; y < image.height(); ++y)
+        for (int x = 0; x < image.width(); ++x)
+            if (x == 0 || y == 0 || x == image.width() - 1 || y == image.height() - 1)
+                edge = qMax(edge, qAlpha(image.pixel(x, y)));
+    QVERIFY2(edge <= 2, qPrintable(QStringLiteral("alpha %1 on the image's edge").arg(edge)));
 }
 
 // An offset shadow layer under a white fill shows its colour on the far edge; a stroke layer
