@@ -370,7 +370,20 @@ QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
         }
         const QString q = args.value(QStringLiteral("q")).toString();
         const QVariantMap filters = args.value(QStringLiteral("filters")).toObject().toVariantMap();
-        client->search(q, filters);
+        const SearchState want{client->activeTypeId(), client->activeProviderId(), q, filters};
+        // A source switch makes the Stock panel start its own search a moment later (a debounce, with the panel's
+        // words): it replaced the agent's, which got the panel's results (0.37 reels: every new Pexels query
+        // answered with the same «popular» videos). Ask again until the answer is the agent's.
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            client->search(q, filters);
+            if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
+                client->cancelSearch();
+                putPanelBack(client, panel);
+                return err("market_error", QStringLiteral("The marketplace did not answer in time"));
+            }
+            if (SearchState::of(client) == want)
+                break;
+        }
     }
     if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
         client->cancelSearch();
