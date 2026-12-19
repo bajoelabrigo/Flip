@@ -470,7 +470,13 @@ jobs:
             git -C vcpkg checkout --quiet fe8e78fac7df2793f9848ed0d27aa59d9c035998
             Retry { .\vcpkg\bootstrap-vcpkg.bat }
           }
-          Retry { .\vcpkg\vcpkg.exe install zstd openssl soundtouch --triplet x64-windows }
+          Retry { .\vcpkg\vcpkg.exe install zstd openssl --triplet x64-windows }
+          # soundtouch 2.4.1's CMakeLists fails to configure under the CMake 4.4 vcpkg downloads
+          # (write_basic_config_version_file); a runner image update (2026-12-19) dropped its cached
+          # binary, so it is built with the runner's own CMake 3.31 and Ninja instead.
+          $env:VCPKG_FORCE_SYSTEM_BINARIES = '1'
+          Retry { .\vcpkg\vcpkg.exe install soundtouch --triplet x64-windows }
+          Remove-Item Env:VCPKG_FORCE_SYSTEM_BINARIES
           # Skia comes from vcpkg here rather than third_party/build-skia.sh: the port pins the
           # same Skia commit, and its static build turns Skottie/SVG/SkParagraph on by default.
           # x64-windows-static-md, not x64-windows: Skottie needs a static Skia
