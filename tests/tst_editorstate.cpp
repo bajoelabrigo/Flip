@@ -175,6 +175,7 @@ private slots:
     void oldProjectTextBoxNeverMoves();
     void sideResizeOfTextBoxStopsHugging();
     void narrowingAWrappingTextGrowsItsBox();
+    void growingTheFontWidensABoxInsteadOfSplittingAWord();
     void relayingOutATextKeepsItsScaleAtOneHundred();
     void textAroundACircleGetsABoxAroundTheRing();
     void undoRedoClipAdd();
@@ -1743,6 +1744,40 @@ void EditorStateTest::narrowingAWrappingTextGrowsItsBox()
     state.previewSetClipRect(track, clip, narrow.x, narrow.y, first.w * 0.3, narrow.h);
     state.commitPreviewDrag();
     QVERIFY(textBoxOf(clipNow()).h >= narrow.h);
+#endif
+}
+
+void EditorStateTest::growingTheFontWidensABoxInsteadOfSplittingAWord()
+{
+#ifndef DRIFT_WITH_SKIA
+    QSKIP("measuring text needs DRIFT_WITH_SKIA");
+#else
+    // 0.37 virals: the size slider on a title with a fixed box broke «MODA» into «MOD / A». As in CapCut, the
+    // box widens about its centre to hold the word.
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("MODA"), 0.0);
+    const int track = state.selectedTrack();
+    const int clip = state.selectedClip();
+    const auto clipNow = [&]() -> const drift::Clip & { return state.project()->tracks().at(track).clips.at(clip); };
+    const TextBox first = textBoxOf(clipNow());
+    // A box set by hand: it no longer hugs the words.
+    state.beginPreviewDrag(QStringLiteral("Transform clip"));
+    state.previewSetClipRect(track, clip, first.x, first.y, first.w * 1.2, first.h);
+    state.commitPreviewDrag();
+    QVERIFY(!clipNow().textAutoFit);
+    const TextBox fixed = textBoxOf(clipNow());
+    const double centre = fixed.x + fixed.w / 2.0;
+    state.setTextStyle(track, clip, QVariantMap{{QStringLiteral("pixelSize"), clipNow().textStyle.pixelSize * 3}});
+    const TextBox big = textBoxOf(clipNow());
+    drift::TextStyle oneLine = clipNow().textStyle;
+    oneLine.wordWrap = false;
+    const QSizeF word = drift::text::naturalTextSize(QStringLiteral("MODA"), oneLine, 1.0e6);
+    QVERIFY2(big.w >= word.width(), qPrintable(QStringLiteral("box %1 for a word of %2").arg(big.w).arg(word.width())));
+    QVERIFY(qAbs(big.x + big.w / 2.0 - centre) < 0.5);
+    // A smaller size leaves the box as it is.
+    state.setTextStyle(track, clip, QVariantMap{{QStringLiteral("pixelSize"), clipNow().textStyle.pixelSize / 2}});
+    QVERIFY(qAbs(textBoxOf(clipNow()).w - big.w) < 0.5);
 #endif
 }
 

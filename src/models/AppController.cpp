@@ -4256,6 +4256,44 @@ quint64 textFitKey(const drift::TextStyle &style)
     return key;
 }
 
+// Widens a wrapping text's fixed box about its centre when its longest word no longer fits in it, so the
+// word is never broken between letters. Not for shrink-to-fit (the letters get smaller instead), a
+// keyframed width, or the scripts written without spaces, where a whole sentence is one word.
+void widenBoxForLongestWord(drift::Clip &clip)
+{
+    if (!clip.textStyle.wordWrap || clip.textStyle.shrinkToFit || clip.transformW.keyframes().size() != 1)
+        return;
+    drift::TextStyle alone = clip.textStyle;
+    alone.wordWrap = false;
+    alone.runs.clear();
+    double need = 0.0;
+    for (const QString &word : shownClipText(clip).split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts)) {
+        const bool spaceless = std::any_of(word.cbegin(), word.cend(), [](QChar c) {
+            const ushort u = c.unicode();
+            return (u >= 0x0E00 && u < 0x10A0) || (u >= 0x1780 && u < 0x1800) || u >= 0x2E80;
+        });
+        if (spaceless || word.size() < 2)
+            continue;
+        const QSizeF size = fittedTextSizeForStyle(word, alone, 1.0e6);
+        if (size.isValid())
+            need = qMax(need, size.width());
+    }
+    const double w = clip.transformW.keyframes().first().value;
+    if (need <= w + 0.5)
+        return;
+    const double grow = need - w;
+    clip.transformW.keyframeRef(clip.transformW.keyframes().firstKey())->value = need;
+    if (clip.transformX.isEmpty()) {
+        clip.transformX.setKeyframe(0, -grow * 0.5);
+    } else {
+        const auto keys = clip.transformX.keyframes().keys();
+        for (const auto key : keys)
+            clip.transformX.keyframeRef(key)->value -= grow * 0.5;
+    }
+    if (clip.restW > 0.0)
+        clip.restW = need;
+}
+
 // Puts a hugging text's box at the size its words need, holding still the edge the text is
 // aligned to (the centre for centred text, or for a turned box, which pivots on its centre).
 // Every position key moves alike, so a tracked or animated path keeps its shape; a box whose
@@ -4390,10 +4428,15 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
                 if (clip.restH > 0.0)
                     clip.restH = layoutKeyValue(clip.transformH, canvasH);
             }
+            // A word wider than a fixed box was broken between its letters («MOD / A», 0.37 virals: the size slider on
+            // the Clean title). CapCut never splits a word: the box widens about its centre to hold the longest one.
+            if (textChanged && !clip.textAutoFit)
+                widenBoxForLongestWord(clip);
             if (!clip.textAutoFit)
                 continue;
             if (textChanged && !boxChanged) {
                 refitTextClipBox(clip, canvasW, canvasH);
+                widenBoxForLongestWord(clip); // a hugging box wraps at 90 % of the canvas: a longer word still fits
             } else if (boxChanged && !textChanged) {
                 const QSizeF fitted = fittedTextBoxSize(clip, canvasW);
                 const bool atFit = fitted.isValid() && clip.transformW.keyframes().size() <= 1
