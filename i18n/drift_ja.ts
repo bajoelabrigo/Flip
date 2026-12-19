@@ -30452,7 +30452,7 @@ If playback stutters, try another.</source>
         <translation>余白</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>テキストの背後のシェイプ: 吹き出し、ラベル、ブラシストローク… 色とサイズは 基本 → 背景 で微調整できます。</translation>
     </message>
     <message>

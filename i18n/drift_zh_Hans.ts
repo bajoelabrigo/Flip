@@ -30451,7 +30451,7 @@ If playback stutters, try another.</source>
         <translation>内边距</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>文字后面的形状：对话气泡、标签、笔刷描边… 可在 基础 → 背景 中微调颜色和大小。</translation>
     </message>
     <message>

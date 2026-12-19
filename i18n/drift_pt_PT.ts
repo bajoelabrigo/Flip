@@ -30560,7 +30560,7 @@ Se a reprodução falhar, experimente outra opção.</translation>
         <translation>Espaçamento interno</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Uma forma atrás do texto: balões de fala, etiquetas, pinceladas… Ajuste a sua cor e tamanho em Básico → Fundo.</translation>
     </message>
     <message>

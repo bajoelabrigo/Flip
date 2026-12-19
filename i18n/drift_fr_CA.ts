@@ -30564,7 +30564,7 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Marge intérieure</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Une forme derrière le texte : bulles de dialogue, étiquettes, coups de pinceau… Ajustez sa couleur et sa taille sous De base → Fond.</translation>
     </message>
     <message>

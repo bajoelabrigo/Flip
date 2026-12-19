@@ -30560,7 +30560,7 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Preenchimento</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Uma forma atrás do texto: balões de fala, etiquetas, pinceladas… Ajuste a cor e o tamanho em Básico → Fundo.</translation>
     </message>
     <message>

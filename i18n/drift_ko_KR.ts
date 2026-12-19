@@ -30450,7 +30450,7 @@ If playback stutters, try another.</source>
         <translation>여백</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>텍스트 뒤의 모양: 말풍선, 라벨, 붓 터치… 색과 크기는 기본 → 배경에서 세부 조정하세요.</translation>
     </message>
     <message>

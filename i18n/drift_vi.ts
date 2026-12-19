@@ -30384,7 +30384,7 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Đệm</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Hình dạng phía sau chữ: bóng thoại, nhãn, nét cọ… Tinh chỉnh màu và kích thước trong Cơ bản → Nền.</translation>
     </message>
     <message>

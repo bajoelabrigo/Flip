@@ -30556,7 +30556,7 @@ If playback stutters, try another.</source>
         <translation>පිරවුම</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -3145,7 +3145,7 @@ Item {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: qsTr("A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.")
+                text: qsTr("A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.")
                 color: Theme.mutedForeground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeXs
