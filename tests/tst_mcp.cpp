@@ -5898,8 +5898,15 @@ void McpTest::marketSearchAndDownloadImportsAsset()
     QCOMPARE(bad.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
     QVERIFY(bad.value(QStringLiteral("detail")).toString().contains(QStringLiteral("audio")));
 
+    const QString panelType = client.activeTypeId();
+    const QString panelQuery = client.query();
     const QJsonObject found = dispatcher.applyOne(QStringLiteral("market_search"), {{QStringLiteral("q"), QStringLiteral("tone")}});
     QVERIFY2(found.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(found).toJson(QJsonDocument::Compact)));
+    // The agent's search does not take over the Stock panel: its own search is put back (0.37).
+    if (!panelType.isEmpty()) {
+        QCOMPARE(client.activeTypeId(), panelType);
+        QCOMPARE(client.query(), panelQuery);
+    }
     const QJsonArray items = found.value(QStringLiteral("items")).toArray();
     QCOMPARE(items.size(), 1);
     const QJsonObject row = items.at(0).toObject();

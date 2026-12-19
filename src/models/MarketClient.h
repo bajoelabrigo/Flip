@@ -145,6 +145,12 @@ public:
     void setLastDownloadDir(const QUrl &dir);
     QVariantMap quota() const { return m_quota; }
     QVariantList items() const { return m_items; }
+    // The last search's words and filter values (what search() was given), for putting it back.
+    QString query() const { return m_query; }
+    QVariantMap filterValues() const { return m_filterValues; }
+    // Results found apart from the panel's grid (an agent's search over MCP), still known to itemById() so
+    // they can be downloaded after the panel's own search has been put back.
+    void rememberItems(const QVariantList &items);
     bool searching() const { return m_searching; }
     QString searchError() const { return m_searchError; }
     bool searchErrorRetryable() const { return m_searchErrorRetryable; }
@@ -507,6 +513,7 @@ private:
     QString m_searchErrorCode;
     QString m_query;
     QVariantMap m_filterValues;
+    QHash<QString, QVariantMap> m_rememberedItems;
     QString m_nextCursor;
     QPointer<QNetworkReply> m_searchReply;
     // "All sources" state: one reply and one cursor per source, and a generation so a

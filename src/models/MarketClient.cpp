@@ -1748,7 +1748,20 @@ QVariantMap MarketClient::itemById(const QString &itemId) const
         if (!kept.isEmpty())
             return kept.first().toMap();
     }
-    return {};
+    return m_rememberedItems.value(itemId);
+}
+
+void MarketClient::rememberItems(const QVariantList &items)
+{
+    // A few searches' worth: an agent downloads what it just found, not what it found an hour ago.
+    if (m_rememberedItems.size() > 600)
+        m_rememberedItems.clear();
+    for (const QVariant &row : items) {
+        const QVariantMap item = row.toMap();
+        const QString id = item.value(QStringLiteral("id")).toString();
+        if (!id.isEmpty())
+            m_rememberedItems.insert(id, item);
+    }
 }
 
 QString MarketClient::deliveryForItem(const QVariantMap &item) const
