@@ -39333,11 +39333,17 @@ void AppController::applySquashAnimation(int trackIndex, int clipIndex, const QS
                 return o0 * qBound(0.0, v / 100.0, 1.0);
             return v * deform;
         };
-        // What was keyed over this stretch goes; the animation takes its place.
-        const QList<drift::TimeUs> existing = kt->keyframes().keys();
-        for (const drift::TimeUs k : existing) {
-            if (k >= offset && k <= offset + length)
-                kt->removeKeyframe(k);
+        // What was keyed over this stretch goes; the animation takes its place. A property that was not
+        // animated (no key, or the single key that holds a still value) is replaced whole: that lone key at
+        // 0 used to stay, and a Drop In applied at 1 s flew the layer up from it before dropping it.
+        if (kt->keyframes().size() <= 1) {
+            *kt = {};
+        } else {
+            const QList<drift::TimeUs> existing = kt->keyframes().keys();
+            for (const drift::TimeUs k : existing) {
+                if (k >= offset && k <= offset + length)
+                    kt->removeKeyframe(k);
+            }
         }
         // A key at each of the recipe's keys, eased as close as our keys go; a back, elastic or
         // bounce stretch is laid down a key a frame so it moves exactly as designed.

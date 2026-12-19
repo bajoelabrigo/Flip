@@ -144,6 +144,7 @@ private slots:
     void findAndReplaceInSubtitleCues();
     void shapeAsFixedOrStuckMask();
     void squashAnimationWritesKeysAndDeformer();
+    void squashDropInAtPlayheadWaitsAboveTheFrame();
     void morphAndLiquidTools();
     void penDrawsTheShapeLayerLive();
     void curvesPanelAppliesAndReadsCurves();
@@ -16218,6 +16219,28 @@ void EditorStateTest::squashAnimationWritesKeysAndDeformer()
     state.selectClip(where(shapeId).first, where(shapeId).second);
     for (const QVariant &e : state.selectedClipEffects())
         QVERIFY(e.toMap().value(QStringLiteral("catalogId")).toString() != QLatin1String("squash.deform"));
+}
+
+void EditorStateTest::squashDropInAtPlayheadWaitsAboveTheFrame()
+{
+    // Reels (0.37): a letter is placed with a single key at 0; a Drop In applied at 1 s kept that key, so
+    // the letter flew up from its place for a second before dropping. Now it waits where the drop starts.
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("AB"), 0.0);
+    int t = state.selectedTrack();
+    int c = state.selectedClip();
+    QCOMPARE(state.splitTextIntoLetters(t, c), 2);
+    t = state.selectedTrack();
+    c = state.selectedClip();
+    const double rest = state.propertyValueAt(t, c, QStringLiteral("y"), 0.0, 0.0);
+    state.setPlayheadSeconds(1.0);
+    state.applySquashAnimation(t, c, QStringLiteral("sq-drop-in"), 100, 100, 100, QStringLiteral("start"));
+    const double top = state.propertyValueAt(t, c, QStringLiteral("y"), 1.0, 0.0);
+    QVERIFY2(top < rest - 300, qPrintable(QStringLiteral("drop starts at %1, rest %2").arg(top).arg(rest)));
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.0, 0.0) - top) < 1.0);
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.5, 0.0) - top) < 1.0);
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 3.0, 0.0) - rest) < 1.0);
 }
 
 void EditorStateTest::shapeAsFixedOrStuckMask()
