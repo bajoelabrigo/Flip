@@ -17729,6 +17729,18 @@ double AppController::snapPlayheadToKeys(double seconds, double toleranceSeconds
     return best >= 0 ? drift::usToSeconds(best) : seconds;
 }
 
+void AppController::ensureRestSize(int trackIndex, int clipIndex)
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return;
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    if ((clip.type != drift::ClipType::Shape && clip.type != drift::ClipType::Text) || clip.restW > 0.0
+        || clip.transformW.isEmpty() || clip.transformH.isEmpty())
+        return;
+    clip.restW = qMax(1.0, clip.transformW.keyframes().first().value);
+    clip.restH = qMax(1.0, clip.transformH.keyframes().first().value);
+}
+
 QVariantMap AppController::clipNaturalSize(int trackIndex, int clipIndex)
 {
     if (!isValidClipIndex(trackIndex, clipIndex))

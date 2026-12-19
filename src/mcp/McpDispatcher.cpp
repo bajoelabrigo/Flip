@@ -2455,6 +2455,9 @@ QJsonObject McpDispatcher::opSetKeyframe(const QJsonObject &args)
         const QString kind = clipKind(ref);
         double baseW = m_controller->project()->width(), baseH = m_controller->project()->height();
         if (kind == QLatin1String("text") || kind == QLatin1String("subtitle") || kind == QLatin1String("shape")) {
+            // Pinned before the first key: that key replaces the box's own key at 0 s, and the next call
+            // would measure against the shrunk box (a 5 % → 100 % pop stayed at 5 %, tutorial 09).
+            m_controller->ensureRestSize(ref.track, ref.clip);
             const QVariantMap nat = m_controller->clipNaturalSize(ref.track, ref.clip);
             if (nat.value(QStringLiteral("w")).toDouble() > 0 && nat.value(QStringLiteral("h")).toDouble() > 0) {
                 baseW = nat.value(QStringLiteral("w")).toDouble();

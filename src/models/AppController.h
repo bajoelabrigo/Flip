@@ -1070,6 +1070,9 @@ public:
     // The box a clip has at 100 % (what Reset gives it), {w, h} in project px: the base of After
     // Effects' two Scale values (0.25).
     Q_INVOKABLE QVariantMap clipNaturalSize(int trackIndex, int clipIndex);
+    // Pins a text's or a shape's own size (its Scale 100 %) to the box it has now, if not known yet: what
+    // a Scale key written before any other edit measures against.
+    void ensureRestSize(int trackIndex, int clipIndex);
     Q_INVOKABLE void previewSetEffectParam(int trackIndex, int clipIndex, int effectIndex,
                                            const QString &key, double value);
     Q_INVOKABLE void previewSetEffectVec2Param(int trackIndex, int clipIndex, int effectIndex,

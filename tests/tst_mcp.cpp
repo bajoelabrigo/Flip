@@ -173,6 +173,7 @@ private slots:
     void snapClipsToBeatsRespectsMaxDistance();
     void setVolumeRoundTrips();
     void writingAtAKeyframeReadbackTimeReusesTheKey();
+    void scaleKeysMeasureAgainstTheTextsOwnSize();
     void keyframeWritesStayInsideTheClip();
     void normalizeVolumeIsRelativeAndIdempotent();
     void duckUnderIsIdempotentAndKeepsTheEnvelope();
@@ -2224,6 +2225,43 @@ void McpTest::writingAtAKeyframeReadbackTimeReusesTheKey()
         QStringLiteral("list_keyframes"),
         {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("opacity")}});
     QCOMPARE(distinct.value(QStringLiteral("keys")).toArray().size(), 2);
+}
+
+void McpTest::scaleKeysMeasureAgainstTheTextsOwnSize()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject text = dispatcher.applyOne(
+        QStringLiteral("add_text"),
+        {{QStringLiteral("text"), QStringLiteral("ELASTIC")}, {QStringLiteral("at"), 0.0}});
+    QVERIFY(text.value(QStringLiteral("ok")).toBool());
+    const QString clip = text.value(QStringLiteral("id")).toString();
+    const double ownW = text.value(QStringLiteral("w")).toDouble();
+    QVERIFY(ownW > 10.0);
+
+    // A pop from 5 % to 100 %: the second key is the text's own size, not 100 % of the first key's box.
+    for (const auto &[at, value] : {std::pair{0.0, 0.05}, std::pair{0.8, 1.0}}) {
+        QVERIFY(dispatcher
+                    .applyOne(QStringLiteral("set_keyframe"),
+                              {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("scale")},
+                               {QStringLiteral("at"), at}, {QStringLiteral("value"), value}})
+                    .value(QStringLiteral("ok"))
+                    .toBool());
+    }
+    const QJsonArray keys = dispatcher
+                                .applyOne(QStringLiteral("list_keyframes"),
+                                          {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("width")}})
+                                .value(QStringLiteral("keys"))
+                                .toArray();
+    QCOMPARE(keys.size(), 2);
+    QVERIFY2(qAbs(keys.at(0).toObject().value(QStringLiteral("value")).toDouble() - 0.05 * ownW) < 1.0,
+             "the first key is 5 % of the text's own width");
+    QVERIFY2(qAbs(keys.at(1).toObject().value(QStringLiteral("value")).toDouble() - ownW) < 1.0,
+             qPrintable(QStringLiteral("the second key should be the own width %1, got %2")
+                            .arg(ownW)
+                            .arg(keys.at(1).toObject().value(QStringLiteral("value")).toDouble())));
 }
 
 void McpTest::setVolumeRoundTrips()
