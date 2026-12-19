@@ -6532,6 +6532,24 @@ void EditorStateTest::colourWipeTakesUpToThreeAccents()
     }
     QVERIFY(roleChecked);
 
+    // A slanted label has room for its lean on both sides: right-aligned, the role stayed inside (0.37).
+    AppController leaning(&library);
+    leaning.createLowerThird({{QStringLiteral("style"), QStringLiteral("slanted")},
+                              {QStringLiteral("name"), QStringLiteral("Daniel Rivera")},
+                              {QStringLiteral("role"), QStringLiteral("Creador de contenido")},
+                              {QStringLiteral("align"), QStringLiteral("right")}});
+    double textW = 0, slantLabelW = 0;
+    for (const drift::Track &track : leaning.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Text)
+                textW = clip.transformW.evaluateAt(0);
+            else if (!clip.fitTextId.isEmpty() && clip.fitBarWidth == 0.0)
+                slantLabelW = clip.transformW.evaluateAt(0);
+        }
+    }
+    QVERIFY(textW > 0);
+    QVERIFY2(slantLabelW - textW > 2 * 30.0 + 2 * 20.0, qPrintable(QString::number(slantLabelW - textW)));
+
     // Two more accents, optional: any style's label comes in after them.
     AppController accented(&library);
     accented.createLowerThird({{QStringLiteral("style"), QStringLiteral("line")},

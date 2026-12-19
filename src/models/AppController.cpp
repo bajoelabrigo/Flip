@@ -26141,7 +26141,10 @@ void AppController::createLowerThird(const QVariantMap &o)
     // The label under the name, tied to it; for the role bar, a second label under the role.
     drift::Clip label = makeRect(tr("Label"), labelColour, 0, 0, 10, 10, 0);
     label.fitTextId = nameClip.id;
-    label.fitPadX = 30.0 * u;
+    // A slanted label's corners lean in by its height times tan 14°: that much more room on each side, or the role
+    // under a right-aligned name ran out of the label and was cut (reels, 0.37).
+    const double slantRoom = slanted ? (nameH + 28.0 * u) * std::tan(qDegreesToRadians(14.0)) : 0.0;
+    label.fitPadX = 30.0 * u + slantRoom;
     label.fitPadY = 14.0 * u;
     drift::Clip roleLabel;
     if (roleBar) {
