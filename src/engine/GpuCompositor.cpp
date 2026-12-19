@@ -413,13 +413,14 @@ QString maskCacheKey(const drift::Mask &mask)
         .arg(quint64(pointsHash))
         // Pen and text masks draw differently from the same rect and points, and two library
         // shapes (pathData) can share both.
-        + QStringLiteral(":%1:%2:%3:%4:%5:%6")
+        + QStringLiteral(":%1:%2:%3:%4:%5:%6:%7")
               .arg(mask.smooth ? 1 : 0)
               .arg(qHash(mask.text))
               .arg(mask.expand)
               .arg(mask.opacity)
               .arg(qHash(mask.pathData))
-              .arg(mask.pathEvenOdd ? 1 : 0);
+              .arg(mask.pathEvenOdd ? 1 : 0)
+              .arg(mask.roundness);
 }
 
 // Parametric coverage only changes when the stack or the size does, so it is rasterized once and

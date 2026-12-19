@@ -2650,6 +2650,7 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         {QStringLiteral("feather"), m.feather},
         {QStringLiteral("invert"), m.invert},
         {QStringLiteral("expand"), m.expand},
+        {QStringLiteral("roundness"), m.roundness},
         {QStringLiteral("opacity"), m.opacity},
         {QStringLiteral("points"), points},
         {QStringLiteral("smooth"), m.smooth},
@@ -2686,6 +2687,7 @@ drift::Mask maskFromMap(const QVariantMap &m)
     mask.feather = m.value(QStringLiteral("feather"), mask.feather).toDouble();
     mask.invert = m.value(QStringLiteral("invert"), mask.invert).toBool();
     mask.expand = m.value(QStringLiteral("expand"), mask.expand).toDouble();
+    mask.roundness = m.value(QStringLiteral("roundness"), mask.roundness).toDouble();
     mask.opacity = m.value(QStringLiteral("opacity"), mask.opacity).toDouble();
     mask.op = drift::maskOpFromString(m.value(QStringLiteral("op")).toString());
     mask.enabled = m.value(QStringLiteral("enabled"), mask.enabled).toBool();
@@ -3370,6 +3372,8 @@ bool writeMaskScalar(drift::Mask &mask, const QString &key, double value)
         mask.feather = value;
     else if (key == QStringLiteral("expand"))
         mask.expand = value;
+    else if (key == QStringLiteral("roundness"))
+        mask.roundness = value;
     else if (key == QStringLiteral("opacity"))
         mask.opacity = value;
     else

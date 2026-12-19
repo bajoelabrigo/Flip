@@ -400,6 +400,9 @@ Item {
                 { key: "mask.expand", label: qsTr("Expand"), def: 0, decimals: 3,
                   min: -0.3, max: 0.3,
                   shapes: ["rectangle", "ellipse", "star", "heart", "bars", "freeform", "text", "gradient"] },
+                // CapCut's "Round corners": a share of half the shorter side.
+                { key: "mask.roundness", label: qsTr("Round corners"), def: 0, decimals: 2,
+                  min: 0, max: 1, percent: true, shapes: ["rectangle"] },
                 { key: "mask.opacity", label: qsTr("Mask opacity"), def: 1, decimals: 2,
                   min: 0, max: 1, percent: true,
                   shapes: ["rectangle", "ellipse", "star", "heart", "bars", "freeform", "text", "gradient"] }

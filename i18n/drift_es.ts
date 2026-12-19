@@ -19134,6 +19134,10 @@ LA PRÓXIMA</translation>
         <translation>Expandir</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Redondear esquinas</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacidad de la máscara</translation>
     </message>
@@ -35444,6 +35448,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Expand</source>
         <translation>Expandir</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Redondear esquinas</translation>
     </message>
     <message>
         <source>Mask opacity</source>

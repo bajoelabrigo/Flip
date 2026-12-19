@@ -71,6 +71,9 @@ struct Mask
     // Grows (+) or shrinks (-) the shape before feathering, as a fraction of the frame's shorter
     // side; a gradient's line moves by it instead. Media masks ignore it.
     double expand = 0.0;
+    // Rectangle only: rounds its corners, as CapCut's "Round corners". 0 is square, 1 makes the
+    // radius half the shorter side (a pill, or a circle on a square).
+    double roundness = 0.0;
     // How much this entry counts, 0..1: its coverage (after invert) is scaled by it before it is
     // folded in, so a half-opacity Subtract only half-removes. See maskAlphaMap's fold.
     double opacity = 1.0;

@@ -377,6 +377,7 @@ private slots:
     void lutEffectGradesThroughItsCubeFile();
     void softLightVignetteAndGrainForAdjustmentLayers();
     void gradientExpandAndOpacityMasks();
+    void roundCornersMask();
     void layerMaskStackAndMasksThatLimitEffects();
     void laneAdjustmentMasksScopeItsEffects();
     void pinnedLaneAdjustmentsStayOnTheirOwnClip();
@@ -11340,6 +11341,40 @@ void EngineTest::softLightVignetteAndGrainForAdjustmentLayers()
 // The new mask properties, on the CPU rasterizer the GPU path also draws through: a linear
 // gradient ramps across its band (and flips when inverted or turned), expand grows an outline,
 // opacity scales a mask's share, and a half-opacity Intersect only half-limits.
+// CapCut's "Round corners" on a video (reel 8): a rectangle mask whose corners round off, saved
+// with the project and absent from files that never used it.
+void EngineTest::roundCornersMask()
+{
+    drift::Mask box;
+    box.shape = drift::MaskShape::Rectangle;
+    box.x = box.y = 0.5;
+    box.w = box.h = 0.5; // 16..48 on 64
+    QVERIFY(qGray(drift::maskAlphaMap(box, 64, 64).pixel(17, 17)) > 250);
+    box.roundness = 1.0; // radius 16: a circle
+    const QImage round = drift::maskAlphaMap(box, 64, 64);
+    QVERIFY(qGray(round.pixel(17, 17)) < 5);
+    QVERIFY(qGray(round.pixel(32, 17)) > 250);
+    QVERIFY(qGray(round.pixel(32, 32)) > 250);
+    box.roundness = 0.25; // radius 4: the very corner goes, a little in stays
+    const QImage soft = drift::maskAlphaMap(box, 64, 64);
+    QVERIFY(qGray(soft.pixel(16, 16)) < 128);
+    QVERIFY(qGray(soft.pixel(21, 21)) > 250);
+    QCOMPARE(box.valueAt(QStringLiteral("roundness"), 0), 0.25);
+
+    drift::Clip clip;
+    clip.type = drift::ClipType::Adjustment;
+    clip.adjustmentKind = drift::AdjustmentKind::VideoEffects;
+    clip.timelineDuration = drift::secondsToUs(2.0);
+    clip.mask = box;
+    drift::Project project;
+    project.tracks().clear();
+    project.tracks().append(drift::Track{.type = drift::TrackType::Adjustment});
+    project.tracks()[0].clips.append(clip);
+    QCOMPARE(drift::Project::fromJson(project.toJson()).tracks().constFirst().clips.constFirst().mask.roundness, 0.25);
+    project.tracks()[0].clips[0].mask.roundness = 0.0;
+    QVERIFY(!QJsonDocument(project.toJson()).toJson().contains("roundness"));
+}
+
 void EngineTest::gradientExpandAndOpacityMasks()
 {
     drift::Mask ramp;

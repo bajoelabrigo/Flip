@@ -124,7 +124,8 @@ const QStringList &maskKeyframeProperties()
     static const QStringList props{QStringLiteral("x"),        QStringLiteral("y"),
                                    QStringLiteral("w"),        QStringLiteral("h"),
                                    QStringLiteral("rotation"), QStringLiteral("feather"),
-                                   QStringLiteral("expand"),   QStringLiteral("opacity")};
+                                   QStringLiteral("expand"),   QStringLiteral("opacity"),
+                                   QStringLiteral("roundness")};
     return props;
 }
 
@@ -160,6 +161,8 @@ double Mask::valueAt(const QString &key, TimeUs maskTimeUs) const
         return feather;
     if (key == QStringLiteral("expand"))
         return expand;
+    if (key == QStringLiteral("roundness"))
+        return roundness;
     if (key == QStringLiteral("opacity"))
         return opacity;
     return 0.0;
@@ -224,6 +227,8 @@ Mask Mask::resolvedAt(TimeUs maskTimeUs) const
             out.feather = value;
         else if (key == QStringLiteral("expand"))
             out.expand = value;
+        else if (key == QStringLiteral("roundness"))
+            out.roundness = value;
         else if (key == QStringLiteral("opacity"))
             out.opacity = value;
     }
