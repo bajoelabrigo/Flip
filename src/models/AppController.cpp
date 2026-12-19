@@ -39314,7 +39314,28 @@ void AppController::applySquashAnimation(int trackIndex, int clipIndex, const QS
                                 ? &m_project.tracks()[host.trackIndex].clips[host.clipIndex]
                                 : nullptr;
     if (hostClip) {
-        hostClip->effects[fx].parameters.insert(QStringLiteral("ground"), anim->ground);
+        double ground = anim->ground;
+#ifdef DRIFT_WITH_SKIA
+        // A text's ground is where its letters stand, not the bottom of its box: Anton at 300 px sits well above
+        // the box's foot, and squashing from there pushed each letter of a Drop In some 200 px under its place
+        // on landing (reels, 0.37). The edge maps onto the ink: 100 is the letters' foot, 0 their top.
+        if (clip.type == drift::ClipType::Text) {
+            const drift::TimeUs at = clip.timelineStart + startRel;
+            const QString text = clip.textContent.isEmpty() ? clip.name : clip.textContent;
+            const FrameCompositor::TextEditGeometry g =
+                FrameCompositor::textEditGeometry(clip, text, at, m_project.width(), m_project.height(), 1.0);
+            const QRectF box = hostClip == &clip
+                                   ? g.layoutRect
+                                   : FrameCompositor::textEditGeometry(*hostClip, QString(), at, m_project.width(),
+                                                                       m_project.height(), 1.0)
+                                         .layoutRect;
+            if (g.set && !g.set->ink.isEmpty() && box.height() > 1.0) {
+                const double inkY = g.layoutRect.top() + g.set->ink.top() + g.set->ink.height() * anim->ground / 100.0;
+                ground = qBound(0.0, (inkY - box.top()) / box.height() * 100.0, 100.0);
+            }
+        }
+#endif
+        hostClip->effects[fx].parameters.insert(QStringLiteral("ground"), ground);
         hostClip->effects[fx].paramKeyframes.remove(QStringLiteral("ground"));
     }
 

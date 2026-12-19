@@ -16281,6 +16281,17 @@ void EditorStateTest::squashDropInAtPlayheadWaitsAboveTheFrame()
     QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.0, 0.0) - top) < 1.0);
     QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.5, 0.0) - top) < 1.0);
     QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 3.0, 0.0) - rest) < 1.0);
+#ifdef DRIFT_WITH_SKIA
+    // The squash stands on the letter's foot, inside its box, not on the box's bottom edge: squashing from
+    // the box's foot pushed each letter some 200 px under its place on landing.
+    double ground = -1.0;
+    for (const drift::Track &track : state.project()->tracks())
+        for (const drift::Clip &clip : track.clips)
+            for (const auto &fx : clip.effects)
+                if (fx.catalogId == QLatin1String("squash.deform"))
+                    ground = fx.parameters.value(QStringLiteral("ground")).toDouble();
+    QVERIFY2(ground > 30.0 && ground < 99.0, qPrintable(QString::number(ground)));
+#endif
 }
 
 void EditorStateTest::shapeAsFixedOrStuckMask()
