@@ -20704,6 +20704,21 @@ bool AppController::removeUserFont(const QString &family)
     return true;
 }
 
+bool AppController::sizeGrowsAboutAnchor(int trackIndex, int clipIndex) const
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return false;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    if (clip.anchorX.isEmpty() && clip.anchorY.isEmpty())
+        return false;
+    // As anchorShift's sizeShift: keyed, with a pivot or two keys or more.
+    const auto pivots = [](const drift::KeyframeTrack<double> &t, double pivot) {
+        const bool keyed = t.keyframes().size() >= 2 || (t.stopwatch() && !t.isEmpty());
+        return keyed && (pivot > 0.0 || t.keyframes().size() >= 2);
+    };
+    return pivots(clip.transformW, clip.sizePivotW) || pivots(clip.transformH, clip.sizePivotH);
+}
+
 void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                        double widthPixels, double heightPixels, double pixelSize)
 {

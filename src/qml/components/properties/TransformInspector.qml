@@ -123,8 +123,10 @@ Item {
         const k = scale / s.scale
         const w = Math.max(1, s.w * k)
         const h = Math.max(1, s.h * k)
-        const x = s.x + (s.w - w) / 2
-        const y = s.y + (s.h - h) / 2
+        // A keyed size is grown about its anchor by the renderer: X/Y stay where they are, or it moves twice.
+        const pivoted = EditorState.sizeGrowsAboutAnchor(EditorState.selectedTrack, EditorState.selectedClip)
+        const x = pivoted ? s.x : s.x + (s.w - w) / 2
+        const y = pivoted ? s.y : s.y + (s.h - h) / 2
         if (isText) {
             EditorState.previewSetTextRect(EditorState.selectedTrack, EditorState.selectedClip,
                                            x, y, w, h, Math.round(s.pixelSize * k))

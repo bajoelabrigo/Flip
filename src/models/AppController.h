@@ -1043,6 +1043,9 @@ public:
     Q_INVOKABLE void previewSetClipSize(int trackIndex, int clipIndex, double widthPixels, double heightPixels);
     Q_INVOKABLE void previewSetClipRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                         double widthPixels, double heightPixels);
+    // True when the renderer grows a keyed size around the anchor by itself (Clip::anchorShift): a scale
+    // that also moves X/Y to keep the centre would move it twice (the shrunk text slid to a corner).
+    Q_INVOKABLE bool sizeGrowsAboutAnchor(int trackIndex, int clipIndex) const;
     // Text resizes scale the glyphs along with the box, so the size rides with the rect.
     Q_INVOKABLE void previewSetTextRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                         double widthPixels, double heightPixels, double pixelSize);

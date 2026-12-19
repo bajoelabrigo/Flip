@@ -2471,8 +2471,12 @@ QJsonObject McpDispatcher::opSetKeyframe(const QJsonObject &args)
         m_controller->beginEditSession(QStringLiteral("Scale keyframe"));
         m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("width"), at, w);
         m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("height"), at, h);
-        m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("x"), at, cx - w / 2.0);
-        m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("y"), at, cy - h / 2.0);
+        // Keyed size grows about the anchor in the renderer (its keys set the centre one): X/Y only when it
+        // does not, or the box would move twice.
+        if (!m_controller->sizeGrowsAboutAnchor(ref.track, ref.clip)) {
+            m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("x"), at, cx - w / 2.0);
+            m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("y"), at, cy - h / 2.0);
+        }
         m_controller->endEditSession(true);
         const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), ref.id}});
         return ok(clipFeedback(after, {{QStringLiteral("prop"), prop}, {QStringLiteral("at"), at},
