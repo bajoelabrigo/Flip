@@ -4425,7 +4425,13 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
             // Only the box changed (a side dragged, the lines wrapped): the text is laid out again, not
             // scaled, so its 100 % is the new box (0.30 Academy: a narrowed title read Scale 280 %). A real
             // scale (a corner, the Scale slider) changes the font size too and is kept as it is.
-            if (boxChanged && !textChanged && clip.transformW.keyframes().size() <= 1
+            // Width and height by the same ratio is a Scale key (its first key replaces the box's own key at 0 s),
+            // not a side dragged: the 100 % stays, or a 5 % → 100 % pop stayed at 5 % (tutorial 09).
+            const double oldW = layoutKeyValue(old->transformW, canvasW), oldH = layoutKeyValue(old->transformH, canvasH);
+            const double newW = layoutKeyValue(clip.transformW, canvasW), newH = layoutKeyValue(clip.transformH, canvasH);
+            const bool uniformScale = oldW > 0.0 && oldH > 0.0 && qAbs(newW - oldW) > 0.5 && qAbs(newH - oldH) > 0.5
+                                      && qAbs(newW / oldW - newH / oldH) < 0.01;
+            if (boxChanged && !textChanged && !uniformScale && clip.transformW.keyframes().size() <= 1
                 && clip.transformH.keyframes().size() <= 1) {
                 if (clip.restW > 0.0)
                     clip.restW = layoutKeyValue(clip.transformW, canvasW);
