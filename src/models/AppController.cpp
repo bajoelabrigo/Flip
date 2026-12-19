@@ -17731,14 +17731,7 @@ double AppController::snapPlayheadToKeys(double seconds, double toleranceSeconds
 
 void AppController::ensureRestSize(int trackIndex, int clipIndex)
 {
-    if (!isValidClipIndex(trackIndex, clipIndex))
-        return;
-    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
-    if ((clip.type != drift::ClipType::Shape && clip.type != drift::ClipType::Text) || clip.restW > 0.0
-        || clip.transformW.isEmpty() || clip.transformH.isEmpty())
-        return;
-    clip.restW = qMax(1.0, clip.transformW.keyframes().first().value);
-    clip.restH = qMax(1.0, clip.transformH.keyframes().first().value);
+    clipNaturalSize(trackIndex, clipIndex);
 }
 
 QVariantMap AppController::clipNaturalSize(int trackIndex, int clipIndex)
@@ -17752,10 +17745,15 @@ QVariantMap AppController::clipNaturalSize(int trackIndex, int clipIndex)
     // A drawn shape's 100 % is the box it was drawn with (its first size), as a shape layer in
     // After Effects; the canvas made a drawn ball read 6.8 % × 12.2 % (bounce exercise #6).
     // A text's, its box (the canvas made a new title read 10 %).
+    // Pinned the first time it is read, before any Scale change: the edit that writes the first Scale key
+    // replaces the box's own key at 0 s, and pinning only after it (syncJoinedPositions) made a 5 % key the
+    // 100 %, so the next key back to 100 % stayed small (tutorial 09).
     if ((source.type == drift::ClipType::Shape || source.type == drift::ClipType::Text)
         && !source.transformW.isEmpty() && !source.transformH.isEmpty()) {
-        return {{QStringLiteral("w"), qMax(1.0, source.transformW.keyframes().first().value)},
-                {QStringLiteral("h"), qMax(1.0, source.transformH.keyframes().first().value)}};
+        drift::Clip &pinned = m_project.tracks()[trackIndex].clips[clipIndex];
+        pinned.restW = qMax(1.0, source.transformW.keyframes().first().value);
+        pinned.restH = qMax(1.0, source.transformH.keyframes().first().value);
+        return {{QStringLiteral("w"), pinned.restW}, {QStringLiteral("h"), pinned.restH}};
     }
     drift::Clip copy = source;
     resetTransformOf(copy);
