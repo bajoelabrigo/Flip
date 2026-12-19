@@ -92,7 +92,8 @@ QJsonObject animPropProp()
         "model clip model3d.<lightYaw|lightPitch|lightIntensity|ambient>; a model is placed by its "
         "transform like any 3D layer (x, y, width, height, z, rotationX, rotationY, rotation, "
         "perspective), and the older model3d.<scale|depth|rotX|rotY|rotZ> are still accepted as "
-        "shorthands that write those. "
+        "shorthands that write those. set_keyframe also takes \"scale\": a factor (1 = a text's or shape's own size, "
+        "else the frame) written as width/height/x/y keys about the box's centre. "
         "Note width/height here vs w/h in set_transform. Spellings live in this "
 "schema — list_animated_properties returns only properties that already have keys (empty on a "
         "fresh clip), so do not use it to learn names."));
