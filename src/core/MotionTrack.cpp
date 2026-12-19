@@ -280,7 +280,9 @@ int followFaceSlot(const QList<QRectF> &faces, const QRectF &last, int current)
     // its size and stays within a few face widths, though: a box far off and much smaller or larger
     // is the scan mistaking something else for the face (a phone, a pattern on a coat) while the
     // real one looks away, and following it would uncover the face it was hiding.
-    if (!valid(current) || distance(current) > reach * 3.0)
+    // A face that bows its head is lost for a few frames and the scan may find the coat below it at
+    // about two face heights: farther than any face really moves between two frames.
+    if (!valid(current) || distance(current) > reach * 2.4)
         return -1;
     const double was = qMax(last.width(), last.height());
     const double now = qMax(faces.at(current).width(), faces.at(current).height());

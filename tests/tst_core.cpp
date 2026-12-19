@@ -5801,6 +5801,8 @@ void CoreTest::followFaceSlotKeepsThePerson()
     QCOMPARE(drift::followFaceSlot({QRectF(0.25, 0.6, 0.06, 0.09)}, a, 0), -1);
     // Its own slot across the frame in one step: not the same face either.
     QCOMPARE(drift::followFaceSlot({QRectF(0.85, 0.8, 0.1, 0.15)}, a, 0), -1);
+    // Its own slot two face heights lower, same size, while the face looks down: the coat, not the face.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.2, 0.6, 0.1, 0.15)}, a, 0), -1);
     // Back after being lost, near where it went.
     QCOMPARE(drift::followFaceSlot({QRectF(), QRectF(0.21, 0.31, 0.1, 0.15)}, a, 0), 1);
 }
