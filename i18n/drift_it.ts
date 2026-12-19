@@ -19134,6 +19134,10 @@ LA PROSSIMA</translation>
         <translation>Espandi</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Arrotonda gli angoli</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacità della maschera</translation>
     </message>
@@ -35444,6 +35448,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Expand</source>
         <translation>Espandi</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Arrotonda gli angoli</translation>
     </message>
     <message>
         <source>Mask opacity</source>

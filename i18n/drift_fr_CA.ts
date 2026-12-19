@@ -19136,6 +19136,10 @@ PROCHAINE</translation>
         <translation>Étendre</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Arrondir les coins</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacité du masque</translation>
     </message>
@@ -35448,6 +35452,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Expand</source>
         <translation>Étendre</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Arrondir les coins</translation>
     </message>
     <message>
         <source>Mask opacity</source>

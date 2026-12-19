@@ -19062,6 +19062,10 @@ LẦN SAU</translation>
         <translation>Mở rộng</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Bo tròn góc</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Độ mờ đục mặt nạ</translation>
     </message>
@@ -35323,6 +35327,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Expand</source>
         <translation>Mở rộng</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Bo tròn góc</translation>
     </message>
     <message>
         <source>Mask opacity</source>

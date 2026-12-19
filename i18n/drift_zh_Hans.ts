@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>扩展</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>圆角</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>蒙版不透明度</translation>
     </message>
@@ -35322,6 +35326,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>扩展</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>圆角</translation>
     </message>
     <message>
         <source>Mask opacity</source>

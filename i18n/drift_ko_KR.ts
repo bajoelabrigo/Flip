@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>확장</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>모서리 둥글게</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>마스크 불투명도</translation>
     </message>
@@ -35321,6 +35325,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>확장</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>모서리 둥글게</translation>
     </message>
     <message>
         <source>Mask opacity</source>

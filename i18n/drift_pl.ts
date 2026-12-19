@@ -19206,6 +19206,10 @@ ZOBACZENIA</translation>
         <translation>Rozszerz</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Zaokrąglij narożniki</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Krycie maski</translation>
     </message>
@@ -35565,6 +35569,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Expand</source>
         <translation>Rozszerz</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Zaokrąglij narożniki</translation>
     </message>
     <message>
         <source>Mask opacity</source>

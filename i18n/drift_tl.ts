@@ -19130,6 +19130,10 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Bilugan ang mga sulok</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -35432,6 +35436,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Bilugan ang mga sulok</translation>
     </message>
     <message>
         <source>Mask opacity</source>

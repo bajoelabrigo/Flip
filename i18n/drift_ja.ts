@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>拡張</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>角を丸める</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>マスクの不透明度</translation>
     </message>
@@ -35323,6 +35327,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>拡張</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>角を丸める</translation>
     </message>
     <message>
         <source>Mask opacity</source>

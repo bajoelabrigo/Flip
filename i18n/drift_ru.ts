@@ -19206,6 +19206,10 @@ NEXT TIME</source>
         <translation>Расширение</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Скруглить углы</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Непрозрачность маски</translation>
     </message>
@@ -35565,6 +35569,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>Расширение</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Скруглить углы</translation>
     </message>
     <message>
         <source>Mask opacity</source>

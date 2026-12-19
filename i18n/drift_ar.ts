@@ -19422,6 +19422,10 @@ NEXT TIME</source>
         <translation>التوسيع</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>تدوير الزوايا</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>عتامة القناع</translation>
     </message>
@@ -35928,6 +35932,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>التوسيع</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>تدوير الزوايا</translation>
     </message>
     <message>
         <source>Mask opacity</source>

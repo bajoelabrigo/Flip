@@ -19134,6 +19134,10 @@ PRÓXIMA</translation>
         <translation>Expandir</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Arredondar cantos</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacidade da máscara</translation>
     </message>
@@ -35444,6 +35448,10 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Expand</source>
         <translation>Expandir</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Arredondar cantos</translation>
     </message>
     <message>
         <source>Mask opacity</source>
