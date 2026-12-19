@@ -26033,9 +26033,15 @@ void AppController::createLowerThird(const QVariantMap &o)
                                 textColour.greenF() * (1 - k) + labelColour.greenF() * k,
                                 textColour.blueF() * (1 - k) + labelColour.blueF() * k);
     };
+    // «Role in a bar»: the role sits on the accent, so it is dark on a light accent and white on a dark one (it was
+    // always #1a1a1a, unreadable on a purple bar; reels, 0.37).
+    const auto onBar = [&] {
+        const double luma = 0.299 * accentColour.redF() + 0.587 * accentColour.greenF() + 0.114 * accentColour.blueF();
+        return luma > 0.55 ? QColor(QStringLiteral("#1a1a1a")) : QColor(QStringLiteral("#ffffff"));
+    };
     const QColor roleColour = QColor::isValidColorName(o.value(QStringLiteral("roleColor")).toString())
                                   ? QColor(o.value(QStringLiteral("roleColor")).toString())
-                              : style == QLatin1String("roleBar") ? QColor(QStringLiteral("#1a1a1a"))
+                              : style == QLatin1String("roleBar") ? onBar()
                                                                   : softened();
     const double W = m_project.width();
     const double H = m_project.height();

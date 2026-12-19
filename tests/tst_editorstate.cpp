@@ -6543,6 +6543,25 @@ void EditorStateTest::colourWipeTakesUpToThreeAccents()
     }
     QVERIFY(roleChecked);
 
+    // «Role in a bar»: white on a dark accent, dark on a light one (it was always #1a1a1a; 0.37 reels).
+    for (const auto &[accent, light] : {std::pair{QStringLiteral("#7b2ff7"), true}, std::pair{QStringLiteral("#f5c518"), false}}) {
+        AppController bar(&library);
+        bar.createLowerThird({{QStringLiteral("style"), QStringLiteral("roleBar")},
+                              {QStringLiteral("name"), QStringLiteral("Ana")},
+                              {QStringLiteral("role"), QStringLiteral("Chef")},
+                              {QStringLiteral("accentColor"), accent}});
+        bool found = false;
+        for (const drift::Track &track : bar.project()->tracks()) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.type == drift::ClipType::Text && clip.textContent == QStringLiteral("Chef")) {
+                    QVERIFY2((clip.textStyle.primaryColor().lightnessF() > 0.9) == light, qPrintable(clip.textStyle.primaryColor().name()));
+                    found = true;
+                }
+            }
+        }
+        QVERIFY(found);
+    }
+
     // A slanted label has room for its lean on both sides: right-aligned, the role stayed inside (0.37).
     AppController leaning(&library);
     leaning.createLowerThird({{QStringLiteral("style"), QStringLiteral("slanted")},
