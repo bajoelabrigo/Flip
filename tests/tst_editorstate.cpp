@@ -2998,6 +2998,17 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     QVariantList fields = letterFields();
     QCOMPARE(fields.size(), 1);
     QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+    // ...but a text of one character on its own is still a field of its own (a word «A», a counter's digit): only
+    // the letters of a lettered title are folded into it (0.37 reels: «NO VAS A CREER» left an «A» nobody could edit).
+    bool digitListed = false;
+    int letterLike = 0;
+    for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+        const QVariantMap m = v.toMap();
+        digitListed = digitListed || m.value(QStringLiteral("text")).toString() == QStringLiteral("5");
+        letterLike += !m.value(QStringLiteral("letters")).toBool() && m.value(QStringLiteral("text")).toString().size() == 1;
+    }
+    QVERIFY(digitListed);
+    QCOMPARE(letterLike, 1);
     const QString key = fields.first().toMap().value(QStringLiteral("clipId")).toString();
     QVERIFY(key.startsWith(QLatin1String("letters:")));
 
