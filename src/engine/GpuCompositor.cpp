@@ -1735,10 +1735,41 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         return;
     }
 
-    const float radius = float(qBound(1.0, scene.blurStrengthPx, 64.0));
-    GlTarget pass = rt.acquireTarget(canvasSize.width(), canvasSize.height());
+    // A wide Gaussian drawn at full size puts its 17 taps pixels apart and leaves bands (visible
+    // stripes at strength 60+). Halve the cover until the radius is a few pixels there, blur that,
+    // and scale back up one halving at a time with linear filtering: smooth at any strength.
+    // FBO textures sample NEAREST; the scaling steps switch one to LINEAR only while they read it.
+    auto setLinear = [gl](GLuint tex, bool linear) {
+        const GLint f = linear ? GL_LINEAR : GL_NEAREST;
+        gl->glBindTexture(GL_TEXTURE_2D, tex);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
+        gl->glBindTexture(GL_TEXTURE_2D, 0);
+    };
+    auto scaleInto = [&](GlTarget &from, GlTarget &to) {
+        setLinear(from.texture(), true);
+        blitTextureToTarget(rt, gl, from.texture(), to);
+        setLinear(from.texture(), false);
+    };
+
+    constexpr float kLevelRadius = 6.0f;
+    float radius = float(qBound(1.0, scene.blurStrengthPx, 400.0));
+    std::vector<GlTarget> levels; // levels[0] is the full-size cover
+    levels.push_back(std::move(coverTarget));
+    while (radius > kLevelRadius && levels.back().width >= 32 && levels.back().height >= 32) {
+        GlTarget half = rt.acquireTarget((levels.back().width + 1) / 2, (levels.back().height + 1) / 2);
+        if (!half.isValid())
+            break;
+        scaleInto(levels.back(), half);
+        levels.push_back(std::move(half));
+        radius *= 0.5f;
+    }
+
+    GlTarget &small = levels.back();
+    GlTarget pass = rt.acquireTarget(small.width, small.height);
     if (!pass.isValid()) {
-        rt.releaseTarget(std::move(coverTarget));
+        for (GlTarget &t : levels)
+            rt.releaseTarget(std::move(t));
         return;
     }
 
@@ -1749,7 +1780,7 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         blur->bind();
         blur->setUniformValue("u_currentTexture", 0);
         blur->setUniformValue("u_radius", radius);
-        blur->setUniformValue("u_texel", QVector2D(dx / canvasSize.width(), dy / canvasSize.height()));
+        blur->setUniformValue("u_texel", QVector2D(dx / out.width, dy / out.height));
         gl->glActiveTexture(GL_TEXTURE0);
         gl->glBindTexture(GL_TEXTURE_2D, in.texture());
         bindQuad(rt, gl);
@@ -1757,13 +1788,17 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         out.fbo->release();
     };
 
-    blurPass(coverTarget, pass, 1.f, 0.f);
-    blurPass(pass, coverTarget, 0.f, 1.f);
+    blurPass(small, pass, 1.f, 0.f);
+    blurPass(pass, small, 0.f, 1.f);
     rt.releaseTarget(std::move(pass));
 
-    // The blurred cover replaces the cleared canvas.
-    blitTextureToTarget(rt, gl, coverTarget.texture(), canvas);
-    rt.releaseTarget(std::move(coverTarget));
+    // Back up through the same sizes, then onto the canvas: the blurred cover replaces the
+    // cleared canvas.
+    for (int i = int(levels.size()) - 1; i > 0; --i)
+        scaleInto(levels[size_t(i)], levels[size_t(i - 1)]);
+    blitTextureToTarget(rt, gl, levels.front().texture(), canvas);
+    for (GlTarget &t : levels)
+        rt.releaseTarget(std::move(t));
 }
 
 

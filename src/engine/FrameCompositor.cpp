@@ -1884,7 +1884,9 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
     } else if (bg.kind == drift::BackgroundKind::Blur) {
         scene.backgroundColor = Qt::black;
         scene.backgroundBlur = true;
-        scene.blurStrengthPx = bg.blurStrength;
+        // In project pixels: the preview canvas is smaller than the export, and both must show
+        // the same blur.
+        scene.blurStrengthPx = bg.blurStrength * renderScale;
         // The bottommost visual frame, decoded once — the CPU path decoded it a
         // second time here, effects and all.
         scene.blurSource = bottommostVisualFrame(project, timelineUs, width, height);
