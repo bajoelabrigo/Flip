@@ -392,7 +392,28 @@ PanelFrame {
                 onEdited: value => EditorState.projectFile.setBackground({ kind: "color", color: value })
             }
         }
+        // The slider's own label is only its accessible name: show the caption and the value above it.
+        Row {
+            width: parent.width
+            visible: blurStrengthSlider.visible
+            Text {
+                width: parent.width - blurStrengthValue.width
+                text: qsTr("Blur strength")
+                color: Theme.mutedForeground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+                elide: Text.ElideRight
+            }
+            Text {
+                id: blurStrengthValue
+                text: Math.round(blurStrengthSlider.value)
+                color: Theme.foreground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+            }
+        }
         ThemedSlider {
+            id: blurStrengthSlider
             width: parent.width
             visible: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "blur"
             label: qsTr("Blur strength")
