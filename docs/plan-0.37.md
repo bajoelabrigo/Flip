@@ -43,7 +43,9 @@ inventadas, recuadro de seguimiento, ocultar caras sin saltar al abrigo, MCP (St
 Luz (pestaña y MCP), nulo (MCP, sin pestaña Luz), botón de clave de Escala (se enciende y quita su clave), rejilla de anclaje de
 Transformar y de Motion Tools, nombres de animación en dos líneas, Secuencia (el proyecto sigue en 7 s), Estela líquida (sigue en
 4 s), Temblor de gelatina (±26 px, ±5,5°), Curvas › Personalizada, recortar el final de un texto de 20 px, Pluma abierta sin relleno.
-El desenfoque de caras todavía bajaba al mentón de 3,5 a 3,8 s: segunda regla (44e32), pendiente de verla en la compilación nueva.
+El desenfoque de caras todavía bajaba al mentón de 3,5 a 3,8 s: segunda regla (44e32); compilación 50594616591 verde,
+portable `run-037k`: la cara queda tapada de 3,2 a 3,9 s (y de la máscara 0,22–0,27). **Todo probado; la 0.37 espera (Jorge, 2026-12-20:
+no mandarla todavía a Partner Center).**
 La primera compilación falló solo en Translations (`drift_fr_CA.ts` con `'` sin escapar, f0d26).
 
 ## Queda (tareas aparte)
