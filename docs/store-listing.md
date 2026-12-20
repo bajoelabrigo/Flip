@@ -118,6 +118,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Ocultar caras: el desenfoque sigue la cara aunque la persona agache la cabeza.
 > - Motion Tools: el punto de anclaje se marca, Secuencia y la Estela líquida no alargan el proyecto, la Pluma deja una línea sin relleno.
 > - Luces con su propia pestaña; máscara rectangular con esquinas redondeadas.
+> - Cámara lenta fluida; fondo desenfocado sin franjas; «Congelar en una pista nueva» para hacer clones.
 > - Tercios inferiores siempre legibles; sombras suaves sin cortes; subtítulos sin palabras inventadas.
 > - Rampa de velocidad en su lugar, como en CapCut; quitar el fondo tarda la mitad; los videos verticales se exportan a su tamaño.
 > - Plantillas de texto en el idioma de la app; la música libre marca con «⚠ YouTube» las canciones que YouTube reclama.
@@ -129,6 +130,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Hide faces: the blur stays on the face even when the person looks down.
 > - Motion Tools: the anchor point shows, Sequence and Liquid trail no longer lengthen the project, the Pen draws an open line with no fill.
 > - Lights get their own tab; rectangle masks with rounded corners.
+> - Smooth slow motion; blurred background without bands; «Freeze frame on a new track» to make clones.
 > - Lower thirds always readable; soft shadows without cut edges; captions without invented words.
 > - Speed ramp stays in place, like CapCut; background removal takes half the time; vertical videos export at their size.
 > - Text templates in the app's language; free music marks the songs YouTube claims.

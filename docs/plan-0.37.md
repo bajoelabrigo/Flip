@@ -59,8 +59,9 @@ La primera compilación falló solo en Translations (`drift_fr_CA.ts` con `'` si
 - Nuevo: «Congelar en una pista nueva» (menú del clip y `freeze_frame new_track:true`), el truco de los clones de CapCut.
 - Visto en ventana con los virales 18, 20, 21 y 22 (portable run-037m): desenfoque sin franjas y «Intensidad del desenfoque»
   (es y en), el oro sigue brillante tras «Brillo que florece», congelar en pista nueva deja clones recortados sobre el video.
-- **Sin arreglar:** con Sombra paralela en un clip con máscara y el fondo en Desenfoque, la vista previa de la ventana se ve
-  blanda (la captura y la exportación salen nítidas). No se encontró la causa todavía.
+- ✅ Vista previa blanda con Sombra paralela + máscara + fondo en Desenfoque: la calidad automática bajaba la resolución al
+  reproducir (el cuadro pesa) y la mantenía al pausar. Ahora solo baja mientras reproduce; al pausar el cuadro se vuelve a
+  pintar entero (`CompositorService`, 9815b).
 
 ## Queda (tareas aparte)
 
