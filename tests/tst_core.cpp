@@ -5811,6 +5811,13 @@ void CoreTest::followFaceSlotKeepsThePerson()
     QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.44, 0.26, 0.16)}, tall, 0), -1);
     // A little lower is still the face looking down.
     QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.27, 0.26, 0.16)}, tall, 0), 0);
+    // The walking video (0.37): the scan's slot slides from the bowed face towards the phone, a little lower
+    // and smaller each frame, every step within reach. The first step is already not the face...
+    const QRectF face(0.379, 0.143, 0.266, 0.294);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.505, 0.269, 0.212, 0.248)}, face, 0), -1);
+    // ...while the face itself, back a little to the side, is followed, and so is the second slot that picks it up.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.429, 0.083, 0.27, 0.318)}, face, 0), 0);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.508, 0.585, 0.132, 0.15), QRectF(0.487, 0.094, 0.25, 0.284)}, face, 0), 1);
 }
 
 void CoreTest::userTextPresetsRoundTrip()

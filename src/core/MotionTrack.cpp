@@ -266,11 +266,20 @@ int followFaceSlot(const QList<QRectF> &faces, const QRectF &last, int current)
         const QPointF d = faces.at(i).center() - last.center();
         return std::hypot(d.x(), d.y());
     };
-    if (valid(current) && distance(current) <= reach)
+    // A box lower than the face by a third of its height and smaller than it is the scan sliding off a bowed
+    // head onto the chin, the hands, a phone: a step at a time, each one within reach (0.37: the blur went
+    // down to the phone and back over half a second while the face was in view). A head moving down keeps
+    // its size.
+    const auto slidesDown = [&](int i) {
+        const QRectF &f = faces.at(i);
+        return f.center().y() - last.center().y() > last.height() / 3.0
+            && qMax(f.width(), f.height()) < qMax(last.width(), last.height()) * 0.9;
+    };
+    if (valid(current) && distance(current) <= reach && !slidesDown(current))
         return current;
     int best = -1;
     for (int i = 0; i < faces.size(); ++i) {
-        if (valid(i) && distance(i) <= reach && (best < 0 || distance(i) < distance(best)))
+        if (valid(i) && distance(i) <= reach && !slidesDown(i) && (best < 0 || distance(i) < distance(best)))
             best = i;
     }
     if (best >= 0)
@@ -282,7 +291,7 @@ int followFaceSlot(const QList<QRectF> &faces, const QRectF &last, int current)
     // real one looks away, and following it would uncover the face it was hiding.
     // A face that bows its head is lost for a few frames and the scan may find the coat below it at
     // about two face heights: farther than any face really moves between two frames.
-    if (!valid(current) || distance(current) > reach * 2.4)
+    if (!valid(current) || distance(current) > reach * 2.4 || slidesDown(current))
         return -1;
     // Nor does it come back more than a face height lower: that is the chin, the neck or the chest. In a
     // vertical video the reach (the width, measured across the narrow side) let a box on the chest pass
