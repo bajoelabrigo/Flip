@@ -22350,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>シェイプ</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>ライト</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>モーション</translation>
     </message>
@@ -33482,6 +33486,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>幅と高さを同時に拡大縮小</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>再生ヘッドのスケールのキーフレームを削除</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

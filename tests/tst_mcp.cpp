@@ -62,6 +62,7 @@ class McpTest : public QObject
 
 private slots:
     void shapePartsThroughMcp();
+    void lightsAndNullsThroughMcp();
     void catalogListsToolboxes();
     void sceneToolboxExposesSchemas();
     void sceneOpsRequireAnalysisFirst();
@@ -7410,6 +7411,49 @@ void McpTest::shapePartsThroughMcp()
                                                                                                          {QStringLiteral("waveAmount"), 20.0}}}}}});
     QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
     QVERIFY2(!r.contains(QStringLiteral("ignored")), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+}
+
+// 0.37: an agent can add and set a light, and inspect tells a light, a null and a child from a shape.
+void McpTest::lightsAndNullsThroughMcp()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("t")}, {QStringLiteral("at"), 0.0},
+                                                            {QStringLiteral("duration"), 4.0}})
+                .value(QStringLiteral("ok")).toBool());
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("add_light"), {{QStringLiteral("kind"), QStringLiteral("spot")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const int lightTrack = r.value(QStringLiteral("track")).toInt();
+    const int lightClip = r.value(QStringLiteral("clip")).toInt();
+    r = dispatcher.applyOne(QStringLiteral("set_light"), {{QStringLiteral("track"), lightTrack}, {QStringLiteral("index"), lightClip},
+                                                          {QStringLiteral("intensity"), 150.0}, {QStringLiteral("color"), QStringLiteral("#ff8800")},
+                                                          {QStringLiteral("coneAngle"), 40.0}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const QVariantMap light = state.lightSettings(lightTrack, lightClip);
+    QCOMPARE(light.value(QStringLiteral("kind")).toInt(), 2);
+    QCOMPARE(light.value(QStringLiteral("intensity")).toDouble(), 150.0);
+    QCOMPARE(light.value(QStringLiteral("coneAngle")).toDouble(), 40.0);
+    QCOMPARE(QColor(light.value(QStringLiteral("color")).toString()).name(), QStringLiteral("#ff8800"));
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("add_light"), {{QStringLiteral("kind"), QStringLiteral("laser")}})
+                 .value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_null_object"), {}).value(QStringLiteral("ok")).toBool());
+
+    QString lightRow, nullRow;
+    for (const QJsonValue &t : dispatcher.inspect({{QStringLiteral("clips"), true}}).value(QStringLiteral("tracks")).toArray()) {
+        for (const QJsonValue &v : t.toObject().value(QStringLiteral("items")).toArray()) {
+            const QJsonObject item = v.toObject();
+            if (item.contains(QStringLiteral("light")))
+                lightRow = item.value(QStringLiteral("light")).toString();
+            if (item.value(QStringLiteral("null")).toBool())
+                nullRow = item.value(QStringLiteral("id")).toString();
+        }
+    }
+    QCOMPARE(lightRow, QStringLiteral("spot"));
+    QVERIFY(!nullRow.isEmpty());
+    // A null is not a light: set_light says so rather than doing nothing.
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("set_light"), {{QStringLiteral("clip"), nullRow}, {QStringLiteral("intensity"), 10.0}})
+                 .value(QStringLiteral("error")).toString(), QStringLiteral("type_mismatch"));
 }
 
 QTEST_MAIN(McpTest)

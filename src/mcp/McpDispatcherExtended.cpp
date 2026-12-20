@@ -1071,6 +1071,37 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
                               {QStringLiteral("clip"), m_controller->selectedClip()}});
     }
 
+    if (tool == QLatin1String("add_light")) {
+        static const QStringList kinds{QStringLiteral("point"), QStringLiteral("spot"), QStringLiteral("parallel"),
+                                       QStringLiteral("ambient")};
+        const QString kind = args.value(QStringLiteral("kind")).toString(QStringLiteral("point"));
+        const int index = kinds.indexOf(kind);
+        if (index < 0)
+            return err("bad_args", QStringLiteral("kind must be point, spot, parallel or ambient"));
+        m_controller->addLight(index + 1);
+        return ok(QJsonObject{{QStringLiteral("track"), m_controller->selectedTrack()},
+                              {QStringLiteral("clip"), m_controller->selectedClip()},
+                              {QStringLiteral("kind"), kind}});
+    }
+
+    if (tool == QLatin1String("set_light")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return clipRefError(args);
+        QVariantMap settings = m_controller->lightSettings(ref.track, ref.clip);
+        if (settings.value(QStringLiteral("kind")).toInt() == 0)
+            return err("type_mismatch", QStringLiteral("set_light needs a light; %1 is not one (add_light makes one)").arg(ref.id));
+        for (const char *key : {"intensity", "coneAngle", "coneFeather", "falloffRadius", "falloffDistance"}) {
+            const QString k = QLatin1String(key);
+            if (args.contains(k))
+                settings.insert(k, jsonNumber(args.value(k), settings.value(k).toDouble()));
+        }
+        if (args.contains(QStringLiteral("color")))
+            settings.insert(QStringLiteral("color"), args.value(QStringLiteral("color")).toString());
+        m_controller->setLightSettings(ref.track, ref.clip, settings);
+        return ok(clipFeedback(ref, QJsonObject::fromVariantMap(m_controller->lightSettings(ref.track, ref.clip))));
+    }
+
     if (tool == QLatin1String("set_parent")) {
         const ClipRef ref = resolveClip(args);
         if (!ref.valid())

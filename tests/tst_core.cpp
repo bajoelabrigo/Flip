@@ -5805,6 +5805,12 @@ void CoreTest::followFaceSlotKeepsThePerson()
     QCOMPARE(drift::followFaceSlot({QRectF(0.2, 0.6, 0.1, 0.15)}, a, 0), -1);
     // Back after being lost, near where it went.
     QCOMPARE(drift::followFaceSlot({QRectF(), QRectF(0.21, 0.31, 0.1, 0.15)}, a, 0), 1);
+    // A vertical video: the face is wide across the narrow side. Its own slot one and a half face heights
+    // lower, same size, while the head is bowed: the chest, not the face.
+    const QRectF tall(0.3, 0.2, 0.26, 0.16);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.44, 0.26, 0.16)}, tall, 0), -1);
+    // A little lower is still the face looking down.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.27, 0.26, 0.16)}, tall, 0), 0);
 }
 
 void CoreTest::userTextPresetsRoundTrip()

@@ -22439,6 +22439,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished">আকৃতি</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>আলো</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>মোশন</translation>
     </message>
@@ -33591,6 +33595,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation type="unfinished">স্কেল প্রস্থ এবং উচ্চতা একসাথে</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>প্লেহেডে স্কেলের কীফ্রেম সরান</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

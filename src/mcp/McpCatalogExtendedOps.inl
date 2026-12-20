@@ -212,6 +212,27 @@
           "Add a null object at the playhead on a track of its own: a 100x100 shape centred on the frame "
           "that is never drawn. Parent other clips to it with set_parent. It becomes the selection.",
           objectSchema({}) },
+        { "add_light", "canvas", "Add an AE light layer",
+          "Add a light spanning the whole project on a track of its own, as After Effects' Light layer: it "
+          "lights the 3D layers (set_3d) that accept lights and is never drawn. Move it with set_transform "
+          "(z is its depth), tilt it with rotationX/rotationY, fade or key its strength with opacity. "
+          "kind: point (default), spot, parallel or ambient. It becomes the selection; returns its track and "
+          "clip. inspect shows it as light:<kind>.",
+          objectSchema({{QStringLiteral("kind"), enumProp(QStringLiteral("Light kind"),
+                                                          {QStringLiteral("point"), QStringLiteral("spot"),
+                                                           QStringLiteral("parallel"), QStringLiteral("ambient")})}}) },
+        { "set_light", "canvas", "Change a light layer",
+          "Set a light's colour (#rrggbb), intensity (percent, 100 = normal), and for a spot its coneAngle "
+          "(degrees, the whole cone) and coneFeather (percent of the cone that fades); falloffRadius and "
+          "falloffDistance (project px) make it fade with distance. Omitted keys keep their value. Fails "
+          "type_mismatch on a clip that is not a light.",
+          objectSchema(mergeProps({{QStringLiteral("color"), stringProp(QStringLiteral("#rrggbb"))},
+                                   {QStringLiteral("intensity"), numberProp(QStringLiteral("Percent"), 0, 1000)},
+                                   {QStringLiteral("coneAngle"), numberProp(QStringLiteral("Spot cone, degrees"), 1, 180)},
+                                   {QStringLiteral("coneFeather"), numberProp(QStringLiteral("Spot feather, percent"), 0, 100)},
+                                   {QStringLiteral("falloffRadius"), numberProp(QStringLiteral("Full strength up to here, px"), 0, 100000)},
+                                   {QStringLiteral("falloffDistance"), numberProp(QStringLiteral("Then fades over this, px"), 0, 100000)}},
+                                  clipRefProps())) },
         { "set_parent", "canvas", "Make a clip follow another (AE parent)",
           "Link the clip to a parent (parentTrack/parentClip, as in inspect) so it follows the parent's "
           "position, rotation and scale from now on, keeping its place; parentTrack -1 unlinks, also "

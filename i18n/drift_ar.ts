@@ -22815,6 +22815,10 @@ If playback stutters, try another.</source>
         <translation>شكل</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>الإضاءة</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>الحركة</translation>
     </message>
@@ -34047,6 +34051,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>تغيير العرض والارتفاع معًا</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>إزالة الإطار المفتاحي للحجم عند مؤشر التشغيل</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

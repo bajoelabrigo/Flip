@@ -1127,6 +1127,12 @@ QStringList inspectorCaps(const drift::Clip &clip, drift::TrackType trackType)
         break;
     case ClipType::Shape:
         // A null is not drawn (0.30): no Shape tab, no fill and stroke, no blending, as an After Effects null.
+        // A light (0.37): its own Light tab first, never the Shape tab's fill and stroke, which did nothing
+        // on it (its controls sat at the bottom of Blending, where nobody looked for them).
+        if (clip.light.kind != 0) {
+            caps << QStringLiteral("transformable") << QStringLiteral("animatable") << QStringLiteral("light");
+            break;
+        }
         if (clip.nullObject && clip.light.kind == 0) {
             caps << QStringLiteral("transformable") << QStringLiteral("animatable") << QStringLiteral("trackable")
                  << QStringLiteral("nullObject");
@@ -12446,6 +12452,17 @@ void AppController::finishPenShape(bool keep)
     bool stroked = false;
     for (const drift::TextShadingLayer &layer : std::as_const(clip.shapeStyle.layers))
         stroked = stroked || (layer.enabled && layer.kind == drift::TextLayerKind::Stroke && layer.width > 0.0);
+    // Every contour open: a line, as addPenShape draws one (0.37: the toolbar's fill painted the chord of an
+    // open stroke pink). Fill can be turned back on from the inspector.
+    bool allOpen = true;
+    for (const drift::PathContour &k : std::as_const(contours))
+        allOpen = allOpen && !k.closed;
+    if (allOpen) {
+        for (drift::TextShadingLayer &layer : clip.shapeStyle.layers) {
+            if (layer.kind == drift::TextLayerKind::Fill)
+                layer.enabled = false;
+        }
+    }
     if (open && !stroked) {
         for (drift::TextShadingLayer &layer : clip.shapeStyle.layers) {
             if (layer.kind == drift::TextLayerKind::Stroke) {
@@ -13272,6 +13289,9 @@ void AppController::sequenceSelectedClips(int offsetFrames, int step, bool rever
     const drift::Project before = m_project;
     const int every = qMax(1, step);
     const QSet<QString> movedIds(ids.cbegin(), ids.cend());
+    // A drawn layer (title, shape, still) that would now run past the project's end ends with it instead
+    // (0.37: sequencing titles over a video left them, and the project, running on past the video).
+    const drift::TimeUs projectEnd = m_project.durationUs();
     for (int i = 0; i < ids.size(); ++i) {
         for (drift::Track &t : m_project.tracks()) {
             for (drift::Clip &c : t.clips) {
@@ -13279,6 +13299,13 @@ void AppController::sequenceSelectedClips(int offsetFrames, int step, bool rever
                     continue;
                 c.timelineStart = qMax<drift::TimeUs>(
                     0, base + drift::TimeUs(i / every) * drift::TimeUs(offsetFrames) * frame);
+                const bool still = c.type == drift::ClipType::Text || c.type == drift::ClipType::Shape
+                                   || c.type == drift::ClipType::Image || c.type == drift::ClipType::Vector;
+                if (still && projectEnd > 0 && c.timelineEnd() > projectEnd
+                    && projectEnd - c.timelineStart >= frame) {
+                    c.timelineDuration = projectEnd - c.timelineStart;
+                    c.srcOut = c.srcIn + c.timelineDuration;
+                }
                 syncLinkedPartnersFrom(m_project, c, movedIds);
             }
         }
@@ -38322,6 +38349,7 @@ void AppController::generateLiquidTrail(const QVariantMap &options)
 
     beginEditSession(tr("Liquid trail"));
     const drift::Project before = m_project;
+    const drift::TimeUs trailEnd = qMax(m_project.durationUs(), source.timelineEnd());
     QStringList made;
     const int below = qMin(int(m_project.tracks().size()), m_selectedTrack + 1);
     for (int e = 0; e < elements.size(); ++e) {
@@ -38344,6 +38372,10 @@ void AppController::generateLiquidTrail(const QVariantMap &options)
         path.setStopwatch(true);
         clip.timelineStart = source.timelineStart;
         clip.timelineDuration = drift::secondsToUs((frames + tail) * dt);
+        // The last drops finish flying while the project goes on, never past it (0.37: a trail on the last
+        // layer ran on after it and stretched the project).
+        if (trailEnd > source.timelineStart && clip.timelineEnd() > trailEnd)
+            clip.timelineDuration = trailEnd - source.timelineStart;
         clip.srcIn = 0;
         clip.srcOut = clip.timelineDuration;
         setClipLayoutPixels(clip, 0.0, 0.0, W, H);

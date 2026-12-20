@@ -22445,6 +22445,10 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Forme</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Lumière</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
@@ -33599,6 +33603,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Mettre à l&apos;échelle la largeur et la hauteur ensemble</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Supprimer l'image clé d'échelle à la tête de lecture</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

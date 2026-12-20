@@ -948,6 +948,13 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.SizeHorCursor
             onPressed: (mouse) => {
+                // On a short clip (a text track) the dot's reach covered most of the edge, so trimming the
+                // end caught the fade instead (0.37): a press on the clip's own edge goes on to the trim.
+                const px = mapToItem(clipItem, mouse.x, mouse.y).x
+                if (clipItem.height < 35 && px < 5) {
+                    mouse.accepted = false
+                    return
+                }
                 Qt.callLater(function() { clipItem.forceActiveFocus() })
                 mouse.accepted = true
                 EditorState.beginPreviewDrag(qsTr("Adjust fade"))
@@ -1017,6 +1024,13 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.SizeHorCursor
             onPressed: (mouse) => {
+                // On a short clip (a text track) the dot's reach covered most of the edge, so trimming the
+                // end caught the fade instead (0.37): a press on the clip's own edge goes on to the trim.
+                const px = mapToItem(clipItem, mouse.x, mouse.y).x
+                if (clipItem.height < 35 && px > clipItem.width - 5) {
+                    mouse.accepted = false
+                    return
+                }
                 Qt.callLater(function() { clipItem.forceActiveFocus() })
                 mouse.accepted = true
                 EditorState.beginPreviewDrag(qsTr("Adjust fade"))

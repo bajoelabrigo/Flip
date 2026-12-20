@@ -22350,6 +22350,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Hình dạng</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Ánh sáng</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
@@ -33486,6 +33490,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Chỉnh sửa chiều rộng và chiều cao riêng biệt</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Xóa khung hình chính Tỷ lệ tại đầu phát</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

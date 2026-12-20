@@ -22443,6 +22443,10 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Forma</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Luz</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Movimento</translation>
     </message>
@@ -33595,6 +33599,10 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Escalar largura e altura juntas</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Remover o quadro-chave de Escala no cursor de reprodução</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

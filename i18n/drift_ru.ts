@@ -22536,6 +22536,10 @@ If playback stutters, try another.</source>
         <translation>Фигура</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Свет</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Движение</translation>
     </message>
@@ -33708,6 +33712,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>Изменять ширину и высоту вместе</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Удалить ключевой кадр масштаба у указателя</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

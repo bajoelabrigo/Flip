@@ -143,6 +143,7 @@ PanelFrame {
           needs: ["adjustmentLayer"], opens: "adjustmentLayer", keyframes: true },
         { id: "text", label: qsTr("Text"), icon: Theme.icons.type, group: 0, needs: ["textStyled"], keyframes: true },
         { id: "shape", label: qsTr("Shape"), icon: Theme.icons.shapes, group: 0, needs: ["shape"], keyframes: true },
+        { id: "light", label: qsTr("Light"), icon: Theme.icons.sparkles, group: 0, needs: ["light"], keyframes: true },
         { id: "vector", label: qsTr("Motion"), icon: Theme.icons.layers, group: 0, needs: ["vector"], keyframes: true },
         { id: "model3d", label: qsTr("3D Model"), icon: Theme.icons.box, group: 0, needs: ["model3d"], keyframes: true },
         { id: "pdf", label: qsTr("PDF"), icon: Theme.icons.fileText, group: 0, needs: ["pdf"], keyframes: true },
@@ -965,6 +966,12 @@ PanelFrame {
                     active: root.currentTabId === "curves"
                     visible: active
                     sourceComponent: Component { CurvesPanel { width: tabColumn.width } }
+                }
+
+                Loader {
+                    active: root.currentTabId === "light"
+                    visible: active
+                    sourceComponent: Component { MotionLinkSection { width: tabColumn.width } }
                 }
 
                 Loader {

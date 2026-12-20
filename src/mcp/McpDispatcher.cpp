@@ -1759,6 +1759,10 @@ QJsonObject McpDispatcher::requireKind(const ClipRef &ref, const QStringList &ki
     const QString kind = clipKind(ref);
     if (kinds.contains(kind))
         return {};
+    // No clip there at all (a track or index past the end): say so, not «is a  clip» (0.37).
+    if (kind.isEmpty())
+        return err("not_found", QStringLiteral("%1: no clip at track %2, index %3 (%4); call inspect for the ids")
+                                    .arg(QString::fromUtf8(what)).arg(ref.track).arg(ref.clip).arg(ref.id));
     return err("type_mismatch", QStringLiteral("%1 needs a %2 clip; %3 is a %4 clip")
                                     .arg(QString::fromUtf8(what), kinds.join(QStringLiteral(" or ")), ref.id, kind));
 }

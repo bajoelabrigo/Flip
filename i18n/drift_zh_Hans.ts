@@ -22350,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>形状</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>灯光</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>运动</translation>
     </message>
@@ -33481,6 +33485,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>同时缩放宽度和高度</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>删除播放头处的缩放关键帧</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

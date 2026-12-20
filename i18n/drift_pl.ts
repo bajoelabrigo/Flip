@@ -22536,6 +22536,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Kształt</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Światło</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Ruch</translation>
     </message>
@@ -33708,6 +33712,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Skaluj szerokość i wysokość razem</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Usuń klatkę kluczową skali przy głowicy</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

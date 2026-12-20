@@ -22350,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>도형</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>조명</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>모션</translation>
     </message>
@@ -33480,6 +33484,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>너비와 높이를 함께 크기 조정</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>재생 헤드의 크기 키프레임 제거</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>

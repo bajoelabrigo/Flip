@@ -284,6 +284,11 @@ int followFaceSlot(const QList<QRectF> &faces, const QRectF &last, int current)
     // about two face heights: farther than any face really moves between two frames.
     if (!valid(current) || distance(current) > reach * 2.4)
         return -1;
+    // Nor does it come back more than a face height lower: that is the chin, the neck or the chest. In a
+    // vertical video the reach (the width, measured across the narrow side) let a box on the chest pass
+    // (0.37: the blur slid down the chest for half a second while the head was bowed).
+    if (faces.at(current).center().y() - last.center().y() > last.height())
+        return -1;
     const double was = qMax(last.width(), last.height());
     const double now = qMax(faces.at(current).width(), faces.at(current).height());
     if (was > 0.0 && (now < was * 0.7 || now > was / 0.7))
