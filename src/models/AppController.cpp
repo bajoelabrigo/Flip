@@ -1127,6 +1127,12 @@ QStringList inspectorCaps(const drift::Clip &clip, drift::TrackType trackType)
         break;
     case ClipType::Shape:
         // A null is not drawn (0.30): no Shape tab, no fill and stroke, no blending, as an After Effects null.
+        // A light (0.37): its own Light tab first, never the Shape tab's fill and stroke, which did nothing
+        // on it (its controls sat at the bottom of Blending, where nobody looked for them).
+        if (clip.light.kind != 0) {
+            caps << QStringLiteral("transformable") << QStringLiteral("animatable") << QStringLiteral("light");
+            break;
+        }
         if (clip.nullObject && clip.light.kind == 0) {
             caps << QStringLiteral("transformable") << QStringLiteral("animatable") << QStringLiteral("trackable")
                  << QStringLiteral("nullObject");
@@ -2650,6 +2656,7 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         {QStringLiteral("feather"), m.feather},
         {QStringLiteral("invert"), m.invert},
         {QStringLiteral("expand"), m.expand},
+        {QStringLiteral("roundness"), m.roundness},
         {QStringLiteral("opacity"), m.opacity},
         {QStringLiteral("points"), points},
         {QStringLiteral("smooth"), m.smooth},
@@ -2686,6 +2693,7 @@ drift::Mask maskFromMap(const QVariantMap &m)
     mask.feather = m.value(QStringLiteral("feather"), mask.feather).toDouble();
     mask.invert = m.value(QStringLiteral("invert"), mask.invert).toBool();
     mask.expand = m.value(QStringLiteral("expand"), mask.expand).toDouble();
+    mask.roundness = m.value(QStringLiteral("roundness"), mask.roundness).toDouble();
     mask.opacity = m.value(QStringLiteral("opacity"), mask.opacity).toDouble();
     mask.op = drift::maskOpFromString(m.value(QStringLiteral("op")).toString());
     mask.enabled = m.value(QStringLiteral("enabled"), mask.enabled).toBool();
@@ -3370,6 +3378,8 @@ bool writeMaskScalar(drift::Mask &mask, const QString &key, double value)
         mask.feather = value;
     else if (key == QStringLiteral("expand"))
         mask.expand = value;
+    else if (key == QStringLiteral("roundness"))
+        mask.roundness = value;
     else if (key == QStringLiteral("opacity"))
         mask.opacity = value;
     else
@@ -4256,6 +4266,44 @@ quint64 textFitKey(const drift::TextStyle &style)
     return key;
 }
 
+// Widens a wrapping text's fixed box about its centre when its longest word no longer fits in it, so the
+// word is never broken between letters. Not for shrink-to-fit (the letters get smaller instead), a
+// keyframed width, or the scripts written without spaces, where a whole sentence is one word.
+void widenBoxForLongestWord(drift::Clip &clip)
+{
+    if (!clip.textStyle.wordWrap || clip.textStyle.shrinkToFit || clip.transformW.keyframes().size() != 1)
+        return;
+    drift::TextStyle alone = clip.textStyle;
+    alone.wordWrap = false;
+    alone.runs.clear();
+    double need = 0.0;
+    for (const QString &word : shownClipText(clip).split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts)) {
+        const bool spaceless = std::any_of(word.cbegin(), word.cend(), [](QChar c) {
+            const ushort u = c.unicode();
+            return (u >= 0x0E00 && u < 0x10A0) || (u >= 0x1780 && u < 0x1800) || u >= 0x2E80;
+        });
+        if (spaceless || word.size() < 2)
+            continue;
+        const QSizeF size = fittedTextSizeForStyle(word, alone, 1.0e6);
+        if (size.isValid())
+            need = qMax(need, size.width());
+    }
+    const double w = clip.transformW.keyframes().first().value;
+    if (need <= w + 0.5)
+        return;
+    const double grow = need - w;
+    clip.transformW.keyframeRef(clip.transformW.keyframes().firstKey())->value = need;
+    if (clip.transformX.isEmpty()) {
+        clip.transformX.setKeyframe(0, -grow * 0.5);
+    } else {
+        const auto keys = clip.transformX.keyframes().keys();
+        for (const auto key : keys)
+            clip.transformX.keyframeRef(key)->value -= grow * 0.5;
+    }
+    if (clip.restW > 0.0)
+        clip.restW = need;
+}
+
 // Puts a hugging text's box at the size its words need, holding still the edge the text is
 // aligned to (the centre for centred text, or for a turned box, which pivots on its centre).
 // Every position key moves alike, so a tracked or animated path keeps its shape; a box whose
@@ -4355,9 +4403,13 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
                                      || textFitKey(old->textStyle) != textFitKey(clip.textStyle);
             const bool boxChanged = old->transformW.keyframes() != clip.transformW.keyframes()
                                     || old->transformH.keyframes() != clip.transformH.keyframes();
+            // A size key set on purpose (its stopwatch on: Scale keyed by MCP or the ⊕ button) is animation, not
+            // a box dragged. Width and height are written as two edits, so the first one alone looked like a
+            // narrowed box and made a 5 % key the 100 % (tutorial 09).
+            const bool sizeKeyed = clip.transformW.stopwatch() || clip.transformH.stopwatch();
             // Only the width dragged on a wrapping text (0.30 Academy): the lines that wrap need room below,
             // as in CapCut; without it the box showed only its middle line.
-            if (boxChanged && !textChanged && old->transformH.keyframes() == clip.transformH.keyframes()
+            if (boxChanged && !textChanged && !sizeKeyed && old->transformH.keyframes() == clip.transformH.keyframes()
                 && clip.textStyle.wordWrap && !clip.textStyle.shrinkToFit
                 && clip.transformW.keyframes().size() <= 1 && clip.transformH.keyframes().size() <= 1) {
                 const double w = layoutKeyValue(clip.transformW, canvasW);
@@ -4383,17 +4435,28 @@ void syncTextAutoFit(drift::Project &project, const drift::Project &before)
             // Only the box changed (a side dragged, the lines wrapped): the text is laid out again, not
             // scaled, so its 100 % is the new box (0.30 Academy: a narrowed title read Scale 280 %). A real
             // scale (a corner, the Scale slider) changes the font size too and is kept as it is.
-            if (boxChanged && !textChanged && clip.transformW.keyframes().size() <= 1
+            // Width and height by the same ratio is a Scale key (its first key replaces the box's own key at 0 s),
+            // not a side dragged: the 100 % stays, or a 5 % → 100 % pop stayed at 5 % (tutorial 09).
+            const double oldW = layoutKeyValue(old->transformW, canvasW), oldH = layoutKeyValue(old->transformH, canvasH);
+            const double newW = layoutKeyValue(clip.transformW, canvasW), newH = layoutKeyValue(clip.transformH, canvasH);
+            const bool uniformScale = oldW > 0.0 && oldH > 0.0 && qAbs(newW - oldW) > 0.5 && qAbs(newH - oldH) > 0.5
+                                      && qAbs(newW / oldW - newH / oldH) < 0.01;
+            if (boxChanged && !textChanged && !uniformScale && !sizeKeyed && clip.transformW.keyframes().size() <= 1
                 && clip.transformH.keyframes().size() <= 1) {
                 if (clip.restW > 0.0)
                     clip.restW = layoutKeyValue(clip.transformW, canvasW);
                 if (clip.restH > 0.0)
                     clip.restH = layoutKeyValue(clip.transformH, canvasH);
             }
+            // A word wider than a fixed box was broken between its letters («MOD / A», 0.37 virals: the size slider on
+            // the Clean title). CapCut never splits a word: the box widens about its centre to hold the longest one.
+            if (textChanged && !clip.textAutoFit)
+                widenBoxForLongestWord(clip);
             if (!clip.textAutoFit)
                 continue;
             if (textChanged && !boxChanged) {
                 refitTextClipBox(clip, canvasW, canvasH);
+                widenBoxForLongestWord(clip); // a hugging box wraps at 90 % of the canvas: a longer word still fits
             } else if (boxChanged && !textChanged) {
                 const QSizeF fitted = fittedTextBoxSize(clip, canvasW);
                 const bool atFit = fitted.isValid() && clip.transformW.keyframes().size() <= 1
@@ -12389,6 +12452,17 @@ void AppController::finishPenShape(bool keep)
     bool stroked = false;
     for (const drift::TextShadingLayer &layer : std::as_const(clip.shapeStyle.layers))
         stroked = stroked || (layer.enabled && layer.kind == drift::TextLayerKind::Stroke && layer.width > 0.0);
+    // Every contour open: a line, as addPenShape draws one (0.37: the toolbar's fill painted the chord of an
+    // open stroke pink). Fill can be turned back on from the inspector.
+    bool allOpen = true;
+    for (const drift::PathContour &k : std::as_const(contours))
+        allOpen = allOpen && !k.closed;
+    if (allOpen) {
+        for (drift::TextShadingLayer &layer : clip.shapeStyle.layers) {
+            if (layer.kind == drift::TextLayerKind::Fill)
+                layer.enabled = false;
+        }
+    }
     if (open && !stroked) {
         for (drift::TextShadingLayer &layer : clip.shapeStyle.layers) {
             if (layer.kind == drift::TextLayerKind::Stroke) {
@@ -13215,6 +13289,9 @@ void AppController::sequenceSelectedClips(int offsetFrames, int step, bool rever
     const drift::Project before = m_project;
     const int every = qMax(1, step);
     const QSet<QString> movedIds(ids.cbegin(), ids.cend());
+    // A drawn layer (title, shape, still) that would now run past the project's end ends with it instead
+    // (0.37: sequencing titles over a video left them, and the project, running on past the video).
+    const drift::TimeUs projectEnd = m_project.durationUs();
     for (int i = 0; i < ids.size(); ++i) {
         for (drift::Track &t : m_project.tracks()) {
             for (drift::Clip &c : t.clips) {
@@ -13222,6 +13299,13 @@ void AppController::sequenceSelectedClips(int offsetFrames, int step, bool rever
                     continue;
                 c.timelineStart = qMax<drift::TimeUs>(
                     0, base + drift::TimeUs(i / every) * drift::TimeUs(offsetFrames) * frame);
+                const bool still = c.type == drift::ClipType::Text || c.type == drift::ClipType::Shape
+                                   || c.type == drift::ClipType::Image || c.type == drift::ClipType::Vector;
+                if (still && projectEnd > 0 && c.timelineEnd() > projectEnd
+                    && projectEnd - c.timelineStart >= frame) {
+                    c.timelineDuration = projectEnd - c.timelineStart;
+                    c.srcOut = c.srcIn + c.timelineDuration;
+                }
                 syncLinkedPartnersFrom(m_project, c, movedIds);
             }
         }
@@ -17682,6 +17766,11 @@ double AppController::snapPlayheadToKeys(double seconds, double toleranceSeconds
     return best >= 0 ? drift::usToSeconds(best) : seconds;
 }
 
+void AppController::ensureRestSize(int trackIndex, int clipIndex)
+{
+    clipNaturalSize(trackIndex, clipIndex);
+}
+
 QVariantMap AppController::clipNaturalSize(int trackIndex, int clipIndex)
 {
     if (!isValidClipIndex(trackIndex, clipIndex))
@@ -17693,10 +17782,15 @@ QVariantMap AppController::clipNaturalSize(int trackIndex, int clipIndex)
     // A drawn shape's 100 % is the box it was drawn with (its first size), as a shape layer in
     // After Effects; the canvas made a drawn ball read 6.8 % × 12.2 % (bounce exercise #6).
     // A text's, its box (the canvas made a new title read 10 %).
+    // Pinned the first time it is read, before any Scale change: the edit that writes the first Scale key
+    // replaces the box's own key at 0 s, and pinning only after it (syncJoinedPositions) made a 5 % key the
+    // 100 %, so the next key back to 100 % stayed small (tutorial 09).
     if ((source.type == drift::ClipType::Shape || source.type == drift::ClipType::Text)
         && !source.transformW.isEmpty() && !source.transformH.isEmpty()) {
-        return {{QStringLiteral("w"), qMax(1.0, source.transformW.keyframes().first().value)},
-                {QStringLiteral("h"), qMax(1.0, source.transformH.keyframes().first().value)}};
+        drift::Clip &pinned = m_project.tracks()[trackIndex].clips[clipIndex];
+        pinned.restW = qMax(1.0, source.transformW.keyframes().first().value);
+        pinned.restH = qMax(1.0, source.transformH.keyframes().first().value);
+        return {{QStringLiteral("w"), pinned.restW}, {QStringLiteral("h"), pinned.restH}};
     }
     drift::Clip copy = source;
     resetTransformOf(copy);
@@ -20657,6 +20751,21 @@ bool AppController::removeUserFont(const QString &family)
     return true;
 }
 
+bool AppController::sizeGrowsAboutAnchor(int trackIndex, int clipIndex) const
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return false;
+    const drift::Clip &clip = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    if (clip.anchorX.isEmpty() && clip.anchorY.isEmpty())
+        return false;
+    // As anchorShift's sizeShift: keyed, with a pivot or two keys or more.
+    const auto pivots = [](const drift::KeyframeTrack<double> &t, double pivot) {
+        const bool keyed = t.keyframes().size() >= 2 || (t.stopwatch() && !t.isEmpty());
+        return keyed && (pivot > 0.0 || t.keyframes().size() >= 2);
+    };
+    return pivots(clip.transformW, clip.sizePivotW) || pivots(clip.transformH, clip.sizePivotH);
+}
+
 void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                        double widthPixels, double heightPixels, double pixelSize)
 {
@@ -20686,8 +20795,13 @@ void AppController::previewSetTextRect(int trackIndex, int clipIndex, double xPi
     wrote = writeKeyframeValue(clip.transformH, relative, qMax(1.0, heightPixels), autoKeyAt(clip, m_playheadUs), false)
             || wrote;
 
+    // A keyed size already scales the letters with the box (they are laid out at their own size and drawn
+    // into it). Scaling the font too made the change static: a Scale key at 5 % left the title tiny for the
+    // whole clip, after the 100 % key as well (tutorial 17).
+    const bool sizeAnimated = clip.transformW.stopwatch() || clip.transformW.keyframes().size() > 1
+                              || clip.transformH.stopwatch() || clip.transformH.keyframes().size() > 1;
     const double clamped = qBound(8.0, pixelSize, 800.0);
-    if (!qFuzzyCompare(clip.textStyle.pixelSize, clamped) && clip.textStyle.pixelSize > 0) {
+    if (!sizeAnimated && !qFuzzyCompare(clip.textStyle.pixelSize, clamped) && clip.textStyle.pixelSize > 0) {
         drift::scaleTextStyle(clip.textStyle, double(clamped) / clip.textStyle.pixelSize);
         clip.textStyle.pixelSize = clamped;
         wrote = true;
@@ -21116,6 +21230,15 @@ void AppController::setClipRotationSnap(int trackIndex, int clipIndex, double de
         snapped += 360.0;
 
     const drift::Project before = m_project;
+    if ((clip.rotation.stopwatch() && !clip.rotation.isEmpty()) || clip.rotation.keyframes().size() >= 2) {
+        // Animating (its stopwatch on): a key at the playhead, as After Effects sets a keyed value. Wiping the
+        // curve threw away the swing being built (tutorial 22: 90° at 0 s, then «0°» at 1 s left one key).
+        const drift::TimeUs at = qBound<drift::TimeUs>(0, m_playheadUs - clip.timelineStart, clip.timelineDuration);
+        clip.rotation.setKeyframe(at, snapped);
+        pushProjectEdit(before, tr("Rotation snapped"));
+        finishEdit(tr("Rotation set to %1°").arg(snapped, 0, 'f', 0));
+        return;
+    }
     // Snap replaces the rotation curve with a single constant key so inspector
     // chips and preview stay in lockstep (no leftover mid-curve keys).
     clip.rotation = {};
@@ -25978,7 +26101,24 @@ void AppController::createLowerThird(const QVariantMap &o)
     const QColor labelColour = colour("labelColor", "#ffffff");
     const QColor accentColour = colour("accentColor", "#f5c518");
     const QColor textColour = colour("textColor", "#1a1a1a");
-    const QColor roleColour = colour("roleColor", style == QLatin1String("roleBar") ? "#1a1a1a" : "#555555");
+    // The role under the name: the text's colour softened toward the label, so a dark label with white text
+    // gets a light grey role (it was always #555555, unreadable on a dark label; reels, 0.37).
+    const auto softened = [&] {
+        const double k = 0.3;
+        return QColor::fromRgbF(textColour.redF() * (1 - k) + labelColour.redF() * k,
+                                textColour.greenF() * (1 - k) + labelColour.greenF() * k,
+                                textColour.blueF() * (1 - k) + labelColour.blueF() * k);
+    };
+    // «Role in a bar»: the role sits on the accent, so it is dark on a light accent and white on a dark one (it was
+    // always #1a1a1a, unreadable on a purple bar; reels, 0.37).
+    const auto onBar = [&] {
+        const double luma = 0.299 * accentColour.redF() + 0.587 * accentColour.greenF() + 0.114 * accentColour.blueF();
+        return luma > 0.55 ? QColor(QStringLiteral("#1a1a1a")) : QColor(QStringLiteral("#ffffff"));
+    };
+    const QColor roleColour = QColor::isValidColorName(o.value(QStringLiteral("roleColor")).toString())
+                                  ? QColor(o.value(QStringLiteral("roleColor")).toString())
+                              : style == QLatin1String("roleBar") ? onBar()
+                                                                  : softened();
     const double W = m_project.width();
     const double H = m_project.height();
     // Sizes are designed at 1080 lines on the short side: a Short's 1920 lines made every text 1.8 times too big
@@ -26083,7 +26223,10 @@ void AppController::createLowerThird(const QVariantMap &o)
     // The label under the name, tied to it; for the role bar, a second label under the role.
     drift::Clip label = makeRect(tr("Label"), labelColour, 0, 0, 10, 10, 0);
     label.fitTextId = nameClip.id;
-    label.fitPadX = 30.0 * u;
+    // A slanted label's corners lean in by its height times tan 14°: that much more room on each side, or the role
+    // under a right-aligned name ran out of the label and was cut (reels, 0.37).
+    const double slantRoom = slanted ? (nameH + 28.0 * u) * std::tan(qDegreesToRadians(14.0)) : 0.0;
+    label.fitPadX = 30.0 * u + slantRoom;
     label.fitPadY = 14.0 * u;
     drift::Clip roleLabel;
     if (roleBar) {
@@ -33823,7 +33966,7 @@ bool AppController::fitClipToVideoLength(int trackIndex, int clipIndex)
     return true;
 }
 
-void AppController::freezeFrameAtPlayhead()
+void AppController::freezeFrameAtPlayhead(bool onNewTrack)
 {
     if (!m_assetLibrary)
         return;
@@ -33894,7 +34037,7 @@ void AppController::freezeFrameAtPlayhead()
     }
     const std::shared_ptr<const drift::Project> snapshot = still;
 
-    (void)QtConcurrent::run([this, self = QPointer<AppController>(this), snapshot, playheadUs, outPath, clipId]() {
+    (void)QtConcurrent::run([this, self = QPointer<AppController>(this), snapshot, playheadUs, outPath, clipId, onNewTrack]() {
         FrameCompositor compositor;
         compositor.setProject(snapshot.get());
 
@@ -33911,7 +34054,7 @@ void AppController::freezeFrameAtPlayhead()
 
         QMetaObject::invokeMethod(
             self.data(),
-            [this, ok, outPath, thumb, size, playheadUs, clipId]() {
+            [this, ok, outPath, thumb, size, playheadUs, clipId, onNewTrack]() {
                 constexpr drift::TimeUs kFreezeUs = 3 * drift::kUsPerSecond;
                 if (!ok) {
                     setLastMessage(tr("Couldn’t capture a still frame"),
@@ -33951,6 +34094,33 @@ void AppController::freezeFrameAtPlayhead()
                 asset.hasAudio = false;
                 asset.hasAudioKnown = true;
                 const QString assetId = m_assetLibrary->addGeneratedAsset(asset);
+
+                if (onNewTrack) {
+                    const drift::Clip &source = std::as_const(m_project).tracks().at(trackIndex).clips.at(clipIndex);
+                    const drift::TimeUs lengthUs = std::max<drift::TimeUs>(source.timelineEnd() - playheadUs,
+                                                                           drift::kUsPerSecond / 10);
+                    drift::Clip still;
+                    still.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                    still.assetId = assetId;
+                    still.type = drift::ClipType::Image;
+                    still.name = tr("Freeze frame");
+                    still.path = outPath;
+                    still.thumbnailPath = thumb;
+                    still.filmstripPath = thumb;
+                    still.timelineStart = playheadUs;
+                    still.timelineDuration = lengthUs;
+                    still.srcIn = 0;
+                    still.srcOut = lengthUs;
+                    fitClipLayoutToCanvas(still, size.width(), size.height(), m_project.width(),
+                                          m_project.height());
+                    const int stillTrack =
+                        drift::insertTrackAboveForClipType(m_project, trackIndex, drift::ClipType::Image);
+                    m_project.tracks()[stillTrack].clips.append(still);
+                    pushProjectEdit(before, tr("Freeze frame added"));
+                    finishEdit(tr("Freeze frame added"));
+                    selectClip(stillTrack, 0);
+                    return;
+                }
 
                 // Cut at the playhead (unless it sits on the clip's first frame), with the linked
                 // partners, as the Split tool does.
@@ -38206,6 +38376,7 @@ void AppController::generateLiquidTrail(const QVariantMap &options)
 
     beginEditSession(tr("Liquid trail"));
     const drift::Project before = m_project;
+    const drift::TimeUs trailEnd = qMax(m_project.durationUs(), source.timelineEnd());
     QStringList made;
     const int below = qMin(int(m_project.tracks().size()), m_selectedTrack + 1);
     for (int e = 0; e < elements.size(); ++e) {
@@ -38228,6 +38399,10 @@ void AppController::generateLiquidTrail(const QVariantMap &options)
         path.setStopwatch(true);
         clip.timelineStart = source.timelineStart;
         clip.timelineDuration = drift::secondsToUs((frames + tail) * dt);
+        // The last drops finish flying while the project goes on, never past it (0.37: a trail on the last
+        // layer ran on after it and stretched the project).
+        if (trailEnd > source.timelineStart && clip.timelineEnd() > trailEnd)
+            clip.timelineDuration = trailEnd - source.timelineStart;
         clip.srcIn = 0;
         clip.srcOut = clip.timelineDuration;
         setClipLayoutPixels(clip, 0.0, 0.0, W, H);
@@ -39253,7 +39428,28 @@ void AppController::applySquashAnimation(int trackIndex, int clipIndex, const QS
                                 ? &m_project.tracks()[host.trackIndex].clips[host.clipIndex]
                                 : nullptr;
     if (hostClip) {
-        hostClip->effects[fx].parameters.insert(QStringLiteral("ground"), anim->ground);
+        double ground = anim->ground;
+#ifdef DRIFT_WITH_SKIA
+        // A text's ground is where its letters stand, not the bottom of its box: Anton at 300 px sits well above
+        // the box's foot, and squashing from there pushed each letter of a Drop In some 200 px under its place
+        // on landing (reels, 0.37). The edge maps onto the ink: 100 is the letters' foot, 0 their top.
+        if (clip.type == drift::ClipType::Text) {
+            const drift::TimeUs at = clip.timelineStart + startRel;
+            const QString text = clip.textContent.isEmpty() ? clip.name : clip.textContent;
+            const FrameCompositor::TextEditGeometry g =
+                FrameCompositor::textEditGeometry(clip, text, at, m_project.width(), m_project.height(), 1.0);
+            const QRectF box = hostClip == &clip
+                                   ? g.layoutRect
+                                   : FrameCompositor::textEditGeometry(*hostClip, QString(), at, m_project.width(),
+                                                                       m_project.height(), 1.0)
+                                         .layoutRect;
+            if (g.set && !g.set->ink.isEmpty() && box.height() > 1.0) {
+                const double inkY = g.layoutRect.top() + g.set->ink.top() + g.set->ink.height() * anim->ground / 100.0;
+                ground = qBound(0.0, (inkY - box.top()) / box.height() * 100.0, 100.0);
+            }
+        }
+#endif
+        hostClip->effects[fx].parameters.insert(QStringLiteral("ground"), ground);
         hostClip->effects[fx].paramKeyframes.remove(QStringLiteral("ground"));
     }
 
@@ -39286,11 +39482,17 @@ void AppController::applySquashAnimation(int trackIndex, int clipIndex, const QS
                 return o0 * qBound(0.0, v / 100.0, 1.0);
             return v * deform;
         };
-        // What was keyed over this stretch goes; the animation takes its place.
-        const QList<drift::TimeUs> existing = kt->keyframes().keys();
-        for (const drift::TimeUs k : existing) {
-            if (k >= offset && k <= offset + length)
-                kt->removeKeyframe(k);
+        // What was keyed over this stretch goes; the animation takes its place. A property that was not
+        // animated (no key, or the single key that holds a still value) is replaced whole: that lone key at
+        // 0 used to stay, and a Drop In applied at 1 s flew the layer up from it before dropping it.
+        if (kt->keyframes().size() <= 1) {
+            *kt = {};
+        } else {
+            const QList<drift::TimeUs> existing = kt->keyframes().keys();
+            for (const drift::TimeUs k : existing) {
+                if (k >= offset && k <= offset + length)
+                    kt->removeKeyframe(k);
+            }
         }
         // A key at each of the recipe's keys, eased as close as our keys go; a back, elastic or
         // bounce stretch is laid down a key a frame so it moves exactly as designed.

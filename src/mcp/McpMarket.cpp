@@ -259,6 +259,53 @@ QJsonObject marketStatus(MarketClient *client)
     return out;
 }
 
+// The Stock panel and an agent share one MarketClient: an agent's search used to replace what the panel showed
+// (reels, 0.37: the panel's VFX branch listed template categories and its grid showed templates, until the
+// app was restarted). The panel's own search is put back after each agent search, the agent's results stay
+// known for market_download, and `more` re-runs the agent's search when the panel's is the live one.
+struct SearchState
+{
+    QString type;
+    QString provider;
+    QString query;
+    QVariantMap filters;
+    static SearchState of(const MarketClient *c)
+    {
+        return {c->activeTypeId(), c->activeProviderId(), c->query(), c->filterValues()};
+    }
+    bool operator==(const SearchState &o) const
+    {
+        return type == o.type && provider == o.provider && query == o.query && filters == o.filters;
+    }
+    void apply(MarketClient *c) const
+    {
+        if (!type.isEmpty())
+            c->setActiveTypeId(type);
+        if (!provider.isEmpty())
+            c->setActiveProviderId(provider);
+        c->search(query, filters);
+    }
+};
+SearchState g_agentSearch;
+
+// Done when the search started last has its answer: «not searching» alone also came true when an older reply
+// (aborted or late) finished, and the items were still the previous search's (0.37 reels).
+bool answered(const MarketClient *client)
+{
+    const int asked = client->searchGeneration();
+    return !client->searching() && (client->searchDoneGeneration() >= asked || client->searchingAll());
+}
+int g_agentShown = 0;
+bool g_agentSearched = false;
+
+void putPanelBack(MarketClient *client, const SearchState &panel)
+{
+    client->rememberItems(client->items());
+    if (panel.type.isEmpty() || SearchState::of(client) == panel)
+        return;
+    panel.apply(client);
+}
+
 QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
 {
     if (const QJsonObject blocked = gate(client); !blocked.isEmpty())
@@ -270,10 +317,29 @@ QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
 
     const bool more = args.value(QStringLiteral("more")).toBool();
     const int limit = args.value(QStringLiteral("limit")).toInt(30);
+    const SearchState panel = SearchState::of(client);
     int offset = 0;
     if (more) {
-        if (!client->hasMore())
+        if (!g_agentSearched)
             return err("not_found", QStringLiteral("No more results for the last search"));
+        if (!(SearchState::of(client) == g_agentSearch)) {
+            // The panel's search was put back: run the agent's again and page up to where it was.
+            g_agentSearch.apply(client);
+            if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
+                client->cancelSearch();
+                putPanelBack(client, panel);
+                return err("market_error", QStringLiteral("The marketplace did not answer in time"));
+            }
+            while (client->items().size() < g_agentShown && client->hasMore()) {
+                client->loadMore();
+                if (!waitUntil([client] { return answered(client); }, kSearchWaitMs))
+                    break;
+            }
+        }
+        if (!client->hasMore()) {
+            putPanelBack(client, panel);
+            return err("not_found", QStringLiteral("No more results for the last search"));
+        }
         offset = client->items().size();
         client->loadMore();
     } else {
@@ -287,25 +353,49 @@ QJsonObject marketSearch(MarketClient *client, const QJsonObject &args)
         const QString provider = args.value(QStringLiteral("provider")).toString();
         if (!provider.isEmpty()) {
             const QStringList known = idsOf(client->providers());
-            if (!known.contains(provider))
-                return err("bad_args", QStringLiteral("provider must be one of %1 for type %2")
-                                           .arg(known.join(QStringLiteral(", ")), client->activeTypeId()));
+            if (!known.contains(provider)) {
+                const QJsonObject bad = err("bad_args", QStringLiteral("provider must be one of %1 for type %2")
+                                                            .arg(known.join(QStringLiteral(", ")), client->activeTypeId()));
+                putPanelBack(client, panel);
+                return bad;
+            }
             client->setActiveProviderId(provider);
         }
         if (!client->canSearch()) {
-            return err("bad_args", QStringLiteral("provider %1 has no browsable catalog — pass a page URL to "
-                                                  "market_resolve instead")
-                                       .arg(client->activeProviderId()));
+            const QJsonObject bad = err("bad_args", QStringLiteral("provider %1 has no browsable catalog — pass a page "
+                                                                   "URL to market_resolve instead")
+                                                        .arg(client->activeProviderId()));
+            putPanelBack(client, panel);
+            return bad;
         }
         const QString q = args.value(QStringLiteral("q")).toString();
         const QVariantMap filters = args.value(QStringLiteral("filters")).toObject().toVariantMap();
-        client->search(q, filters);
+        const SearchState want{client->activeTypeId(), client->activeProviderId(), q, filters};
+        // A source switch makes the Stock panel start its own search a moment later (a debounce, with the panel's
+        // words): it replaced the agent's, which got the panel's results (0.37 reels: every new Pexels query
+        // answered with the same «popular» videos). Ask again until the answer is the agent's.
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            client->search(q, filters);
+            if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
+                client->cancelSearch();
+                putPanelBack(client, panel);
+                return err("market_error", QStringLiteral("The marketplace did not answer in time"));
+            }
+            if (SearchState::of(client) == want)
+                break;
+        }
     }
-    if (!waitUntil([client] { return !client->searching(); }, kSearchWaitMs)) {
+    if (!waitUntil([client] { return answered(client); }, kSearchWaitMs)) {
         client->cancelSearch();
+        putPanelBack(client, panel);
         return err("market_error", QStringLiteral("The marketplace did not answer in time"));
     }
-    return searchOutcome(client, offset, limit);
+    const QJsonObject out = searchOutcome(client, offset, limit);
+    g_agentSearch = SearchState::of(client);
+    g_agentShown = int(client->items().size());
+    g_agentSearched = true;
+    putPanelBack(client, panel);
+    return out;
 }
 
 QJsonObject marketResolve(MarketClient *client, const QString &url)

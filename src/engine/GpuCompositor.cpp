@@ -413,13 +413,14 @@ QString maskCacheKey(const drift::Mask &mask)
         .arg(quint64(pointsHash))
         // Pen and text masks draw differently from the same rect and points, and two library
         // shapes (pathData) can share both.
-        + QStringLiteral(":%1:%2:%3:%4:%5:%6")
+        + QStringLiteral(":%1:%2:%3:%4:%5:%6:%7")
               .arg(mask.smooth ? 1 : 0)
               .arg(qHash(mask.text))
               .arg(mask.expand)
               .arg(mask.opacity)
               .arg(qHash(mask.pathData))
-              .arg(mask.pathEvenOdd ? 1 : 0);
+              .arg(mask.pathEvenOdd ? 1 : 0)
+              .arg(mask.roundness);
 }
 
 // Parametric coverage only changes when the stack or the size does, so it is rasterized once and
@@ -634,7 +635,7 @@ GlTarget swapInForeground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget sou
 
 // True when an enabled "requires": "mask" effect in the layer's chain reads its masks. Such a
 // layer is not cut out by them: the effect decides what the mask means.
-bool chainConsumesMasks(const GpuLayer &layer)
+bool chainReadsMasks(const GpuLayer &layer)
 {
     // Masks that limit the effects are used up by buildLayerTarget's mix, never to cut.
     if (layer.masksLimitEffects)
@@ -647,6 +648,30 @@ bool chainConsumesMasks(const GpuLayer &layer)
             return true;
     }
     return false;
+}
+
+bool isLayerStyle(const EffectPresetEntry *def)
+{
+    return def && def->meta.category == QLatin1String("layerstyles");
+}
+
+// A layer style (Stroke, Drop Shadow, Outer Glow…) outlines the layer's shape, and with a cutout or a
+// mask that shape is what the masks leave. buildLayerTarget cuts the layer by its masks just before
+// the first style, as After Effects does, so the stroke follows the person and not the frame.
+bool layerStylesCutMasks(const GpuLayer &layer)
+{
+    if (drift::masksAreInert(layer.masks) || chainReadsMasks(layer))
+        return false;
+    for (const drift::Effect &effect : layer.effects) {
+        if (effect.enabled && !effect.catalogId.isEmpty() && isLayerStyle(effectDefForId(effect.catalogId)))
+            return true;
+    }
+    return false;
+}
+
+bool chainConsumesMasks(const GpuLayer &layer)
+{
+    return chainReadsMasks(layer) || layerStylesCutMasks(layer);
 }
 
 // World -> homogeneous canvas px for a layer that draws itself in place: the scene camera when one
@@ -711,6 +736,48 @@ GlTarget mixByCoverage(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget untouc
     if (untouched.isValid())
         rt.releaseTarget(std::move(untouched));
     return processed;
+}
+
+constexpr const char *kMaskCutFragShader = R"(#version 330 core
+in vec2 v_texCoord;
+out vec4 fragColor;
+uniform sampler2D u_currentTexture;
+uniform sampler2D u_cover;
+void main() {
+    vec4 c = texture(u_currentTexture, v_texCoord);
+    fragColor = vec4(c.rgb, c.a * clamp(texture(u_cover, v_texCoord).r, 0.0, 1.0));
+}
+)";
+
+// The layer with its masks applied: alpha times their folded coverage, colour untouched.
+GlTarget cutByMasks(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget source, const GpuLayer &layer)
+{
+    QOpenGLShaderProgram *program =
+        rt.builtinProgram(QStringLiteral("__mask_cut__"), kQuadVertexShader, kMaskCutFragShader);
+    GlTarget coverage = program ? composeMaskTarget(rt, gl, layer, source.size()) : GlTarget{};
+    if (!coverage.isValid())
+        return source;
+    GlTarget out = rt.acquireTarget(source.width, source.height);
+    if (out.isValid()) {
+        out.fbo->bind();
+        gl->glViewport(0, 0, out.width, out.height);
+        gl->glDisable(GL_BLEND);
+        program->bind();
+        program->setUniformValue("u_currentTexture", 0);
+        program->setUniformValue("u_cover", 1);
+        gl->glActiveTexture(GL_TEXTURE0);
+        gl->glBindTexture(GL_TEXTURE_2D, source.texture());
+        gl->glActiveTexture(GL_TEXTURE1);
+        gl->glBindTexture(GL_TEXTURE_2D, coverage.texture());
+        bindQuad(rt, gl);
+        program->release();
+        out.fbo->release();
+        gl->glActiveTexture(GL_TEXTURE0);
+        rt.releaseTarget(std::move(source));
+        source = std::move(out);
+    }
+    rt.releaseTarget(std::move(coverage));
+    return source;
 }
 
 // `modelDepth`: for a model layer that takes part in depth occlusion, its packed depth.
@@ -879,8 +946,10 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
         }
     }
     // A lone cutout's foreground only means anything while the cutout still cuts the layer.
-    if (!layer.fgr.isNull() && !chainConsumesMasks(layer) && soleMediaIndex(layer) >= 0)
+    // The styles cut the layer themselves, so the cutout still cuts it and its foreground holds.
+    if (!layer.fgr.isNull() && !chainReadsMasks(layer) && soleMediaIndex(layer) >= 0)
         target = swapInForeground(rt, gl, std::move(target), layer.fgr);
+    bool cutForStyles = layerStylesCutMasks(layer);
 
     // The folded mask stack, built the first time an effect asks for it and shared down the chain.
     GlTarget clipMask;
@@ -973,6 +1042,11 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
         if (scope && i == scope->first && !drift::masksAreInert(scope->masks))
             scopeUntouched = copyTarget(rt, gl, target);
 
+        if (cutForStyles && layer.effects.at(i).enabled
+            && isLayerStyle(effectDefForId(layer.effects.at(i).catalogId))) {
+            cutForStyles = false;
+            target = cutByMasks(rt, gl, std::move(target), layer);
+        }
         runEffect(layer.effects.at(i));
 
         if (scope && i == scope->first + scope->count - 1 && scopeUntouched.isValid()) {
@@ -1734,10 +1808,41 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         return;
     }
 
-    const float radius = float(qBound(1.0, scene.blurStrengthPx, 64.0));
-    GlTarget pass = rt.acquireTarget(canvasSize.width(), canvasSize.height());
+    // A wide Gaussian drawn at full size puts its 17 taps pixels apart and leaves bands (visible
+    // stripes at strength 60+). Halve the cover until the radius is a few pixels there, blur that,
+    // and scale back up one halving at a time with linear filtering: smooth at any strength.
+    // FBO textures sample NEAREST; the scaling steps switch one to LINEAR only while they read it.
+    auto setLinear = [gl](GLuint tex, bool linear) {
+        const GLint f = linear ? GL_LINEAR : GL_NEAREST;
+        gl->glBindTexture(GL_TEXTURE_2D, tex);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f);
+        gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
+        gl->glBindTexture(GL_TEXTURE_2D, 0);
+    };
+    auto scaleInto = [&](GlTarget &from, GlTarget &to) {
+        setLinear(from.texture(), true);
+        blitTextureToTarget(rt, gl, from.texture(), to);
+        setLinear(from.texture(), false);
+    };
+
+    constexpr float kLevelRadius = 6.0f;
+    float radius = float(qBound(1.0, scene.blurStrengthPx, 400.0));
+    std::vector<GlTarget> levels; // levels[0] is the full-size cover
+    levels.push_back(std::move(coverTarget));
+    while (radius > kLevelRadius && levels.back().width >= 32 && levels.back().height >= 32) {
+        GlTarget half = rt.acquireTarget((levels.back().width + 1) / 2, (levels.back().height + 1) / 2);
+        if (!half.isValid())
+            break;
+        scaleInto(levels.back(), half);
+        levels.push_back(std::move(half));
+        radius *= 0.5f;
+    }
+
+    GlTarget &small = levels.back();
+    GlTarget pass = rt.acquireTarget(small.width, small.height);
     if (!pass.isValid()) {
-        rt.releaseTarget(std::move(coverTarget));
+        for (GlTarget &t : levels)
+            rt.releaseTarget(std::move(t));
         return;
     }
 
@@ -1748,7 +1853,7 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         blur->bind();
         blur->setUniformValue("u_currentTexture", 0);
         blur->setUniformValue("u_radius", radius);
-        blur->setUniformValue("u_texel", QVector2D(dx / canvasSize.width(), dy / canvasSize.height()));
+        blur->setUniformValue("u_texel", QVector2D(dx / out.width, dy / out.height));
         gl->glActiveTexture(GL_TEXTURE0);
         gl->glBindTexture(GL_TEXTURE_2D, in.texture());
         bindQuad(rt, gl);
@@ -1756,13 +1861,17 @@ void fillBackground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget &canvas, 
         out.fbo->release();
     };
 
-    blurPass(coverTarget, pass, 1.f, 0.f);
-    blurPass(pass, coverTarget, 0.f, 1.f);
+    blurPass(small, pass, 1.f, 0.f);
+    blurPass(pass, small, 0.f, 1.f);
     rt.releaseTarget(std::move(pass));
 
-    // The blurred cover replaces the cleared canvas.
-    blitTextureToTarget(rt, gl, coverTarget.texture(), canvas);
-    rt.releaseTarget(std::move(coverTarget));
+    // Back up through the same sizes, then onto the canvas: the blurred cover replaces the
+    // cleared canvas.
+    for (int i = int(levels.size()) - 1; i > 0; --i)
+        scaleInto(levels[size_t(i)], levels[size_t(i - 1)]);
+    blitTextureToTarget(rt, gl, levels.front().texture(), canvas);
+    for (GlTarget &t : levels)
+        rt.releaseTarget(std::move(t));
 }
 
 

@@ -1748,7 +1748,20 @@ QVariantMap MarketClient::itemById(const QString &itemId) const
         if (!kept.isEmpty())
             return kept.first().toMap();
     }
-    return {};
+    return m_rememberedItems.value(itemId);
+}
+
+void MarketClient::rememberItems(const QVariantList &items)
+{
+    // A few searches' worth: an agent downloads what it just found, not what it found an hour ago.
+    if (m_rememberedItems.size() > 600)
+        m_rememberedItems.clear();
+    for (const QVariant &row : items) {
+        const QVariantMap item = row.toMap();
+        const QString id = item.value(QStringLiteral("id")).toString();
+        if (!id.isEmpty())
+            m_rememberedItems.insert(id, item);
+    }
 }
 
 QString MarketClient::deliveryForItem(const QVariantMap &item) const
@@ -2286,6 +2299,10 @@ void MarketClient::startSearch(bool append)
         setSearchError(tr("Nothing is available from the marketplace right now."));
         return;
     }
+    // Each search has its number: a reply that is not the latest one's (aborted, or answering an earlier search that
+    // finished late) must not say the search is over, or a caller waiting on searching() reads the old items (0.37
+    // reels: an agent's second Pexels search returned the panel's empty-query results).
+    const int generation = ++m_searchGeneration;
     if (searchingAll()) {
         startFanoutSearch(append);
         return;
@@ -2313,13 +2330,16 @@ void MarketClient::startSearch(bool append)
     setSearchError({});
     QNetworkReply *reply = get(url);
     m_searchReply = reply;
-    connect(reply, &QNetworkReply::finished, this, [this, reply, append] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, append, generation] {
         reply->deleteLater();
         if (m_searchReply == reply)
             m_searchReply.clear();
-        setSearching(false);
-        if (reply->property("driftAborted").toBool())
+        if (generation != m_searchGeneration || reply->property("driftAborted").toBool()) {
+            if (generation == m_searchGeneration)
+                setSearching(false);
             return;
+        }
+        setSearching(false);
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const QByteArray payload = reply->readAll();
         if (reply->error() != QNetworkReply::NoError) {
@@ -2330,9 +2350,11 @@ void MarketClient::startSearch(bool append)
                 parseProblem(payload, status, &code, &reason, &retryable, int(reply->error()));
             if (retryAfterAuth(code, [this, append] { startSearch(append); }))
                 return;
+            m_searchDoneGeneration = generation;
             setSearchError(message, retryable, code);
             return;
         }
+        m_searchDoneGeneration = generation;
         applySearchPage(QJsonDocument::fromJson(payload).object(), append);
     });
 }

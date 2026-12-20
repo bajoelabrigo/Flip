@@ -143,6 +143,7 @@ PanelFrame {
           needs: ["adjustmentLayer"], opens: "adjustmentLayer", keyframes: true },
         { id: "text", label: qsTr("Text"), icon: Theme.icons.type, group: 0, needs: ["textStyled"], keyframes: true },
         { id: "shape", label: qsTr("Shape"), icon: Theme.icons.shapes, group: 0, needs: ["shape"], keyframes: true },
+        { id: "light", label: qsTr("Light"), icon: Theme.icons.sparkles, group: 0, needs: ["light"], keyframes: true },
         { id: "vector", label: qsTr("Motion"), icon: Theme.icons.layers, group: 0, needs: ["vector"], keyframes: true },
         { id: "model3d", label: qsTr("3D Model"), icon: Theme.icons.box, group: 0, needs: ["model3d"], keyframes: true },
         { id: "pdf", label: qsTr("PDF"), icon: Theme.icons.fileText, group: 0, needs: ["pdf"], keyframes: true },
@@ -356,6 +357,14 @@ PanelFrame {
                 selected: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "color"
                 onClicked: EditorState.projectFile.setBackground({ kind: "color" })
             }
+            // Blur (0.37): the bottom clip, blurred and filling the frame behind it, as CapCut's canvas blur
+            // (a video cut to a rounded card, a horizontal video in a vertical project).
+            ThemedChip {
+                text: qsTr("Blur")
+                tooltip: qsTr("The video itself, blurred, fills the frame behind it")
+                selected: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "blur"
+                onClicked: EditorState.projectFile.setBackground({ kind: "blur" })
+            }
             ThemedChip {
                 text: qsTr("Transparent (alpha)")
                 tooltip: qsTr("No background: export it as ProRes 4444 or VP9 with alpha (WebM) to keep the transparency")
@@ -381,6 +390,41 @@ PanelFrame {
                 hex: EditorState.projectFile.background ? (EditorState.projectFile.background.color || "#ff000000") : "#ff000000"
                 tooltip: qsTr("Background colour of the project: what shows where no layer covers the frame")
                 onEdited: value => EditorState.projectFile.setBackground({ kind: "color", color: value })
+            }
+        }
+        // The slider's own label is only its accessible name: show the caption and the value above it.
+        Row {
+            width: parent.width
+            visible: blurStrengthSlider.visible
+            Text {
+                width: parent.width - blurStrengthValue.width
+                text: qsTr("Blur strength")
+                color: Theme.mutedForeground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+                elide: Text.ElideRight
+            }
+            Text {
+                id: blurStrengthValue
+                text: Math.round(blurStrengthSlider.value)
+                color: Theme.foreground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+            }
+        }
+        ThemedSlider {
+            id: blurStrengthSlider
+            width: parent.width
+            visible: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "blur"
+            label: qsTr("Blur strength")
+            from: 1
+            to: 100
+            stepSize: 1
+            valueFormatter: function (v) { return Math.round(v) }
+            value: (EditorState.projectFile.background && EditorState.projectFile.background.blurStrength) || 20
+            onPressedChanged: {
+                if (!pressed)
+                    EditorState.projectFile.setBackground({ kind: "blur", blurStrength: value })
             }
         }
         ThemedButton {
@@ -965,6 +1009,12 @@ PanelFrame {
                     active: root.currentTabId === "curves"
                     visible: active
                     sourceComponent: Component { CurvesPanel { width: tabColumn.width } }
+                }
+
+                Loader {
+                    active: root.currentTabId === "light"
+                    visible: active
+                    sourceComponent: Component { MotionLinkSection { width: tabColumn.width } }
                 }
 
                 Loader {

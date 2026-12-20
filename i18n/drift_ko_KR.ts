@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>확장</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>모서리 둥글게</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>마스크 불투명도</translation>
     </message>
@@ -22346,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>도형</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>조명</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>모션</translation>
     </message>
@@ -22446,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>색상</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>흐림</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>같은 영상을 흐리게 하여 뒤쪽 화면을 채웁니다</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>투명(알파)</translation>
     </message>
@@ -22460,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>프로젝트 배경색: 레이어가 덮지 않은 곳에 보이는 색</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>흐림 강도</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30446,7 +30466,7 @@ If playback stutters, try another.</source>
         <translation>여백</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>텍스트 뒤의 모양: 말풍선, 라벨, 붓 터치… 색과 크기는 기본 → 배경에서 세부 조정하세요.</translation>
     </message>
     <message>
@@ -31908,6 +31928,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>현재 시점에서 정지 화면 만들기</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>새 트랙에 정지 프레임</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33476,6 +33500,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>너비와 높이를 함께 크기 조정</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>재생 헤드의 크기 키프레임 제거</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35321,6 +35349,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>확장</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>모서리 둥글게</translation>
     </message>
     <message>
         <source>Mask opacity</source>

@@ -70,6 +70,8 @@ QJsonObject maskToJson(const Mask &m)
     // Only when set, so masks saved before these existed (and files from them) stay byte-equal.
     if (!qFuzzyIsNull(m.expand))
         json.insert(QStringLiteral("expand"), m.expand);
+    if (!qFuzzyIsNull(m.roundness))
+        json.insert(QStringLiteral("roundness"), m.roundness);
     if (!qFuzzyCompare(m.opacity, 1.0))
         json.insert(QStringLiteral("opacity"), m.opacity);
     if (!m.pathData.isEmpty()) {
@@ -95,6 +97,7 @@ Mask maskFromJson(const QJsonObject &o)
     m.feather = o.value(QStringLiteral("feather")).toDouble(m.feather);
     m.invert = o.value(QStringLiteral("invert")).toBool(m.invert);
     m.expand = o.value(QStringLiteral("expand")).toDouble(m.expand);
+    m.roundness = o.value(QStringLiteral("roundness")).toDouble(m.roundness);
     m.opacity = o.value(QStringLiteral("opacity")).toDouble(m.opacity);
     m.op = maskOpFromString(o.value(QStringLiteral("op")).toString());
     m.enabled = o.value(QStringLiteral("enabled")).toBool(m.enabled);

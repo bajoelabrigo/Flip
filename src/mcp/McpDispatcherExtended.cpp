@@ -1033,7 +1033,7 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
             if (s == QLatin1String("warning") || s == QLatin1String("error"))
                 loop.quit();
         });
-        m_controller->freezeFrameAtPlayhead();
+        m_controller->freezeFrameAtPlayhead(args.value(QStringLiteral("new_track")).toBool());
         const QString now = m_controller->lastMessageSeverity();
         const bool refused = now != severity
                              && (now == QLatin1String("warning") || now == QLatin1String("error"));
@@ -1069,6 +1069,37 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         m_controller->addNullObject();
         return ok(QJsonObject{{QStringLiteral("track"), m_controller->selectedTrack()},
                               {QStringLiteral("clip"), m_controller->selectedClip()}});
+    }
+
+    if (tool == QLatin1String("add_light")) {
+        static const QStringList kinds{QStringLiteral("point"), QStringLiteral("spot"), QStringLiteral("parallel"),
+                                       QStringLiteral("ambient")};
+        const QString kind = args.value(QStringLiteral("kind")).toString(QStringLiteral("point"));
+        const int index = kinds.indexOf(kind);
+        if (index < 0)
+            return err("bad_args", QStringLiteral("kind must be point, spot, parallel or ambient"));
+        m_controller->addLight(index + 1);
+        return ok(QJsonObject{{QStringLiteral("track"), m_controller->selectedTrack()},
+                              {QStringLiteral("clip"), m_controller->selectedClip()},
+                              {QStringLiteral("kind"), kind}});
+    }
+
+    if (tool == QLatin1String("set_light")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return clipRefError(args);
+        QVariantMap settings = m_controller->lightSettings(ref.track, ref.clip);
+        if (settings.value(QStringLiteral("kind")).toInt() == 0)
+            return err("type_mismatch", QStringLiteral("set_light needs a light; %1 is not one (add_light makes one)").arg(ref.id));
+        for (const char *key : {"intensity", "coneAngle", "coneFeather", "falloffRadius", "falloffDistance"}) {
+            const QString k = QLatin1String(key);
+            if (args.contains(k))
+                settings.insert(k, jsonNumber(args.value(k), settings.value(k).toDouble()));
+        }
+        if (args.contains(QStringLiteral("color")))
+            settings.insert(QStringLiteral("color"), args.value(QStringLiteral("color")).toString());
+        m_controller->setLightSettings(ref.track, ref.clip, settings);
+        return ok(clipFeedback(ref, QJsonObject::fromVariantMap(m_controller->lightSettings(ref.track, ref.clip))));
     }
 
     if (tool == QLatin1String("set_parent")) {
@@ -1233,7 +1264,16 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const double speed = jsonNumber(args.value(QStringLiteral("speed")), 1.0);
         if (!m_controller->setClipSpeed(ref.track, ref.clip, speed))
             return err("bad_args", QStringLiteral("Speed applies to video, audio and composite clips"));
-        return ok(clipFeedback(ref, {{QStringLiteral("speed"), speed}}));
+        // The clip keeps 0.25x to 4x. Say what it got: a reel asked for 6x, was told 6x, and every
+        // caption after that clip landed 4 s early (0.37, reel 6).
+        const double applied = m_controller->project()->tracks().at(ref.track).clips.at(ref.clip).speed;
+        QJsonObject extra{{QStringLiteral("speed"), applied}};
+        if (std::abs(applied - speed) > 1e-6)
+            extra.insert(QStringLiteral("note"),
+                         QStringLiteral("Speed goes from 0.25 to 4; %1 became %2. For more, cut the clip shorter "
+                                        "or use set_speed_curve")
+                             .arg(speed).arg(applied));
+        return ok(clipFeedback(ref, extra));
     }
 
     if (tool == QLatin1String("set_clip_reverse")) {
@@ -1943,6 +1983,11 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
                               : m_controller->playheadSeconds();
         const QSet<QString> before = clipIdSet(m_controller);
         m_controller->addEmojiClip(emoji, name, at, jsonInt(args.value(QStringLiteral("track")), -1));
+        // Without the emoji sticker pack nothing is added: say so instead of ok with no clip (reels, 0.37).
+        if (clipIdSet(m_controller) == before)
+            return err("not_installed", m_controller->lastMessage().isEmpty()
+                                            ? QStringLiteral("No emoji clip was added")
+                                            : m_controller->lastMessage());
         return replyMintedClips(m_controller, before);
     }
 

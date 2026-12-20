@@ -19130,6 +19130,10 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Bilugan ang mga sulok</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22429,6 +22433,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished">Hugis</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Ilaw</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22529,6 +22537,14 @@ If playback stutters, try another.</source>
         <translation>Kulay</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Blur</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Ang video mismo, naka-blur, ang pupuno sa frame sa likod</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparent (alpha)</translation>
     </message>
@@ -22543,6 +22559,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Kulay ng background ng proyekto: ang nakikita kung saan walang layer na tumatakip sa frame</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Lakas ng blur</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30544,7 +30564,7 @@ If playback stutters, try another.</source>
         <translation>Padding</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -32006,6 +32026,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>I-freeze ang frame sa kasalukuyang oras</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>I-freeze ang frame sa bagong track</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33579,6 +33603,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Alisin ang keyframe ng Scale sa playhead</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35432,6 +35460,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Bilugan ang mga sulok</translation>
     </message>
     <message>
         <source>Mask opacity</source>

@@ -38,4 +38,8 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcm, TimeUs offs
 // can place them. Exposed for tests.
 QList<TranscriptWord> interpolatedWords(const QString &text, TimeUs startUs, TimeUs endUs);
 
+// Drops the words at the end that the aligner placed with no sound behind them (Whisper's invented
+// «Gracias.» or a repeated last syllable). Exposed for tests.
+void dropUnheardTail(QList<TranscriptWord> &words);
+
 } // namespace drift

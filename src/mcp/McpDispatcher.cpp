@@ -1759,6 +1759,10 @@ QJsonObject McpDispatcher::requireKind(const ClipRef &ref, const QStringList &ki
     const QString kind = clipKind(ref);
     if (kinds.contains(kind))
         return {};
+    // No clip there at all (a track or index past the end): say so, not «is a  clip» (0.37).
+    if (kind.isEmpty())
+        return err("not_found", QStringLiteral("%1: no clip at track %2, index %3 (%4); call inspect for the ids")
+                                    .arg(QString::fromUtf8(what)).arg(ref.track).arg(ref.clip).arg(ref.id));
     return err("type_mismatch", QStringLiteral("%1 needs a %2 clip; %3 is a %4 clip")
                                     .arg(QString::fromUtf8(what), kinds.join(QStringLiteral(" or ")), ref.id, kind));
 }
@@ -2448,6 +2452,43 @@ QJsonObject McpDispatcher::opSetKeyframe(const QJsonObject &args)
         return err("bad_args", QStringLiteral("at and value required"));
     const double at = jsonNumber(args.value(QStringLiteral("at")), 0);
     const double value = jsonNumber(args.value(QStringLiteral("value")), 0);
+    if (prop == QLatin1String("scale")) {
+        // "scale" used to alias the box width in pixels, so scale 0..1 collapsed a title to a 1 px column for
+        // the whole clip (tutorial 17). It is a factor now, as the Scale slider reads it: 1 is a text's or a
+        // shape's own size and the frame for anything else, and the box keeps its centre.
+        const QString kind = clipKind(ref);
+        double baseW = m_controller->project()->width(), baseH = m_controller->project()->height();
+        if (kind == QLatin1String("text") || kind == QLatin1String("subtitle") || kind == QLatin1String("shape")) {
+            // Pinned before the first key: that key replaces the box's own key at 0 s, and the next call
+            // would measure against the shrunk box (a 5 % → 100 % pop stayed at 5 %, tutorial 09).
+            m_controller->ensureRestSize(ref.track, ref.clip);
+            const QVariantMap nat = m_controller->clipNaturalSize(ref.track, ref.clip);
+            if (nat.value(QStringLiteral("w")).toDouble() > 0 && nat.value(QStringLiteral("h")).toDouble() > 0) {
+                baseW = nat.value(QStringLiteral("w")).toDouble();
+                baseH = nat.value(QStringLiteral("h")).toDouble();
+            }
+        }
+        const auto now = [&](const char *p, double def) {
+            return m_controller->propertyValueAt(ref.track, ref.clip, QString::fromLatin1(p), at, def);
+        };
+        const double w0 = now("width", baseW), h0 = now("height", baseH);
+        const double cx = now("x", 0) + w0 / 2.0, cy = now("y", 0) + h0 / 2.0;
+        const double k = qMax(0.0, value);
+        const double w = qMax(1.0, baseW * k), h = qMax(1.0, baseH * k);
+        m_controller->beginEditSession(QStringLiteral("Scale keyframe"));
+        m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("width"), at, w);
+        m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("height"), at, h);
+        // Keyed size grows about the anchor in the renderer (its keys set the centre one): X/Y only when it
+        // does not, or the box would move twice.
+        if (!m_controller->sizeGrowsAboutAnchor(ref.track, ref.clip)) {
+            m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("x"), at, cx - w / 2.0);
+            m_controller->setClipKeyframe(ref.track, ref.clip, QStringLiteral("y"), at, cy - h / 2.0);
+        }
+        m_controller->endEditSession(true);
+        const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), ref.id}});
+        return ok(clipFeedback(after, {{QStringLiteral("prop"), prop}, {QStringLiteral("at"), at},
+                                       {QStringLiteral("width"), w}, {QStringLiteral("height"), h}}));
+    }
     m_controller->setClipKeyframe(ref.track, ref.clip, prop, at, value);
     // The controller drops keys on a property the clip does not have without a word.
     if (m_controller->clipKeyframes(ref.track, ref.clip, prop).isEmpty()) {

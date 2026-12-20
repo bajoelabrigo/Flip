@@ -19136,6 +19136,10 @@ PROCHAINE</translation>
         <translation>Étendre</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Arrondir les coins</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacité du masque</translation>
     </message>
@@ -22441,6 +22445,10 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Forme</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Lumière</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Mouvement</translation>
     </message>
@@ -22541,6 +22549,14 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Couleur</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Flou</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>La vidéo elle-même, floutée, remplit le cadre derrière</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparent (alpha)</translation>
     </message>
@@ -22555,6 +22571,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Couleur d’arrière-plan du projet : ce qu’on voit là où aucun calque ne couvre l’image</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensité du flou</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30560,7 +30580,7 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Marge intérieure</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Une forme derrière le texte : bulles de dialogue, étiquettes, coups de pinceau… Ajustez sa couleur et sa taille sous De base → Fond.</translation>
     </message>
     <message>
@@ -32022,6 +32042,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Geler l&apos;image à l&apos;instant actuel</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Figer l’image sur une nouvelle piste</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33595,6 +33619,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Mettre à l&apos;échelle la largeur et la hauteur ensemble</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Supprimer l&apos;image clé d&apos;échelle à la tête de lecture</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35448,6 +35476,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Expand</source>
         <translation>Étendre</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Arrondir les coins</translation>
     </message>
     <message>
         <source>Mask opacity</source>

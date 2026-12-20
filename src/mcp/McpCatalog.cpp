@@ -92,7 +92,8 @@ QJsonObject animPropProp()
         "model clip model3d.<lightYaw|lightPitch|lightIntensity|ambient>; a model is placed by its "
         "transform like any 3D layer (x, y, width, height, z, rotationX, rotationY, rotation, "
         "perspective), and the older model3d.<scale|depth|rotX|rotY|rotZ> are still accepted as "
-        "shorthands that write those. "
+        "shorthands that write those. set_keyframe also takes \"scale\": a factor (1 = a text's or shape's own size, "
+        "else the frame) written as width/height/x/y keys about the box's centre. "
         "Note width/height here vs w/h in set_transform. Spellings live in this "
 "schema — list_animated_properties returns only properties that already have keys (empty on a "
         "fresh clip), so do not use it to learn names."));
@@ -128,6 +129,7 @@ QJsonObject maskSchema()
         {QStringLiteral("invert"), boolProp(QStringLiteral("Invert coverage (default false)"))},
         {QStringLiteral("expand"), numberProp(QStringLiteral("Grow (+) or shrink (-) the shape, fraction of the frame's shorter side (default 0); moves a gradient's line"), -0.5, 0.5)},
         {QStringLiteral("opacity"), numberProp(QStringLiteral("How much the mask counts, 0..1 (default 1)"), 0, 1)},
+        {QStringLiteral("roundness"), numberProp(QStringLiteral("rectangle only: round corners, 0 square .. 1 radius = half the shorter side (default 0); a video with round corners is a rectangle mask with this"), 0, 1)},
         {QStringLiteral("points"),
          arrayProp({{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("object")}}},
                    QStringLiteral("freeform only: [{x,y}, …] as inspect emits it, or [[x,y], …]; normalised 0..1"))},

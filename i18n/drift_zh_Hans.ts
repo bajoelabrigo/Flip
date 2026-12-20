@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>扩展</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>圆角</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>蒙版不透明度</translation>
     </message>
@@ -22346,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>形状</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>灯光</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>运动</translation>
     </message>
@@ -22446,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>颜色</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>模糊</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>视频本身经模糊后填满后方画面</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>透明（Alpha）</translation>
     </message>
@@ -22460,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>项目背景颜色：没有图层覆盖画面时看到的颜色</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>模糊强度</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30447,7 +30467,7 @@ If playback stutters, try another.</source>
         <translation>内边距</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>文字后面的形状：对话气泡、标签、笔刷描边… 可在 基础 → 背景 中微调颜色和大小。</translation>
     </message>
     <message>
@@ -31909,6 +31929,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>在当前时间定格画面</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>在新轨道上定格画面</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33477,6 +33501,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>同时缩放宽度和高度</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>删除播放头处的缩放关键帧</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35322,6 +35350,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>扩展</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>圆角</translation>
     </message>
     <message>
         <source>Mask opacity</source>

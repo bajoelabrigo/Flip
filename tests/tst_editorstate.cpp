@@ -136,6 +136,7 @@ private slots:
     void channelCountIsKnownBeforeAnythingDecodes();
     void separateAudioCarriesAudioEffectsAndSpeedCurve();
     void addTextClip();
+    void rotationSnapKeysWhileAnimating();
     void firstShapeTakesTheEmptyStartingTrack();
     void shapeLayerCombineSeparateAndFrames();
     void shapePartDuplicateAndSplitKeepIdsAndKeys();
@@ -144,6 +145,7 @@ private slots:
     void findAndReplaceInSubtitleCues();
     void shapeAsFixedOrStuckMask();
     void squashAnimationWritesKeysAndDeformer();
+    void squashDropInAtPlayheadWaitsAboveTheFrame();
     void morphAndLiquidTools();
     void penDrawsTheShapeLayerLive();
     void curvesPanelAppliesAndReadsCurves();
@@ -175,6 +177,7 @@ private slots:
     void oldProjectTextBoxNeverMoves();
     void sideResizeOfTextBoxStopsHugging();
     void narrowingAWrappingTextGrowsItsBox();
+    void growingTheFontWidensABoxInsteadOfSplittingAWord();
     void relayingOutATextKeepsItsScaleAtOneHundred();
     void textAroundACircleGetsABoxAroundTheRing();
     void undoRedoClipAdd();
@@ -1240,6 +1243,25 @@ void EditorStateTest::shapePartDuplicateAndSplitKeepIdsAndKeys()
     QVERIFY(qAbs(after->keyframes.value(QStringLiteral("x")).evaluateAt(0) - mid) < 0.5);
 }
 
+// The Rotate 90° chips on an animated angle set a key at the playhead, as After Effects does, instead of
+// throwing the animation away (tutorial 22: 90° at 0 s, then «0°» at 1 s).
+void EditorStateTest::rotationSnapKeysWhileAnimating()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("Hello"), 0.0);
+    const int t = state.selectedTrack();
+    const int c = state.selectedClip();
+    state.setClipKeyframe(t, c, QStringLiteral("rotation"), 0.0, 90.0);
+    state.setClipKeyframe(t, c, QStringLiteral("rotation"), 0.5, 45.0);
+    state.setPlayheadSeconds(1.0);
+    state.setClipRotationSnap(t, c, 0.0);
+    const drift::Clip &clip = state.project()->tracks().at(t).clips.at(c);
+    QCOMPARE(clip.rotation.keyframes().size(), 3);
+    QCOMPARE(clip.rotation.evaluateAt(0), 90.0);
+    QCOMPARE(clip.rotation.evaluateAt(drift::secondsToUs(1.0)), 0.0);
+}
+
 void EditorStateTest::addTextClip()
 {
     AssetLibrary library;
@@ -1743,6 +1765,40 @@ void EditorStateTest::narrowingAWrappingTextGrowsItsBox()
     state.previewSetClipRect(track, clip, narrow.x, narrow.y, first.w * 0.3, narrow.h);
     state.commitPreviewDrag();
     QVERIFY(textBoxOf(clipNow()).h >= narrow.h);
+#endif
+}
+
+void EditorStateTest::growingTheFontWidensABoxInsteadOfSplittingAWord()
+{
+#ifndef DRIFT_WITH_SKIA
+    QSKIP("measuring text needs DRIFT_WITH_SKIA");
+#else
+    // 0.37 virals: the size slider on a title with a fixed box broke «MODA» into «MOD / A». As in CapCut, the
+    // box widens about its centre to hold the word.
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("MODA"), 0.0);
+    const int track = state.selectedTrack();
+    const int clip = state.selectedClip();
+    const auto clipNow = [&]() -> const drift::Clip & { return state.project()->tracks().at(track).clips.at(clip); };
+    const TextBox first = textBoxOf(clipNow());
+    // A box set by hand: it no longer hugs the words.
+    state.beginPreviewDrag(QStringLiteral("Transform clip"));
+    state.previewSetClipRect(track, clip, first.x, first.y, first.w * 1.2, first.h);
+    state.commitPreviewDrag();
+    QVERIFY(!clipNow().textAutoFit);
+    const TextBox fixed = textBoxOf(clipNow());
+    const double centre = fixed.x + fixed.w / 2.0;
+    state.setTextStyle(track, clip, QVariantMap{{QStringLiteral("pixelSize"), clipNow().textStyle.pixelSize * 3}});
+    const TextBox big = textBoxOf(clipNow());
+    drift::TextStyle oneLine = clipNow().textStyle;
+    oneLine.wordWrap = false;
+    const QSizeF word = drift::text::naturalTextSize(QStringLiteral("MODA"), oneLine, 1.0e6);
+    QVERIFY2(big.w >= word.width(), qPrintable(QStringLiteral("box %1 for a word of %2").arg(big.w).arg(word.width())));
+    QVERIFY(qAbs(big.x + big.w / 2.0 - centre) < 0.5);
+    // A smaller size leaves the box as it is.
+    state.setTextStyle(track, clip, QVariantMap{{QStringLiteral("pixelSize"), clipNow().textStyle.pixelSize / 2}});
+    QVERIFY(qAbs(textBoxOf(clipNow()).w - big.w) < 0.5);
 #endif
 }
 
@@ -2962,6 +3018,17 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
     QVariantList fields = letterFields();
     QCOMPARE(fields.size(), 1);
     QCOMPARE(fields.first().toMap().value(QStringLiteral("text")).toString(), word);
+    // ...but a text of one character on its own is still a field of its own (a word «A», a counter's digit): only
+    // the letters of a lettered title are folded into it (0.37 reels: «NO VAS A CREER» left an «A» nobody could edit).
+    bool digitListed = false;
+    int letterLike = 0;
+    for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+        const QVariantMap m = v.toMap();
+        digitListed = digitListed || m.value(QStringLiteral("text")).toString() == QStringLiteral("5");
+        letterLike += !m.value(QStringLiteral("letters")).toBool() && m.value(QStringLiteral("text")).toString().size() == 1;
+    }
+    QVERIFY(digitListed);
+    QCOMPARE(letterLike, 1);
     const QString key = fields.first().toMap().value(QStringLiteral("clipId")).toString();
     QVERIFY(key.startsWith(QLatin1String("letters:")));
 
@@ -6473,6 +6540,65 @@ void EditorStateTest::colourWipeTakesUpToThreeAccents()
             QCOMPARE(clip.animOut.kind, drift::ClipAnimKind::None);
         }
     }
+
+    // A dark label with white text: the role is a light grey, not the fixed #555 that vanished on it (0.37).
+    AppController dark(&library);
+    dark.createLowerThird({{QStringLiteral("style"), QStringLiteral("line")},
+                           {QStringLiteral("name"), QStringLiteral("Ana")},
+                           {QStringLiteral("role"), QStringLiteral("Chef")},
+                           {QStringLiteral("labelColor"), QStringLiteral("#111418")},
+                           {QStringLiteral("textColor"), QStringLiteral("#ffffff")}});
+    bool roleChecked = false;
+    for (const drift::Track &track : dark.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type != drift::ClipType::Text)
+                continue;
+            for (const drift::TextRun &run : clip.textStyle.runs) {
+                if (run.colorEnabled) {
+                    QVERIFY2(run.color.lightnessF() > 0.6, qPrintable(run.color.name()));
+                    roleChecked = true;
+                }
+            }
+        }
+    }
+    QVERIFY(roleChecked);
+
+    // «Role in a bar»: white on a dark accent, dark on a light one (it was always #1a1a1a; 0.37 reels).
+    for (const auto &[accent, light] : {std::pair{QStringLiteral("#7b2ff7"), true}, std::pair{QStringLiteral("#f5c518"), false}}) {
+        AppController bar(&library);
+        bar.createLowerThird({{QStringLiteral("style"), QStringLiteral("roleBar")},
+                              {QStringLiteral("name"), QStringLiteral("Ana")},
+                              {QStringLiteral("role"), QStringLiteral("Chef")},
+                              {QStringLiteral("accentColor"), accent}});
+        bool found = false;
+        for (const drift::Track &track : bar.project()->tracks()) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.type == drift::ClipType::Text && clip.textContent == QStringLiteral("Chef")) {
+                    QVERIFY2((clip.textStyle.primaryColor().lightnessF() > 0.9) == light, qPrintable(clip.textStyle.primaryColor().name()));
+                    found = true;
+                }
+            }
+        }
+        QVERIFY(found);
+    }
+
+    // A slanted label has room for its lean on both sides: right-aligned, the role stayed inside (0.37).
+    AppController leaning(&library);
+    leaning.createLowerThird({{QStringLiteral("style"), QStringLiteral("slanted")},
+                              {QStringLiteral("name"), QStringLiteral("Daniel Rivera")},
+                              {QStringLiteral("role"), QStringLiteral("Creador de contenido")},
+                              {QStringLiteral("align"), QStringLiteral("right")}});
+    double textW = 0, slantLabelW = 0;
+    for (const drift::Track &track : leaning.project()->tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.type == drift::ClipType::Text)
+                textW = clip.transformW.evaluateAt(0);
+            else if (!clip.fitTextId.isEmpty() && clip.fitBarWidth == 0.0)
+                slantLabelW = clip.transformW.evaluateAt(0);
+        }
+    }
+    QVERIFY(textW > 0);
+    QVERIFY2(slantLabelW - textW > 2 * 30.0 + 2 * 20.0, qPrintable(QString::number(slantLabelW - textW)));
 
     // Two more accents, optional: any style's label comes in after them.
     AppController accented(&library);
@@ -16183,6 +16309,39 @@ void EditorStateTest::squashAnimationWritesKeysAndDeformer()
     state.selectClip(where(shapeId).first, where(shapeId).second);
     for (const QVariant &e : state.selectedClipEffects())
         QVERIFY(e.toMap().value(QStringLiteral("catalogId")).toString() != QLatin1String("squash.deform"));
+}
+
+void EditorStateTest::squashDropInAtPlayheadWaitsAboveTheFrame()
+{
+    // Reels (0.37): a letter is placed with a single key at 0; a Drop In applied at 1 s kept that key, so
+    // the letter flew up from its place for a second before dropping. Now it waits where the drop starts.
+    AssetLibrary library;
+    AppController state(&library);
+    state.addTextClip(QStringLiteral("AB"), 0.0);
+    int t = state.selectedTrack();
+    int c = state.selectedClip();
+    QCOMPARE(state.splitTextIntoLetters(t, c), 2);
+    t = state.selectedTrack();
+    c = state.selectedClip();
+    const double rest = state.propertyValueAt(t, c, QStringLiteral("y"), 0.0, 0.0);
+    state.setPlayheadSeconds(1.0);
+    state.applySquashAnimation(t, c, QStringLiteral("sq-drop-in"), 100, 100, 100, QStringLiteral("start"));
+    const double top = state.propertyValueAt(t, c, QStringLiteral("y"), 1.0, 0.0);
+    QVERIFY2(top < rest - 300, qPrintable(QStringLiteral("drop starts at %1, rest %2").arg(top).arg(rest)));
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.0, 0.0) - top) < 1.0);
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 0.5, 0.0) - top) < 1.0);
+    QVERIFY(qAbs(state.propertyValueAt(t, c, QStringLiteral("y"), 3.0, 0.0) - rest) < 1.0);
+#ifdef DRIFT_WITH_SKIA
+    // The squash stands on the letter's foot, inside its box, not on the box's bottom edge: squashing from
+    // the box's foot pushed each letter some 200 px under its place on landing.
+    double ground = -1.0;
+    for (const drift::Track &track : state.project()->tracks())
+        for (const drift::Clip &clip : track.clips)
+            for (const auto &fx : clip.effects)
+                if (fx.catalogId == QLatin1String("squash.deform"))
+                    ground = fx.parameters.value(QStringLiteral("ground")).toDouble();
+    QVERIFY2(ground > 30.0 && ground < 99.0, qPrintable(QString::number(ground)));
+#endif
 }
 
 void EditorStateTest::shapeAsFixedOrStuckMask()

@@ -19206,6 +19206,10 @@ NEXT TIME</source>
         <translation>Расширение</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Скруглить углы</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Непрозрачность маски</translation>
     </message>
@@ -22532,6 +22536,10 @@ If playback stutters, try another.</source>
         <translation>Фигура</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Свет</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Движение</translation>
     </message>
@@ -22632,6 +22640,14 @@ If playback stutters, try another.</source>
         <translation>Цвет</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Размытие</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Само видео, размытое, заполняет кадр позади</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Прозрачный (альфа)</translation>
     </message>
@@ -22646,6 +22662,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Цвет фона проекта: то, что видно там, где кадр не закрыт слоями</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Сила размытия</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30664,7 +30684,7 @@ If playback stutters, try another.</source>
         <translation>Отступ</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Фигура за текстом: облачка реплик, ярлыки, мазки кисти… Цвет и размер настраиваются в «Основное → Фон».</translation>
     </message>
     <message>
@@ -32126,6 +32146,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Создать стоп-кадр в текущей точке</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Стоп-кадр на новой дорожке</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33704,6 +33728,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>Изменять ширину и высоту вместе</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Удалить ключевой кадр масштаба у указателя</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35565,6 +35593,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>Расширение</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Скруглить углы</translation>
     </message>
     <message>
         <source>Mask opacity</source>

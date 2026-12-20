@@ -122,7 +122,8 @@ const QList<QuickStyle> &quickStyles()
         {"q-purple", QT_TRANSLATE_NOOP("TextQuickStyles", "Purple"), "basic",
          outlined(QColor(155, 92, 255), Qt::white, 0.08)},
         {"q-hollow", QT_TRANSLATE_NOOP("TextQuickStyles", "Hollow"), "basic",
-         [](double em) { return Layers{stroke(em * 0.05, Qt::white), fill(QColor(0, 0, 0, 0))}; }},
+         // A thin line, as in the outline-text trend: at 0.05 em heavy fonts (Anton) closed up into a blob.
+         [](double em) { return Layers{stroke(em * 0.02, Qt::white), fill(QColor(0, 0, 0, 0))}; }},
 
         // Neón
         {"n-pink", QT_TRANSLATE_NOOP("TextQuickStyles", "Pink neon"), "neon", neon(QColor(255, 47, 208))},

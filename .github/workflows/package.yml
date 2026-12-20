@@ -439,13 +439,15 @@ jobs:
       # the runner's CMake 3.31 FindZLIB does not know (zs joined its name list in a later
       # release), so ZLIB_ROOT alone finds the header and not the library.
       # vcpkg's own tools (CMake, Ninja…) come from GitHub releases too: keep them across runs.
+      # «win2» (2026-12-19): the cached CMake 4.4.4 had lost a module (WriteBasicConfigVersionFile),
+      # so every port built from source failed to configure; the new prefix downloads the tools again.
       - name: Restore vcpkg tool downloads
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}\vcpkg_downloads
-          key: vcpkg-downloads-win-${{ github.run_id }}
+          key: vcpkg-downloads-win2-${{ github.run_id }}
           restore-keys: |
-            vcpkg-downloads-win-
+            vcpkg-downloads-win2-
 
       - name: Install vcpkg dependencies
         shell: pwsh
@@ -470,7 +472,13 @@ jobs:
             git -C vcpkg checkout --quiet fe8e78fac7df2793f9848ed0d27aa59d9c035998
             Retry { .\vcpkg\bootstrap-vcpkg.bat }
           }
+          # The CMake 4.4.4 that vcpkg downloads fails to configure ports (write_basic_config_version_file:
+          # its WriteBasicConfigVersionFile module is missing); once a runner image update (2026-12-19)
+          # dropped the cached binaries, zstd and soundtouch had to build from source and failed. Every
+          # port is built with the runner's own CMake and Ninja instead.
+          $env:VCPKG_FORCE_SYSTEM_BINARIES = '1'
           Retry { .\vcpkg\vcpkg.exe install zstd openssl soundtouch --triplet x64-windows }
+          Remove-Item Env:VCPKG_FORCE_SYSTEM_BINARIES
           # Skia comes from vcpkg here rather than third_party/build-skia.sh: the port pins the
           # same Skia commit, and its static build turns Skottie/SVG/SkParagraph on by default.
           # x64-windows-static-md, not x64-windows: Skottie needs a static Skia
@@ -484,7 +492,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}\vcpkg_downloads
-          key: vcpkg-downloads-win-${{ github.run_id }}
+          key: vcpkg-downloads-win2-${{ github.run_id }}
 
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'

@@ -1074,28 +1074,51 @@ private:
         paint.setShader(nullptr);
         paint.setColorFilter(nullptr);
         std::optional<QColor> override;
+        std::optional<QColor> tint; // an animator's colour, mixed over the paint by tintMix
+        double tintMix = 0.0;
         if (layer.kind == TextLayerKind::Fill) {
-            if (p.fillColor)
-                override = *p.fillColor;
-            else if (piece.runColorSet && isPrimaryFillIn(stackOf(piece), layer))
+            if (piece.runColorSet && isPrimaryFillIn(stackOf(piece), layer))
                 override = piece.runColor;
             else if (piece.accent && m_style.accent.colorEnabled && isPrimaryFill(layer))
                 override = m_style.accent.color;
+            if (p.fillColor && p.fillColorMix > 0.0) {
+                tint = *p.fillColor;
+                tintMix = p.fillColorMix;
+            }
             alpha *= p.fillOpacity;
         } else if (layer.kind == TextLayerKind::Stroke) {
-            if (p.strokeColor)
-                override = *p.strokeColor;
-            else if (piece.accent && m_style.accent.outlineEnabled)
+            if (piece.accent && m_style.accent.outlineEnabled)
                 override = m_style.accent.outlineColor;
+            if (p.strokeColor && p.strokeColorMix > 0.0) {
+                tint = *p.strokeColor;
+                tintMix = p.strokeColorMix;
+            }
             alpha *= p.strokeOpacity;
         }
+        const TextPaint &tp = layer.paint;
+        if (tint && !override && tp.kind == TextPaintKind::Solid)
+            override = tp.color;
         if (override) {
-            paint.setColor(toSkColor(withAlpha(*override, alpha)));
+            QColor c = *override;
+            if (tint) {
+                const double t = qBound(0.0, tintMix, 1.0);
+                c = QColor::fromRgbF(float(c.redF() + (tint->redF() - c.redF()) * t),
+                                     float(c.greenF() + (tint->greenF() - c.greenF()) * t),
+                                     float(c.blueF() + (tint->blueF() - c.blueF()) * t),
+                                     float(c.alphaF() + (tint->alphaF() - c.alphaF()) * t));
+            }
+            paint.setColor(toSkColor(withAlpha(c, alpha)));
             return;
         }
-        const TextPaint &tp = layer.paint;
         const QRectF box = paintBoxFor(tp.kind == TextPaintKind::Gradient ? tp.gradient.space : TextGradientSpace::Block, i);
         applyShadingPaint(paint, tp, box, m_timeSec, alpha, m_frame.block.wipeProgress);
+        if (tint) {
+            // Over a gradient, texture or shader: SrcATop keeps the glyph's coverage and puts the
+            // colour over the paint by tintMix.
+            paint.setColorFilter(SkColorFilters::Compose(
+                SkColorFilters::Blend(toSkColor(withAlpha(*tint, qBound(0.0, tintMix, 1.0))), SkBlendMode::kSrcATop),
+                paint.refColorFilter()));
+        }
     }
 
     void applyFragmentWipe(SkPaint &paint, int i) const

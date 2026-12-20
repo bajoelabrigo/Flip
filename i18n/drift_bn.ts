@@ -19130,6 +19130,10 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>কোণ গোল করুন</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22435,6 +22439,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished">আকৃতি</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>আলো</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>মোশন</translation>
     </message>
@@ -22535,6 +22543,14 @@ If playback stutters, try another.</source>
         <translation>রং</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>ঝাপসা</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>একই ভিডিও ঝাপসা হয়ে পেছনের ফ্রেম ভরে দেয়</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>স্বচ্ছ (আলফা)</translation>
     </message>
@@ -22549,6 +22565,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>প্রজেক্টের পটভূমির রং: যেখানে কোনো লেয়ার ফ্রেম ঢাকে না সেখানে যা দেখা যায়</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>ঝাপসার মাত্রা</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30588,7 +30608,7 @@ If playback stutters, try another.</source>
         <translation>প্যাডিং</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -32014,6 +32034,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>বর্তমান সময়ের ফ্রেম স্থির করুন</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>নতুন ট্র্যাকে ফ্রেম স্থির করুন</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33587,6 +33611,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation type="unfinished">স্কেল প্রস্থ এবং উচ্চতা একসাথে</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>প্লেহেডে স্কেলের কীফ্রেম সরান</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35440,6 +35468,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>কোণ গোল করুন</translation>
     </message>
     <message>
         <source>Mask opacity</source>

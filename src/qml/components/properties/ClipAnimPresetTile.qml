@@ -243,11 +243,21 @@ Column {
         }
     }
 
+    // Two lines, every tile as tall (0.37: «Deslizar hacia arriba» read «Desliz…arriba» on one line).
     Text {
         width: parent.width
+        height: Math.ceil(fontMetrics.height * 2)
         text: tile.label
-        elide: Text.ElideMiddle
+        wrapMode: Text.WordWrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignTop
+        FontMetrics {
+            id: fontMetrics
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeXs
+        }
         color: tile.selected ? Theme.primary : Theme.panelForeground
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeXs

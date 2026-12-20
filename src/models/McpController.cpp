@@ -465,6 +465,18 @@ QVariantMap McpController::compactClip(int trackIndex, int clipIndex, bool inclu
         out.insert(QStringLiteral("sequenceId"), clip.sequenceId);
     if (clip.type == drift::ClipType::Adjustment)
         out.insert(QStringLiteral("adjustmentKind"), drift::adjustmentKindToString(clip.adjustmentKind));
+    // What makes a layer an After Effects one (0.37: an agent could not tell a null, a light, a 3D layer
+    // or a child from an ordinary shape in inspect).
+    if (clip.layer3d)
+        out.insert(QStringLiteral("layer3d"), true);
+    if (!clip.parentId.isEmpty())
+        out.insert(QStringLiteral("parent"), clip.parentId);
+    if (clip.light.kind != 0) {
+        static const char *kinds[] = {"point", "spot", "parallel", "ambient"};
+        out.insert(QStringLiteral("light"), QLatin1String(kinds[qBound(1, clip.light.kind, 4) - 1]));
+    } else if (clip.nullObject) {
+        out.insert(QStringLiteral("null"), true);
+    }
     if (!includeCanvas)
         return out;
 

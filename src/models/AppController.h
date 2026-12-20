@@ -1043,6 +1043,9 @@ public:
     Q_INVOKABLE void previewSetClipSize(int trackIndex, int clipIndex, double widthPixels, double heightPixels);
     Q_INVOKABLE void previewSetClipRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                         double widthPixels, double heightPixels);
+    // True when the renderer grows a keyed size around the anchor by itself (Clip::anchorShift): a scale
+    // that also moves X/Y to keep the centre would move it twice (the shrunk text slid to a corner).
+    Q_INVOKABLE bool sizeGrowsAboutAnchor(int trackIndex, int clipIndex) const;
     // Text resizes scale the glyphs along with the box, so the size rides with the rect.
     Q_INVOKABLE void previewSetTextRect(int trackIndex, int clipIndex, double xPixels, double yPixels,
                                         double widthPixels, double heightPixels, double pixelSize);
@@ -1067,6 +1070,9 @@ public:
     // The box a clip has at 100 % (what Reset gives it), {w, h} in project px: the base of After
     // Effects' two Scale values (0.25).
     Q_INVOKABLE QVariantMap clipNaturalSize(int trackIndex, int clipIndex);
+    // Pins a text's or a shape's own size (its Scale 100 %) to the box it has now, if not known yet: what
+    // a Scale key written before any other edit measures against.
+    void ensureRestSize(int trackIndex, int clipIndex);
     Q_INVOKABLE void previewSetEffectParam(int trackIndex, int clipIndex, int effectIndex,
                                            const QString &key, double value);
     Q_INVOKABLE void previewSetEffectVec2Param(int trackIndex, int clipIndex, int effectIndex,
@@ -2357,7 +2363,9 @@ public:
     // frames and kept inside the timeline; inside a preview drag it is one undo step.
     Q_INVOKABLE void previewSetWorkArea(double inSeconds, double outSeconds);
     Q_INVOKABLE void toggleLoopWorkArea();
-    Q_INVOKABLE void freezeFrameAtPlayhead();
+    // onNewTrack (0.37, CapCut's clone trick): the still goes on a new track above, from the playhead to the clip's
+    // end, and nothing is cut or pushed; with a cut-out clip that leaves a clone of the person standing there.
+    Q_INVOKABLE void freezeFrameAtPlayhead(bool onNewTrack = false);
     // CapCut's «Fit to video length» (0.29): the clip (music, usually) ends where the last picture ends, trimmed
     // or lengthened as far as its file allows. Returns false when there is nothing to fit to.
     Q_INVOKABLE bool fitClipToVideoLength(int trackIndex, int clipIndex);

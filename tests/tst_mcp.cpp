@@ -62,6 +62,7 @@ class McpTest : public QObject
 
 private slots:
     void shapePartsThroughMcp();
+    void lightsAndNullsThroughMcp();
     void catalogListsToolboxes();
     void sceneToolboxExposesSchemas();
     void sceneOpsRequireAnalysisFirst();
@@ -115,6 +116,8 @@ private slots:
     void listHistoryLimitAndShort();
     void applyFailureNotDuplicated();
     void searchFindsOps();
+    void queryMeansQ();
+    void clipSpeedReportsWhatItGot();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
     void applyBatchThatChangesNothingLeavesNoUndoStep();
@@ -171,6 +174,7 @@ private slots:
     void snapClipsToBeatsRespectsMaxDistance();
     void setVolumeRoundTrips();
     void writingAtAKeyframeReadbackTimeReusesTheKey();
+    void scaleKeysMeasureAgainstTheTextsOwnSize();
     void keyframeWritesStayInsideTheClip();
     void normalizeVolumeIsRelativeAndIdempotent();
     void duckUnderIsIdempotentAndKeepsTheEnvelope();
@@ -2222,6 +2226,43 @@ void McpTest::writingAtAKeyframeReadbackTimeReusesTheKey()
         QStringLiteral("list_keyframes"),
         {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("opacity")}});
     QCOMPARE(distinct.value(QStringLiteral("keys")).toArray().size(), 2);
+}
+
+void McpTest::scaleKeysMeasureAgainstTheTextsOwnSize()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject text = dispatcher.applyOne(
+        QStringLiteral("add_text"),
+        {{QStringLiteral("text"), QStringLiteral("ELASTIC")}, {QStringLiteral("at"), 0.0}});
+    QVERIFY(text.value(QStringLiteral("ok")).toBool());
+    const QString clip = text.value(QStringLiteral("id")).toString();
+    const double ownW = text.value(QStringLiteral("w")).toDouble();
+    QVERIFY(ownW > 10.0);
+
+    // A pop from 5 % to 100 %: the second key is the text's own size, not 100 % of the first key's box.
+    for (const auto &[at, value] : {std::pair{0.0, 0.05}, std::pair{0.8, 1.0}}) {
+        QVERIFY(dispatcher
+                    .applyOne(QStringLiteral("set_keyframe"),
+                              {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("scale")},
+                               {QStringLiteral("at"), at}, {QStringLiteral("value"), value}})
+                    .value(QStringLiteral("ok"))
+                    .toBool());
+    }
+    const QJsonArray keys = dispatcher
+                                .applyOne(QStringLiteral("list_keyframes"),
+                                          {{QStringLiteral("clip"), clip}, {QStringLiteral("prop"), QStringLiteral("width")}})
+                                .value(QStringLiteral("keys"))
+                                .toArray();
+    QCOMPARE(keys.size(), 2);
+    QVERIFY2(qAbs(keys.at(0).toObject().value(QStringLiteral("value")).toDouble() - 0.05 * ownW) < 1.0,
+             "the first key is 5 % of the text's own width");
+    QVERIFY2(qAbs(keys.at(1).toObject().value(QStringLiteral("value")).toDouble() - ownW) < 1.0,
+             qPrintable(QStringLiteral("the second key should be the own width %1, got %2")
+                            .arg(ownW)
+                            .arg(keys.at(1).toObject().value(QStringLiteral("value")).toDouble())));
 }
 
 void McpTest::setVolumeRoundTrips()
@@ -4829,6 +4870,13 @@ void McpTest::listEmojiHasIds()
         QVERIFY(!row.contains(QStringLiteral("emoji")));
     }
 
+    // add_emoji never answers ok without a clip: without the sticker pack it says not_installed (0.37).
+    const QJsonObject emoji = dispatcher.applyOne(QStringLiteral("add_emoji"), {{QStringLiteral("emoji"), QStringLiteral("🍓")}});
+    if (emoji.value(QStringLiteral("ok")).toBool())
+        QVERIFY(!emoji.value(QStringLiteral("ids")).toArray().isEmpty() || emoji.contains(QStringLiteral("id")));
+    else
+        QCOMPARE(emoji.value(QStringLiteral("error")).toString(), QStringLiteral("not_installed"));
+
     const QJsonObject fonts = dispatcher.applyOne(QStringLiteral("list_fonts"), {});
     QVERIFY(fonts.value(QStringLiteral("ok")).toBool());
     const QJsonArray fontRows = fonts.value(QStringLiteral("fonts")).toArray();
@@ -4892,6 +4940,54 @@ void McpTest::applyFailureNotDuplicated()
     QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(),
              QStringLiteral("unknown_op"));
     QCOMPARE(dispatcher.inspect({}).value(QStringLiteral("clips")).toInt(), 1);
+}
+
+// The search ops take q: query (and search, keywords, term) is read as q instead of being ignored,
+// which made market_search return everything.
+void McpTest::queryMeansQ()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject byQ = dispatcher.applyOne(QStringLiteral("list_effects"), {{QStringLiteral("q"), QStringLiteral("blur")}});
+    const QJsonObject byQuery = dispatcher.applyOne(QStringLiteral("list_effects"), {{QStringLiteral("query"), QStringLiteral("blur")}});
+    QVERIFY2(byQuery.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(byQuery).toJson(QJsonDocument::Compact)));
+    QVERIFY2(!byQuery.contains(QStringLiteral("ignored")), qPrintable(QJsonDocument(byQuery).toJson(QJsonDocument::Compact)));
+    QCOMPARE(byQuery, byQ);
+    const QJsonObject everything = dispatcher.applyOne(QStringLiteral("list_effects"), {});
+    QVERIFY(byQuery != everything);
+}
+
+// set_clip_speed keeps 0.25x to 4x; asked for 6x it said 6x while the clip ran at 4x, and the reel's
+// captions after it landed 4 s early (0.37, reel 6). It now answers with what the clip got and why.
+void McpTest::clipSpeedReportsWhatItGot()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Project &project = *state.project();
+    drift::Track track{.type = drift::TrackType::Video};
+    drift::Clip clip;
+    clip.id = QStringLiteral("fast-clip");
+    clip.type = drift::ClipType::Video;
+    clip.path = QStringLiteral("missing.mp4");
+    clip.timelineDuration = drift::secondsToUs(48.0);
+    clip.srcOut = drift::secondsToUs(48.0);
+    track.clips.append(clip);
+    project.tracks().clear();
+    project.tracks().append(track);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject fast = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
+                                                 {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 6.0}});
+    QVERIFY2(fast.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(fast).toJson(QJsonDocument::Compact)));
+    QCOMPARE(fast.value(QStringLiteral("speed")).toDouble(), 4.0);
+    QVERIFY(fast.value(QStringLiteral("note")).toString().contains(QStringLiteral("0.25 to 4")));
+    QCOMPARE(fast.value(QStringLiteral("dur")).toDouble(), 12.0);
+
+    const QJsonObject twice = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
+                                                  {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 2.0}});
+    QCOMPARE(twice.value(QStringLiteral("speed")).toDouble(), 2.0);
+    QVERIFY(!twice.contains(QStringLiteral("note")));
 }
 
 void McpTest::searchFindsOps()
@@ -5841,8 +5937,15 @@ void McpTest::marketSearchAndDownloadImportsAsset()
     QCOMPARE(bad.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
     QVERIFY(bad.value(QStringLiteral("detail")).toString().contains(QStringLiteral("audio")));
 
+    const QString panelType = client.activeTypeId();
+    const QString panelQuery = client.query();
     const QJsonObject found = dispatcher.applyOne(QStringLiteral("market_search"), {{QStringLiteral("q"), QStringLiteral("tone")}});
     QVERIFY2(found.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(found).toJson(QJsonDocument::Compact)));
+    // The agent's search does not take over the Stock panel: its own search is put back (0.37).
+    if (!panelType.isEmpty()) {
+        QCOMPARE(client.activeTypeId(), panelType);
+        QCOMPARE(client.query(), panelQuery);
+    }
     const QJsonArray items = found.value(QStringLiteral("items")).toArray();
     QCOMPARE(items.size(), 1);
     const QJsonObject row = items.at(0).toObject();
@@ -7308,6 +7411,49 @@ void McpTest::shapePartsThroughMcp()
                                                                                                          {QStringLiteral("waveAmount"), 20.0}}}}}});
     QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
     QVERIFY2(!r.contains(QStringLiteral("ignored")), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+}
+
+// 0.37: an agent can add and set a light, and inspect tells a light, a null and a child from a shape.
+void McpTest::lightsAndNullsThroughMcp()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("t")}, {QStringLiteral("at"), 0.0},
+                                                            {QStringLiteral("duration"), 4.0}})
+                .value(QStringLiteral("ok")).toBool());
+    QJsonObject r = dispatcher.applyOne(QStringLiteral("add_light"), {{QStringLiteral("kind"), QStringLiteral("spot")}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const int lightTrack = r.value(QStringLiteral("track")).toInt();
+    const int lightClip = r.value(QStringLiteral("clip")).toInt();
+    r = dispatcher.applyOne(QStringLiteral("set_light"), {{QStringLiteral("track"), lightTrack}, {QStringLiteral("index"), lightClip},
+                                                          {QStringLiteral("intensity"), 150.0}, {QStringLiteral("color"), QStringLiteral("#ff8800")},
+                                                          {QStringLiteral("coneAngle"), 40.0}});
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson(QJsonDocument::Compact)));
+    const QVariantMap light = state.lightSettings(lightTrack, lightClip);
+    QCOMPARE(light.value(QStringLiteral("kind")).toInt(), 2);
+    QCOMPARE(light.value(QStringLiteral("intensity")).toDouble(), 150.0);
+    QCOMPARE(light.value(QStringLiteral("coneAngle")).toDouble(), 40.0);
+    QCOMPARE(QColor(light.value(QStringLiteral("color")).toString()).name(), QStringLiteral("#ff8800"));
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("add_light"), {{QStringLiteral("kind"), QStringLiteral("laser")}})
+                 .value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QVERIFY(dispatcher.applyOne(QStringLiteral("add_null_object"), {}).value(QStringLiteral("ok")).toBool());
+
+    QString lightRow, nullRow;
+    for (const QJsonValue &t : dispatcher.inspect({{QStringLiteral("clips"), true}}).value(QStringLiteral("tracks")).toArray()) {
+        for (const QJsonValue &v : t.toObject().value(QStringLiteral("items")).toArray()) {
+            const QJsonObject item = v.toObject();
+            if (item.contains(QStringLiteral("light")))
+                lightRow = item.value(QStringLiteral("light")).toString();
+            if (item.value(QStringLiteral("null")).toBool())
+                nullRow = item.value(QStringLiteral("id")).toString();
+        }
+    }
+    QCOMPARE(lightRow, QStringLiteral("spot"));
+    QVERIFY(!nullRow.isEmpty());
+    // A null is not a light: set_light says so rather than doing nothing.
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("set_light"), {{QStringLiteral("clip"), nullRow}, {QStringLiteral("intensity"), 10.0}})
+                 .value(QStringLiteral("error")).toString(), QStringLiteral("type_mismatch"));
 }
 
 QTEST_MAIN(McpTest)

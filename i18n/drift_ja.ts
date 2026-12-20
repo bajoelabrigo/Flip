@@ -19062,6 +19062,10 @@ NEXT TIME</source>
         <translation>拡張</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>角を丸める</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>マスクの不透明度</translation>
     </message>
@@ -22346,6 +22350,10 @@ If playback stutters, try another.</source>
         <translation>シェイプ</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>ライト</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>モーション</translation>
     </message>
@@ -22446,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>色</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>ぼかし</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>同じ動画をぼかして背景いっぱいに表示します</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>透明（アルファ）</translation>
     </message>
@@ -22460,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>プロジェクトの背景色：どのレイヤーも覆っていない部分に見える色</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>ぼかしの強さ</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30448,7 +30468,7 @@ If playback stutters, try another.</source>
         <translation>余白</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>テキストの背後のシェイプ: 吹き出し、ラベル、ブラシストローク… 色とサイズは 基本 → 背景 で微調整できます。</translation>
     </message>
     <message>
@@ -31910,6 +31930,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>現在の時間でフリーズフレーム</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>新しいトラックにフリーズフレーム</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33478,6 +33502,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>幅と高さを同時に拡大縮小</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>再生ヘッドのスケールのキーフレームを削除</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35323,6 +35351,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>拡張</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>角を丸める</translation>
     </message>
     <message>
         <source>Mask opacity</source>

@@ -19062,6 +19062,10 @@ LẦN SAU</translation>
         <translation>Mở rộng</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Bo tròn góc</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Độ mờ đục mặt nạ</translation>
     </message>
@@ -22346,6 +22350,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Hình dạng</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Ánh sáng</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Chuyển động</translation>
     </message>
@@ -22446,6 +22454,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Màu</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Làm mờ</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Chính video đó, được làm mờ, lấp đầy khung phía sau</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Trong suốt (alpha)</translation>
     </message>
@@ -22460,6 +22476,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Màu nền của dự án: phần nhìn thấy nơi không có lớp nào che khung hình</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Độ mờ</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30380,7 +30400,7 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Đệm</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Hình dạng phía sau chữ: bóng thoại, nhãn, nét cọ… Tinh chỉnh màu và kích thước trong Cơ bản → Nền.</translation>
     </message>
     <message>
@@ -31910,6 +31930,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Đóng băng khung hình ở điểm hiện tại</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Đóng băng khung hình trên rãnh mới</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33482,6 +33506,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Chỉnh sửa chiều rộng và chiều cao riêng biệt</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Xóa khung hình chính Tỷ lệ tại đầu phát</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35323,6 +35351,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Expand</source>
         <translation>Mở rộng</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Bo tròn góc</translation>
     </message>
     <message>
         <source>Mask opacity</source>

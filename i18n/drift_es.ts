@@ -19134,6 +19134,10 @@ LA PRÓXIMA</translation>
         <translation>Expandir</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Redondear esquinas</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacidad de la máscara</translation>
     </message>
@@ -22439,6 +22443,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Forma</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Luz</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Movimiento</translation>
     </message>
@@ -22539,6 +22547,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Color</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Desenfoque</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>El mismo video, desenfocado, llena el cuadro detrás</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparente (alfa)</translation>
     </message>
@@ -22553,6 +22569,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Color de fondo del proyecto: lo que se ve donde ninguna capa cubre el cuadro</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensidad del desenfoque</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30556,7 +30576,7 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Relleno</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Una forma detrás del texto: globos de diálogo, etiquetas, trazos de pincel… Ajusta su color y tamaño en Básico → Fondo.</translation>
     </message>
     <message>
@@ -32018,6 +32038,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Congelar fotograma en la posición actual</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Congelar en una pista nueva</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33591,6 +33615,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Escalar anchura y altura conjuntamente</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Quitar el fotograma clave de Escala en el cabezal</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35444,6 +35472,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Expand</source>
         <translation>Expandir</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Redondear esquinas</translation>
     </message>
     <message>
         <source>Mask opacity</source>

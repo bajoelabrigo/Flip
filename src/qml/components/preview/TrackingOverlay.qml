@@ -57,6 +57,9 @@ Item {
         enabled: root.pickObjects && !root.tracking.busy
         visible: enabled
         cursorShape: Qt.CrossCursor
+        // The transform tool's body DragHandler, below, would otherwise take the grab once the drag
+        // threshold is passed: drawing round something moved the video instead (as with the grips).
+        preventStealing: true
         property point origin
         property rect drawn
         property bool drawing: false
@@ -71,7 +74,8 @@ Item {
             drawn = Qt.rect(Math.min(origin.x, mouse.x), Math.min(origin.y, mouse.y),
                             Math.abs(mouse.x - origin.x), Math.abs(mouse.y - origin.y))
         }
-        onReleased: {
+        onReleased: finishDrawing()
+        function finishDrawing() {
             drawing = false
             if (drawn.width < 6 || drawn.height < 6)
                 return
@@ -122,7 +126,31 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.tracking.pick = {
+                preventStealing: true
+                // A drag that starts on a detected object draws a box instead (a car inside the
+                // detected road): the box under the press would otherwise keep every drag from drawing.
+                property point origin
+                property bool drew: false
+                onPressed: (mouse) => {
+                    origin = mapToItem(root, mouse.x, mouse.y)
+                    drew = false
+                }
+                onPositionChanged: (mouse) => {
+                    if (!pressed)
+                        return
+                    const p = mapToItem(root, mouse.x, mouse.y)
+                    if (!drew && Math.hypot(p.x - origin.x, p.y - origin.y) < 6)
+                        return
+                    if (!drew) {
+                        drew = true
+                        drawArea.origin = origin
+                        drawArea.drawing = true
+                    }
+                    drawArea.drawn = Qt.rect(Math.min(origin.x, p.x), Math.min(origin.y, p.y),
+                                             Math.abs(p.x - origin.x), Math.abs(p.y - origin.y))
+                }
+                onReleased: if (drew) drawArea.finishDrawing()
+                onClicked: if (!drew) root.tracking.pick = {
                     region: modelData.region,
                     classId: modelData.classId,
                     canvas: { x: modelData.x, y: modelData.y, w: modelData.w, h: modelData.h }

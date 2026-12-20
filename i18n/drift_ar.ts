@@ -19422,6 +19422,10 @@ NEXT TIME</source>
         <translation>التوسيع</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>تدوير الزوايا</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>عتامة القناع</translation>
     </message>
@@ -22811,6 +22815,10 @@ If playback stutters, try another.</source>
         <translation>شكل</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>الإضاءة</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>الحركة</translation>
     </message>
@@ -22911,6 +22919,14 @@ If playback stutters, try another.</source>
         <translation>لون</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>تمويه</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>الفيديو نفسه، مموّهًا، يملأ الإطار خلفه</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>شفاف (ألفا)</translation>
     </message>
@@ -22925,6 +22941,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>لون خلفية المشروع: ما يظهر حيث لا تغطي أي طبقة الإطار</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>قوة التمويه</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30988,7 +31008,7 @@ If playback stutters, try another.</source>
         <translation>الحشوة</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>شكل خلف النص: فقاعات حوار، وملصقات، وضربات فرشاة… اضبط لونه وحجمه في أساسي ← الخلفية.</translation>
     </message>
     <message>
@@ -32450,6 +32470,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>تجميد الإطار عند الوقت الحالي</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>تجميد الإطار على مسار جديد</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -34043,6 +34067,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>تغيير العرض والارتفاع معًا</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>إزالة الإطار المفتاحي للحجم عند مؤشر التشغيل</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35928,6 +35956,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation>التوسيع</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>تدوير الزوايا</translation>
     </message>
     <message>
         <source>Mask opacity</source>

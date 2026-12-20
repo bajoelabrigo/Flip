@@ -19134,6 +19134,10 @@ LA PROSSIMA</translation>
         <translation>Espandi</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Arrotonda gli angoli</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Opacità della maschera</translation>
     </message>
@@ -22439,6 +22443,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Forma</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Luce</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Movimento</translation>
     </message>
@@ -22539,6 +22547,14 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Colore</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Sfocatura</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Il video stesso, sfocato, riempie il fotogramma dietro</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Trasparente (alfa)</translation>
     </message>
@@ -22553,6 +22569,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Colore di sfondo del progetto: ciò che si vede dove nessun livello copre il fotogramma</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensità della sfocatura</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30556,7 +30576,7 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Spaziatura interna</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Una forma dietro il testo: fumetti, etichette, pennellate… Regola colore e dimensione in Base → Sfondo.</translation>
     </message>
     <message>
@@ -32018,6 +32038,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Blocca fotogramma alla posizione corrente</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Fermo immagine su una nuova traccia</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33591,6 +33615,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Scala larghezza e altezza insieme</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Rimuovi il fotogramma chiave di Scala alla testina</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35444,6 +35472,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Expand</source>
         <translation>Espandi</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Arrotonda gli angoli</translation>
     </message>
     <message>
         <source>Mask opacity</source>

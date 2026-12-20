@@ -19130,6 +19130,10 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>කොන් වටකුරු කරන්න</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22435,6 +22439,10 @@ If playback stutters, try another.</source>
         <translation>හැඩතල</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>ආලෝකය</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>චලනය (Motion)</translation>
     </message>
@@ -22535,6 +22543,14 @@ If playback stutters, try another.</source>
         <translation>වර්ණය</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>බොඳ කිරීම</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>එම වීඩියෝවම බොඳ වී පිටුපස රාමුව පුරවයි</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>විනිවිද (ඇල්ෆා)</translation>
     </message>
@@ -22549,6 +22565,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>ව්‍යාපෘතියේ පසුබිම් වර්ණය: කිසිදු ස්තරයක් රාමුව නොවසන තැන පෙනෙන දේ</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>බොඳ කිරීමේ ප්‍රබලතාව</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30552,7 +30572,7 @@ If playback stutters, try another.</source>
         <translation>පිරවුම</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -32014,6 +32034,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Freeze frame at current time</source>
         <translation>වත්මන් වේලාවේ නිශ්චල රාමුවක් සකසන්න</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>නව ධාවන පථයක රාමුව නිශ්චල කරන්න</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33587,6 +33611,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Scale width and height together</source>
         <translation>පළල සහ උස එකට පරිමාණය කරන්න</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>වාදන ශීර්ෂයේ පරිමාණ මූලරාමුව ඉවත් කරන්න</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35440,6 +35468,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Expand</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>කොන් වටකුරු කරන්න</translation>
     </message>
     <message>
         <source>Mask opacity</source>

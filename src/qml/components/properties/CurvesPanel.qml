@@ -213,7 +213,10 @@ Item {
                 text: qsTr("Custom")
                 variant: "outline"
                 selected: root.preset === "custom"
-                enabled: false
+                // Only a mark, never a button; but a disabled chip is never drawn picked, so after dragging a
+                // handle nothing showed the curve had become a custom one (0.37). Live only while it is the one.
+                enabled: root.preset === "custom"
+                hoverEnabled: false
             }
         }
 

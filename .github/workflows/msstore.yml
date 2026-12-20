@@ -132,13 +132,15 @@ jobs:
 
       # See package.yml for why zlib and Skia are static-md while the rest are dynamic.
       # vcpkg's own tools (CMake, Ninja…) come from GitHub releases too: keep them across runs.
+      # «win2» (2026-12-19): the cached CMake 4.4.4 had lost a module (WriteBasicConfigVersionFile),
+      # so every port built from source failed to configure; the new prefix downloads the tools again.
       - name: Restore vcpkg tool downloads
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}\vcpkg_downloads
-          key: vcpkg-downloads-win-${{ github.run_id }}
+          key: vcpkg-downloads-win2-${{ github.run_id }}
           restore-keys: |
-            vcpkg-downloads-win-
+            vcpkg-downloads-win2-
 
       - name: Install vcpkg dependencies
         shell: pwsh
@@ -171,7 +173,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}\vcpkg_downloads
-          key: vcpkg-downloads-win-${{ github.run_id }}
+          key: vcpkg-downloads-win2-${{ github.run_id }}
 
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'

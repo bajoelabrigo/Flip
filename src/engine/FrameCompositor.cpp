@@ -969,8 +969,10 @@ QImage bottommostVisualFrame(const drift::Project &project, drift::TimeUs timeli
                 continue;
             if (clip.type != drift::ClipType::Video && clip.type != drift::ClipType::Image)
                 continue;
-            // The fill blurs the clip as it looks, lane grade included.
-            QImage frame = imageForClip(clip, plainMasks(drift::laneMasksAt(project, ti, timelineUs, clip.id)),
+            // The fill blurs the clip as it looks, lane grade included, but whole: its masks shape the
+            // clip on top, not the fill behind it (as CapCut's canvas blur). With them a video cut to a
+            // rounded card left a dark halo instead of filling the frame (2026-12-20).
+            QImage frame = imageForClip(clip, {},
                                         timelineUs, width, height, project.fps(), -1,
                                         laneAdjustmentEffects(project, ti, timelineUs, clip.id));
             if (!frame.isNull())
@@ -1581,10 +1583,13 @@ GpuLayer buildGpuLayer(const drift::Project &project, const drift::Clip &clip,
         drift::textanim::BlockProps block;
         // Being edited, the text is what the editor holds, empty or not: the clip name is only
         // the stand-in for a clip that has never had text.
+        // A size keyed about its anchor scales the letters with the box, as a layer (Clip::keyedTextScale).
+        const double keyedScale = editingText ? 0.0 : clip.keyedTextScale(clipTimeUs);
         QRectF rasterRect =
             fillTextLayer(layer, textClip->textStyle,
                           editingText || !clip.textContent.isEmpty() ? clip.textContent : clip.name, layoutRect,
-                          renderScale, karaokeWordIndex(clip, timelineUs), clip.timelineStart,
+                          keyedScale > 0.0 ? renderScale * keyedScale : renderScale,
+                          karaokeWordIndex(clip, timelineUs), clip.timelineStart,
                           clip.timelineDuration, timelineUs, &block, editingText);
         if (editingText && !layer.hasPixels()) {
             // Empty or blank text paints nothing, but the layer must exist for the caret's.
@@ -1879,7 +1884,9 @@ GpuScene buildGpuScene(const drift::Project &project, drift::TimeUs timelineUs, 
     } else if (bg.kind == drift::BackgroundKind::Blur) {
         scene.backgroundColor = Qt::black;
         scene.backgroundBlur = true;
-        scene.blurStrengthPx = bg.blurStrength;
+        // In project pixels: the preview canvas is smaller than the export, and both must show
+        // the same blur.
+        scene.blurStrengthPx = bg.blurStrength * renderScale;
         // The bottommost visual frame, decoded once — the CPU path decoded it a
         // second time here, effects and all.
         scene.blurSource = bottommostVisualFrame(project, timelineUs, width, height);

@@ -32,10 +32,12 @@ void main() {
     float lean = (shear / 100.0) * t + (bend / 100.0) * t * t;
     float x = 0.5 + (out_uv.x - 0.5 - lean) / max(1e-3, width);
 
-    vec2 src = vec2(x, y);
+    // Sample the whole padded texture, not just the box: a stroke, shadow or glow before this effect is
+    // drawn in the padding and has to squash along with the layer.
+    vec2 src = vec2(x, y) * inner + pad;
     if (src.x < 0.0 || src.y < 0.0 || src.x > 1.0 || src.y > 1.0) {
         fragColor = vec4(0.0);
         return;
     }
-    fragColor = texture(u_currentTexture, src * inner + pad);
+    fragColor = texture(u_currentTexture, src);
 }

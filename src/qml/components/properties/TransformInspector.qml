@@ -123,8 +123,10 @@ Item {
         const k = scale / s.scale
         const w = Math.max(1, s.w * k)
         const h = Math.max(1, s.h * k)
-        const x = s.x + (s.w - w) / 2
-        const y = s.y + (s.h - h) / 2
+        // A keyed size is grown about its anchor by the renderer: X/Y stay where they are, or it moves twice.
+        const pivoted = EditorState.sizeGrowsAboutAnchor(EditorState.selectedTrack, EditorState.selectedClip)
+        const x = pivoted ? s.x : s.x + (s.w - w) / 2
+        const y = pivoted ? s.y : s.y + (s.h - h) / 2
         if (isText) {
             EditorState.previewSetTextRect(EditorState.selectedTrack, EditorState.selectedClip,
                                            x, y, w, h, Math.round(s.pixelSize * k))
@@ -332,14 +334,38 @@ Item {
 
                 // The joined Scale keys as After Effects' does: Position and Size together at the
                 // playhead, so the clip grows from its centre (0.29: the row had no diamond).
+                // Lit while Scale is animated, and a remove button on its own key (0.37: it always looked the
+                // same, so a key made from it seemed not to have been made).
                 IconButton {
                     id: scaleKeyButton
+                    readonly property var keyHere: {
+                        void EditorState.inspectorPlayheadSeconds
+                        const list = root.keysOf("width")
+                        const t = EditorState.inspectorPlayheadSeconds
+                        for (let i = 0; i < list.length; ++i) {
+                            if (Math.abs(list[i].seconds - t) <= 1 / 30)
+                                return list[i]
+                        }
+                        return null
+                    }
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 24
                     iconSize: 16
-                    glyph: Theme.icons.diamondPlus
-                    tooltip: qsTr("Add a keyframe for Scale at the playhead")
-                    onClicked: root.keyScaleAtPlayhead()
+                    active: root.keysOf("width").length > 0
+                    glyph: keyHere ? Theme.icons.diamondMinus : Theme.icons.diamondPlus
+                    tooltip: keyHere ? qsTr("Remove the Scale keyframe at the playhead")
+                                     : qsTr("Add a keyframe for Scale at the playhead")
+                    onClicked: {
+                        if (!keyHere) {
+                            root.keyScaleAtPlayhead()
+                            return
+                        }
+                        const at = keyHere.seconds
+                        EditorState.beginEditSession(qsTr("Scale keyframe"))
+                        for (const key of ["width", "height"])
+                            EditorState.removeClipKeyframe(EditorState.selectedTrack, EditorState.selectedClip, key, at)
+                        EditorState.endEditSession(true)
+                    }
                 }
 
                 ThemedSlider {

@@ -199,8 +199,10 @@
                        {QStringLiteral("index")}) },
         { "freeze_frame", "timeline", "Hold current frame",
           "Insert a still of the frame under the playhead as a new clip. Uses the playhead, not a clip "
-          "argument and not the selection — seek first. Returns {id, track, index} of the new still.",
-          objectSchema({}) },
+          "argument and not the selection — seek first. Returns {id, track, index} of the new still. "
+          "new_track:true puts the still on a new track above instead, from the playhead to the clip's end, "
+          "cutting and pushing nothing (a cut-out clip leaves a clone of the person there).",
+          objectSchema({{QStringLiteral("new_track"), boolProp(QStringLiteral("Put the still on a new track above, nothing pushed"))}}) },
 
         { "set_flip", "canvas", "Mirror a clip",
           "Set horizontal and/or vertical flip. Omitted axes keep their current value. At least one of "
@@ -212,6 +214,27 @@
           "Add a null object at the playhead on a track of its own: a 100x100 shape centred on the frame "
           "that is never drawn. Parent other clips to it with set_parent. It becomes the selection.",
           objectSchema({}) },
+        { "add_light", "canvas", "Add an AE light layer",
+          "Add a light spanning the whole project on a track of its own, as After Effects' Light layer: it "
+          "lights the 3D layers (set_3d) that accept lights and is never drawn. Move it with set_transform "
+          "(z is its depth), tilt it with rotationX/rotationY, fade or key its strength with opacity. "
+          "kind: point (default), spot, parallel or ambient. It becomes the selection; returns its track and "
+          "clip. inspect shows it as light:<kind>.",
+          objectSchema({{QStringLiteral("kind"), enumProp(QStringLiteral("Light kind"),
+                                                          {QStringLiteral("point"), QStringLiteral("spot"),
+                                                           QStringLiteral("parallel"), QStringLiteral("ambient")})}}) },
+        { "set_light", "canvas", "Change a light layer",
+          "Set a light's colour (#rrggbb), intensity (percent, 100 = normal), and for a spot its coneAngle "
+          "(degrees, the whole cone) and coneFeather (percent of the cone that fades); falloffRadius and "
+          "falloffDistance (project px) make it fade with distance. Omitted keys keep their value. Fails "
+          "type_mismatch on a clip that is not a light.",
+          objectSchema(mergeProps({{QStringLiteral("color"), stringProp(QStringLiteral("#rrggbb"))},
+                                   {QStringLiteral("intensity"), numberProp(QStringLiteral("Percent"), 0, 1000)},
+                                   {QStringLiteral("coneAngle"), numberProp(QStringLiteral("Spot cone, degrees"), 1, 180)},
+                                   {QStringLiteral("coneFeather"), numberProp(QStringLiteral("Spot feather, percent"), 0, 100)},
+                                   {QStringLiteral("falloffRadius"), numberProp(QStringLiteral("Full strength up to here, px"), 0, 100000)},
+                                   {QStringLiteral("falloffDistance"), numberProp(QStringLiteral("Then fades over this, px"), 0, 100000)}},
+                                  clipRefProps())) },
         { "set_parent", "canvas", "Make a clip follow another (AE parent)",
           "Link the clip to a parent (parentTrack/parentClip, as in inspect) so it follows the parent's "
           "position, rotation and scale from now on, keeping its place; parentTrack -1 unlinks, also "
@@ -339,7 +362,7 @@
           "a trimmed one plays further into its media. Works on video, audio and composite clips (a "
           "composite plays its nested timeline at that rate); other clips fail bad_args. Clears any "
           "speed curve — use set_speed_curve for a ramp.",
-          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, e.g. 0.5 half speed, 2.0 double"))}},
+          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, 0.25 to 4: 0.5 half speed, 2.0 double"))}},
                                   clipRefProps()),
                        {QStringLiteral("speed")}) },
         { "set_clip_reverse", "canvas", "Play a clip backwards",
@@ -479,7 +502,8 @@
         { "add_emoji", "shapes", "Put an emoji character on the timeline",
           "Add an emoji clip. Takes the emoji CHARACTER (e.g. \"🎬\"), not a catalog id. Graphics share "
           "one track type, so with the target span already occupied this stacks onto its own lane "
-          "rather than sliding down the timeline; pass track to choose one. Returns {id, track, index}.",
+          "rather than sliding down the timeline; pass track to choose one. Returns {id, track, index}. Needs the "
+          "emoji sticker pack (market_download): without it fails not_installed.",
           objectSchema({{QStringLiteral("emoji"), stringProp(QStringLiteral("The emoji character itself, e.g. 🎬"))},
                         {QStringLiteral("name"), stringProp(QStringLiteral("Optional display name for the clip"))},
                         {QStringLiteral("track"), integerProp(QStringLiteral("Graphic track to place on (default: the first free one)"))},

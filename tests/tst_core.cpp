@@ -250,6 +250,7 @@ private slots:
     void animatedSizeGrowsAroundTheAnchor();
     void joinedPositionKeepsPathAndTimingApart();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
+    void keyedTextScaleFollowsTheBox();
 };
 
 // After Effects' gradient handles (0.29): points → gradient → the same points, for each kind.
@@ -5796,8 +5797,27 @@ void CoreTest::followFaceSlotKeepsThePerson()
     QCOMPARE(drift::followFaceSlot({QRectF(), b}, a, 0), -1);
     // Its own slot moving fast is still that person when nobody else is near.
     QCOMPARE(drift::followFaceSlot({QRectF(0.45, 0.3, 0.1, 0.15)}, a, 0), 0);
+    // Its own slot far off and much smaller: something else taken for the face while it looks away.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.25, 0.6, 0.06, 0.09)}, a, 0), -1);
+    // Its own slot across the frame in one step: not the same face either.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.85, 0.8, 0.1, 0.15)}, a, 0), -1);
+    // Its own slot two face heights lower, same size, while the face looks down: the coat, not the face.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.2, 0.6, 0.1, 0.15)}, a, 0), -1);
     // Back after being lost, near where it went.
     QCOMPARE(drift::followFaceSlot({QRectF(), QRectF(0.21, 0.31, 0.1, 0.15)}, a, 0), 1);
+    // A vertical video: the face is wide across the narrow side. Its own slot one and a half face heights
+    // lower, same size, while the head is bowed: the chest, not the face.
+    const QRectF tall(0.3, 0.2, 0.26, 0.16);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.44, 0.26, 0.16)}, tall, 0), -1);
+    // A little lower is still the face looking down.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.3, 0.27, 0.26, 0.16)}, tall, 0), 0);
+    // The walking video (0.37): the scan's slot slides from the bowed face towards the phone, a little lower
+    // and smaller each frame, every step within reach. The first step is already not the face...
+    const QRectF face(0.379, 0.143, 0.266, 0.294);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.505, 0.269, 0.212, 0.248)}, face, 0), -1);
+    // ...while the face itself, back a little to the side, is followed, and so is the second slot that picks it up.
+    QCOMPARE(drift::followFaceSlot({QRectF(0.429, 0.083, 0.27, 0.318)}, face, 0), 0);
+    QCOMPARE(drift::followFaceSlot({QRectF(0.508, 0.585, 0.132, 0.15), QRectF(0.487, 0.094, 0.25, 0.284)}, face, 0), 1);
 }
 
 void CoreTest::userTextPresetsRoundTrip()
@@ -6540,8 +6560,31 @@ void CoreTest::animatorCompositionOrder()
     resolved.in = {half};
     frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
     QVERIFY(qFuzzyCompare(frame.props[0].opacity, 0.5));
+    // The colour is mixed over the layer's own paint (a gradient stays one), not lerped from a
+    // base colour that would replace it: black, half of it.
     QVERIFY(frame.props[0].fillColor.has_value());
-    QVERIFY(qAbs(frame.props[0].fillColor->red() - 128) <= 2);
+    QCOMPARE(frame.props[0].fillColor->rgb(), QColor(Qt::black).rgb());
+    QVERIFY(qAbs(frame.props[0].fillColorMix - 0.5) < 1e-6);
+
+    // A colour animator at no coverage (one that has finished) sets nothing: before 0.37 it left
+    // the base colour in place of a gradient fill for good («Glow bloom» over «Gold»).
+    half.selectors[0].amount = 0.0;
+    resolved.in = {half};
+    frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
+    QVERIFY(!frame.props[0].fillColor.has_value());
+    QCOMPARE(frame.props[0].fillColorMix, 0.0);
+
+    // Two stacked colour animators compose: half black, then half white over that, is 3/4 mixed
+    // of a colour halfway between them.
+    TextAnimator white = half;
+    white.selectors[0].amount = 50.0;
+    white.props.fillColor = Qt::white;
+    half.selectors[0].amount = 50.0;
+    resolved.in = {half, white};
+    frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
+    QVERIFY(frame.props[0].fillColor.has_value());
+    QVERIFY(qAbs(frame.props[0].fillColorMix - 0.75) < 1e-6);
+    QVERIFY(qAbs(frame.props[0].fillColor->red() - 170) <= 2); // white * (0.5 / 0.75)
 
     // Units: em and box lengths resolve against the context, capped by maxPx.
     TextAnimator units;
@@ -8242,6 +8285,44 @@ void CoreTest::keyedSizeGrowsAroundAnchorFromItsPivot()
     QCOMPARE(old.anchorShift(0, 200.0, 100.0, 0.0).x(), 0.0);
     old.transformW.setKeyframe(1000000, 300.0);
     QCOMPARE(old.anchorShift(1000000, 300.0, 100.0, 0.0).x(), -50.0);
+}
+
+// Scale keyed on a text (0.37, tutorial 09): its letters follow the box from the size the stopwatch started at;
+// a box keyed without a pivot (a template's reveal) or squashed apart keeps its layout.
+void CoreTest::keyedTextScaleFollowsTheBox()
+{
+    drift::Clip clip;
+    clip.anchorX.setKeyframe(0, 0.5);
+    clip.anchorY.setKeyframe(0, 0.5);
+    clip.transformW.setKeyframe(0, 34.0);
+    clip.transformW.setKeyframe(1000000, 680.0);
+    clip.transformH.setKeyframe(0, 29.0);
+    clip.transformH.setKeyframe(1000000, 580.0);
+    QCOMPARE(clip.keyedTextScale(0), 0.0); // no pivot: laid out in the box as before
+    clip.transformW.setStopwatch(true);
+    clip.transformH.setStopwatch(true);
+    clip.sizePivotW = 680.0;
+    clip.sizePivotH = 580.0;
+    QVERIFY(qAbs(clip.keyedTextScale(0) - 0.05) < 0.002);
+    QVERIFY(qAbs(clip.keyedTextScale(1000000) - 1.0) < 1e-9);
+    QVERIFY(qAbs(clip.keyedTextScale(500000) - 0.525) < 0.002);
+    // Motion Tools' Elastic on the size: the letters keep scaling with the box and swing past it.
+    {
+        drift::Clip elastic = clip;
+        for (auto *track : {&elastic.transformW, &elastic.transformH}) {
+            drift::TrackBehavior b = track->behavior();
+            b.settle = drift::TrackBehavior::Settle::Elastic;
+            b.settleAmplitude = 0.12;
+            b.settleFrequency = 3.0;
+            b.settleDecay = 3.5;
+            track->setBehavior(b);
+        }
+        QVERIFY(qAbs(elastic.keyedTextScale(500000) - 0.525) < 0.002);
+        QVERIFY(elastic.keyedTextScale(1080000) > 1.02); // overshoots the 100 % key
+        QVERIFY(qAbs(elastic.keyedTextScale(3000000) - 1.0) < 0.01); // and settles
+    }
+    clip.transformH.setKeyframe(1000000, 290.0); // squashed: X and Y apart
+    QCOMPARE(clip.keyedTextScale(1000000), 0.0);
 }
 
 void CoreTest::joinedPositionKeepsPathAndTimingApart()

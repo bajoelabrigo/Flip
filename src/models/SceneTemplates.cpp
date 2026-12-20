@@ -2345,15 +2345,25 @@ QVariantMap AppController::sceneTemplateInfo(const QString &compositeAssetId) co
     // a phone even after the user typed theirs), else what it says now.
     // A title animated letter by letter is one text clip per letter (0.32.3, window QA: «LIQUID TITLES» listed 13
     // fields «Title 1: L», «Title 2: I»…): letters of a word are not something to edit one by one.
+    // Only the letters of such a title go: a word of one letter on its own («NO VAS A CREER», one word at a time,
+    // 0.37 reels) is still a field, or it stays in the video saying «A» after the others were rewritten.
+    const QList<LetterTitle> letterTitles = findLetterTitles(tracks);
+    QSet<QString> letterClips;
+    for (const LetterTitle &title : letterTitles)
+        for (const LetterLine &line : title.lines)
+            for (const LetterCell &cell : line.cells)
+                for (const LetterMember &member : cell.members)
+                    letterClips.insert(member.clipId);
     texts.erase(std::remove_if(texts.begin(), texts.end(),
                                [&](const Slot &slot) {
                                    const QString current = slot.map.value(QStringLiteral("text")).toString();
                                    const QString slotId = slot.map.value(QStringLiteral("slotId")).toString();
-                                   return originals.value(slotId, current).trimmed().size() == 1;
+                                   return originals.value(slotId, current).trimmed().size() == 1
+                                          && letterClips.contains(slot.map.value(QStringLiteral("clipId")).toString());
                                }),
                 texts.end());
     // ...each title drawn letter by letter is one field instead, written as a word (see findLetterTitles).
-    for (const LetterTitle &title : findLetterTitles(tracks)) {
+    for (const LetterTitle &title : letterTitles) {
         const QString key = QStringLiteral("letters:") + title.key;
         texts.append({title.start, title.track,
                       QVariantMap{{QStringLiteral("clipId"), key},

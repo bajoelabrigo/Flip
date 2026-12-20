@@ -432,6 +432,29 @@ struct Clip
         return std::atan2(d.y(), d.x()) * 180.0 / 3.14159265358979323846;
     }
 
+    // A text whose size is keyed about its anchor is scaled like a layer in After Effects (0.37): its letters are
+    // drawn at the box's scale from the size it grows from, not laid out again in a smaller box (a Scale key at 5 %
+    // wrapped and cut «WOW» on the way up, tutorial 09). 0 when it is not, or when X and Y scale apart.
+    double keyedTextScale(TimeUs relative) const
+    {
+        if (anchorX.isEmpty() && anchorY.isEmpty())
+            return 0.0;
+        // Only a size keyed since its stopwatch (a pivot, 0.30): templates that key a text's box to reveal it
+        // keep laying it out in the box.
+        const auto scaleOf = [relative](const KeyframeTrack<double> &track, double pivot) {
+            // A behaviour on top (Motion Tools' Elastic / Bounce) swings the scale too: with it the letters
+            // fell back to the box layout and stayed at the 5 % size (tutorial 09).
+            if (pivot <= 0.0 || !track.stopwatch() || track.isEmpty())
+                return 0.0;
+            return track.evaluateAt(relative) / pivot;
+        };
+        const double sx = scaleOf(transformW, sizePivotW);
+        const double sy = scaleOf(transformH, sizePivotH);
+        if (sx <= 0.0 || sy <= 0.0 || qAbs(sx - sy) > 0.02 * qMax(sx, sy))
+            return 0.0;
+        return (sx + sy) / 2.0;
+    }
+
     // How far the box moves so that turning `rotationDeg` pivots on the anchor instead of the
     // centre, for a box w × h (project px) at clip time `relative`: a − R·a, with a the anchor
     // relative to the centre. Zero for a centred anchor or no turn.
@@ -453,7 +476,9 @@ struct Clip
         const auto sizeShift = [relative](const KeyframeTrack<double> &track, double drawn, double fraction,
                                           double pivot) {
             // A behaviour on the size: it grows from the size its keys give (or its own value) at this moment.
-            if (track.behavior().isActive() && !track.isEmpty()) {
+            // A size keyed since its stopwatch keeps growing from its pivot, the behaviour's swing included.
+            const bool pivoted = pivot > 0.0 && track.stopwatch() && !track.isEmpty();
+            if (track.behavior().isActive() && !track.isEmpty() && !pivoted) {
                 const double now = track.evaluateAt(relative);
                 const double rest = track.evaluateKeys(relative);
                 if (std::abs(now) < 1e-9)

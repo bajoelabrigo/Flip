@@ -4,6 +4,7 @@
 #include "engine/ChatterboxTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
+#include "engine/LocalTranscription.h"
 #include "engine/KaldiFbank.h"
 #include "engine/SpeakerDiarizer.h"
 #include <set>
@@ -249,6 +250,7 @@ private slots:
     void effectProcessorBrightness();
     void clipReaderSequentialAndSeek();
     void clipReaderHoldsFrameAcrossGaps();
+    void clipReaderSlowedClipKeepsFrameOrder();
     void clipReaderAppliesDisplayRotation_data();
     void clipReaderAppliesDisplayRotation();
     void hwAccelBackendIdsRoundTrip();
@@ -335,6 +337,7 @@ private slots:
     void timeEchoBlendsPriorVideoFrames();
     void timeEchoOnALaneBlendsPriorVideoFrames();
     void blurredBackgroundCarriesLaneEffects();
+    void blurredBackgroundIgnoresTheClipsMask();
     void shockwavePulseZeroStrengthPassthrough();
     void shockwavePulseChangesPixelsNearWavefront();
     void compositorCrossfadeBetweenShapeClips();
@@ -351,6 +354,7 @@ private slots:
     void textFollowsAPath();
     void textDecorationsAreNotCropped();
     void wordAccentRecoloursChosenWords();
+    void unheardTailWordsAreDropped();
     void karaokeAccentFollowsThePlayhead();
     void accentSizeScaleWidensTheBlock();
     void everyStylePackRenders();
@@ -375,6 +379,7 @@ private slots:
     void lutEffectGradesThroughItsCubeFile();
     void softLightVignetteAndGrainForAdjustmentLayers();
     void gradientExpandAndOpacityMasks();
+    void roundCornersMask();
     void layerMaskStackAndMasksThatLimitEffects();
     void laneAdjustmentMasksScopeItsEffects();
     void pinnedLaneAdjustmentsStayOnTheirOwnClip();
@@ -5847,6 +5852,65 @@ void EngineTest::clipReaderSequentialAndSeek()
     QCOMPARE(dominant(1'500'000), QChar('G'));
 }
 
+// A 60 fps clip slowed to 0.25x in a 30 fps project asks for every half source frame, and the pool
+// prefetches the next frame after each read. The cache used to hand back the NEAREST frame while the decoder
+// gives the one on screen (the last started), so a request past the middle of a frame got the next one: the
+// slowed clip repeated a frame and then skipped two (seen in the smooth slow motion reel, 2026-12-20).
+void EngineTest::clipReaderSlowedClipKeepsFrameOrder()
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        QSKIP("ffmpeg not available to generate a test clip");
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("count60.mp4"));
+    QProcess proc;
+    // Frame n is a flat grey of n*4, so the frame a read returns can be told from its brightness.
+    proc.start(ffmpeg,
+               {QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"),
+                QStringLiteral("-i"), QStringLiteral("color=c=black:s=64x64:r=60:d=1"),
+                QStringLiteral("-vf"), QStringLiteral("geq=lum='N*4':cb=128:cr=128"),
+                QStringLiteral("-c:v"), QStringLiteral("libx264"), QStringLiteral("-qp"), QStringLiteral("0"),
+                QStringLiteral("-g"), QStringLiteral("30"), QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+                path});
+    QVERIFY(proc.waitForFinished(30000));
+    QCOMPARE(proc.exitCode(), 0);
+
+    const auto previous = ClipReader::hardwareDecodeMode();
+    ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Software);
+    const auto restore = qScopeGuard([previous] {
+        ClipReader::setHardwareDecodeMode(previous);
+    });
+
+    // What each source frame looks like, read one by one at its own start by a reader that never prefetches.
+    QList<int> greyOf;
+    {
+        ClipReader plain;
+        QVERIFY(plain.open(path));
+        for (int n = 0; n < 51; ++n) {
+            QImage frame;
+            QVERIFY(plain.readVideoFrameAt(drift::TimeUs(n) * 1'000'000 / 60 + 1, frame, 64, 64));
+            greyOf << qGray(frame.pixel(32, 32));
+        }
+    }
+
+    ClipReader reader;
+    QVERIFY(reader.open(path));
+    QStringList wrong;
+    for (int k = 0; k < 100; ++k) {
+        // 0.25x at 30 fps: each tick moves 1/120 s, half a source frame.
+        const drift::TimeUs us = drift::TimeUs(k) * 1'000'000 / 120 + 1;
+        QImage frame;
+        QVERIFY(reader.readVideoFrameAt(us, frame, 64, 64) && !frame.isNull());
+        reader.prefetchNextVideoFrame(64, 64);   // as ClipReaderPool does after every read
+        const int grey = qGray(frame.pixel(32, 32));
+        if (grey != greyOf.at(k / 2))
+            wrong << QStringLiteral("tick %1 got grey %2, frame %3 is %4").arg(k).arg(grey).arg(k / 2).arg(greyOf.at(k / 2));
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(", "))));
+}
+
 // Game captures are VFR: the file is tagged 60 fps but frames arrive in bursts and
 // gaps. Playback ticks at project fps, so most ticks land in a gap. The reader used
 // to treat the overshot next-frame PTS as "we have gone backwards" and re-seek the
@@ -9500,6 +9564,58 @@ void EngineTest::blurredBackgroundCarriesLaneEffects()
                             .arg(qGray(plain.blurSource.pixel(16, 16)))));
 }
 
+// The blurred fill is the whole clip: a mask shapes the clip on top, not the fill behind it. A video cut
+// to a rounded card used to blur the card itself, so the fill was a dark halo around it (2026-12-20).
+void EngineTest::blurredBackgroundIgnoresTheClipsMask()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QImage grey(32, 32, QImage::Format_RGB32);
+    grey.fill(QColor(200, 200, 200));
+    const QString path = dir.filePath(QStringLiteral("light.png"));
+    QVERIFY(grey.save(path));
+
+    drift::Project project;
+    project.setResolution(32, 32);
+    drift::Background background = project.background();
+    background.kind = drift::BackgroundKind::Blur;
+    project.setBackground(background);
+    project.tracks().clear();
+    project.tracks().append(drift::Track{.type = drift::TrackType::Video});
+    drift::Clip clip;
+    clip.id = QStringLiteral("still");
+    clip.type = drift::ClipType::Image;
+    clip.path = path;
+    clip.timelineDuration = drift::secondsToUs(2.0);
+    clip.srcOut = clip.timelineDuration;
+    project.tracks()[0].clips.append(clip);
+    project.ensureTrackIds();
+
+    const int lane = drift::ensureAdjustmentLane(project, 0, drift::AdjustmentKind::Mask, 0, clip.timelineDuration);
+    drift::Clip maskClip;
+    maskClip.id = QStringLiteral("card");
+    maskClip.type = drift::ClipType::Adjustment;
+    maskClip.adjustmentKind = drift::AdjustmentKind::Mask;
+    maskClip.linkedClipId = clip.id;
+    maskClip.timelineDuration = clip.timelineDuration;
+    maskClip.mask.shape = drift::MaskShape::Rectangle;
+    maskClip.mask.w = 0.5;
+    maskClip.mask.h = 0.5;
+    maskClip.mask.roundness = 0.4;
+    project.tracks()[lane].clips.append(maskClip);
+    QVERIFY(!drift::laneMasksAt(project, 0, drift::secondsToUs(1.0), clip.id).isEmpty());
+
+    FrameCompositor compositor;
+    compositor.setProject(&project);
+    GpuScene scene;
+    QVERIFY(compositor.buildSceneAt(drift::secondsToUs(1.0), FrameCompositor::RenderOptions{}, &scene));
+    QVERIFY(!scene.blurSource.isNull());
+    // A corner is outside the card: the fill still has the picture there.
+    const QRgb corner = scene.blurSource.pixel(1, 1);
+    QVERIFY2(qAlpha(corner) > 200 && qGray(corner) > 150,
+             qPrintable(QStringLiteral("corner %1 alpha %2").arg(qGray(corner)).arg(qAlpha(corner))));
+}
+
 void EngineTest::timeEchoBlendsPriorVideoFrames()
 {
     if (!GpuCompositor::isAvailable())
@@ -10248,6 +10364,31 @@ QRect inkBounds(const QImage &image)
 }
 
 } // namespace
+
+void EngineTest::unheardTailWordsAreDropped()
+{
+    // Reel 6: Whisper ended «…a disfrutar.» with an invented «estar.» the aligner scored 0.
+    auto word = [](const char *text, float conf, bool guessed = false) {
+        drift::TranscriptWord w;
+        w.text = QString::fromUtf8(text);
+        w.confidence = conf;
+        w.interpolated = guessed;
+        return w;
+    };
+    QList<drift::TranscriptWord> words{word("Licua", 0.73f), word("a", 1.0f), word("disfrutar.", 1.0f),
+                                       word("estar.", 0.0f), word("Gracias.", 0.01f)};
+    drift::dropUnheardTail(words);
+    QCOMPARE(words.size(), 3);
+    QCOMPARE(words.constLast().text, QStringLiteral("disfrutar."));
+
+    // Only the end: a weak word in the middle stays, and so does an unplaced last word.
+    QList<drift::TranscriptWord> kept{word("uno", 0.0f), word("dos", 1.0f), word("tres", NAN, true)};
+    drift::dropUnheardTail(kept);
+    QCOMPARE(kept.size(), 3);
+    QList<drift::TranscriptWord> unscored{word("uno", 1.0f), word("dos", NAN)};
+    drift::dropUnheardTail(unscored);
+    QCOMPARE(unscored.size(), 2);
+}
 
 void EngineTest::wordAccentRecoloursChosenWords()
 {
@@ -11313,6 +11454,40 @@ void EngineTest::softLightVignetteAndGrainForAdjustmentLayers()
 // The new mask properties, on the CPU rasterizer the GPU path also draws through: a linear
 // gradient ramps across its band (and flips when inverted or turned), expand grows an outline,
 // opacity scales a mask's share, and a half-opacity Intersect only half-limits.
+// CapCut's "Round corners" on a video (reel 8): a rectangle mask whose corners round off, saved
+// with the project and absent from files that never used it.
+void EngineTest::roundCornersMask()
+{
+    drift::Mask box;
+    box.shape = drift::MaskShape::Rectangle;
+    box.x = box.y = 0.5;
+    box.w = box.h = 0.5; // 16..48 on 64
+    QVERIFY(qGray(drift::maskAlphaMap(box, 64, 64).pixel(17, 17)) > 250);
+    box.roundness = 1.0; // radius 16: a circle
+    const QImage round = drift::maskAlphaMap(box, 64, 64);
+    QVERIFY(qGray(round.pixel(17, 17)) < 5);
+    QVERIFY(qGray(round.pixel(32, 17)) > 250);
+    QVERIFY(qGray(round.pixel(32, 32)) > 250);
+    box.roundness = 0.25; // radius 4: the very corner goes, a little in stays
+    const QImage soft = drift::maskAlphaMap(box, 64, 64);
+    QVERIFY(qGray(soft.pixel(16, 16)) < 128);
+    QVERIFY(qGray(soft.pixel(21, 21)) > 250);
+    QCOMPARE(box.valueAt(QStringLiteral("roundness"), 0), 0.25);
+
+    drift::Clip clip;
+    clip.type = drift::ClipType::Adjustment;
+    clip.adjustmentKind = drift::AdjustmentKind::VideoEffects;
+    clip.timelineDuration = drift::secondsToUs(2.0);
+    clip.mask = box;
+    drift::Project project;
+    project.tracks().clear();
+    project.tracks().append(drift::Track{.type = drift::TrackType::Adjustment});
+    project.tracks()[0].clips.append(clip);
+    QCOMPARE(drift::Project::fromJson(project.toJson()).tracks().constFirst().clips.constFirst().mask.roundness, 0.25);
+    project.tracks()[0].clips[0].mask.roundness = 0.0;
+    QVERIFY(!QJsonDocument(project.toJson()).toJson().contains("roundness"));
+}
+
 void EngineTest::gradientExpandAndOpacityMasks()
 {
     drift::Mask ramp;

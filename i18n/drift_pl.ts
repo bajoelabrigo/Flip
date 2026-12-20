@@ -19206,6 +19206,10 @@ ZOBACZENIA</translation>
         <translation>Rozszerz</translation>
     </message>
     <message>
+        <source>Round corners</source>
+        <translation>Zaokrąglij narożniki</translation>
+    </message>
+    <message>
         <source>Mask opacity</source>
         <translation>Krycie maski</translation>
     </message>
@@ -22532,6 +22536,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Kształt</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Światło</translation>
+    </message>
+    <message>
         <source>Motion</source>
         <translation>Ruch</translation>
     </message>
@@ -22632,6 +22640,14 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Kolor</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Rozmycie</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Ten sam film, rozmyty, wypełnia kadr z tyłu</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Przezroczyste (alfa)</translation>
     </message>
@@ -22646,6 +22662,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Kolor tła projektu: to, co widać tam, gdzie żadna warstwa nie zakrywa kadru</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Siła rozmycia</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
@@ -30664,7 +30684,7 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Margines wewnętrzny</translation>
     </message>
     <message>
-        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Básico → Background.</source>
+        <source>A shape behind the text: speech balloons, labels, brush strokes… Fine-tune its colour and size under Basic → Background.</source>
         <translation>Kształt za tekstem: dymki, etykiety, pociągnięcia pędzla… Dostosuj jego kolor i rozmiar w Podstawowe → Tło.</translation>
     </message>
     <message>
@@ -32126,6 +32146,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Freeze frame at current time</source>
         <translation>Zatrzymaj klatkę w bieżącym czasie</translation>
+    </message>
+    <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Stopklatka na nowej ścieżce</translation>
     </message>
     <message>
         <source>Enhance video…</source>
@@ -33704,6 +33728,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Scale width and height together</source>
         <translation>Skaluj szerokość i wysokość razem</translation>
+    </message>
+    <message>
+        <source>Remove the Scale keyframe at the playhead</source>
+        <translation>Usuń klatkę kluczową skali przy głowicy</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
@@ -35565,6 +35593,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Expand</source>
         <translation>Rozszerz</translation>
+    </message>
+    <message>
+        <source>Round corners</source>
+        <translation>Zaokrąglij narożniki</translation>
     </message>
     <message>
         <source>Mask opacity</source>

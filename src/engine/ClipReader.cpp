@@ -577,18 +577,35 @@ drift::TimeUs ClipReader::frameToleranceUs() const
     return 20'000;
 }
 
-bool ClipReader::lookupCachedFrame(drift::TimeUs sourceUs, QImage &out) const
+// The cached frame a request is served from: the one on screen at that moment, the last whose pts is at or
+// before it, as advanceVideoTo picks (a frame stays up until the next one starts). It used to be the nearest
+// frame within half a frame, so a moment past the middle of a frame got the next one from the cache but this
+// one from the decoder: a 60 fps clip slowed to 0.25x repeated a frame and then skipped two (2026-12-20).
+// 1 ms of slack absorbs the rounding of timeline-to-source conversions.
+namespace {
+template <typename Cache>
+int coveringCacheIndex(const Cache &cache, drift::TimeUs sourceUs, drift::TimeUs frameDurationUs)
 {
-    const drift::TimeUs tolerance = frameToleranceUs();
-    drift::TimeUs bestDelta = tolerance + 1;
+    constexpr drift::TimeUs kSlackUs = 1000;
+    const drift::TimeUs span = frameDurationUs > 0 ? frameDurationUs : 40'000;
+    drift::TimeUs bestPts = 0;
     int bestIndex = -1;
-    for (int i = 0; i < m_videoCache.size(); ++i) {
-        const drift::TimeUs delta = qAbs(m_videoCache.at(i).ptsUs - sourceUs);
-        if (delta <= tolerance && delta < bestDelta) {
-            bestDelta = delta;
+    for (int i = 0; i < cache.size(); ++i) {
+        const drift::TimeUs pts = cache.at(i).ptsUs;
+        if (pts > sourceUs + kSlackUs || sourceUs - pts >= span)
+            continue;
+        if (bestIndex < 0 || pts > bestPts) {
+            bestPts = pts;
             bestIndex = i;
         }
     }
+    return bestIndex;
+}
+} // namespace
+
+bool ClipReader::lookupCachedFrame(drift::TimeUs sourceUs, QImage &out) const
+{
+    const int bestIndex = coveringCacheIndex(m_videoCache, sourceUs, m_sourceFrameDurationUs);
     if (bestIndex < 0)
         return false;
 
@@ -615,16 +632,7 @@ void ClipReader::storeCachedFrame(drift::TimeUs ptsUs, const QImage &image)
 
 bool ClipReader::lookupCachedPreview(drift::TimeUs sourceUs, PreviewVideoFrame &out) const
 {
-    const drift::TimeUs tolerance = frameToleranceUs();
-    drift::TimeUs bestDelta = tolerance + 1;
-    int bestIndex = -1;
-    for (int i = 0; i < m_previewCache.size(); ++i) {
-        const drift::TimeUs delta = qAbs(m_previewCache.at(i).ptsUs - sourceUs);
-        if (delta <= tolerance && delta < bestDelta) {
-            bestDelta = delta;
-            bestIndex = i;
-        }
-    }
+    const int bestIndex = coveringCacheIndex(m_previewCache, sourceUs, m_sourceFrameDurationUs);
     if (bestIndex < 0)
         return false;
 

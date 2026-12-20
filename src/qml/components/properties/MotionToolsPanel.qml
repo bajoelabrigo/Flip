@@ -247,6 +247,28 @@ Item {
                     columns: 3
                     spacing: 4
                     readonly property real cell: (parent.width - 2 * spacing) / 3
+                    // The cell nearest the layer's own anchor at the playhead (0.37: the mark stayed in the
+                    // centre whatever was picked, so nothing said the click had taken).
+                    property int revision: 0
+                    readonly property int anchorCell: {
+                        void revision
+                        if (!root.hasClip)
+                            return 4
+                        const t = EditorState.selectedTrack, c = EditorState.selectedClip
+                        const at = EditorState.inspectorPlayheadSeconds
+                        const ax = EditorState.propertyValueAt(t, c, "anchorX", at, 0.5)
+                        const ay = EditorState.propertyValueAt(t, c, "anchorY", at, 0.5)
+                        const col = Math.max(0, Math.min(2, Math.round(ax * 2)))
+                        const row = Math.max(0, Math.min(2, Math.round(ay * 2)))
+                        return row * 3 + col
+                    }
+                    Connections {
+                        target: EditorState
+                        function onSelectionChanged() { grid.revision++ }
+                        function onSelectedClipDataChanged() { grid.revision++ }
+                        function onTracksChanged() { grid.revision++ }
+                        function onInspectorPlayheadChanged() { grid.revision++ }
+                    }
                     Repeater {
                         model: 9
                         Rectangle {
@@ -260,7 +282,7 @@ Item {
                             opacity: root.hasClip ? 1 : 0.4
                             Rectangle {
                                 anchors.centerIn: parent
-                                visible: index === 4
+                                visible: index === grid.anchorCell
                                 width: parent.height * 0.45
                                 height: width
                                 color: "transparent"

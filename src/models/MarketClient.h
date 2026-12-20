@@ -145,6 +145,17 @@ public:
     void setLastDownloadDir(const QUrl &dir);
     QVariantMap quota() const { return m_quota; }
     QVariantList items() const { return m_items; }
+    // The last search's words and filter values (what search() was given), for putting it back.
+    QString query() const { return m_query; }
+    // The number of the latest search started, and of the latest whose answer (items or error) has arrived.
+    int searchGeneration() const { return m_searchGeneration; }
+    int searchDoneGeneration() const { return m_searchDoneGeneration; }
+    // The "all providers" fan-out (MCP waits on it differently).
+    bool searchingAll() const { return m_activeProviderId == QLatin1String("*"); }
+    QVariantMap filterValues() const { return m_filterValues; }
+    // Results found apart from the panel's grid (an agent's search over MCP), still known to itemById() so
+    // they can be downloaded after the panel's own search has been put back.
+    void rememberItems(const QVariantList &items);
     bool searching() const { return m_searching; }
     QString searchError() const { return m_searchError; }
     bool searchErrorRetryable() const { return m_searchErrorRetryable; }
@@ -417,7 +428,6 @@ private:
     QVariantMap activeType() const;
     QVariantMap activeProvider() const;
     bool hasCapability(const QString &name) const;
-    bool searchingAll() const { return m_activeProviderId == QLatin1String("*"); }
     QStringList allProviderIds() const;
     void startFanoutSearch(bool append);
     void applyCatalog(const QJsonArray &types);
@@ -507,6 +517,9 @@ private:
     QString m_searchErrorCode;
     QString m_query;
     QVariantMap m_filterValues;
+    QHash<QString, QVariantMap> m_rememberedItems;
+    int m_searchGeneration = 0;
+    int m_searchDoneGeneration = 0;
     QString m_nextCursor;
     QPointer<QNetworkReply> m_searchReply;
     // "All sources" state: one reply and one cursor per source, and a generation so a
