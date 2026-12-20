@@ -48,6 +48,16 @@ portable `run-037k`: la cara queda tapada de 3,2 a 3,9 s (y de la máscara 0,22�
 no mandarla todavía a Partner Center).**
 La primera compilación falló solo en Translations (`drift_fr_CA.ts` con `'` sin escapar, f0d26).
 
+## Arreglado con los virales 17–22 (2026-12-20, rama flip/v0.37)
+
+- Cámara lenta: el lector repetía y saltaba cuadros al ir lento (0,25× a saltos, la versión suave con cuadros repetidos).
+- Fondo desenfocado del proyecto: llena todo el cuadro aunque el clip tenga máscara (esquinas redondeadas).
+- Panel Proyecto: chip «Desenfoque» con su intensidad, rótulo «Intensidad del desenfoque» y su valor.
+- Desenfoque del fondo suave a cualquier intensidad (había franjas) e igual en la vista previa y al exportar.
+- Animaciones de texto con color (Brillo que florece) se mezclan sobre la pintura de la capa: el título Oro ya no queda apagado.
+- Estilos de capa (Trazo, Sombra paralela…) siguen el recorte: antes contorneaban el cuadro entero y no se veía nada.
+- Nuevo: «Congelar en una pista nueva» (menú del clip y `freeze_frame new_track:true`), el truco de los clones de CapCut.
+
 ## Queda (tareas aparte)
 
 - ~~Nombres en inglés de las 775 plantillas VFX de Stock~~: hechos y subidos el 2026-12-20 (`names_en.json`, `rename_en.py` en
