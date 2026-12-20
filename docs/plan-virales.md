@@ -117,3 +117,22 @@ Pedido: 40 tutoriales de herramientas tipo After Effects, cada uno en su carpeta
 - Armado: `virales\fin.sh <reel> <NN-nombre> <salida.mp4> es|en` (exporta el resultado si falta, `armar_tut.py`, exporta, copia a `Tutoriales-AE` y marca la LISTA). Rótulos de los pasos de ~30 letras como mucho, si no salen en dos líneas.
 - Arreglado para la 0.37 mientras se hacían: Elástico con escala por claves, arrastre del recuadro de seguimiento, desenfoque de caras que saltaba al pecho/abrigo al agachar la cabeza (d131e, con prueba).
 - Seguimientos (sin arreglar): la cuadrícula de anclaje no marca el punto elegido; la Pluma rellena de rosa por defecto (un trazo abierto sale relleno); Suprimir no borró una forma elegida; `set_keyframe` con `quiet` oculta `bad_args`; en inglés la categoría «Rótulos y nombres» de Títulos y sus ejemplos siguen en español; algunos emoji (🥜) se ven raros.
+
+## Virales que faltaban (Jorge, 2026-12-20)
+
+«Al terminar sigues con los videos que dejamos pendiente, puedes utilizar videos similares a los del ejemplo, solo no
+uses videos eróticos, de Halloween, navideños o de ninguna fiesta pagana» y «si no encuentras tomas en Pexels usas
+ComfyUI para generar los videos». Cada uno en español y en inglés (grabados con la app en cada idioma), con portada.
+Carpeta `E:\FlipStudio\pruebas\virales\<clave>\{es,en}`; terminados en `E:\FlipStudio\Virales\NN-clave\{es,en}`.
+
+| # | Clave | Referencia (aTubeCatcher, hoja en `virales\hojas`) | Nuestra versión | Estado |
+|---|---|---|---|---|
+| 17 | lento | CREATE VIRAL SLOW MOTION EFFECT (`lento.jpg`) | cámara lenta suave (cuadros interpolados) de una gota de agua o un perro corriendo | ⬜ |
+| 18 | esquinas | How to Make VIRAL ROUND CORNERS (`esquinas.jpg`) | esquinas redondeadas, bordes suaves y marco de papel sobre una toma aérea | ⬜ |
+| 19 | papel | Ali Abdaal Paper Transition (`papel.jpg`) | persona recortada como pegatina de papel con borde blanco, a saltos | ⬜ |
+| 20 | intro | Unlock VIRAL Video Intros (`intro.jpg`) | título metálico dorado con barrido sobre un paisaje | ⬜ |
+| 21 | clones | YOU NEED TO TRY THIS (`probar.jpg`) | la misma persona aparece varias veces al cruzar (cuadros congelados recortados) | ⬜ |
+| 22 | calidad | 5 TRICKS for Better Quality (`calidad.jpg`) | 5 trucos de calidad en Flip | ⬜ |
+
+Fuera: cambio de cara (TikTok, app ajena), animación que habla (Flip no mueve la boca), foto dentro del texto, look de
+cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
