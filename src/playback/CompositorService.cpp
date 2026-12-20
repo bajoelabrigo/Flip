@@ -133,6 +133,11 @@ void CompositorService::setPlaybackActive(bool active)
     m_lateStreak = 0;
     m_onTimeStreak = 0;
     m_warmupFramesLeft = active ? kWarmupFrames : 0;
+    // The ratchet only buys cadence. A paused frame has no cadence to keep, so it is drawn
+    // at full scale (see effectiveOptions); forget the frame last dispatched so the refresh
+    // that follows a pause is not skipped as a repeat of the downscaled one on screen.
+    if (!active && m_adaptiveScale < 1.0 - 1e-6)
+        m_lastDispatchedTimeUs = -1;
 }
 
 void CompositorService::setLateFrameBudgetMs(int ms)
@@ -156,7 +161,9 @@ void CompositorService::resetAdaptiveState()
 FrameCompositor::RenderOptions CompositorService::effectiveOptions(
     FrameCompositor::RenderOptions options) const
 {
-    if (!m_adaptiveQuality)
+    // Still frames (paused, scrubbing to a stop, edits) always get the full requested scale:
+    // a downscale learnt during playback left the paused preview soft until the next run.
+    if (!m_adaptiveQuality || !m_playbackActive)
         return options;
     options.previewScale = qBound(kMinPreviewScale, options.previewScale * m_adaptiveScale, 1.0);
     return options;
