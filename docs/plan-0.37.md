@@ -25,7 +25,7 @@ inventadas, recuadro de seguimiento, ocultar caras sin saltar al abrigo, MCP (St
 | Recortar el final de un texto agarra el punto de desvanecido | ✅ en clips bajos, el borde va al recorte |
 | La clave de Escala del nulo «no se crea» | ✅ sí se creaba; el botón no lo mostraba: ahora se enciende y quita la del cabezal |
 | «Jelly Shake» casi no se nota | ✅ ×5 la inclinación, ×3 el vaivén |
-| Desenfoque de caras baja al pecho al agachar la cabeza | ✅ una caja más de una cara más abajo no es la cara (`followFaceSlot`, con prueba) |
+| Desenfoque de caras baja al pecho al agachar la cabeza | ✅ una caja más de una cara más abajo no es la cara; y una más abajo y más chica tampoco (el escaneo se resbala de la cabeza al teléfono paso a paso) (`followFaceSlot`, con prueba) |
 | MCP: `type_mismatch` para un clip que no existe | ✅ `not_found` |
 | MCP: sin luces; `inspect` sin 3D/padre | ✅ `add_light`, `set_light`; `inspect` da `layer3d`, `parent`, `null`, `light` (prueba `lightsAndNullsThroughMcp`) |
 
@@ -38,10 +38,18 @@ inventadas, recuadro de seguimiento, ocultar caras sin saltar al abrigo, MCP (St
 - El cacahuate 🥜 rosado es el dibujo de la fuente de emoji.
 - Arrastrar desde Medios y la elipse con arrastre simulado: limitaciones de los clics simulados.
 
+## Probado en ventana (portable de 01dec, `run-037j`, 2026-12-20)
+
+Luz (pestaña y MCP), nulo (MCP, sin pestaña Luz), botón de clave de Escala (se enciende y quita su clave), rejilla de anclaje de
+Transformar y de Motion Tools, nombres de animación en dos líneas, Secuencia (el proyecto sigue en 7 s), Estela líquida (sigue en
+4 s), Temblor de gelatina (±26 px, ±5,5°), Curvas › Personalizada, recortar el final de un texto de 20 px, Pluma abierta sin relleno.
+El desenfoque de caras todavía bajaba al mentón de 3,5 a 3,8 s: segunda regla (44e32), pendiente de verla en la compilación nueva.
+La primera compilación falló solo en Translations (`drift_fr_CA.ts` con `'` sin escapar, f0d26).
+
 ## Queda (tareas aparte)
 
-- **Nombres en inglés de las 775 plantillas VFX de Stock:** `build_vfx.py` les pone «Liquid 37-10» (`names.en`
-  provisional). Hay que traducir los nombres y volver a subir los paquetes.
+- ~~Nombres en inglés de las 775 plantillas VFX de Stock~~: hechos y subidos el 2026-12-20 (`names_en.json`, `rename_en.py` en
+  Flip-032-vfx; la carpeta anterior del servidor es `flipstudio-templates.antes-nombres`).
 - No hay herramienta «Cortador» (solo «Slicer» dentro de Morph).
 - Un cierre una vez tras un recorte seguido de `new_project` (no se volvió a ver).
 
