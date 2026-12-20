@@ -627,7 +627,17 @@ Item {
                 visible: clipItem.clipData.kind === "video"
                 onTriggered: {
                     EditorState.selectClip(clipItem.trackIndex, clipItem.clipIndex)
-                    EditorState.freezeFrameAtPlayhead()
+                    EditorState.freezeFrameAtPlayhead(false)
+                }
+            }
+            // CapCut's clone trick (0.37): the still on a new track above, to the clip's end, nothing pushed.
+            ThemedMenuItem {
+                text: qsTr("Freeze frame on a new track")
+                icon.name: Theme.icons.snowflake
+                visible: clipItem.clipData.kind === "video"
+                onTriggered: {
+                    EditorState.selectClip(clipItem.trackIndex, clipItem.clipIndex)
+                    EditorState.freezeFrameAtPlayhead(true)
                 }
             }
             ThemedMenuItem {

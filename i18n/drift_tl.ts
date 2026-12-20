@@ -32028,6 +32028,10 @@ If playback stutters, try another.</source>
         <translation>I-freeze ang frame sa kasalukuyang oras</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>I-freeze ang frame sa bagong track</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation type="unfinished"></translation>
     </message>

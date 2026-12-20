@@ -32044,6 +32044,10 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Geler l&apos;image à l&apos;instant actuel</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Figer l’image sur une nouvelle piste</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Améliorer la vidéo…</translation>
     </message>

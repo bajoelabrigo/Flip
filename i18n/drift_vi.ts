@@ -31932,6 +31932,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Đóng băng khung hình ở điểm hiện tại</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Đóng băng khung hình trên rãnh mới</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Nâng cấp video…</translation>
     </message>

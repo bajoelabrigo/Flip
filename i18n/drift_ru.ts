@@ -32148,6 +32148,10 @@ If playback stutters, try another.</source>
         <translation>Создать стоп-кадр в текущей точке</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Стоп-кадр на новой дорожке</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Улучшить видео…</translation>
     </message>

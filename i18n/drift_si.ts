@@ -32036,6 +32036,10 @@ If playback stutters, try another.</source>
         <translation>වත්මන් වේලාවේ නිශ්චල රාමුවක් සකසන්න</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>නව ධාවන පථයක රාමුව නිශ්චල කරන්න</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation type="unfinished"></translation>
     </message>

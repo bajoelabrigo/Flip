@@ -32040,6 +32040,10 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation>Congelar quadro no tempo atual</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Congelar quadro em uma nova faixa</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Melhorar vídeo…</translation>
     </message>

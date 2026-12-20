@@ -31932,6 +31932,10 @@ If playback stutters, try another.</source>
         <translation>現在の時間でフリーズフレーム</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>新しいトラックにフリーズフレーム</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>ビデオを強化…</translation>
     </message>

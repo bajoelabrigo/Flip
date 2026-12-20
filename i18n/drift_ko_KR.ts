@@ -31930,6 +31930,10 @@ If playback stutters, try another.</source>
         <translation>현재 시점에서 정지 화면 만들기</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>새 트랙에 정지 프레임</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>비디오 향상…</translation>
     </message>

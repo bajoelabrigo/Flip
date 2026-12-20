@@ -2363,7 +2363,9 @@ public:
     // frames and kept inside the timeline; inside a preview drag it is one undo step.
     Q_INVOKABLE void previewSetWorkArea(double inSeconds, double outSeconds);
     Q_INVOKABLE void toggleLoopWorkArea();
-    Q_INVOKABLE void freezeFrameAtPlayhead();
+    // onNewTrack (0.37, CapCut's clone trick): the still goes on a new track above, from the playhead to the clip's
+    // end, and nothing is cut or pushed; with a cut-out clip that leaves a clone of the person standing there.
+    Q_INVOKABLE void freezeFrameAtPlayhead(bool onNewTrack = false);
     // CapCut's «Fit to video length» (0.29): the clip (music, usually) ends where the last picture ends, trimmed
     // or lengthened as far as its file allows. Returns false when there is nothing to fit to.
     Q_INVOKABLE bool fitClipToVideoLength(int trackIndex, int clipIndex);

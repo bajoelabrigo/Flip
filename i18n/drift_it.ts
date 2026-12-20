@@ -32040,6 +32040,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Blocca fotogramma alla posizione corrente</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Fermo immagine su una nuova traccia</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Migliora video…</translation>
     </message>

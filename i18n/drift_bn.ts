@@ -32036,6 +32036,10 @@ If playback stutters, try another.</source>
         <translation>বর্তমান সময়ের ফ্রেম স্থির করুন</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>নতুন ট্র্যাকে ফ্রেম স্থির করুন</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation type="unfinished">ভিডিও উন্নত করুন…</translation>
     </message>

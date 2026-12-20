@@ -199,8 +199,10 @@
                        {QStringLiteral("index")}) },
         { "freeze_frame", "timeline", "Hold current frame",
           "Insert a still of the frame under the playhead as a new clip. Uses the playhead, not a clip "
-          "argument and not the selection — seek first. Returns {id, track, index} of the new still.",
-          objectSchema({}) },
+          "argument and not the selection — seek first. Returns {id, track, index} of the new still. "
+          "new_track:true puts the still on a new track above instead, from the playhead to the clip's end, "
+          "cutting and pushing nothing (a cut-out clip leaves a clone of the person there).",
+          objectSchema({{QStringLiteral("new_track"), boolProp(QStringLiteral("Put the still on a new track above, nothing pushed"))}}) },
 
         { "set_flip", "canvas", "Mirror a clip",
           "Set horizontal and/or vertical flip. Omitted axes keep their current value. At least one of "

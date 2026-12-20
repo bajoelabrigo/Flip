@@ -32472,6 +32472,10 @@ If playback stutters, try another.</source>
         <translation>تجميد الإطار عند الوقت الحالي</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>تجميد الإطار على مسار جديد</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>تحسين الفيديو…</translation>
     </message>

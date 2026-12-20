@@ -33966,7 +33966,7 @@ bool AppController::fitClipToVideoLength(int trackIndex, int clipIndex)
     return true;
 }
 
-void AppController::freezeFrameAtPlayhead()
+void AppController::freezeFrameAtPlayhead(bool onNewTrack)
 {
     if (!m_assetLibrary)
         return;
@@ -34037,7 +34037,7 @@ void AppController::freezeFrameAtPlayhead()
     }
     const std::shared_ptr<const drift::Project> snapshot = still;
 
-    (void)QtConcurrent::run([this, self = QPointer<AppController>(this), snapshot, playheadUs, outPath, clipId]() {
+    (void)QtConcurrent::run([this, self = QPointer<AppController>(this), snapshot, playheadUs, outPath, clipId, onNewTrack]() {
         FrameCompositor compositor;
         compositor.setProject(snapshot.get());
 
@@ -34054,7 +34054,7 @@ void AppController::freezeFrameAtPlayhead()
 
         QMetaObject::invokeMethod(
             self.data(),
-            [this, ok, outPath, thumb, size, playheadUs, clipId]() {
+            [this, ok, outPath, thumb, size, playheadUs, clipId, onNewTrack]() {
                 constexpr drift::TimeUs kFreezeUs = 3 * drift::kUsPerSecond;
                 if (!ok) {
                     setLastMessage(tr("Couldn’t capture a still frame"),
@@ -34094,6 +34094,33 @@ void AppController::freezeFrameAtPlayhead()
                 asset.hasAudio = false;
                 asset.hasAudioKnown = true;
                 const QString assetId = m_assetLibrary->addGeneratedAsset(asset);
+
+                if (onNewTrack) {
+                    const drift::Clip &source = std::as_const(m_project).tracks().at(trackIndex).clips.at(clipIndex);
+                    const drift::TimeUs lengthUs = std::max<drift::TimeUs>(source.timelineEnd() - playheadUs,
+                                                                           drift::kUsPerSecond / 10);
+                    drift::Clip still;
+                    still.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+                    still.assetId = assetId;
+                    still.type = drift::ClipType::Image;
+                    still.name = tr("Freeze frame");
+                    still.path = outPath;
+                    still.thumbnailPath = thumb;
+                    still.filmstripPath = thumb;
+                    still.timelineStart = playheadUs;
+                    still.timelineDuration = lengthUs;
+                    still.srcIn = 0;
+                    still.srcOut = lengthUs;
+                    fitClipLayoutToCanvas(still, size.width(), size.height(), m_project.width(),
+                                          m_project.height());
+                    const int stillTrack =
+                        drift::insertTrackAboveForClipType(m_project, trackIndex, drift::ClipType::Image);
+                    m_project.tracks()[stillTrack].clips.append(still);
+                    pushProjectEdit(before, tr("Freeze frame added"));
+                    finishEdit(tr("Freeze frame added"));
+                    selectClip(stillTrack, 0);
+                    return;
+                }
 
                 // Cut at the playhead (unless it sits on the clip's first frame), with the linked
                 // partners, as the Split tool does.

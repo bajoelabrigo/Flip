@@ -32040,6 +32040,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Congelar fotograma en la posición actual</translation>
     </message>
     <message>
+        <source>Freeze frame on a new track</source>
+        <translation>Congelar en una pista nueva</translation>
+    </message>
+    <message>
         <source>Enhance video…</source>
         <translation>Mejorar video…</translation>
     </message>

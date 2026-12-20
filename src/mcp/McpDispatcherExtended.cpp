@@ -1033,7 +1033,7 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
             if (s == QLatin1String("warning") || s == QLatin1String("error"))
                 loop.quit();
         });
-        m_controller->freezeFrameAtPlayhead();
+        m_controller->freezeFrameAtPlayhead(args.value(QStringLiteral("new_track")).toBool());
         const QString now = m_controller->lastMessageSeverity();
         const bool refused = now != severity
                              && (now == QLatin1String("warning") || now == QLatin1String("error"));
