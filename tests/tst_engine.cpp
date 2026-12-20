@@ -250,6 +250,7 @@ private slots:
     void effectProcessorBrightness();
     void clipReaderSequentialAndSeek();
     void clipReaderHoldsFrameAcrossGaps();
+    void clipReaderSlowedClipKeepsFrameOrder();
     void clipReaderAppliesDisplayRotation_data();
     void clipReaderAppliesDisplayRotation();
     void hwAccelBackendIdsRoundTrip();
@@ -5848,6 +5849,65 @@ void EngineTest::clipReaderSequentialAndSeek()
     // Backward jump forces a keyframe reseek and must not return a stale frame.
     QCOMPARE(dominant(500'000), QChar('R'));
     QCOMPARE(dominant(1'500'000), QChar('G'));
+}
+
+// A 60 fps clip slowed to 0.25x in a 30 fps project asks for every half source frame, and the pool
+// prefetches the next frame after each read. The cache used to hand back the NEAREST frame while the decoder
+// gives the one on screen (the last started), so a request past the middle of a frame got the next one: the
+// slowed clip repeated a frame and then skipped two (seen in the smooth slow motion reel, 2026-12-20).
+void EngineTest::clipReaderSlowedClipKeepsFrameOrder()
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        QSKIP("ffmpeg not available to generate a test clip");
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("count60.mp4"));
+    QProcess proc;
+    // Frame n is a flat grey of n*4, so the frame a read returns can be told from its brightness.
+    proc.start(ffmpeg,
+               {QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"),
+                QStringLiteral("-i"), QStringLiteral("color=c=black:s=64x64:r=60:d=1"),
+                QStringLiteral("-vf"), QStringLiteral("geq=lum='N*4':cb=128:cr=128"),
+                QStringLiteral("-c:v"), QStringLiteral("libx264"), QStringLiteral("-qp"), QStringLiteral("0"),
+                QStringLiteral("-g"), QStringLiteral("30"), QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+                path});
+    QVERIFY(proc.waitForFinished(30000));
+    QCOMPARE(proc.exitCode(), 0);
+
+    const auto previous = ClipReader::hardwareDecodeMode();
+    ClipReader::setHardwareDecodeMode(ClipReader::HardwareDecodeMode::Software);
+    const auto restore = qScopeGuard([previous] {
+        ClipReader::setHardwareDecodeMode(previous);
+    });
+
+    // What each source frame looks like, read one by one at its own start by a reader that never prefetches.
+    QList<int> greyOf;
+    {
+        ClipReader plain;
+        QVERIFY(plain.open(path));
+        for (int n = 0; n < 51; ++n) {
+            QImage frame;
+            QVERIFY(plain.readVideoFrameAt(drift::TimeUs(n) * 1'000'000 / 60 + 1, frame, 64, 64));
+            greyOf << qGray(frame.pixel(32, 32));
+        }
+    }
+
+    ClipReader reader;
+    QVERIFY(reader.open(path));
+    QStringList wrong;
+    for (int k = 0; k < 100; ++k) {
+        // 0.25x at 30 fps: each tick moves 1/120 s, half a source frame.
+        const drift::TimeUs us = drift::TimeUs(k) * 1'000'000 / 120 + 1;
+        QImage frame;
+        QVERIFY(reader.readVideoFrameAt(us, frame, 64, 64) && !frame.isNull());
+        reader.prefetchNextVideoFrame(64, 64);   // as ClipReaderPool does after every read
+        const int grey = qGray(frame.pixel(32, 32));
+        if (grey != greyOf.at(k / 2))
+            wrong << QStringLiteral("tick %1 got grey %2, frame %3 is %4").arg(k).arg(grey).arg(k / 2).arg(greyOf.at(k / 2));
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(QStringLiteral(", "))));
 }
 
 // Game captures are VFR: the file is tagged 60 fps but frames arrive in bursts and
