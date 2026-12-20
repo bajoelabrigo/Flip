@@ -635,7 +635,7 @@ GlTarget swapInForeground(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget sou
 
 // True when an enabled "requires": "mask" effect in the layer's chain reads its masks. Such a
 // layer is not cut out by them: the effect decides what the mask means.
-bool chainConsumesMasks(const GpuLayer &layer)
+bool chainReadsMasks(const GpuLayer &layer)
 {
     // Masks that limit the effects are used up by buildLayerTarget's mix, never to cut.
     if (layer.masksLimitEffects)
@@ -648,6 +648,30 @@ bool chainConsumesMasks(const GpuLayer &layer)
             return true;
     }
     return false;
+}
+
+bool isLayerStyle(const EffectPresetEntry *def)
+{
+    return def && def->meta.category == QLatin1String("layerstyles");
+}
+
+// A layer style (Stroke, Drop Shadow, Outer Glow…) outlines the layer's shape, and with a cutout or a
+// mask that shape is what the masks leave. buildLayerTarget cuts the layer by its masks just before
+// the first style, as After Effects does, so the stroke follows the person and not the frame.
+bool layerStylesCutMasks(const GpuLayer &layer)
+{
+    if (drift::masksAreInert(layer.masks) || chainReadsMasks(layer))
+        return false;
+    for (const drift::Effect &effect : layer.effects) {
+        if (effect.enabled && !effect.catalogId.isEmpty() && isLayerStyle(effectDefForId(effect.catalogId)))
+            return true;
+    }
+    return false;
+}
+
+bool chainConsumesMasks(const GpuLayer &layer)
+{
+    return chainReadsMasks(layer) || layerStylesCutMasks(layer);
 }
 
 // World -> homogeneous canvas px for a layer that draws itself in place: the scene camera when one
@@ -712,6 +736,48 @@ GlTarget mixByCoverage(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget untouc
     if (untouched.isValid())
         rt.releaseTarget(std::move(untouched));
     return processed;
+}
+
+constexpr const char *kMaskCutFragShader = R"(#version 330 core
+in vec2 v_texCoord;
+out vec4 fragColor;
+uniform sampler2D u_currentTexture;
+uniform sampler2D u_cover;
+void main() {
+    vec4 c = texture(u_currentTexture, v_texCoord);
+    fragColor = vec4(c.rgb, c.a * clamp(texture(u_cover, v_texCoord).r, 0.0, 1.0));
+}
+)";
+
+// The layer with its masks applied: alpha times their folded coverage, colour untouched.
+GlTarget cutByMasks(GlRuntime &rt, QOpenGLExtraFunctions *gl, GlTarget source, const GpuLayer &layer)
+{
+    QOpenGLShaderProgram *program =
+        rt.builtinProgram(QStringLiteral("__mask_cut__"), kQuadVertexShader, kMaskCutFragShader);
+    GlTarget coverage = program ? composeMaskTarget(rt, gl, layer, source.size()) : GlTarget{};
+    if (!coverage.isValid())
+        return source;
+    GlTarget out = rt.acquireTarget(source.width, source.height);
+    if (out.isValid()) {
+        out.fbo->bind();
+        gl->glViewport(0, 0, out.width, out.height);
+        gl->glDisable(GL_BLEND);
+        program->bind();
+        program->setUniformValue("u_currentTexture", 0);
+        program->setUniformValue("u_cover", 1);
+        gl->glActiveTexture(GL_TEXTURE0);
+        gl->glBindTexture(GL_TEXTURE_2D, source.texture());
+        gl->glActiveTexture(GL_TEXTURE1);
+        gl->glBindTexture(GL_TEXTURE_2D, coverage.texture());
+        bindQuad(rt, gl);
+        program->release();
+        out.fbo->release();
+        gl->glActiveTexture(GL_TEXTURE0);
+        rt.releaseTarget(std::move(source));
+        source = std::move(out);
+    }
+    rt.releaseTarget(std::move(coverage));
+    return source;
 }
 
 // `modelDepth`: for a model layer that takes part in depth occlusion, its packed depth.
@@ -880,8 +946,10 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
         }
     }
     // A lone cutout's foreground only means anything while the cutout still cuts the layer.
-    if (!layer.fgr.isNull() && !chainConsumesMasks(layer) && soleMediaIndex(layer) >= 0)
+    // The styles cut the layer themselves, so the cutout still cuts it and its foreground holds.
+    if (!layer.fgr.isNull() && !chainReadsMasks(layer) && soleMediaIndex(layer) >= 0)
         target = swapInForeground(rt, gl, std::move(target), layer.fgr);
+    bool cutForStyles = layerStylesCutMasks(layer);
 
     // The folded mask stack, built the first time an effect asks for it and shared down the chain.
     GlTarget clipMask;
@@ -974,6 +1042,11 @@ GlTarget buildLayerTarget(GlRuntime &rt, QOpenGLExtraFunctions *gl, const GpuLay
         if (scope && i == scope->first && !drift::masksAreInert(scope->masks))
             scopeUntouched = copyTarget(rt, gl, target);
 
+        if (cutForStyles && layer.effects.at(i).enabled
+            && isLayerStyle(effectDefForId(layer.effects.at(i).catalogId))) {
+            cutForStyles = false;
+            target = cutByMasks(rt, gl, std::move(target), layer);
+        }
         runEffect(layer.effects.at(i));
 
         if (scope && i == scope->first + scope->count - 1 && scopeUntouched.isValid()) {
