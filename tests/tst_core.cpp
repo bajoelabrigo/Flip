@@ -6560,8 +6560,31 @@ void CoreTest::animatorCompositionOrder()
     resolved.in = {half};
     frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
     QVERIFY(qFuzzyCompare(frame.props[0].opacity, 0.5));
+    // The colour is mixed over the layer's own paint (a gradient stays one), not lerped from a
+    // base colour that would replace it: black, half of it.
     QVERIFY(frame.props[0].fillColor.has_value());
-    QVERIFY(qAbs(frame.props[0].fillColor->red() - 128) <= 2);
+    QCOMPARE(frame.props[0].fillColor->rgb(), QColor(Qt::black).rgb());
+    QVERIFY(qAbs(frame.props[0].fillColorMix - 0.5) < 1e-6);
+
+    // A colour animator at no coverage (one that has finished) sets nothing: before 0.37 it left
+    // the base colour in place of a gradient fill for good («Glow bloom» over «Gold»).
+    half.selectors[0].amount = 0.0;
+    resolved.in = {half};
+    frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
+    QVERIFY(!frame.props[0].fillColor.has_value());
+    QCOMPARE(frame.props[0].fillColorMix, 0.0);
+
+    // Two stacked colour animators compose: half black, then half white over that, is 3/4 mixed
+    // of a colour halfway between them.
+    TextAnimator white = half;
+    white.selectors[0].amount = 50.0;
+    white.props.fillColor = Qt::white;
+    half.selectors[0].amount = 50.0;
+    resolved.in = {half, white};
+    frame = evaluateTextAnimation(TextAnimationSet{}, resolved, charFragments(1), charDomains(1), contextAt(0));
+    QVERIFY(frame.props[0].fillColor.has_value());
+    QVERIFY(qAbs(frame.props[0].fillColorMix - 0.75) < 1e-6);
+    QVERIFY(qAbs(frame.props[0].fillColor->red() - 170) <= 2); // white * (0.5 / 0.75)
 
     // Units: em and box lengths resolve against the context, capped by maxPx.
     TextAnimator units;

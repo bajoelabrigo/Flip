@@ -363,8 +363,12 @@ struct FragmentProps
     double glowPx = 0.0; // render px, the animated halo's radius
     double charShift = 0.0;   // letters on (Character Offset)
     double charScramble = 0.0; // 0..1 share of letters scrambled (Character Replace)
+    // An animated colour is mixed over whatever the layer paints (a gradient too), never put in
+    // its place: the colour, and how much of it covers the layer (0..1).
     std::optional<QColor> fillColor;
     std::optional<QColor> strokeColor;
+    double fillColorMix = 0.0;
+    double strokeColorMix = 0.0;
     double wipeProgress = -1.0; // revealed fraction 0..1; -1 = no wipe
     double wipeAngle = -90.0;
     double wipeSoftness = 0.3;

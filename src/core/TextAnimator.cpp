@@ -470,10 +470,20 @@ void applyFragmentProps(const TextAnimatorProps &p, double a, double progress, F
         out.fillOpacity = lerp(out.fillOpacity, p.fillOpacity.at(progress) / 100.0, ap);
     if (p.hasStrokeOpacity)
         out.strokeOpacity = lerp(out.strokeOpacity, p.strokeOpacity.at(progress) / 100.0, ap);
+    // Stacked colour animators compose exactly: lerp(lerp(paint, c1, m1), c2, a) is
+    // lerp(paint, c, m) with m = 1 - (1 - m1)(1 - a). At a = 0 nothing is set, so an animator
+    // that has finished leaves the layer's own paint (a gradient stays a gradient).
+    auto mixInto = [ap](std::optional<QColor> &colour, double &mix, const QColor &c) {
+        if (ap <= 1e-6)
+            return;
+        const double m = 1.0 - (1.0 - mix) * (1.0 - std::min(ap, 1.0));
+        colour = colour ? lerpColor(*colour, c, std::min(ap, 1.0) / m) : c;
+        mix = m;
+    };
     if (p.hasFillColor && p.fillColor.isValid())
-        out.fillColor = lerpColor(out.fillColor.value_or(ctx.baseFillColor), p.fillColor, ap);
+        mixInto(out.fillColor, out.fillColorMix, p.fillColor);
     if (p.hasStrokeColor && p.strokeColor.isValid())
-        out.strokeColor = lerpColor(out.strokeColor.value_or(ctx.baseStrokeColor), p.strokeColor, ap);
+        mixInto(out.strokeColor, out.strokeColorMix, p.strokeColor);
 }
 
 void applyBlockProps(const TextAnimatorProps &p, double a, double progress, BlockProps &out,
@@ -586,7 +596,8 @@ quint64 poseHashOf(const Frame &frame)
                        q(p.rotationX), q(p.rotationY),
                        q(p.opacity), q(p.fillOpacity), q(p.strokeOpacity), q(p.blurPx),
                        q(p.strokeWidthDelta), q(p.wipeProgress), q(p.glowPx), q(p.charShift), q(p.charScramble),
-                       p.fillColor ? p.fillColor->rgba() : 0u, p.strokeColor ? p.strokeColor->rgba() : 0u);
+                       p.fillColor ? p.fillColor->rgba() : 0u, p.strokeColor ? p.strokeColor->rgba() : 0u,
+                       q(p.fillColorMix), q(p.strokeColorMix));
     }
     return h;
 }
