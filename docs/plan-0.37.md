@@ -57,6 +57,10 @@ La primera compilación falló solo en Translations (`drift_fr_CA.ts` con `'` si
 - Animaciones de texto con color (Brillo que florece) se mezclan sobre la pintura de la capa: el título Oro ya no queda apagado.
 - Estilos de capa (Trazo, Sombra paralela…) siguen el recorte: antes contorneaban el cuadro entero y no se veía nada.
 - Nuevo: «Congelar en una pista nueva» (menú del clip y `freeze_frame new_track:true`), el truco de los clones de CapCut.
+- Visto en ventana con los virales 18, 20, 21 y 22 (portable run-037m): desenfoque sin franjas y «Intensidad del desenfoque»
+  (es y en), el oro sigue brillante tras «Brillo que florece», congelar en pista nueva deja clones recortados sobre el video.
+- **Sin arreglar:** con Sombra paralela en un clip con máscara y el fondo en Desenfoque, la vista previa de la ventana se ve
+  blanda (la captura y la exportación salen nítidas). No se encontró la causa todavía.
 
 ## Queda (tareas aparte)
 
