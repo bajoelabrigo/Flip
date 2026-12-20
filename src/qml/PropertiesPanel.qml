@@ -357,6 +357,14 @@ PanelFrame {
                 selected: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "color"
                 onClicked: EditorState.projectFile.setBackground({ kind: "color" })
             }
+            // Blur (0.37): the bottom clip, blurred and filling the frame behind it, as CapCut's canvas blur
+            // (a video cut to a rounded card, a horizontal video in a vertical project).
+            ThemedChip {
+                text: qsTr("Blur")
+                tooltip: qsTr("The video itself, blurred, fills the frame behind it")
+                selected: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "blur"
+                onClicked: EditorState.projectFile.setBackground({ kind: "blur" })
+            }
             ThemedChip {
                 text: qsTr("Transparent (alpha)")
                 tooltip: qsTr("No background: export it as ProRes 4444 or VP9 with alpha (WebM) to keep the transparency")
@@ -382,6 +390,20 @@ PanelFrame {
                 hex: EditorState.projectFile.background ? (EditorState.projectFile.background.color || "#ff000000") : "#ff000000"
                 tooltip: qsTr("Background colour of the project: what shows where no layer covers the frame")
                 onEdited: value => EditorState.projectFile.setBackground({ kind: "color", color: value })
+            }
+        }
+        ThemedSlider {
+            width: parent.width
+            visible: !!EditorState.projectFile.background && EditorState.projectFile.background.kind === "blur"
+            label: qsTr("Blur strength")
+            from: 1
+            to: 100
+            stepSize: 1
+            valueFormatter: function (v) { return Math.round(v) }
+            value: (EditorState.projectFile.background && EditorState.projectFile.background.blurStrength) || 20
+            onPressedChanged: {
+                if (!pressed)
+                    EditorState.projectFile.setBackground({ kind: "blur", blurStrength: value })
             }
         }
         ThemedButton {

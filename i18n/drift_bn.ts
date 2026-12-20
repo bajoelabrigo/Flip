@@ -22543,6 +22543,14 @@ If playback stutters, try another.</source>
         <translation>রং</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>ঝাপসা</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>একই ভিডিও ঝাপসা হয়ে পেছনের ফ্রেম ভরে দেয়</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>স্বচ্ছ (আলফা)</translation>
     </message>
@@ -22557,6 +22565,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>প্রজেক্টের পটভূমির রং: যেখানে কোনো লেয়ার ফ্রেম ঢাকে না সেখানে যা দেখা যায়</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>ঝাপসার মাত্রা</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

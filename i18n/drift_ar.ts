@@ -22919,6 +22919,14 @@ If playback stutters, try another.</source>
         <translation>لون</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>تمويه</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>الفيديو نفسه، مموّهًا، يملأ الإطار خلفه</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>شفاف (ألفا)</translation>
     </message>
@@ -22933,6 +22941,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>لون خلفية المشروع: ما يظهر حيث لا تغطي أي طبقة الإطار</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>قوة التمويه</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

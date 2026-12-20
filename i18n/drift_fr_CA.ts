@@ -22549,6 +22549,14 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Couleur</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Flou</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>La vidéo elle-même, floutée, remplit le cadre derrière</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparent (alpha)</translation>
     </message>
@@ -22563,6 +22571,10 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Couleur d’arrière-plan du projet : ce qu’on voit là où aucun calque ne couvre l’image</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensité du flou</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

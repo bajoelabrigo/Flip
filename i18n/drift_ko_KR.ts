@@ -22454,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>색상</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>흐림</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>같은 영상을 흐리게 하여 뒤쪽 화면을 채웁니다</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>투명(알파)</translation>
     </message>
@@ -22468,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>프로젝트 배경색: 레이어가 덮지 않은 곳에 보이는 색</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>흐림 강도</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

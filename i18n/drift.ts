@@ -22537,6 +22537,14 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22550,6 +22558,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

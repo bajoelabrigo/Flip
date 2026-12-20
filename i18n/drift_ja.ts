@@ -22454,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>色</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>ぼかし</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>同じ動画をぼかして背景いっぱいに表示します</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>透明（アルファ）</translation>
     </message>
@@ -22468,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>プロジェクトの背景色：どのレイヤーも覆っていない部分に見える色</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>ぼかしの強さ</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

@@ -22547,6 +22547,14 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Colore</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Sfocatura</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Il video stesso, sfocato, riempie il fotogramma dietro</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Trasparente (alfa)</translation>
     </message>
@@ -22561,6 +22569,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Colore di sfondo del progetto: ciò che si vede dove nessun livello copre il fotogramma</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensità della sfocatura</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

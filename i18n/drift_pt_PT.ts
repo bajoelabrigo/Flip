@@ -22547,6 +22547,14 @@ Se a reprodução falhar, experimente outra opção.</translation>
         <translation>Cor</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Desfocagem</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>O próprio vídeo, desfocado, preenche o enquadramento atrás</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparente (alfa)</translation>
     </message>
@@ -22561,6 +22569,10 @@ Se a reprodução falhar, experimente outra opção.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Cor de fundo do projeto: o que se vê onde nenhuma camada cobre o quadro</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensidade da desfocagem</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

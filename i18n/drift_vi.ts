@@ -22454,6 +22454,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
         <translation>Màu</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Làm mờ</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Chính video đó, được làm mờ, lấp đầy khung phía sau</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Trong suốt (alpha)</translation>
     </message>
@@ -22468,6 +22476,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Màu nền của dự án: phần nhìn thấy nơi không có lớp nào che khung hình</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Độ mờ</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

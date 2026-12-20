@@ -22454,6 +22454,14 @@ If playback stutters, try another.</source>
         <translation>颜色</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>模糊</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>视频本身经模糊后填满后方画面</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>透明（Alpha）</translation>
     </message>
@@ -22468,6 +22476,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>项目背景颜色：没有图层覆盖画面时看到的颜色</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>模糊强度</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

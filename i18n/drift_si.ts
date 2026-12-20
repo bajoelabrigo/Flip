@@ -22543,6 +22543,14 @@ If playback stutters, try another.</source>
         <translation>වර්ණය</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>බොඳ කිරීම</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>එම වීඩියෝවම බොඳ වී පිටුපස රාමුව පුරවයි</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>විනිවිද (ඇල්ෆා)</translation>
     </message>
@@ -22557,6 +22565,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>ව්‍යාපෘතියේ පසුබිම් වර්ණය: කිසිදු ස්තරයක් රාමුව නොවසන තැන පෙනෙන දේ</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>බොඳ කිරීමේ ප්‍රබලතාව</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

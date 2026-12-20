@@ -22640,6 +22640,14 @@ If playback stutters, try another.</source>
         <translation>Цвет</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Размытие</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Само видео, размытое, заполняет кадр позади</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Прозрачный (альфа)</translation>
     </message>
@@ -22654,6 +22662,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Цвет фона проекта: то, что видно там, где кадр не закрыт слоями</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Сила размытия</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

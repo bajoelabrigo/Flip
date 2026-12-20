@@ -22537,6 +22537,14 @@ If playback stutters, try another.</source>
         <translation>Kulay</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Blur</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Ang video mismo, naka-blur, ang pupuno sa frame sa likod</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Transparent (alpha)</translation>
     </message>
@@ -22551,6 +22559,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Kulay ng background ng proyekto: ang nakikita kung saan walang layer na tumatakip sa frame</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Lakas ng blur</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

@@ -22640,6 +22640,14 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation>Kolor</translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Rozmycie</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>Ten sam film, rozmyty, wypełnia kadr z tyłu</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation>Przezroczyste (alfa)</translation>
     </message>
@@ -22654,6 +22662,10 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation>Kolor tła projektu: to, co widać tam, gdzie żadna warstwa nie zakrywa kadru</translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Siła rozmycia</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>

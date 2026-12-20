@@ -22543,6 +22543,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Blur</source>
+        <translation>Desenfoque</translation>
+    </message>
+    <message>
+        <source>The video itself, blurred, fills the frame behind it</source>
+        <translation>El mismo video, desenfocado, llena el cuadro detrás</translation>
+    </message>
+    <message>
         <source>Transparent (alpha)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22557,6 +22565,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Background colour of the project: what shows where no layer covers the frame</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur strength</source>
+        <translation>Intensidad del desenfoque</translation>
     </message>
     <message>
         <source>Solid the size of the frame</source>
