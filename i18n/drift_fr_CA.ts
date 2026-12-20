@@ -33606,7 +33606,7 @@ Si la lecture saccade, essayez une autre option.</translation>
     </message>
     <message>
         <source>Remove the Scale keyframe at the playhead</source>
-        <translation>Supprimer l'image clé d'échelle à la tête de lecture</translation>
+        <translation>Supprimer l&apos;image clé d&apos;échelle à la tête de lecture</translation>
     </message>
     <message>
         <source>Add a keyframe for Scale at the playhead</source>
