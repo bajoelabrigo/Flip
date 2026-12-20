@@ -127,7 +127,7 @@ Carpeta `E:\FlipStudio\pruebas\virales\<clave>\{es,en}`; terminados en `E:\FlipS
 
 | # | Clave | Referencia (aTubeCatcher, hoja en `virales\hojas`) | Nuestra versión | Estado |
 |---|---|---|---|---|
-| 17 | lento | CREATE VIRAL SLOW MOTION EFFECT (`lento.jpg`) | cámara lenta suave (cuadros interpolados) de una gota de agua o un perro corriendo | ⬜ |
+| 17 | lento | CREATE VIRAL SLOW MOTION EFFECT (`lento.jpg`) | cámara lenta suave (cuadros interpolados) de un perro corriendo | ✅ para revisar (2026-12-20): `E:\FlipStudio\Virales\17-lento\{es,en}` con portada y `descripcion.txt`. Pexels 41586048 (cachorro, 4K 60 fps → 1080), 3 s a 0,25×; grabado con la 0.37 de prueba (`lento\grabar.sh`, `armar.py es|en`), 40,5 s, -17,3 LUFS; gancho ytk-estilo-resaltado-vertical, música «I Guess What I'm Trying to Say». La IA tardó ~6 min (en el reel a 4×). Arreglado en la 0.37: el lector de video repetía y saltaba cuadros al ir lento (0,25× daba saltos y la versión suave salía con cuadros repetidos). |
 | 18 | esquinas | How to Make VIRAL ROUND CORNERS (`esquinas.jpg`) | esquinas redondeadas, bordes suaves y marco de papel sobre una toma aérea | ⬜ |
 | 19 | papel | Ali Abdaal Paper Transition (`papel.jpg`) | persona recortada como pegatina de papel con borde blanco, a saltos | ⬜ |
 | 20 | intro | Unlock VIRAL Video Intros (`intro.jpg`) | título metálico dorado con barrido sobre un paisaje | ⬜ |
