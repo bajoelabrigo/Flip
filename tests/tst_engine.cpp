@@ -337,6 +337,7 @@ private slots:
     void timeEchoBlendsPriorVideoFrames();
     void timeEchoOnALaneBlendsPriorVideoFrames();
     void blurredBackgroundCarriesLaneEffects();
+    void blurredBackgroundIgnoresTheClipsMask();
     void shockwavePulseZeroStrengthPassthrough();
     void shockwavePulseChangesPixelsNearWavefront();
     void compositorCrossfadeBetweenShapeClips();
@@ -9561,6 +9562,58 @@ void EngineTest::blurredBackgroundCarriesLaneEffects()
     QVERIFY2(qGray(graded.blurSource.pixel(16, 16)) > qGray(plain.blurSource.pixel(16, 16)) + 20,
              qPrintable(QStringLiteral("%1 vs %2").arg(qGray(graded.blurSource.pixel(16, 16)))
                             .arg(qGray(plain.blurSource.pixel(16, 16)))));
+}
+
+// The blurred fill is the whole clip: a mask shapes the clip on top, not the fill behind it. A video cut
+// to a rounded card used to blur the card itself, so the fill was a dark halo around it (2026-12-20).
+void EngineTest::blurredBackgroundIgnoresTheClipsMask()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QImage grey(32, 32, QImage::Format_RGB32);
+    grey.fill(QColor(200, 200, 200));
+    const QString path = dir.filePath(QStringLiteral("light.png"));
+    QVERIFY(grey.save(path));
+
+    drift::Project project;
+    project.setResolution(32, 32);
+    drift::Background background = project.background();
+    background.kind = drift::BackgroundKind::Blur;
+    project.setBackground(background);
+    project.tracks().clear();
+    project.tracks().append(drift::Track{.type = drift::TrackType::Video});
+    drift::Clip clip;
+    clip.id = QStringLiteral("still");
+    clip.type = drift::ClipType::Image;
+    clip.path = path;
+    clip.timelineDuration = drift::secondsToUs(2.0);
+    clip.srcOut = clip.timelineDuration;
+    project.tracks()[0].clips.append(clip);
+    project.ensureTrackIds();
+
+    const int lane = drift::ensureAdjustmentLane(project, 0, drift::AdjustmentKind::Mask, 0, clip.timelineDuration);
+    drift::Clip maskClip;
+    maskClip.id = QStringLiteral("card");
+    maskClip.type = drift::ClipType::Adjustment;
+    maskClip.adjustmentKind = drift::AdjustmentKind::Mask;
+    maskClip.linkedClipId = clip.id;
+    maskClip.timelineDuration = clip.timelineDuration;
+    maskClip.mask.shape = drift::MaskShape::Rectangle;
+    maskClip.mask.w = 0.5;
+    maskClip.mask.h = 0.5;
+    maskClip.mask.roundness = 0.4;
+    project.tracks()[lane].clips.append(maskClip);
+    QVERIFY(!drift::laneMasksAt(project, 0, drift::secondsToUs(1.0), clip.id).isEmpty());
+
+    FrameCompositor compositor;
+    compositor.setProject(&project);
+    GpuScene scene;
+    QVERIFY(compositor.buildSceneAt(drift::secondsToUs(1.0), FrameCompositor::RenderOptions{}, &scene));
+    QVERIFY(!scene.blurSource.isNull());
+    // A corner is outside the card: the fill still has the picture there.
+    const QRgb corner = scene.blurSource.pixel(1, 1);
+    QVERIFY2(qAlpha(corner) > 200 && qGray(corner) > 150,
+             qPrintable(QStringLiteral("corner %1 alpha %2").arg(qGray(corner)).arg(qAlpha(corner))));
 }
 
 void EngineTest::timeEchoBlendsPriorVideoFrames()

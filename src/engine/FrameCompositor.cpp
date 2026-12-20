@@ -969,8 +969,10 @@ QImage bottommostVisualFrame(const drift::Project &project, drift::TimeUs timeli
                 continue;
             if (clip.type != drift::ClipType::Video && clip.type != drift::ClipType::Image)
                 continue;
-            // The fill blurs the clip as it looks, lane grade included.
-            QImage frame = imageForClip(clip, plainMasks(drift::laneMasksAt(project, ti, timelineUs, clip.id)),
+            // The fill blurs the clip as it looks, lane grade included, but whole: its masks shape the
+            // clip on top, not the fill behind it (as CapCut's canvas blur). With them a video cut to a
+            // rounded card left a dark halo instead of filling the frame (2026-12-20).
+            QImage frame = imageForClip(clip, {},
                                         timelineUs, width, height, project.fps(), -1,
                                         laneAdjustmentEffects(project, ti, timelineUs, clip.id));
             if (!frame.isNull())
