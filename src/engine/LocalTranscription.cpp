@@ -82,6 +82,16 @@ void dropUnheardTail(QList<TranscriptWord> &words)
     }
 }
 
+void dropSilentTail(QList<TranscriptWord> &words, const QList<VadRange> &speech)
+{
+    if (speech.isEmpty())
+        return;
+    constexpr TimeUs kSlack = 200'000;
+    const TimeUs lastVoice = speech.constLast().endUs + kSlack;
+    while (!words.isEmpty() && words.constLast().startUs >= lastVoice)
+        words.removeLast();
+}
+
 LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs offsetUs,
                                       const LocalTranscribeOptions &options,
                                       const std::function<bool(double, const QString &)> &progress)
@@ -247,6 +257,10 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs of
     // Whisper likes to end on words nobody said (0.37, reel 6).
     if (aligned > 0)
         dropUnheardTail(transcript->words);
+    // Over a silent end Whisper invents words the aligner cannot place («You you»): the speech map
+    // knows nobody spoke there.
+    if (haveVad)
+        dropSilentTail(transcript->words, speech);
 
     // 3b. Whisper sometimes jumps over ten seconds of clear speech in the middle of a window (a verse
     // read aloud went missing, and Remove silences then cut it out). Listen again, on its own, to every

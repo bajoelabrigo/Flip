@@ -10388,6 +10388,23 @@ void EngineTest::unheardTailWordsAreDropped()
     QList<drift::TranscriptWord> unscored{word("uno", 1.0f), word("dos", NAN)};
     drift::dropUnheardTail(unscored);
     QCOMPARE(unscored.size(), 2);
+
+    // Horizontal reel 6: «You you» over 2.8 s of silence after the voice, unplaced by the aligner.
+    auto at = [&](const char *text, double from, double to) {
+        drift::TranscriptWord w = word(text, NAN, true);
+        w.startUs = drift::TimeUs(from * 1e6);
+        w.endUs = drift::TimeUs(to * 1e6);
+        return w;
+    };
+    QList<drift::TranscriptWord> tail{at("And", 7.3, 7.6), at("done.", 7.6, 8.1), at("Enjoy!", 8.2, 8.8),
+                                      at("You", 8.9, 10.4), at("you", 10.4, 11.9)};
+    drift::dropSilentTail(tail, {drift::VadRange{300'000, 2'700'000}, drift::VadRange{2'800'000, 8'700'000}});
+    QCOMPARE(tail.size(), 3);
+    QCOMPARE(tail.constLast().text, QStringLiteral("Enjoy!"));
+    // No speech map: nothing to go by, nothing dropped.
+    QList<drift::TranscriptWord> nomap{at("uno", 0.0, 0.5), at("dos", 5.0, 5.5)};
+    drift::dropSilentTail(nomap, {});
+    QCOMPARE(nomap.size(), 2);
 }
 
 void EngineTest::wordAccentRecoloursChosenWords()
