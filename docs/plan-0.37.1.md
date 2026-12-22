@@ -41,3 +41,5 @@ Nada se publica sin Jorge.
   Ahora un trazado sin área no dibuja nada; prueba `customPathOfOnePointDrawsNothing`. Se vio grabando el tutorial 35.
 - **Texto de plantilla de dos líneas agrandado (pendiente):** `set_template_text size` agranda cada campo desde su ancla
   y no aparta el otro; en fx-l52-e09 «LUZ QUE / CORRE» a 150/170 se montaron. El tutorial 34 se quedó con el tamaño original.
+
+- **Subtítulos automáticos: palabras inventadas sobre un final en silencio** (6c252, con prueba): en el viral 6 horizontal en inglés Whisper escribió «You you» sobre 2,8 s de silencio después de la voz; el alineador no las ubicaba y `dropUnheardTail` las dejaba. `dropSilentTail` quita las palabras finales que empiezan después de la última voz del mapa de habla. Comprobar en ventana con `hv06/media/receta-en.mp4`.
