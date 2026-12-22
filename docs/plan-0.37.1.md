@@ -19,3 +19,9 @@ Nada se publica sin Jorge.
   viejo cuando se usa desde Stock (`MarketClient::stockTemplateOutdated`). Propuesta: al cargar el catálogo de Stock,
   bajar en segundo plano los instalados cuyo `version` cambió (o al menos tomar los nombres del catálogo). Decidir con
   Jorge.
+- **Motion Tools › Herramientas, botones de abajo (horizontal):** en una pasada, tras pasar de Transformar (con «Capa 3D»
+  recién encendida) a Motion Tools y bajar con la rueda, FOCO, AÑADIR NULO y CENTRAR no hacían nada con clics simulados;
+  volviendo a elegir el texto en la línea de tiempo funcionaron siempre. No se pudo repetir a voluntad: mirarlo con el
+  ratón real antes de dar por bueno el panel.
+- **Luces:** un foco apunta siempre al centro del cuadro, así que moverlo en X apenas desplaza la mancha de luz (el tutorial
+  vertical 15 lo hacía así). Lo que barre es «Inclinación Y» con dos claves. Pensar en un punto de interés como en AE.
