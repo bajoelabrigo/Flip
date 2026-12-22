@@ -12,6 +12,7 @@
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
 
+#include <QColor>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -950,7 +951,26 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
     }
     // A template's slots and texts, filled the way its panel does (0.32.7).
     if (tool == QLatin1String("template_info") || tool == QLatin1String("fill_template_slot")
-        || tool == QLatin1String("set_template_text")) {
+        || tool == QLatin1String("set_template_text") || tool == QLatin1String("set_template_colour")) {
+        if (tool == QLatin1String("set_template_colour")) {
+            // The template panel's Colours: every use of one colour becomes another (0.37.1).
+            const ClipRef ref = resolveClip(args);
+            if (!ref.valid())
+                return err("not_found", QStringLiteral("clip (the template on the timeline) required"));
+            const QString assetId = m_controller->sceneTemplateAssetAt(ref.track, ref.clip);
+            if (assetId.isEmpty())
+                return err("not_found", QStringLiteral("That clip is not a template"));
+            const QString from = args.value(QStringLiteral("from")).toString().trimmed();
+            const QString to = args.value(QStringLiteral("to")).toString().trimmed();
+            if (!QColor(from).isValid() || !QColor(to).isValid())
+                return err("bad_args", QStringLiteral("from (a hex colour from template_info's colours) and to (#RRGGBB) required"));
+            if (!m_controller->replaceTemplateColour(assetId, from, to))
+                return err("failed", QStringLiteral("The template does not use that colour"));
+            QJsonArray colours;
+            for (const QVariant &row : m_controller->templateColours(assetId))
+                colours.append(QJsonObject::fromVariantMap(row.toMap()));
+            return ok({{QStringLiteral("colours"), colours}});
+        }
         if (tool == QLatin1String("fill_template_slot")) {
             const QString slot = args.value(QStringLiteral("slot")).toString().trimmed();
             const int asset = resolveAsset(args.value(QStringLiteral("asset")));
@@ -981,6 +1001,10 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
             return err("not_found", QStringLiteral("That clip is not a template"));
         QJsonObject info = QJsonObject::fromVariantMap(m_controller->sceneTemplateInfo(assetId));
         info.insert(QStringLiteral("asset"), assetId);
+        QJsonArray colours;
+        for (const QVariant &row : m_controller->templateColours(assetId))
+            colours.append(QJsonObject::fromVariantMap(row.toMap()));
+        info.insert(QStringLiteral("colours"), colours);
         orderTemplateTexts(info);
         return ok(info);
     }

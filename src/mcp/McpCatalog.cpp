@@ -927,8 +927,8 @@ const QList<Op> &ops()
                        {QStringLiteral("id")}) },
         { "template_info", "effects", "A template's photo slots and texts",
           "The slots (photos / videos to put in) and texts of a template on the timeline, as its panel shows them: "
-          "{slots:[{clipId, slotId, label, ...}], texts:[{order, clipId, text, original, pixelSize}], ...}; texts "
-          "come in reading order.",
+          "{slots:[{clipId, slotId, label, ...}], texts:[{order, clipId, text, original, pixelSize}], "
+          "colours:[{hex, uses}], ...}; texts come in reading order.",
           objectSchema(clipRefProps()) },
         { "fill_template_slot", "effects", "Put a photo or video in a template slot",
           "Fill one slot of a template (clipId from template_info) with a bin asset, as dropping it on the slot does.",
@@ -942,6 +942,13 @@ const QList<Op> &ops()
                         {QStringLiteral("text"), stringProp(QStringLiteral("New text"))},
                         {QStringLiteral("size"), numberProp(QStringLiteral("Letter size in px (8-800)"))}},
                        {QStringLiteral("text_clip")}) },
+        { "set_template_colour", "effects", "Change one of a template's colours",
+          "Every use of one colour of a template (hex from template_info's colours) becomes another, as its Colours "
+          "panel does. Returns the template's colours afterwards.",
+          objectSchema(mergeProps({{QStringLiteral("from"), stringProp(QStringLiteral("Colour to replace, #RRGGBB"))},
+                                   {QStringLiteral("to"), stringProp(QStringLiteral("New colour, #RRGGBB"))}},
+                                  clipRefProps()),
+                       {QStringLiteral("from"), QStringLiteral("to")}) },
         { "apply_effect_preset", "effects", "Apply a saved effect stack (a look)",
           "Apply one of My effects (a Stock look installs there; its id is market_download's installed) to a clip, "
           "as clicking it in Effects › My effects does.",

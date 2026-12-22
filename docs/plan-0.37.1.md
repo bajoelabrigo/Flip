@@ -31,3 +31,8 @@ Nada se publica sin Jorge.
   («CURVES / CURVES» en el tutorial 21 en inglés, también en el vertical). Ahora cada reescritura numera sus letras en un
   bloque propio de 100000 y `findLetterTitles` solo une líneas del mismo bloque. Prueba
   `sceneTemplateLetterTitlesWithTheSameWordStayTwo`. Falta compilar y verlo en ventana.
+
+- **Colores de una plantilla por MCP:** `template_info` devuelve `colours:[{hex, uses}]` y la llamada nueva
+  `set_template_colour({clip, from, to})` cambia un color como el panel Colores (`replaceTemplateColour`). Salió en el
+  tutorial horizontal 28: el gancho fx-t40-e09 (texto blanco sobre una mancha blanca) no se leía y no había forma de
+  cambiarlo. Falta compilar y probarlo.
