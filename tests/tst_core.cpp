@@ -168,6 +168,7 @@ private slots:
     void timeRemapAndAutoOrient();
     void legacyShapeStyleLoadsWithDefaults();
     void shapeCatalogPathsFitBounds();
+    void customPathOfOnePointDrawsNothing();
     void vectorSourceSerialization();
     void dotLottieUnpacks();
     void zipRejectsTruncatedAndOversizedDeflate();
@@ -3250,6 +3251,21 @@ void CoreTest::foldVectorTimeTable()
 
 // Guards ~28 hand-written path formulas: a typo shows up as an empty path or one that escapes the
 // layout rect and gets clipped out of the layer.
+void CoreTest::customPathOfOnePointDrawsNothing()
+{
+    // The pen's first click makes a layer the size of the canvas with a path of one point: it must
+    // draw nothing, not the whole box.
+    drift::ShapeStyle style;
+    style.kind = drift::ShapeKind::Custom;
+    const QRectF box(0, 0, 1920, 1080);
+    for (const char *svg : {"M 0 0 Z", "M 40 20 Z", "M 40 20"}) {
+        style.customPath = QString::fromLatin1(svg);
+        QVERIFY2(drift::shapePath(style, box).boundingRect().isEmpty(), svg);
+    }
+    style.customPath = QStringLiteral("M 0 0 L 100 0 L 100 100 Z");
+    QVERIFY(!drift::shapePath(style, box).boundingRect().isEmpty());
+}
+
 void CoreTest::shapeCatalogPathsFitBounds()
 {
     const QRectF bounds(0, 0, 200, 120);
