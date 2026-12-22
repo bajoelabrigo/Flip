@@ -126,11 +126,15 @@ int resetTrackedKeys(drift::Clip &clip)
     const drift::TimeUs to = clip.motionTrack ? clip.motionTrack->bakedToUs : -1;
     int removed = 0;
     for (drift::KeyframeTrack<double> *keys : tracks) {
+        // A single key is the layer's still value, not an animation: replacing it loses nothing,
+        // so it is not counted (a fresh tracking warned «keys replaced» over «Tracking done»).
+        const bool animated = keys->keyframes().size() > 1;
         for (const drift::TimeUs time : keys->keyframes().keys()) {
             if (from >= 0 && (time < from || time > to))
                 continue;
             keys->removeKeyframe(time);
-            ++removed;
+            if (animated)
+                ++removed;
         }
     }
     return from < 0 ? removed : 0;

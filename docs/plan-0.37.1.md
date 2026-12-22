@@ -1,0 +1,21 @@
+# Plan 0.37.1 — arreglos que salen de los tutoriales horizontales
+
+Rama `flip/v0.37.1` (worktree `codigo\Flip-0371`), desde `main` tras la 0.37.0. Se va llenando mientras se
+graban los tutoriales horizontales (`E:\FlipStudio\Tutoriales-Horizontales\LISTA.md`); una sola compilación al final.
+Nada se publica sin Jorge.
+
+## Hechos (sin compilar todavía)
+
+- **Seguimiento:** al empezar un seguimiento nuevo sobre un texto sin animación salía el aviso «Los fotogramas clave de
+  posición … se reemplazaron» y tapaba «Seguimiento listo». La posición fija (una sola clave) contaba como animación;
+  ahora solo cuentan las pistas con más de una clave (`resetTrackedKeys`).
+- **Motion Tools › Doblar (es):** «Enderezar al entrar» salía cortado («Enderezar al ent...»); ahora «Enderezar» (la
+  ayuda del botón ya explica que se endereza desde el cabezal).
+
+## Pendientes
+
+- **Nombres de las plantillas de Stock ya instaladas:** quien instaló un fx-* antes del 2026-12-20 ve los nombres de
+  relleno en inglés («Liquid transition 23-01») en Transiciones › Líquidas y VFX. La app solo vuelve a bajar un paquete
+  viejo cuando se usa desde Stock (`MarketClient::stockTemplateOutdated`). Propuesta: al cargar el catálogo de Stock,
+  bajar en segundo plano los instalados cuyo `version` cambió (o al menos tomar los nombres del catálogo). Decidir con
+  Jorge.

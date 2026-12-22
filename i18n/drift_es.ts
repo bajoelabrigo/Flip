@@ -8755,7 +8755,7 @@
     </message>
     <message>
         <source>Unbend in</source>
-        <translation>Enderezar al entrar</translation>
+        <translation>Enderezar</translation>
     </message>
     <message>
         <source>Starts bent and straightens out from the playhead</source>
