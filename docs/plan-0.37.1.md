@@ -36,3 +36,8 @@ Nada se publica sin Jorge.
   `set_template_colour({clip, from, to})` cambia un color como el panel Colores (`replaceTemplateColour`). Salió en el
   tutorial horizontal 28: el gancho fx-t40-e09 (texto blanco sobre una mancha blanca) no se leía y no había forma de
   cambiarlo. Falta compilar y probarlo.
+- **Pluma (hecho, 8c251):** el primer clic pintaba el cuadro entero con el color del relleno hasta el segundo clic
+  (la capa nueva es del tamaño del lienzo y un trazado de un solo punto caía al rectángulo de la caja en `shapePath`).
+  Ahora un trazado sin área no dibuja nada; prueba `customPathOfOnePointDrawsNothing`. Se vio grabando el tutorial 35.
+- **Texto de plantilla de dos líneas agrandado (pendiente):** `set_template_text size` agranda cada campo desde su ancla
+  y no aparta el otro; en fx-l52-e09 «LUZ QUE / CORRE» a 150/170 se montaron. El tutorial 34 se quedó con el tamaño original.
