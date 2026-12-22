@@ -379,6 +379,7 @@ private slots:
     void sceneTemplateColourChangesFirstTime();
     void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
     void sceneTemplateLetterTitleIsOneField();
+    void sceneTemplateLetterTitlesWithTheSameWordStayTwo();
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplateRepeatsWhenStretched();
@@ -3120,6 +3121,72 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
 
 // 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "sampleTexts" gives each sample text in every
 // language; placed in a Spanish UI, a plain text and a title drawn letter by letter come in Spanish.
+// 0.37.1 (horizontal tutorials, fx-y34-e04): «SMOOOOTH» over «ANIMATION», both drawn letter by letter. Writing
+// «ANIMATION» in the first joined it to the second as if they were layers of one title: the form lost a field and the
+// next edit, meant for the second, wrote «CURVES» in both.
+void EditorStateTest::sceneTemplateLetterTitlesWithTheSameWordStayTwo()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    const QStringList words{QStringLiteral("SUAVE"), QStringLiteral("CURVA")};
+    int number = 0;
+    for (int w = 0; w < words.size(); ++w) {
+        for (int i = 0; i < words.at(w).size(); ++i) {
+            drift::Clip letter;
+            letter.id = QStringLiteral("w%1-%2").arg(w).arg(i);
+            letter.type = drift::ClipType::Text;
+            letter.textContent = words.at(w).mid(i, 1);
+            letter.placeholderId = QStringLiteral("t%1").arg(++number);
+            letter.placeholderLabel = letter.textContent;
+            letter.textStyle.pixelSize = 100.0;
+            letter.timelineDuration = drift::secondsToUs(3.0);
+            letter.srcOut = letter.timelineDuration;
+            letter.transformX.setKeyframe(0, 750.0 + i * 70.0);
+            letter.transformY.setKeyframe(0, 400.0 + w * 160.0);
+            letter.transformW.setKeyframe(0, 100.0);
+            letter.transformH.setKeyframe(0, 100.0);
+            tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+        }
+    }
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("dos-titulos"), QStringLiteral("intro"), tracks, 3.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("dos-titulos")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto letterFields = [&] {
+        QStringList keys, texts;
+        for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+            const QVariantMap m = v.toMap();
+            if (m.value(QStringLiteral("letters")).toBool()) {
+                keys.append(m.value(QStringLiteral("clipId")).toString());
+                texts.append(m.value(QStringLiteral("text")).toString());
+            }
+        }
+        return std::pair{keys, texts};
+    };
+    auto [keys, texts] = letterFields();
+    QCOMPARE(texts.size(), 2);
+    const QString suave = keys.at(texts.indexOf(QStringLiteral("SUAVE")));
+    const QString curva = keys.at(texts.indexOf(QStringLiteral("CURVA")));
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{suave, QStringLiteral("CURVA")}}), 1);
+    std::tie(keys, texts) = letterFields();
+    QCOMPARE(texts, (QStringList{QStringLiteral("CURVA"), QStringLiteral("CURVA")}));
+    QVERIFY(keys.contains(curva)); // the untouched title keeps its field
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{curva, QStringLiteral("ANIMADA")}}), 1);
+    std::tie(keys, texts) = letterFields();
+    texts.sort();
+    QCOMPARE(texts, (QStringList{QStringLiteral("ANIMADA"), QStringLiteral("CURVA")}));
+}
+
 void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
 {
     QStandardPaths::setTestModeEnabled(true);

@@ -25,3 +25,9 @@ Nada se publica sin Jorge.
   ratón real antes de dar por bueno el panel.
 - **Luces:** un foco apunta siempre al centro del cuadro, así que moverlo en X apenas desplaza la mancha de luz (el tutorial
   vertical 15 lo hacía así). Lo que barre es «Inclinación Y» con dos claves. Pensar en un punto de interés como en AE.
+- **Títulos letra a letra con la misma palabra (hecho):** en una plantilla con dos títulos letra a letra (fx-y34-e04,
+  «SMOOOOTH» / «ANIMATION»), escribir en el primero la palabra del segundo los unía como capas de un mismo título: el
+  formulario perdía un campo, `set_template_text` decía «The text was not changed» y lo siguiente se escribía en los dos
+  («CURVES / CURVES» en el tutorial 21 en inglés, también en el vertical). Ahora cada reescritura numera sus letras en un
+  bloque propio de 100000 y `findLetterTitles` solo une líneas del mismo bloque. Prueba
+  `sceneTemplateLetterTitlesWithTheSameWordStayTwo`. Falta compilar y verlo en ventana.
