@@ -136,3 +136,7 @@ Carpeta `E:\FlipStudio\pruebas\virales\<clave>\{es,en}`; terminados en `E:\FlipS
 
 Fuera: cambio de cara (TikTok, app ajena), animación que habla (Flip no mueve la boca), foto dentro del texto, look de
 cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
+
+## Versiones horizontales (16:9), 2026-12-22
+
+Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés, con acercamientos por zona (carpetas `pruebas\virales\hvNN`). Junto con los 40 de AE, están entregados con portada 1920×1080 y `descripcion.txt` en `E:\FlipStudio\Tutoriales-Horizontales` (ver su `LISTA.md`; `entregar_h.py`).
