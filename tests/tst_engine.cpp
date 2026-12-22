@@ -10401,6 +10401,18 @@ void EngineTest::unheardTailWordsAreDropped()
     drift::dropSilentTail(tail, {drift::VadRange{300'000, 2'700'000}, drift::VadRange{2'800'000, 8'700'000}});
     QCOMPARE(tail.size(), 3);
     QCOMPARE(tail.constLast().text, QStringLiteral("Enjoy!"));
+    // As the app makes them: the invented words share out their stretch from the end of the last real one.
+    QList<drift::TranscriptWord> shared{at("Enjoy!", 8.213, 8.72), at("You", 8.72, 10.36), at("you", 10.36, 12.0)};
+    drift::dropSilentTail(shared, {drift::VadRange{300'000, 8'700'000}});
+    QCOMPARE(shared.size(), 1);
+    QCOMPARE(shared.constLast().text, QStringLiteral("Enjoy!"));
+    // No speech model: the last loud moment stands in for the speech map.
+    std::vector<float> sound(16000 * 12, 0.0f);
+    for (size_t i = 0; i < 16000 * 8 + 11200; ++i)
+        sound[i] = (i % 40 < 20) ? 0.2f : -0.2f;
+    const drift::TimeUs loud = drift::lastLoudUs(sound, 16000);
+    QVERIFY(loud > 8'680'000 && loud <= 8'700'000);
+    QCOMPARE(drift::lastLoudUs(std::vector<float>(16000, 0.0f), 16000), drift::TimeUs(0));
     // No speech map: nothing to go by, nothing dropped.
     QList<drift::TranscriptWord> nomap{at("uno", 0.0, 0.5), at("dos", 5.0, 5.5)};
     drift::dropSilentTail(nomap, {});

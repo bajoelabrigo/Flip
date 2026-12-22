@@ -43,3 +43,13 @@ Nada se publica sin Jorge.
   y no aparta el otro; en fx-l52-e09 «LUZ QUE / CORRE» a 150/170 se montaron. El tutorial 34 se quedó con el tamaño original.
 
 - **Subtítulos automáticos: palabras inventadas sobre un final en silencio** (6c252, con prueba): en el viral 6 horizontal en inglés Whisper escribió «You you» sobre 2,8 s de silencio después de la voz; el alineador no las ubicaba y `dropUnheardTail` las dejaba. `dropSilentTail` quita las palabras finales que empiezan después de la última voz del mapa de habla. Comprobar en ventana con `hv06/media/receta-en.mp4`.
+
+## Prueba en ventana de la compilación 51086131193 (2026-12-22)
+
+- `set_template_colour`: bien (fx-t40-e09, blanco → rosa; el panel Colores muestra el color nuevo).
+- Títulos letra a letra con la misma palabra (fx-y34-e04): bien, quedan dos campos («ANIMATION / CURVES»).
+- Pluma: bien, el primer clic ya no pinta el cuadro.
+- Subtítulos: **seguía «You you»** en `receta-en.mp4`. Dos causas: en este equipo (y en casi todos) no está el modelo de voz
+  Silero (es un extra), así que `dropSilentTail` no corría; y las palabras inventadas empiezan donde termina la última real
+  (el tramo se reparte), dentro del margen. Arreglo: sin el modelo, `lastLoudUs` (último momento por encima de -40 dBFS)
+  hace de mapa de habla, y se mira la mitad de la palabra, no su comienzo. Con pruebas; falta otra compilación.
