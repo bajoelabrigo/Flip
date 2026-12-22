@@ -53,3 +53,5 @@ Nada se publica sin Jorge.
   Silero (es un extra), así que `dropSilentTail` no corría; y las palabras inventadas empiezan donde termina la última real
   (el tramo se reparte), dentro del margen. Arreglo: sin el modelo, `lastLoudUs` (último momento por encima de -40 dBFS)
   hace de mapa de habla, y se mira la mitad de la palabra, no su comienzo. Con pruebas; falta otra compilación.
+
+- **Compilación 51117148693 (2026-12-22):** probado en ventana con `receta-en.mp4` (copia nueva, sin transcripción guardada): 6 subtítulos, el último «Enjoy!»; ya no sale «You you». Las cuatro cosas de la 0.37.1 están bien en ventana. Portable en `E:\FlipStudio\pruebas\run-0371b`. Nada publicado: esperar el «sí» de Jorge.
