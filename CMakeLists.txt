@@ -755,6 +755,7 @@ add_library(driftengine STATIC
     src/engine/SpellCheck.h
     src/engine/SpellCheck.cpp
     src/engine/ChatterboxTokenizer.h
+    src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
     src/engine/ChatterboxTts.h
     src/engine/ChatterboxTts.cpp

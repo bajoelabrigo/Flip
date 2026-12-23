@@ -1,6 +1,7 @@
 #include <QtTest>
 #include "engine/SileroVad.h"
 #include "engine/ChatterboxTokenizer.h"
+#include "engine/SpeechTail.h"
 #include "engine/ChatterboxTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
@@ -145,6 +146,7 @@ private slots:
     void initTestCase();
     void textStylePackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
+    void speechTailCutsAMurmur();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
     void chatterboxSynthesizesWithSplitDecoder();
@@ -512,6 +514,32 @@ private:
     static QString makeSweepAudio(QTemporaryDir &dir);
     static QString makeLongGopVideo(QTemporaryDir &dir);
 };
+
+void EngineTest::speechTailCutsAMurmur()
+{
+    constexpr int rate = 24000;
+    const auto tone = [](std::vector<float> &wav, double seconds, float peak) {
+        const size_t n = size_t(seconds * rate);
+        for (size_t k = 0; k < n; ++k)
+            wav.push_back(peak * float(std::sin(double(k) * 0.05)));
+    };
+    // Speech, then 13 s of a murmur 25 dB under it: the sentence ends where the speech does.
+    std::vector<float> murmur;
+    tone(murmur, 2.0, 0.4f);
+    tone(murmur, 13.0, 0.022f);
+    drift::SpeechTail tail = drift::findSpeechTail(murmur, rate);
+    QVERIFY(tail.droned);
+    QVERIFY(std::abs(double(tail.end) / rate - 2.0) < 0.1);
+    // A soft last syllable stays, and so does a plain sentence with silence after it.
+    std::vector<float> soft;
+    tone(soft, 2.0, 0.4f);
+    tone(soft, 0.4, 0.022f);
+    soft.resize(soft.size() + size_t(rate) * 5, 0.0f);
+    tail = drift::findSpeechTail(soft, rate);
+    QVERIFY(!tail.droned);
+    QVERIFY(std::abs(double(tail.end) / rate - 2.4) < 0.1);
+    QCOMPARE(drift::findSpeechTail({}, rate).end, size_t(0));
+}
 
 void EngineTest::chatterboxTokenizerMatchesReference()
 {

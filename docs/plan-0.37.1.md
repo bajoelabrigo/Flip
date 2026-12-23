@@ -55,3 +55,5 @@ Nada se publica sin Jorge.
   hace de mapa de habla, y se mira la mitad de la palabra, no su comienzo. Con pruebas; falta otra compilación.
 
 - **Compilación 51117148693 (2026-12-22):** probado en ventana con `receta-en.mp4` (copia nueva, sin transcripción guardada): 6 subtítulos, el último «Enjoy!»; ya no sale «You you». Las cuatro cosas de la 0.37.1 están bien en ventana. Portable en `E:\FlipStudio\pruebas\run-0371b`. Nada publicado: esperar el «sí» de Jorge.
+
+- **Voz local: frase que acaba en murmullo** (2026-12-23): una frase salió con 2,6 s de voz y 13 s de zumbido a -33 dB; el recorte solo miraba silencio. `src/engine/SpeechTail.h` lo detecta (20 dB bajo la voz por más de 1 s), lo corta y repite la frase. Prueba `speechTailCutsAMurmur`. **Sin compilar ni oír en la app todavía.**
