@@ -57,3 +57,7 @@ Nada se publica sin Jorge.
 - **Compilación 51117148693 (2026-12-22):** probado en ventana con `receta-en.mp4` (copia nueva, sin transcripción guardada): 6 subtítulos, el último «Enjoy!»; ya no sale «You you». Las cuatro cosas de la 0.37.1 están bien en ventana. Portable en `E:\FlipStudio\pruebas\run-0371b`. Nada publicado: esperar el «sí» de Jorge.
 
 - **Voz local: frase que acaba en murmullo** (2026-12-23): una frase salió con 2,6 s de voz y 13 s de zumbido a -33 dB; el recorte solo miraba silencio. `src/engine/SpeechTail.h` lo detecta (20 dB bajo la voz por más de 1 s), lo corta y repite la frase. Prueba `speechTailCutsAMurmur`. **Sin compilar ni oír en la app todavía.**
+
+## Stock: contadores con textos sueltos (pendiente, decidir con Jorge)
+- El paquete publicado de `yt-reto-premio-gigante` es de antes de `count_fn` con el contador del motor: lleva 49 textos («$3.161», «$6.182»…) y solo el último es editable. Si se cambia el premio, la cuenta sigue yendo a 50.000.
+- `templates_c1.py` ya lo hace bien: hay que rehacer y subir los paquetes de `count_up`/`count_fn` (sin `cuts=True`). En los instalados aquí solo aparece este; falta mirar los demás en el servidor.
