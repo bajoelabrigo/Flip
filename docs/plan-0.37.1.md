@@ -61,3 +61,7 @@ Nada se publica sin Jorge.
 ## Stock: contadores con textos sueltos (pendiente, decidir con Jorge)
 - El paquete publicado de `yt-reto-premio-gigante` es de antes de `count_fn` con el contador del motor: lleva 49 textos («$3.161», «$6.182»…) y solo el último es editable. Si se cambia el premio, la cuenta sigue yendo a 50.000.
 - `templates_c1.py` ya lo hace bien: hay que rehacer y subir los paquetes de `count_up`/`count_fn` (sin `cuts=True`). En los instalados aquí solo aparece este; falta mirar los demás en el servidor.
+
+## Ocultar un rostro u objeto: fuerza según su tamaño (hecho, sin compilar)
+- El desenfoque era fijo (40): cuando la persona se acercaba, al final se la reconocía. Ahora usa un tercio del ancho del rostro en su momento más grande (40–100), y los bloques del pixelado también salen de ese ancho, no del promedio. Igual en Android (`src/tracking/hide.ts`).
+- Probar en ventana: `pruebas/android/tut/caras/media/camina.mp4`, Seguimiento › Ocultar › Un rostro › Desenfocar.
