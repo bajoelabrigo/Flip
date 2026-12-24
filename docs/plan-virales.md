@@ -151,10 +151,10 @@ Un reel está terminado con sus cuatro videos.**
 | 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | **listo** en las dos apps, `Virales/27-*` |
 | 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | **listo** en las dos apps (2026-12-24), `Virales/28-*` |
 | 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | **listo** en las dos apps (2026-12-24), `Virales/29-*` |
-| 30 | `cbfyj1pailgn` | aparecer | apareces de la nada con «Flashback» | fácil | pendiente |
-| 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | pendiente |
-| 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | pendiente |
-| 33 | `oi4gqchvfueh` | gimnasio | de la sala al gimnasio en plena caída | fácil | pendiente |
+| 30 | `cbfyj1pailgn` | aparecer | apareces de la nada con «Flashback» | fácil | **listo** en las dos apps (2026-12-24), `Virales/30-*` |
+| 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | **listo** en las dos apps (2026-12-24), `Virales/31-*` |
+| 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | **listo** en las dos apps (2026-12-24), `Virales/32-*` |
+| 33 | `oi4gqchvfueh` | gimnasio | de la sala al gimnasio en plena caída | fácil | **listo** en las dos apps (2026-12-24), `Virales/33-*` |
 | 34 | `59w4s7tjtb3t` | multitud | quieto entre gente en cámara rápida | media | pendiente |
 | 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | pendiente |
 | 36 | `5py5xs3p5j4v` | paneles | paneles de tu día se abren detrás de ti | media | pendiente |
