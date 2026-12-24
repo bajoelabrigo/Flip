@@ -143,7 +143,7 @@ Guiones de referencia: `E:\FlipStudio\pruebas\virales\nuevos\t1.txt` y `t2.txt`;
 
 | # | Referencia | Clave | Efecto | Dificultad | Estado |
 |---|---|---|---|---|---|
-| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | pendiente |
+| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | **listo para revisar** (2026-12-23), `Virales/25-portal` |
 | 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | pendiente |
 | 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | pendiente |
 | 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | pendiente |
