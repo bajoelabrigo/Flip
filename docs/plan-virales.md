@@ -146,11 +146,11 @@ Un reel está terminado con sus cuatro videos.**
 
 | # | Referencia | Clave | Efecto | Dificultad | Estado |
 |---|---|---|---|---|---|
-| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | escritorio **listo** (2026-12-23), `Virales/25-portal`; falta Android |
-| 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | Android **listo** (2026-12-23), `Virales/26-montanas`; falta escritorio |
-| 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | pendiente |
-| 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | pendiente |
-| 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | pendiente |
+| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | **listo** en las dos apps, `Virales/25-portal` y `25-portal-android` |
+| 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | **listo** en las dos apps, `Virales/26-montanas` y `26-montanas-pc` |
+| 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | **listo** en las dos apps, `Virales/27-*` |
+| 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | **listo** en las dos apps (2026-12-24), `Virales/28-*` |
+| 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | **listo** en las dos apps (2026-12-24), `Virales/29-*` |
 | 30 | `cbfyj1pailgn` | aparecer | apareces de la nada con «Flashback» | fácil | pendiente |
 | 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | pendiente |
 | 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | pendiente |
