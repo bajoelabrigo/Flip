@@ -13,6 +13,7 @@
 #include <QSet>
 #include <QSettings>
 
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <utility>
@@ -330,7 +331,17 @@ QList<PluginEp> installedPluginEps()
     const QStringList roots = GpuPackageParse::defaultSearchPaths(
         QStringLiteral("DRIFT_ONNXRUNTIME_EP_DIR"), QStringLiteral("onnxruntime-ep"),
         QString::fromLatin1(kPluginEpKind));
+    // The published package keeps its provider one folder further in (onnxruntime-ep/webgpu/ep.json, with the
+    // addon's root at onnxruntime-ep), so looking only in the root never found it: the acceleration addon was
+    // installed and every model still ran on the processor.
+    QStringList places;
     for (const QString &root : roots) {
+        places.append(root);
+        const QStringList inside = QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        for (const QString &name : inside)
+            places.append(QDir(root).filePath(name));
+    }
+    for (const QString &root : std::as_const(places)) {
         const QJsonObject meta = readJson(QDir(root).filePath(QStringLiteral("ep.json")));
         if (meta.isEmpty())
             continue;
@@ -346,6 +357,11 @@ QList<PluginEp> installedPluginEps()
         if (ep.variant.isEmpty() || name.isEmpty() || !QFileInfo::exists(path))
             continue;
 
+        const bool known = std::any_of(eps.cbegin(), eps.cend(), [&](const PluginEp &other) {
+            return other.variant == ep.variant;
+        });
+        if (known)
+            continue; // the same provider in two places: registering it twice is an error
         ep.library = path;
         eps.append(ep);
     }

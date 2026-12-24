@@ -78,3 +78,12 @@ Nada se publica sin Jorge.
 - **Clic en la parte escondida por una máscara** (`maskHidesPoint`): agarraba el clip de arriba aunque ahí fuera transparente (en el reel 27 no se podía mover el cuadro blanco). Ahora el clic pasa a la capa de abajo. Prueba `previewClipAtCanvasPointSkipsMaskedOutParts`. Un recorte con IA (matte) sigue tomando su caja entera.
 - **Curvas (color): los extremos también se deslizan de lado** (`dragged` en `AdjustInspector.qml`): llevar el de arriba a la esquina superior izquierda deja todo blanco, como en otros editores. Antes había que subir los cinco puntos uno por uno. Igual en Android (`curveEnds.ts`). Ver en ventana.
 - **«Dividir» con la fila de Máscara o Curvas elegida** (queda así justo después de ponerlas) no hacía nada; ahora corta su clip. Prueba `splitWithTheEffectRowPickedCutsItsClip`.
+
+## Aceleración con la tarjeta gráfica (2026-12-24, sin compilar)
+- **El extra «Aceleración con tarjeta gráfica» nunca se usaba:** el paquete guarda `onnxruntime-ep/webgpu/ep.json` y la app solo miraba en
+  `onnxruntime-ep/`. `installedPluginEps` mira ahora una carpeta más adentro (prueba `accelerationAddonIsFoundOneFolderIn`). Medido fuera de la
+  app en la RTX 5060: SAM2 pasa de 3,4 s a 0,35 s por cuadro. `probeMemoryAttention` corre una vez el grafo más pesado al cargar: si la tarjeta
+  no puede, `buildSessions` vuelve al procesador.
+- **Ojo:** ahora todos los modelos toman la tarjeta. Ver en ventana cada uno: recorte de personas y por clics, transcripción, voz local, reducción
+  de ruido, profundidad, mejorar video, cámara lenta, traducción, seguimiento.
+- `lupdate` desde fuera del repo: `bash E:/FlipStudio/pruebas/lupdate-fuera/revisa.sh <repo>`.

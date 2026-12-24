@@ -148,6 +148,7 @@ private slots:
     void textStylePackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
     void speechTailCutsAMurmur();
+    void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
     void chatterboxSynthesizesWithSplitDecoder();
@@ -534,6 +535,32 @@ void EngineTest::filmstripTilesShowTheirOwnTime()
     QVERIFY(!zero.isNull() && !one.isNull() && !three.isNull());
     QVERIFY(zero != one);
     QVERIFY(one != three);
+}
+
+// The published acceleration addon has onnxruntime-ep/webgpu/ep.json with its root at onnxruntime-ep: it was
+// never found and every model ran on the processor.
+void EngineTest::accelerationAddonIsFoundOneFolderIn()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("testep/lib")));
+    const auto put = [&](const QString &name, const QByteArray &bytes) {
+        QFile f(QDir(dir.path()).filePath(name));
+        return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+    };
+    QVERIFY(put(QStringLiteral("testep/ep.json"),
+                R"({"variant":"testep","library":"provider.bin","minApiVersion":24})"));
+    QVERIFY(put(QStringLiteral("testep/lib/provider.bin"), "x"));
+    const QByteArray before = qgetenv("DRIFT_ONNXRUNTIME_EP_DIR");
+    qputenv("DRIFT_ONNXRUNTIME_EP_DIR", dir.path().toLocal8Bit());
+    int found = 0;
+    for (const drift::ort::PluginEp &ep : drift::ort::installedPluginEps())
+        found += ep.variant == QLatin1String("testep");
+    if (before.isEmpty())
+        qunsetenv("DRIFT_ONNXRUNTIME_EP_DIR");
+    else
+        qputenv("DRIFT_ONNXRUNTIME_EP_DIR", before);
+    QCOMPARE(found, 1);
 }
 
 void EngineTest::speechTailCutsAMurmur()

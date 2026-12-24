@@ -18,6 +18,8 @@
 #include <array>
 #include <cmath>
 #include <deque>
+#include <utility>
+#include <vector>
 
 namespace drift {
 namespace {
@@ -78,6 +80,31 @@ QString variantFromConstants(const QString &root)
         return {};
     const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
     return obj.value(QStringLiteral("model")).toString().section(QLatin1Char('-'), -1);
+}
+
+// One run on empty memory; throws Ort::Exception when the provider cannot hold it.
+void probeMemoryAttention(Ort::Session &session)
+{
+    const std::vector<std::string> inNames = sessionNames(session, true);
+    const std::vector<std::string> outNames = sessionNames(session, false);
+    std::vector<std::vector<float>> buffers;
+    std::vector<Ort::Value> inputs;
+    buffers.reserve(inNames.size());
+    for (size_t i = 0; i < inNames.size(); ++i) {
+        const Ort::TypeInfo type = session.GetInputTypeInfo(i);
+        const std::vector<int64_t> shape = type.GetTensorTypeAndShapeInfo().GetShape();
+        for (const int64_t dim : shape) {
+            if (dim <= 0)
+                return; // another export with free sizes: nothing to say about it
+        }
+        buffers.emplace_back(size_t(elementCount(shape)), 0.0f);
+        inputs.push_back(Ort::Value::CreateTensor<float>(ort::cpuMemory(), buffers.back().data(),
+                                                         buffers.back().size(), shape.data(),
+                                                         shape.size()));
+    }
+    const auto in = cstrs(inNames);
+    const auto out = cstrs(outNames);
+    session.Run(Ort::RunOptions{nullptr}, in.data(), inputs.data(), inputs.size(), out.data(), out.size());
 }
 
 } // namespace
@@ -199,6 +226,9 @@ bool Sam2Segmenter::Impl::ensureLoaded()
     const QDir dir = graphDir(modelDir);
     Ort::Env &ortEnv = drift::ort::env();
     QString loadError;
+    // A small card can build the sessions and then refuse the memory of the first run, which has no way back: the
+    // biggest graph runs once here, so buildSessions still falls back to the processor.
+    bool probe = !drift::ort::providerToTry().isEmpty();
     const bool built = drift::ort::buildSessions(
         ortEnv, "sam2", true, &loadError, [&](Ort::SessionOptions &opts) {
             auto open = [&](const char *name) {
@@ -210,6 +240,8 @@ bool Sam2Segmenter::Impl::ensureLoaded()
             memEncoder = open("memory_encoder.onnx");
             memAttention = open("memory_attention.onnx");
             pointerTpos = open("pointer_tpos.onnx");
+            if (std::exchange(probe, false))
+                probeMemoryAttention(*memAttention);
         });
     if (!built) {
         error = QStringLiteral("Failed to load SAM2 model: ") + loadError;

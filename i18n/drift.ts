@@ -18208,6 +18208,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24096,6 +24116,14 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Result</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
