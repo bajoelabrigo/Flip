@@ -168,6 +168,7 @@ private slots:
     void transitionJunctionFindsTheCut();
     void previewDropCentresOverlayInOneUndo();
     void previewClipAtCanvasPointPicksTopmost();
+    void previewClipAtCanvasPointSkipsMaskedOutParts();
     void compositorRequestDedupKeepsEveryOption();
     void addTextClipEmptyUsesPlaceholder();
     void addTextClipWithTextDoesNotRequestEdit();
@@ -10065,6 +10066,39 @@ void EditorStateTest::previewClipAtCanvasPointPicksTopmost()
     QVERIFY(!hit.isEmpty());
     QCOMPARE(hit.value(QStringLiteral("track")).toInt(), 0);
     QVERIFY(state.preview()->clipAtCanvasPoint(-500.0, -500.0).isEmpty());
+}
+
+// A picture masked to a window lets a press outside the window reach the layer under it (reel 27: the
+// white border under a masked clip could not be grabbed).
+void EditorStateTest::previewClipAtCanvasPointSkipsMaskedOutParts()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    const QString shape = firstShapeId(state);
+    state.project()->tracks().clear();
+    state.preview()->dropAsset(QStringLiteral("shape"), shape, QString(), 500.0, 400.0);
+    state.preview()->dropAsset(QStringLiteral("shape"), shape, QString(), 500.0, 400.0);
+    for (int t = 0; t < 2; ++t) {
+        drift::Clip &clip = state.project()->tracks()[t].clips[0];
+        clip.id = QStringLiteral("masked-%1").arg(t);
+        clip.transformX.setKeyframe(0, 100.0);
+        clip.transformY.setKeyframe(0, 100.0);
+        clip.transformW.setKeyframe(0, 400.0);
+        clip.transformH.setKeyframe(0, 400.0);
+    }
+    drift::Mask window;
+    window.shape = drift::MaskShape::Rectangle;
+    window.x = window.y = 0.5;
+    window.w = window.h = 0.5;
+    drift::addLinkedMask(*state.project(), 0, 0, window);
+    const auto idAt = [&](double x, double y) {
+        const QVariantMap hit = state.preview()->clipAtCanvasPoint(x, y);
+        return hit.isEmpty() ? QString()
+                             : state.project()->tracks().at(hit.value(QStringLiteral("track")).toInt())
+                                   .clips.at(hit.value(QStringLiteral("clip")).toInt()).id;
+    };
+    QCOMPARE(idAt(300.0, 300.0), QStringLiteral("masked-0"));
+    QCOMPARE(idAt(120.0, 120.0), QStringLiteral("masked-1"));
 }
 
 // The compositor used to rebuild each request from four fields and drop the rest, so proxies and

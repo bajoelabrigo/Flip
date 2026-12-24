@@ -4,6 +4,7 @@
 #include "engine/ClipGizmo.h"
 #include "engine/ClipTransform3d.h"
 #include "engine/EffectCatalog.h"
+#include "engine/MaskApplier.h"
 #include "engine/PreviewSnap.h"
 #include "engine/TransformLayer.h"
 #include "models/AppController.h"
@@ -874,10 +875,44 @@ QVariantMap PreviewController::clipAtCanvasPoint(double canvasX, double canvasY)
         const double dy = local.y() - cy;
         const double lx = dx * std::cos(-radians) - dy * std::sin(-radians);
         const double ly = dx * std::sin(-radians) + dy * std::cos(-radians);
-        if (qAbs(lx) <= w / 2.0 && qAbs(ly) <= h / 2.0)
+        if (qAbs(lx) <= w / 2.0 && qAbs(ly) <= h / 2.0) {
+            // Where its masks hide it there is nothing to grab: the press goes to the layer under it.
+            if (w > 0.0 && h > 0.0
+                && maskHidesPoint(box.value(QStringLiteral("track")).toInt(), box.value(QStringLiteral("clip")).toInt(),
+                                  QPointF(lx / w + 0.5, ly / h + 0.5), QSizeF(w, h)))
+                continue;
             return box;
+        }
     }
     return {};
+}
+
+bool PreviewController::maskHidesPoint(int trackIndex, int clipIndex, const QPointF &unit, const QSizeF &frame) const
+{
+    const QList<drift::Track> &tracks = m_app.m_project.tracks();
+    if (trackIndex < 0 || trackIndex >= tracks.size() || clipIndex < 0
+        || clipIndex >= tracks.at(trackIndex).clips.size())
+        return false;
+    const drift::Clip &clip = tracks.at(trackIndex).clips.at(clipIndex);
+    if (clip.masksLimitEffects || clip.flipH || clip.flipV)
+        return false;
+    QList<drift::Mask> masks;
+    for (const drift::LaneMask &lane : drift::laneMasksAt(m_app.m_project, trackIndex, m_app.m_playheadUs, clip.id)) {
+        // A matte's pixels are decoded by the compositor only; such a clip keeps its whole box.
+        if (lane.mask.shape == drift::MaskShape::Media)
+            return false;
+        masks.append(lane.mask);
+    }
+    if (masks.isEmpty() || drift::masksAreInert(masks))
+        return false;
+    const double scale = 256.0 / qMax(frame.width(), frame.height());
+    const QImage alpha = drift::maskAlphaMap(masks, qMax(1, qRound(frame.width() * scale)),
+                                             qMax(1, qRound(frame.height() * scale)));
+    if (alpha.isNull())
+        return false;
+    const int px = qBound(0, int(unit.x() * alpha.width()), alpha.width() - 1);
+    const int py = qBound(0, int(unit.y() * alpha.height()), alpha.height() - 1);
+    return qGray(alpha.pixel(px, py)) < 13;
 }
 
 QVariantMap PreviewController::planDrop(const QString &kind, const QString &payload,
