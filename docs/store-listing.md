@@ -110,6 +110,32 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.37.1)**. Lo nuevo desde la 0.37.0 (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.37.1
+> - Recortar un sujeto y el efecto de profundidad van de cuatro a seis veces más rápido con tarjeta gráfica (extra «Aceleración con tarjeta gráfica»).
+> - «Quitar lo marcado»: marca el cielo o el fondo y desaparece.
+> - Repetir el recorte de personas reemplaza el anterior; antes se sumaban.
+> - Cinco filtros en blanco y negro: intenso, suave, Cine negro, Plata y Sepia.
+> - Curvas de color: los extremos también se deslizan de lado.
+> - Máscara de rectángulo hasta 150 %; un clic en la parte escondida elige la capa de abajo.
+> - Dividir corta el clip aunque esté elegida su fila de máscara o de curvas; miniaturas en su momento exacto.
+> - Ocultar un rostro u objeto tapa bien también de cerca.
+> - Corregido: la Pluma ya no pinta el cuadro al primer clic, subtítulos sin palabras inventadas al final, títulos con la misma palabra que ya no se unen y voz local sin murmullos al final.
+> - Tu asistente de IA ve y cambia los colores de una plantilla.
+
+> What's new in 0.37.1
+> - Cutting out a subject and the depth effect run four to six times faster with a graphics card (with the acceleration add-on installed).
+> - «Remove selection»: mark the sky or the background and it is gone.
+> - Cutting people out again replaces the last cutout; before, they added up.
+> - Five black-and-white filters: Strong, Soft, Noir, Silver and Sepia.
+> - Colour curves: the end points slide sideways too.
+> - Rectangle mask up to 150%; a click on the hidden part picks the layer below.
+> - Split cuts the clip even with its mask or curves row picked; thumbnails show their exact moment.
+> - Hiding a face or an object covers it up close too.
+> - Fixed: the Pen no longer fills the frame on the first click, no invented words at the end of captions, titles sharing a word no longer merge, and local voice without mumbling at the end.
+> - Your AI assistant sees and changes a template's colours.
+
 **Notas para la Store (0.37.0)**. La 0.36.0 nunca se subió: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.37
