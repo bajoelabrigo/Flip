@@ -463,10 +463,32 @@ Item {
             readonly property var channelInfo: channels.find(c => c.id === channel)
             // The five points of the open channel (x = 0, .25, .5, .75, 1).
             readonly property var points: [0, 1, 2, 3, 4].map(i => root.value("color.curves", channel + i, i / 4))
-            // While a point is dragged its live value, so the drawing follows the pointer.
+            // While a point is dragged the live values, so the drawing follows the pointer.
             property int dragIndex: -1
-            property real dragValue: 0
-            function pointAt(i) { return i === dragIndex ? dragValue : points[i] }
+            property var dragStart: []
+            property var dragValues: []
+            function pointAt(i) { return dragIndex >= 0 ? dragValues[i] : points[i] }
+
+            // The five points with point i now at x, y. The two ends also slide along the top and the bottom,
+            // as in other editors: the upper end taken to the top left corner turns the picture white. The points
+            // stay at their fifths: what the end passes over takes its height and the rest squeezes in.
+            function dragged(i, x, y) {
+                const ys = dragStart
+                if (Math.abs(x - i / 4) < 0.06) x = i / 4
+                else if (x < 0.06) x = 0
+                else if (x > 0.94) x = 1
+                const at = p => {
+                    const s = Math.max(0, Math.min(1, p)) * 4
+                    const k = Math.min(3, Math.floor(s))
+                    return ys[k] + (ys[k + 1] - ys[k]) * (s - k)
+                }
+                return ys.map((v, k) => {
+                    if (k === i) return y
+                    if (i === 4) return k / 4 >= x ? y : at(k / 4 / x)
+                    if (i === 0) return k / 4 <= x ? y : at((k / 4 - x) / (1 - x))
+                    return v
+                })
+            }
 
             // Same curve as the shader: Catmull-Rom with tangents limited to the segment.
             function curveAt(x) {
@@ -543,12 +565,12 @@ Item {
                     Connections {
                         target: curvesPage
                         function onPointsChanged() { curveCanvas.requestPaint() }
-                        function onDragValueChanged() { curveCanvas.requestPaint() }
+                        function onDragValuesChanged() { curveCanvas.requestPaint() }
                         function onChannelChanged() { curveCanvas.requestPaint() }
                     }
                 }
 
-                // The five handles; each moves up and down only, at its fixed x.
+                // The five handles; the inner ones move up and down only, at their fixed x.
                 Repeater {
                     model: 5
                     delegate: Rectangle {
@@ -568,18 +590,23 @@ Item {
                             id: area
                             anchors.fill: parent
                             anchors.margins: -6
-                            cursorShape: Qt.SizeVerCursor
+                            cursorShape: handle.index === 0 || handle.index === 4 ? Qt.SizeAllCursor : Qt.SizeVerCursor
                             preventStealing: true
                             onPressed: {
-                                curvesPage.dragValue = curvesPage.points[handle.index]
+                                curvesPage.dragStart = curvesPage.points.slice()
+                                curvesPage.dragValues = curvesPage.points.slice()
                                 curvesPage.dragIndex = handle.index
                                 root.beginEdit("color.curves", qsTr("Edit curve"))
                             }
                             onPositionChanged: (mouse) => {
                                 const p = mapToItem(graph, mouse.x, mouse.y)
                                 const v = Math.max(0, Math.min(1, 1 - (p.y - graph.pad) / graph.span))
-                                curvesPage.dragValue = v
-                                root.preview(curvesPage.channel + handle.index, v)
+                                const x = Math.max(0, Math.min(1, (p.x - graph.pad) / graph.span))
+                                const next = curvesPage.dragged(handle.index, x, v)
+                                for (let i = 0; i < 5; i++)
+                                    if (next[i] !== curvesPage.dragValues[i])
+                                        root.preview(curvesPage.channel + i, next[i])
+                                curvesPage.dragValues = next
                             }
                             onReleased: {
                                 root.endEdit()
