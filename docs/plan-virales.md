@@ -136,6 +136,49 @@ Carpeta `E:\FlipStudio\pruebas\virales\<clave>\{es,en}`; terminados en `E:\FlipS
 | 23 | doble | «Double exposure» de CapCut (vídeo de Jorge, `doble\ref.mp4`), copiado casi cuadro por cuadro: subtítulos, títulos, tarjetas y ritmo | doble exposición: tocas la cámara y tu día pasa por tu silueta | ✅ para revisar (2026-12-23): `E:\FlipStudio\Virales\23-doble\{es,en}`. Protagonista y tomas generadas con ComfyUI, 10 clips de Pexels, voz local, música «Screen Saver». Se graba con `doble\pasos.py`, `montar.py`, `sonido.py`. |
 | 24 | doble-android | el mismo, con la app de Android | igual, en el celular | ✅ para revisar (2026-12-23): `E:\FlipStudio\Virales\24-doble-android\{es,en}`. Grabado en el emulador con la 0.1.10 local (`android\tut\doble\grabar.py`); música «Del Rio Bravo». **No publicar antes de que la 0.1.10 esté en Google Play:** usa el botón nuevo «Clip compuesto». |
 
+## Carpeta «nuevos virales» (pedido de Jorge del 2026-12-23)
+
+35 reels de `C:\Users\bajoe\Videos\aTubeCatcher\nuevos virales` (`snapgram.io_<id>.mp4`), **uno por uno**, copiando lo más fiel posible subtítulos, títulos, tarjetas y ritmo, en es y en.
+Guiones de referencia: `E:\FlipStudio\pruebas\virales\nuevos\t1.txt` y `t2.txt`; hojas de cuadros en `nuevos\hojas\<id>.jpg`. Molde: `virales\doble`. Lo de Android se graba en el teléfono de Jorge.
+
+| # | Referencia | Clave | Efecto | Dificultad | Estado |
+|---|---|---|---|---|---|
+| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | pendiente |
+| 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | pendiente |
+| 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | pendiente |
+| 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | pendiente |
+| 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | pendiente |
+| 30 | `cbfyj1pailgn` | aparecer | apareces de la nada con «Flashback» | fácil | pendiente |
+| 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | pendiente |
+| 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | pendiente |
+| 33 | `oi4gqchvfueh` | gimnasio | de la sala al gimnasio en plena caída | fácil | pendiente |
+| 34 | `59w4s7tjtb3t` | multitud | quieto entre gente en cámara rápida | media | pendiente |
+| 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | pendiente |
+| 36 | `5py5xs3p5j4v` | paneles | paneles de tu día se abren detrás de ti | media | pendiente |
+| 37 | `yfi9gcdi37b5` | franja | franja de cortes rápidos que crece detrás | media | pendiente |
+| 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | pendiente |
+| 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | pendiente |
+| 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | pendiente |
+| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | pendiente |
+| 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | pendiente |
+| 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | pendiente |
+| 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | pendiente |
+| 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | pendiente |
+| 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | pendiente |
+| 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | pendiente |
+| 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | pendiente |
+| 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | pendiente |
+| 50 | `44w6t0bv7num` | dibujo | un auto se dibuja con un chasquido | difícil | pendiente |
+| 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | pendiente |
+| 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | pendiente |
+| 53 | `rc02b9ow3c3d` | letra | letra de canción detrás de ti con efectos | media | pendiente |
+| 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | pendiente |
+| 55 | `yu3ja8xrfdup` | espalda | cortes por lugares con la espalda fija (seguimiento) | difícil | pendiente |
+| 56 | `qgvga1rtsd0i` | gorra | gorra lanzada a la cámara (croma) | difícil | pendiente |
+| 57 | `cun8o1q389mm` | brillo | persona que brilla; allá con IA de pago, aquí con recorte y resplandor | adaptar | pendiente |
+| 58 | `l1pus2ffkhmb` | titulos-doble | títulos de doble exposición; allá con IA de otra marca, aquí con lo del reel 23 | adaptar | pendiente |
+| 59 | `oum0bachvuf6` | luz | cambiar la luz; allá con IA de otra marca: ver si Flip lo logra, si no, avisar a Jorge | adaptar | pendiente |
+
 Fuera: cambio de cara (TikTok, app ajena), animación que habla (Flip no mueve la boca), foto dentro del texto, look de
 cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
 
