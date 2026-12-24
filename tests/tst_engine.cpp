@@ -2,6 +2,7 @@
 #include "engine/SileroVad.h"
 #include "engine/ChatterboxTokenizer.h"
 #include "engine/SpeechTail.h"
+#include "engine/CompositorFrameHistory.h"
 #include "engine/ChatterboxTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
@@ -148,6 +149,7 @@ private slots:
     void textStylePackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
     void speechTailCutsAMurmur();
+    void timeEchoShowsItsTrailOnOpaqueVideo();
     void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
@@ -561,6 +563,27 @@ void EngineTest::accelerationAddonIsFoundOneFolderIn()
     else
         qputenv("DRIFT_ONNXRUNTIME_EP_DIR", before);
     QCOMPARE(found, 1);
+}
+
+void EngineTest::timeEchoShowsItsTrailOnOpaqueVideo()
+{
+    // An object that moved: white now where it was black one frame ago, and the other way round.
+    QImage now(16, 16, QImage::Format_RGBA8888);
+    now.fill(Qt::black);
+    QImage before = now;
+    for (int y = 0; y < 16; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            now.setPixelColor(x, y, Qt::white);
+            before.setPixelColor(x + 8, y, Qt::white);
+        }
+    }
+    const QImage out = CompositorFrameHistory::applyTimeEcho(
+        {now, before}, 0.5, CompositorFrameHistory::EchoBlendMode::Normal);
+    QCOMPARE(out.size(), now.size());
+    // 1 and 0.5 weighed together: two thirds of this frame, one third of the last one.
+    QVERIFY2(qAbs(out.pixelColor(3, 8).red() - 170) < 6, qPrintable(QString::number(out.pixelColor(3, 8).red())));
+    QVERIFY2(qAbs(out.pixelColor(12, 8).red() - 85) < 6, qPrintable(QString::number(out.pixelColor(12, 8).red())));
+    QCOMPARE(out.pixelColor(12, 8).alpha(), 255);
 }
 
 void EngineTest::speechTailCutsAMurmur()

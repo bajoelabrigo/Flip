@@ -95,3 +95,9 @@ Nada se publica sin Jorge.
 - Recortar personas dos veces deja una sola máscara; rectángulo al 150 %; clic en la parte tapada elige la capa de abajo; Dividir con la fila LUT
   elegida; extremo de la curva; Blanco y negro intenso; miniaturas; nombres del menú de propiedades enteros.
 - Salió cortado «Quitar lo marca…»: los dos botones van ahora uno debajo del otro.
+
+## De los reels 32 y 34 (2026-12-24)
+- **«Sacudida al ritmo»** venía con la fuerza en 0: ahora 0,6 (revisado en ventana).
+- **«Eco temporal / estela» no hacía nada en un video opaco** (venía así de Drift): el cuadro actual se pintaba entero encima de los anteriores. Ahora
+  se promedian con su peso (`blendTimeEcho`, `applyTimeEcho`; prueba `timeEchoShowsItsTrailOnOpaqueVideo`). En Android era una imitación que emborronaba
+  también lo quieto; ahora guarda los cuadros anteriores (`gl.ts › bindPast`). Falta ver en ventana con `pruebas/virales/multitud/gente.mp4`.
