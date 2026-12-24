@@ -8681,8 +8681,12 @@ void AppController::splitAtPlayhead()
         if (!isValidClipIndex(sel.first, sel.second))
             continue;
         const drift::Clip &c = m_project.tracks().at(sel.first).clips.at(sel.second);
-        if (c.containsTime(m_playheadUs) && m_playheadUs != c.timelineStart)
-            picked.insert(c.id);
+        if (!c.containsTime(m_playheadUs) || m_playheadUs == c.timelineStart)
+            continue;
+        picked.insert(c.id);
+        // Its mask or curves row picked (they are, right after setting them): the cut is the clip's.
+        if (!c.linkedClipId.isEmpty())
+            picked.insert(c.linkedClipId);
     }
 
     const QList<drift::Track> &tracksView = m_project.tracks();

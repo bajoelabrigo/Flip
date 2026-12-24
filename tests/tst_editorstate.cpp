@@ -106,6 +106,7 @@ private slots:
     void transformTogetherWrapsTheSelection();
     void lockedTrackRefusesSelectionSplitAndDrops();
     void splitCutsOnlyThePickedClips();
+    void splitWithTheEffectRowPickedCutsItsClip();
     void selectToTheRightAndLeftTakeEveryTrack();
     void videoFitsAGraphicTrack();
     void masksAreEditedInPlaceOnTheClip();
@@ -4600,6 +4601,32 @@ void EditorStateTest::splitCutsOnlyThePickedClips()
     QCOMPARE(state.project()->tracks().at(0).clips.size(), 2);
     QCOMPARE(state.project()->tracks().at(1).clips.size(), 2);
     QCOMPARE(state.project()->tracks().at(2).clips.size(), 2);
+}
+
+// Right after curves or a mask are set, their row is what is picked: Split did nothing then.
+void EditorStateTest::splitWithTheEffectRowPickedCutsItsClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    state.project()->ensureTrackIds();
+    state.selectClip(0, 0);
+    state.addEffect(0, 0, QStringLiteral("adjust.contrast"));
+    const drift::Clip host = state.project()->tracks().at(0).clips.at(0);
+    const int clipsBefore = state.project()->tracks().at(0).clips.size();
+    int lane = -1;
+    for (int t = 0; t < state.project()->tracks().size(); ++t) {
+        const drift::Track &track = state.project()->tracks().at(t);
+        if (track.isAdjustmentLane() && !track.clips.isEmpty() && track.clips.at(0).linkedClipId == host.id)
+            lane = t;
+    }
+    QVERIFY(lane >= 0);
+
+    state.selectClip(lane, 0);
+    state.setPlayheadSeconds(drift::usToSeconds(host.timelineStart + host.timelineDuration / 2));
+    state.splitAtPlayhead();
+    QCOMPARE(state.project()->tracks().at(0).clips.size(), clipsBefore + 1);
+    QCOMPARE(state.project()->tracks().at(lane).clips.size(), 2);
 }
 
 // CapCut's select-right / select-left tools: the clicked clip and everything after (or before)
