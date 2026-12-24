@@ -61,3 +61,4 @@ Los reels 31, 32 y 33 hubo que rehacerlos por esto. Revisar cada punto **mirando
 7. **Una cosa a la vez en la computadora**: no grabar la app mientras ComfyUI genera (los arrastres no se sueltan y los botones de IA
    tardan en activarse). Celular y computadora sí pueden grabar a la vez.
 8. **Los guiones esperan al botón**, no a un tiempo fijo, y comprueban la línea de tiempo después de cada arrastre.
+- Al revés también: con Flip abierto, ComfyUI se queda sin memoria de la tarjeta y un paso pasa de 1 a 10 minutos. Cerrar el Flip de prueba antes de generar.

@@ -155,9 +155,9 @@ Un reel está terminado con sus cuatro videos.**
 | 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | **listo** en las dos apps (2026-12-24), `Virales/31-*` |
 | 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | **listo** en las dos apps (2026-12-24), `Virales/32-*` |
 | 33 | `oi4gqchvfueh` | gimnasio | de la sala al gimnasio en plena caída | fácil | **listo** en las dos apps (2026-12-24), `Virales/33-*` |
-| 34 | `59w4s7tjtb3t` | multitud | quieto entre gente en cámara rápida | media | pendiente |
-| 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | pendiente |
-| 36 | `5py5xs3p5j4v` | paneles | paneles de tu día se abren detrás de ti | media | pendiente |
+| 34 | `59w4s7tjtb3t` | multitud | quieto entre gente en cámara rápida | media | **listo** en las dos apps (2026-12-24), `Virales/34-*`; Android necesita la 0.1.12 y la PC la 0.37.1 (Eco temporal) |
+| 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | **listo** en las dos apps (2026-12-24), `Virales/35-*`; mismas versiones que el 34 |
+| 36 | `5py5xs3p5j4v` | paneles | paneles de tu día se abren detrás de ti | media | **listo** en las dos apps (2026-12-24), `Virales/36-*`. Falta en la PC: «Sustituir» un solo clip conservando máscara y claves (el celular ya lo tiene) |
 | 37 | `yfi9gcdi37b5` | franja | franja de cortes rápidos que crece detrás | media | pendiente |
 | 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | pendiente |
 | 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | pendiente |
