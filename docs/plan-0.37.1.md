@@ -89,3 +89,9 @@ Nada se publica sin Jorge.
   encoding already finished»): `GpuTurn` los pone por turnos. Mejorar video y cámara lenta siguen en el procesador, sin medir.
 - **Repetir «Recortar personas» reemplaza el recorte anterior** (prueba `peopleCutoutDoneAgainReplacesItself`); un segundo «Quitar lo marcado» intersecta.
 - `lupdate` desde fuera del repo: `bash E:/FlipStudio/pruebas/lupdate-fuera/revisa.sh <repo>`.
+
+## Revisado en ventana (2026-12-24, compilación 51622908496)
+- Recortar sujeto, profundidad, transcribir y caras **a la vez**: 60 s y sin cerrarse. «Quitar lo marcado» sobre el cielo: 33 s.
+- Recortar personas dos veces deja una sola máscara; rectángulo al 150 %; clic en la parte tapada elige la capa de abajo; Dividir con la fila LUT
+  elegida; extremo de la curva; Blanco y negro intenso; miniaturas; nombres del menú de propiedades enteros.
+- Salió cortado «Quitar lo marca…»: los dos botones van ahora uno debajo del otro.

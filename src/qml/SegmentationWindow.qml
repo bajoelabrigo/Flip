@@ -334,20 +334,21 @@ ToolWindow {
 
                 ThemedLabel { text: qsTr("Result") }
 
-                Row {
+                // One above the other: side by side the Spanish names were cut off.
+                Column {
                     width: parent.width
                     spacing: Theme.spacingSm
                     visible: EditorState.segmentation.backendUsesPoints && !EditorState.segmentation.forTemplate
 
                     ThemedButton {
-                        width: (parent.width - Theme.spacingSm) / 2
+                        width: parent.width
                         variant: EditorState.segmentation.removeSelection ? "secondary" : "primary"
                         text: qsTr("Keep selection")
                         enabled: !EditorState.segmentation.running
                         onClicked: EditorState.segmentation.removeSelection = false
                     }
                     ThemedButton {
-                        width: (parent.width - Theme.spacingSm) / 2
+                        width: parent.width
                         variant: EditorState.segmentation.removeSelection ? "primary" : "secondary"
                         text: qsTr("Remove selection")
                         enabled: !EditorState.segmentation.running
