@@ -84,6 +84,8 @@ Nada se publica sin Jorge.
   `onnxruntime-ep/`. `installedPluginEps` mira ahora una carpeta más adentro (prueba `accelerationAddonIsFoundOneFolderIn`). Medido fuera de la
   app en la RTX 5060: SAM2 pasa de 3,4 s a 0,35 s por cuadro. `probeMemoryAttention` corre una vez el grafo más pesado al cargar: si la tarjeta
   no puede, `buildSessions` vuelve al procesador.
-- **Ojo:** ahora todos los modelos toman la tarjeta. Ver en ventana cada uno: recorte de personas y por clics, transcripción, voz local, reducción
-  de ruido, profundidad, mejorar video, cámara lenta, traducción, seguimiento.
+- **Solo SAM2 y profundidad usan la tarjeta** (`pluginEpHelps`), medidos en ventana (compilación 51615216478): SAM2 170 → 42 s, profundidad 60 → 10 s;
+  transcribir iba de 21 a **69 s** y el recorte de personas quedaba igual. Con dos modelos a la vez en la tarjeta la app **se cerraba** («Command
+  encoding already finished»): `GpuTurn` los pone por turnos. Mejorar video y cámara lenta siguen en el procesador, sin medir.
+- **Repetir «Recortar personas» reemplaza el recorte anterior** (prueba `peopleCutoutDoneAgainReplacesItself`); un segundo «Quitar lo marcado» intersecta.
 - `lupdate` desde fuera del repo: `bash E:/FlipStudio/pruebas/lupdate-fuera/revisa.sh <repo>`.

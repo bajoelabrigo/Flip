@@ -1175,7 +1175,8 @@
           "Segment a clip with explicit points in a single call — no session needed. Prefer this over "
           "the session ops for scripted use. Async: returns job_id; get_job {id, wait:600} returns the moment it "
           "ends (ok, or failed with the reason). For people use rvm (about 7 s per second of 1080p video); sam2 "
-          "(objects) runs on the processor and takes minutes per second of video. points are required for "
+          "(objects) takes minutes per second of video on the processor, about 15 s with the graphics card "
+          "addon. points are required for "
           "the sam2 backend and ignored by rvm, which finds people on its own.",
           objectSchema(mergeProps(
               {{QStringLiteral("points"),

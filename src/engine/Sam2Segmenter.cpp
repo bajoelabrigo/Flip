@@ -228,7 +228,8 @@ bool Sam2Segmenter::Impl::ensureLoaded()
     QString loadError;
     // A small card can build the sessions and then refuse the memory of the first run, which has no way back: the
     // biggest graph runs once here, so buildSessions still falls back to the processor.
-    bool probe = !drift::ort::providerToTry().isEmpty();
+    bool probe = !drift::ort::providerToTry("sam2").isEmpty();
+    const drift::ort::GpuTurn turn;
     const bool built = drift::ort::buildSessions(
         ortEnv, "sam2", true, &loadError, [&](Ort::SessionOptions &opts) {
             auto open = [&](const char *name) {
@@ -349,6 +350,7 @@ Sam2Embedding Sam2Segmenter::encode(const QImage &frame)
                                                             shape.data(), shape.size());
         const auto inNames = cstrs(d->visionIn);
         const auto outNames = cstrs(d->visionOut);
+        const drift::ort::GpuTurn turn;
         auto results = d->vision->Run(Ort::RunOptions{nullptr}, inNames.data(), &tensor, 1,
                                       outNames.data(), outNames.size());
 
@@ -427,6 +429,7 @@ Sam2Result Sam2Segmenter::Impl::runDecoder(const Sam2Embedding &embedding,
 
         const auto inNames = cstrs(decIn);
         const auto outNames = cstrs(decOut);
+        const drift::ort::GpuTurn turn;
         auto results = decoder->Run(Ort::RunOptions{nullptr}, inNames.data(), inputs.data(),
                                     inputs.size(), outNames.data(), outNames.size());
 
@@ -580,6 +583,7 @@ bool Sam2Segmenter::Track::State::encodeMemory(const Sam2Embedding &embedding,
 
         const auto inNames = cstrs(d->memEncIn);
         const auto outNames = cstrs(d->memEncOut);
+        const drift::ort::GpuTurn turn;
         auto results = d->memEncoder->Run(Ort::RunOptions{nullptr}, inNames.data(), inputs.data(),
                                           inputs.size(), outNames.data(), outNames.size());
 
@@ -663,6 +667,7 @@ bool Sam2Segmenter::Track::State::buildMemory(std::vector<float> *memory,
                                                         diffShape.data(), diffShape.size());
         const auto inNames = cstrs(d->ptrIn);
         const auto outNames = cstrs(d->ptrOut);
+        const drift::ort::GpuTurn turn;
         auto results = d->pointerTpos->Run(Ort::RunOptions{nullptr}, inNames.data(), &in, 1,
                                            outNames.data(), outNames.size());
         const int64_t n = elementCount(results[0].GetTensorTypeAndShapeInfo().GetShape());
@@ -728,6 +733,7 @@ bool Sam2Segmenter::Track::State::attend(const Sam2Embedding &embedding,
 
         const auto inNames = cstrs(d->memAttnIn);
         const auto outNames = cstrs(d->memAttnOut);
+        const drift::ort::GpuTurn turn;
         auto results = d->memAttention->Run(Ort::RunOptions{nullptr}, inNames.data(), inputs.data(),
                                             inputs.size(), outNames.data(), outNames.size());
         const int64_t n = elementCount(results[0].GetTensorTypeAndShapeInfo().GetShape());

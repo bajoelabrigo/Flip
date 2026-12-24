@@ -9,6 +9,7 @@
 #include <onnxruntime_cxx_api.h>
 
 #include <algorithm>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -59,21 +60,48 @@ inline int64_t elementCount(const std::vector<int64_t> &shape)
     return n;
 }
 
+// A plugin provider (the graphics card addon) only takes the models it was measured to help, on an RTX 5060:
+// picking a subject 4x faster and depth 6x, while Whisper took 69 s instead of 21 (its cache is copied to and from
+// the card at every word) and the people cutout gained nothing. The rest stay on the processor.
+inline bool pluginEpHelps(const char *tag)
+{
+    return qstrcmp(tag, "sam2") == 0 || qstrcmp(tag, "depth") == 0;
+}
+
+// The plugin provider's device is shared by every session and is not made for two at once: «Command encoding already
+// finished», and the app went down. Held round each run, build and release of a model that uses it.
+class GpuTurn
+{
+public:
+    GpuTurn()
+        : m_lock(mutex())
+    {
+    }
+
+private:
+    static std::recursive_mutex &mutex()
+    {
+        static std::recursive_mutex m;
+        return m;
+    }
+    std::lock_guard<std::recursive_mutex> m_lock;
+};
+
 // Which provider to attempt for this session; empty means plain CPU.
 //
 // On "auto", a registered plugin EP wins over a provider baked into the core: the plugin is only
 // present because someone installed the addon on purpose, whereas CUDA comes along inside every
 // GPU build whether or not the machine has a usable card.
-inline QString providerToTry()
+inline QString providerToTry(const char *tag)
 {
     const QString requested = preferredVariant();
     if (requested == QLatin1String("cpu"))
         return {};
     if (variantExplicit())
-        return requested;
+        return pluginEpNameForVariant(requested).isEmpty() || pluginEpHelps(tag) ? requested : QString();
 
     const QList<PluginEp> eps = registeredPluginEps();
-    if (!eps.isEmpty())
+    if (!eps.isEmpty() && pluginEpHelps(tag))
         return eps.first().variant;
 
     const std::vector<std::string> providers = Ort::GetAvailableProviders();
@@ -96,7 +124,7 @@ inline QString providerToTry()
 inline void appendRequestedProvider(Ort::SessionOptions &opts, Ort::Env &env, const char *tag,
                                     bool sharedArena = false)
 {
-    const QString ep = providerToTry();
+    const QString ep = providerToTry(tag);
     if (ep.isEmpty())
         return;
     const bool explicitEp = variantExplicit();
