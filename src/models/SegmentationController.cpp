@@ -137,9 +137,18 @@ void SegmentationController::beginSession(int trackIndex, int clipIndex, double 
     m_segClip = clipIndex;
     m_segPoints.clear();
     m_segForTemplate = forTemplate;
+    m_segRemoveSelection = false;
     m_segSessionActive = true;
     emit sessionChanged();
     setFrame(seconds);
+}
+
+void SegmentationController::setRemoveSelection(bool remove)
+{
+    if (m_segRemoveSelection == remove)
+        return;
+    m_segRemoveSelection = remove;
+    emit sessionChanged();
 }
 
 void SegmentationController::endSession()
@@ -778,7 +787,9 @@ void SegmentationController::finalizeSegmentation(const QString &clipId, const Q
     // "clips" used to derive a foreground/background pair onto two new video tracks. One mask
     // layer on the clip itself does the same job non-destructively, so both output modes now land
     // here; the string is kept accepted for the agents that still pass it.
-    matte.invert = false;
+    // Only the window's own click-to-pick session can ask for the inverse; it can still be flipped
+    // later from the Masks tab.
+    matte.invert = m_segSessionActive && !m_segForTemplate && backendUsesPoints() && m_segRemoveSelection;
 
     // The original clip is deliberately left alone: the cutout is a mask pinned to it, visible on
     // its own lane, and removing the lane restores the shot. Stacked, not replaced — a cutout is

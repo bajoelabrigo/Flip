@@ -18282,6 +18282,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>Чёрно-белый</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Контрастное ч/б</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Нуар</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Мягкое ч/б</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Серебро</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Сепия</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24237,6 +24257,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Обрабатывается каждый момент, поэтому длинные клипы требуют больше времени.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Оставить выделенное</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Убрать выделенное</translation>
     </message>
 </context>
 <context>

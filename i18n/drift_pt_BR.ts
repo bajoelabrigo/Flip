@@ -18212,6 +18212,26 @@ PRÓXIMA</translation>
         <source>Black &amp; White</source>
         <translation>Preto e branco</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Preto e branco intenso</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Preto e branco suave</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Prata</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sépia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24136,6 +24156,14 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Cada momento é processado, então clipes mais longos levam mais tempo.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Manter o selecionado</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Remover o selecionado</translation>
     </message>
 </context>
 <context>

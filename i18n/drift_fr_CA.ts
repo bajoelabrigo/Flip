@@ -18214,6 +18214,26 @@ PROCHAINE</translation>
         <source>Black &amp; White</source>
         <translation>Noir et blanc</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Noir et blanc intense</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Film noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Noir et blanc doux</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Argent</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sépia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24138,6 +24158,14 @@ Si la lecture saccade, essayez une autre option.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Chaque instant est traité, donc les clips plus longs prennent plus de temps.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Garder la sélection</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Retirer la sélection</translation>
     </message>
 </context>
 <context>

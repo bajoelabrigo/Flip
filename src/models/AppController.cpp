@@ -27287,6 +27287,11 @@ const FactoryLook kFactoryLooks[] = {
     {"vintage.cube", QT_TRANSLATE_NOOP("Lut", "Vintage"), "vintage"},
     {"teal_orange.cube", QT_TRANSLATE_NOOP("Lut", "Teal & Orange"), "tealOrange"},
     {"black_white.cube", QT_TRANSLATE_NOOP("Lut", "Black & White"), "blackWhite"},
+    {"bw_strong.cube", QT_TRANSLATE_NOOP("Lut", "Strong Black & White"), "blackWhite"},
+    {"bw_noir.cube", QT_TRANSLATE_NOOP("Lut", "Noir"), "blackWhite"},
+    {"bw_soft.cube", QT_TRANSLATE_NOOP("Lut", "Soft Black & White"), "blackWhite"},
+    {"silver.cube", QT_TRANSLATE_NOOP("Lut", "Silver"), "blackWhite"},
+    {"sepia.cube", QT_TRANSLATE_NOOP("Lut", "Sepia"), "vintage"},
 };
 
 } // namespace

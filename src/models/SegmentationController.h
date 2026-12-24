@@ -28,6 +28,8 @@ class SegmentationController : public QObject
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(bool sessionActive READ sessionActive NOTIFY sessionChanged)
     Q_PROPERTY(bool forTemplate READ forTemplate NOTIFY sessionChanged)
+    // «Remove selection»: what is marked goes away instead of what is around it (a sky, a wall).
+    Q_PROPERTY(bool removeSelection READ removeSelection WRITE setRemoveSelection NOTIFY sessionChanged)
     Q_PROPERTY(bool encoding READ encoding NOTIFY sessionChanged)
     Q_PROPERTY(int revision READ revision NOTIFY sessionChanged)
     Q_PROPERTY(QVariantList points READ points NOTIFY sessionChanged)
@@ -43,6 +45,8 @@ public:
     QString status() const { return m_segmentStatus; }
     bool sessionActive() const { return m_segSessionActive; }
     bool forTemplate() const { return m_segForTemplate; }
+    bool removeSelection() const { return m_segRemoveSelection; }
+    void setRemoveSelection(bool remove);
     bool encoding() const { return m_segEncoding; }
     int revision() const { return m_segRevision; }
     QVariantList points() const { return m_segPoints; }
@@ -109,6 +113,7 @@ private:
     QAtomicInt m_segmentCancel = 0;
     bool m_segSessionActive = false;
     bool m_segForTemplate = false;
+    bool m_segRemoveSelection = false;
     bool m_segEncoding = false;
     int m_segTrack = -1;
     int m_segClip = -1;

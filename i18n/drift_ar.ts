@@ -18492,6 +18492,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>أبيض وأسود</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>أبيض وأسود قوي</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>نوار</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>أبيض وأسود ناعم</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>فضي</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>بني داكن</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24540,6 +24560,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>تتم معالجة كل لحظة، لذا تستغرق المقاطع الأطول وقتًا أطول.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>إبقاء المحدد</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>إزالة المحدد</translation>
     </message>
 </context>
 <context>

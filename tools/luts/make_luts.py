@@ -82,6 +82,36 @@ def black_white(r, g, b):
     return v, v, v
 
 
+def bw_strong(r, g, b):
+    # Deep blacks and clean whites, for sport and city shots.
+    v = s_curve(s_curve(clamp(0.38 * r + 0.52 * g + 0.10 * b), 0.8), 0.45)
+    return v, v, v
+
+
+def bw_noir(r, g, b):
+    # Dark film noir: a red filter (dark skies), the mid tones pushed down.
+    v = clamp(0.62 * r + 0.36 * g + 0.02 * b) ** 1.35
+    v = s_curve(v, 0.85)
+    return v, v, v
+
+
+def bw_soft(r, g, b):
+    # Matte print: lifted blacks, rolled-off whites.
+    v = 0.10 + 0.80 * clamp(0.30 * r + 0.55 * g + 0.15 * b)
+    return v, v, v
+
+
+def silver(r, g, b):
+    # Cool silver: a hint of blue in the shadows.
+    v = s_curve(clamp(0.25 * r + 0.60 * g + 0.15 * b), 0.45)
+    return v * 0.97 + 0.005, v * 0.995 + 0.012, v * 1.0 + 0.035 * (1 - v)
+
+
+def sepia(r, g, b):
+    v = s_curve(clamp(0.33 * r + 0.55 * g + 0.12 * b), 0.2)
+    return v * 1.02 + 0.05 * (1 - v), v * 0.90 + 0.03 * (1 - v), v * 0.72 + 0.02 * (1 - v)
+
+
 LOOKS = [
     ("cinematic", "Cinematic", cinematic),
     ("warm", "Warm", warm),
@@ -89,6 +119,11 @@ LOOKS = [
     ("vintage", "Vintage", vintage),
     ("teal_orange", "Teal & Orange", teal_orange),
     ("black_white", "Black & White", black_white),
+    ("bw_strong", "Strong Black & White", bw_strong),
+    ("bw_noir", "Noir", bw_noir),
+    ("bw_soft", "Soft Black & White", bw_soft),
+    ("silver", "Silver", silver),
+    ("sepia", "Sepia", sepia),
 ]
 
 

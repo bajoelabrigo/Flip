@@ -18142,6 +18142,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>モノクロ</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>強い白黒</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>ノワール</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>やわらかい白黒</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>シルバー</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>セピア</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24035,6 +24055,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>各瞬間が処理されるため、長いクリップほど時間がかかります。</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>選択部分を残す</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>選択部分を消す</translation>
     </message>
 </context>
 <context>

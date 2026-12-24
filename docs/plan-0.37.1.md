@@ -70,3 +70,8 @@ Nada se publica sin Jorge.
 - **Máscara de rectángulo hasta 150 %** (Ancho y Alto, y en el MCP hasta 2): con esquinas redondas al 100 % quedaban las cuatro puntas negras. Igual en Android.
 - **La voz local suelta su memoria tras 5 minutos sin usarse** (`TtsController::releaseIdleModel`): Flip se quedaba con 8–11 GB. Comprobar en ventana: generar, esperar 5 min, mirar la memoria y volver a generar.
 - **Miniaturas de la línea de tiempo en su momento exacto:** mostraban el fotograma clave anterior; en videos con pocos (exportados, descargados, pantalla) salía la misma imagen repetida o una de otro momento. Ahora decodifica hasta el cuadro (1,2 s como máximo) y la caché mira también la fecha del archivo. Prueba `filmstripTilesShowTheirOwnTime`. Ver en ventana con `pruebas/virales/portal/corredor.mp4`: el dedo tapa el lente en el segundo 3.
+
+## De los reels 26 y 27 (2026-12-24, sin compilar)
+- **Filtros en blanco y negro como en Android:** Blanco y negro intenso, Cine negro, Blanco y negro suave, Plata y Sepia (`kFactoryLooks`, `make_luts.py`, 16 idiomas).
+- **Recortar un sujeto: «Dejar lo marcado / Quitar lo marcado»** (`removeSelection`): para quitar el cielo sin pasar después por Máscara › Invertir. Como en Android.
+- **Pendiente: el recorte por clics (SAM2) va a 3 s por cuadro en este equipo** (7–9 min un clip de 5,6 s): corre en el procesador, la tarjeta queda en 0 % aunque está instalado `onnxruntime.webgpu`. Mirar por qué no la usa (`providerToTry`, `memory_attention` de 449 MiB) y soltar después la memoria (Flip quedó en 12 GB).

@@ -18212,6 +18212,26 @@ LA PROSSIMA</translation>
         <source>Black &amp; White</source>
         <translation>Bianco e nero</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Bianco e nero intenso</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Bianco e nero tenue</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Argento</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Seppia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24136,6 +24156,14 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Ogni istante viene elaborato, quindi le clip più lunghe richiedono più tempo.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Mantieni la selezione</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Rimuovi la selezione</translation>
     </message>
 </context>
 <context>

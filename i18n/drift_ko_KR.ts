@@ -18142,6 +18142,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>흑백</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>강한 흑백</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>느와르</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>부드러운 흑백</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>실버</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>세피아</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24034,6 +24054,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>각 순간을 처리하므로 클립이 길수록 오래 걸립니다.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>선택 영역 유지</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>선택 영역 제거</translation>
     </message>
 </context>
 <context>

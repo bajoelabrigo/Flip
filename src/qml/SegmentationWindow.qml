@@ -334,10 +334,31 @@ ToolWindow {
 
                 ThemedLabel { text: qsTr("Result") }
 
-                // No mode to pick any more: the cutout always lands as a mask layer on the clip's
+                Row {
+                    width: parent.width
+                    spacing: Theme.spacingSm
+                    visible: EditorState.segmentation.backendUsesPoints && !EditorState.segmentation.forTemplate
+
+                    ThemedButton {
+                        width: (parent.width - Theme.spacingSm) / 2
+                        variant: EditorState.segmentation.removeSelection ? "secondary" : "primary"
+                        text: qsTr("Keep selection")
+                        enabled: !EditorState.segmentation.running
+                        onClicked: EditorState.segmentation.removeSelection = false
+                    }
+                    ThemedButton {
+                        width: (parent.width - Theme.spacingSm) / 2
+                        variant: EditorState.segmentation.removeSelection ? "primary" : "secondary"
+                        text: qsTr("Remove selection")
+                        enabled: !EditorState.segmentation.running
+                        onClicked: EditorState.segmentation.removeSelection = true
+                    }
+                }
+
+                // The cutout always lands as a mask layer on the clip's
                 // own lane. Keeping the subject or the background is one Invert toggle in the
                 // Masks tab afterwards, rather than a choice that has to be made up front and
-                // redone from scratch if it was the wrong one.
+                // redone from scratch if it was the wrong one. The two buttons above only set that toggle.
                 ThemedLabel {
                     width: parent.width
                     wrapMode: Text.WordWrap

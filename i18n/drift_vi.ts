@@ -18142,6 +18142,26 @@ LẦN SAU</translation>
         <source>Black &amp; White</source>
         <translation>Đen trắng</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Đen trắng đậm</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Phim noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Đen trắng nhẹ</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Bạc</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Nâu đỏ</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24035,6 +24055,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Mỗi khoảnh khắc đều được xử lý nên các clip dài hơn sẽ mất nhiều thời gian hơn.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Giữ phần đã chọn</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Xóa phần đã chọn</translation>
     </message>
 </context>
 <context>

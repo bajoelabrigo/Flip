@@ -18142,6 +18142,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>黑白</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>高对比黑白</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>黑色电影</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>柔和黑白</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>银色</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>怀旧</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24035,6 +24055,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>每一刻画面都会处理，因此片段越长耗时越久。</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>保留所选</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>移除所选</translation>
     </message>
 </context>
 <context>

@@ -18208,6 +18208,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>Blanco y negro</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Blanco y negro intenso</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Cine negro</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Blanco y negro suave</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Plata</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sepia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24132,6 +24152,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Se procesa cada momento, por lo que los clips más largos tardan más.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Dejar lo marcado</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Quitar lo marcado</translation>
     </message>
 </context>
 <context>
