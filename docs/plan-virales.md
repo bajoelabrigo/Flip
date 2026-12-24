@@ -141,10 +141,13 @@ Carpeta `E:\FlipStudio\pruebas\virales\<clave>\{es,en}`; terminados en `E:\FlipS
 35 reels de `C:\Users\bajoe\Videos\aTubeCatcher\nuevos virales` (`snapgram.io_<id>.mp4`), **uno por uno**, copiando lo más fiel posible subtítulos, títulos, tarjetas y ritmo, en es y en.
 Guiones de referencia: `E:\FlipStudio\pruebas\virales\nuevos\t1.txt` y `t2.txt`; hojas de cuadros en `nuevos\hojas\<id>.jpg`. Molde: `virales\doble`. Lo de Android se graba en el teléfono de Jorge.
 
+**Regla (Jorge, 2026-12-23): cada tutorial se hace en las dos apps, escritorio y Android, en español e inglés (como «doble»).
+Un reel está terminado con sus cuatro videos.**
+
 | # | Referencia | Clave | Efecto | Dificultad | Estado |
 |---|---|---|---|---|---|
-| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | **listo para revisar** (2026-12-23), `Virales/25-portal` |
-| 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | pendiente |
+| 25 | `zwt7mm4ps4u1` | portal | tocas la cámara, el cuadro se encoge y tú quedas fuera (máscara con fotogramas clave + quitar fondo) | fácil | escritorio **listo** (2026-12-23), `Virales/25-portal`; falta Android |
+| 26 | `wnipjyjrl1ai` | montañas | el nombre del lugar sube detrás de las montañas al levantar los brazos | fácil | Android **listo** (2026-12-23), `Virales/26-montanas`; falta escritorio |
 | 27 | `9hmxhpln8na6` | foco-color | deporte en blanco y negro con un cuadro a color y borde blanco | fácil | pendiente |
 | 28 | `rp035j97jhi0` | ciudad | título detrás de los edificios y destellos blancos al ritmo | fácil | pendiente |
 | 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | pendiente |
