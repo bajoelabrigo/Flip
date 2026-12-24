@@ -9,7 +9,9 @@
 #include "MediaProbe.h"
 #include "SwsColorRange.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -46,7 +48,9 @@ QString cacheDir()
 
 // Bumped when the thumbnail geometry changes, so stale squashed caches are ignored.
 // v3: display-matrix rotation is now applied, so v2 caches of rotated sources are sideways.
-constexpr int kThumbnailCacheVersion = 3;
+constexpr int kThumbnailCacheVersion = 4;
+// How long one thumbnail may take to reach its frame from the keyframe before it.
+constexpr qint64 kTileDecodeBudgetMs = 1200;
 constexpr int kThumbnailMaxEdge = 320;
 
 // `rotationOverride` (>= 0) distinguishes a user-corrected orientation from the auto-detected
@@ -56,7 +60,10 @@ constexpr int kThumbnailMaxEdge = 320;
 // tilePath/tileGlob below) and whose pruning would otherwise sweep this file up as a stale tile.
 QString cacheKeyFor(const QString &sourcePath, int rotationOverride = -1, qint64 startUs = 0)
 {
-    QString key = QString::number(qHash(QFileInfo(sourcePath).absoluteFilePath()))
+    // The date too: a file exported again under the same name is another picture.
+    const QFileInfo info(sourcePath);
+    QString key = QString::number(qHash(info.absoluteFilePath()
+                                        + QString::number(info.lastModified().toMSecsSinceEpoch())))
                   + QStringLiteral("_v") + QString::number(kThumbnailCacheVersion);
     if (rotationOverride >= 0)
         key += QStringLiteral("_r%1").arg(rotationOverride);
@@ -187,24 +194,67 @@ bool decodeNextVideoFrame(AVFormatContext *fmt, int videoStreamIndex, AVCodecCon
     return false;
 }
 
+// The frame on screen at `timeUs`. A seek lands on the keyframe before it, and exports, downloads and
+// screen recordings put those many seconds apart: stopping there gave every tile of a clip the same
+// few pictures. So it decodes on to the time asked, for at most kTileDecodeBudgetMs — past that the
+// nearest frame reached is good enough for a thumbnail.
 bool seekAndDecodeFrame(AVFormatContext *fmt, int videoStreamIndex, AVCodecContext *codecCtx,
                         int64_t timeUs, QImage &outImage, int width, int height,
                         SwsContext **swsCache, int rotationOverride = -1)
 {
     AVStream *stream = fmt->streams[videoStreamIndex];
-    const int64_t targetTs = av_rescale_q(timeUs, {1, AV_TIME_BASE}, stream->time_base);
+    const int64_t targetTs = av_rescale_q(timeUs, {1, AV_TIME_BASE}, stream->time_base)
+        + (stream->start_time != AV_NOPTS_VALUE ? stream->start_time : 0);
     av_seek_frame(fmt, videoStreamIndex, targetTs, AVSEEK_FLAG_BACKWARD);
     avcodec_flush_buffers(codecCtx);
 
     AVPacket *packet = av_packet_alloc();
     AVFrame *frame = av_frame_alloc();
-    const bool ok = packet && frame
-                    && decodeNextVideoFrame(fmt, videoStreamIndex, codecCtx, packet, frame,
-                                            outImage, width, height, swsCache, rotationOverride);
+    AVFrame *shown = av_frame_alloc();
+    bool have = false;
+    bool done = !packet || !frame || !shown;
+    bool draining = false;
+    QElapsedTimer spent;
+    spent.start();
+    while (!done) {
+        if (!draining) {
+            const int rc = av_read_frame(fmt, packet);
+            if (rc >= 0 && packet->stream_index != videoStreamIndex) {
+                av_packet_unref(packet);
+                continue;
+            }
+            draining = rc < 0;
+            // A packet the decoder refuses is skipped, as before: the next one may be fine.
+            avcodec_send_packet(codecCtx, draining ? nullptr : packet);
+            av_packet_unref(packet);
+        }
+        while (!done) {
+            const int rc = avcodec_receive_frame(codecCtx, frame);
+            if (rc < 0) {
+                done = draining || rc != AVERROR(EAGAIN);
+                break;
+            }
+            const int64_t pts = frame->best_effort_timestamp;
+            // The one before it stays on screen until this one's time comes.
+            if (have && pts != AV_NOPTS_VALUE && pts > targetTs) {
+                done = true;
+                break;
+            }
+            av_frame_unref(shown);
+            av_frame_move_ref(shown, frame);
+            have = true;
+            done = pts == AV_NOPTS_VALUE || pts >= targetTs || spent.elapsed() > kTileDecodeBudgetMs;
+        }
+    }
 
+    if (have) {
+        const int rotation = rotationOverride >= 0 ? rotationOverride : displayRotationOf(stream);
+        outImage = frameToImage(shown, width, height, swsCache, rotation);
+    }
+    av_frame_free(&shown);
     av_frame_free(&frame);
     av_packet_free(&packet);
-    return ok;
+    return have && !outImage.isNull();
 }
 
 bool decodeFirstVideoFrame(AVFormatContext *fmt, int videoStreamIndex, AVCodecContext *codecCtx,
@@ -281,6 +331,10 @@ bool openVideoDecoder(const QString &absolutePath, AVFormatContext **fmtOut,
         // does allocate a decoded-picture buffer per worker thread.
         codecCtx->thread_count = 1;
         codecCtx->thread_type = 0;
+        // On the way to the tile's frame only what the next frames need, and no deblocking: at this
+        // size neither shows, and long GOPs decode about twice as fast.
+        codecCtx->skip_frame = AVDISCARD_NONREF;
+        codecCtx->skip_loop_filter = AVDISCARD_ALL;
     }
     if (avcodec_open2(codecCtx, codec, nullptr) < 0) {
         avcodec_free_context(&codecCtx);

@@ -47,6 +47,7 @@
 #include "engine/TextStyleCatalog.h"
 #include "engine/AudioMixer.h"
 #include "engine/ClipReader.h"
+#include "engine/MediaThumbnail.h"
 #include "engine/LoudnessMeter.h"
 #include "engine/StillImage.h"
 #include "engine/DebugReport.h"
@@ -502,6 +503,7 @@ private slots:
     void glStatusIdsAreStableAndOnlyShareContextRetries();
     void softwareRenderersAreRecognisedByName();
     void limitedPreviewGpusAreRecognised();
+    void filmstripTilesShowTheirOwnTime();
 
 private:
     static QString makeColorSegmentsVideo(QTemporaryDir &dir);
@@ -514,6 +516,25 @@ private:
     static QString makeSweepAudio(QTemporaryDir &dir);
     static QString makeLongGopVideo(QTemporaryDir &dir);
 };
+
+// Keyframes of this source are at 0 s and 2 s: the tile at 1 s used to be the picture of 0 s.
+void EngineTest::filmstripTilesShowTheirOwnTime()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = makeLongGopVideo(dir);
+    if (path.isEmpty())
+        QSKIP("ffmpeg not available to generate a test clip");
+
+    MediaThumbnail::TileDecoder decoder;
+    QCOMPARE(decoder.generateTiles(path, 0, {0, 1, 3}).size(), 3);
+    const QImage zero(MediaThumbnail::tilePath(path, 0, 0));
+    const QImage one(MediaThumbnail::tilePath(path, 0, 1));
+    const QImage three(MediaThumbnail::tilePath(path, 0, 3));
+    QVERIFY(!zero.isNull() && !one.isNull() && !three.isNull());
+    QVERIFY(zero != one);
+    QVERIFY(one != three);
+}
 
 void EngineTest::speechTailCutsAMurmur()
 {

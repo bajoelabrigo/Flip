@@ -69,3 +69,4 @@ Nada se publica sin Jorge.
 ## Del reel 25 «Portal» (2026-12-23, sin compilar)
 - **Máscara de rectángulo hasta 150 %** (Ancho y Alto, y en el MCP hasta 2): con esquinas redondas al 100 % quedaban las cuatro puntas negras. Igual en Android.
 - **La voz local suelta su memoria tras 5 minutos sin usarse** (`TtsController::releaseIdleModel`): Flip se quedaba con 8–11 GB. Comprobar en ventana: generar, esperar 5 min, mirar la memoria y volver a generar.
+- **Miniaturas de la línea de tiempo en su momento exacto:** mostraban el fotograma clave anterior; en videos con pocos (exportados, descargados, pantalla) salía la misma imagen repetida o una de otro momento. Ahora decodifica hasta el cuadro (1,2 s como máximo) y la caché mira también la fecha del archivo. Prueba `filmstripTilesShowTheirOwnTime`. Ver en ventana con `pruebas/virales/portal/corredor.mp4`: el dedo tapa el lente en el segundo 3.
