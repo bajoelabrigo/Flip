@@ -78,6 +78,9 @@ TtsController::TtsController(AppController *app, QObject *parent)
 {
     m_poll.setInterval(150);
     connect(&m_poll, &QTimer::timeout, this, &TtsController::pollJob);
+    m_idle.setSingleShot(true);
+    m_idle.setInterval(5 * 60 * 1000);
+    connect(&m_idle, &QTimer::timeout, this, &TtsController::releaseIdleModel);
     refreshAvailability();
     // Sentence files of takes the app was closed on: nothing points at them any more. A day old, so
     // another window's take in progress keeps its own.
@@ -210,6 +213,30 @@ void TtsController::endJob()
     emit runningChanged();
     emit progressChanged();
     pollJob();
+    m_idle.start();
+}
+
+void TtsController::releaseIdleModel()
+{
+    if (m_running || !m_loadJobId.isEmpty() || m_loading.load()) {
+        m_idle.start();
+        return;
+    }
+    if (!m_loaded.load())
+        return;
+    // On the model lane: every use of the engine is there, so none can be under way.
+    const QPointer<TtsController> self(this);
+    m_app->m_jobs->start(QStringLiteral("tts-unload"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
+                         [this](JobContext &ctx) {
+                             m_loaded.store(false);
+                             m_engine.unload();
+                             ctx.succeed({});
+                         },
+                         [self](const QJsonObject &) {
+                             if (self)
+                                 self->pollJob();
+                             return QJsonObject{};
+                         });
 }
 
 void TtsController::warmUp()
@@ -232,6 +259,7 @@ void TtsController::warmUp()
                 return QJsonObject{};
             self->m_loadJobId.clear();
             self->pollJob();
+            self->m_idle.start();
             if (!job.value(QStringLiteral("ok")).toBool())
                 emit self->finished(false, jobError(job));
             return QJsonObject{};

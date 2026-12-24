@@ -508,6 +508,11 @@ ChatterboxTts::ChatterboxTts()
 
 ChatterboxTts::~ChatterboxTts() = default;
 
+void ChatterboxTts::unload()
+{
+    d = std::make_unique<Impl>();
+}
+
 bool ChatterboxTts::load(QString *err)
 {
     return d->ensureLoaded(err);

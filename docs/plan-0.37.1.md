@@ -65,3 +65,7 @@ Nada se publica sin Jorge.
 ## Ocultar un rostro u objeto: fuerza según su tamaño (hecho, sin compilar)
 - El desenfoque era fijo (40): cuando la persona se acercaba, al final se la reconocía. Ahora usa un tercio del ancho del rostro en su momento más grande (40–100), y los bloques del pixelado también salen de ese ancho, no del promedio. Igual en Android (`src/tracking/hide.ts`).
 - Probar en ventana: `pruebas/android/tut/caras/media/camina.mp4`, Seguimiento › Ocultar › Un rostro › Desenfocar.
+
+## Del reel 25 «Portal» (2026-12-23, sin compilar)
+- **Máscara de rectángulo hasta 150 %** (Ancho y Alto, y en el MCP hasta 2): con esquinas redondas al 100 % quedaban las cuatro puntas negras. Igual en Android.
+- **La voz local suelta su memoria tras 5 minutos sin usarse** (`TtsController::releaseIdleModel`): Flip se quedaba con 8–11 GB. Comprobar en ventana: generar, esperar 5 min, mirar la memoria y volver a generar.

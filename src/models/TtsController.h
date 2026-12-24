@@ -196,6 +196,8 @@ private:
     void remember(const QString &voiceId, const QString &lang, double exaggeration);
     void pollJob();
     void endJob();
+    // The voice model holds several GB: given back after a while without use.
+    void releaseIdleModel();
     void setStatus(const QString &status);
 
     AppController *m_app = nullptr;
@@ -205,6 +207,7 @@ private:
     std::atomic<bool> m_loaded{false};
     std::atomic<bool> m_loading{false};
     bool m_running = false;
+    QTimer m_idle;
     double m_progress = 0.0;
     QString m_status;
     QString m_jobId;
