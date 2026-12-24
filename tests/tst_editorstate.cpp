@@ -352,6 +352,7 @@ private slots:
     void linkedAdjustmentFollowsItsClip();
     void deletingAClipUnlinksRatherThanStrandsItsAdjustment();
     void cutoutLandsAsAMaskLayerOnTheClipsOwnLane();
+    void peopleCutoutDoneAgainReplacesItself();
     void hairColorPinsItsOwnMaskedAdjustment();
     void poseTrackTravelsWithTheClip();
     void maskRoundTripsThroughTheInspectorMap();
@@ -14089,6 +14090,28 @@ void EditorStateTest::cutoutLandsAsAMaskLayerOnTheClipsOwnLane()
                                          .clips.at(stillPinned.constFirst().clipIndex);
     QCOMPARE(trimmedMask.timelineStart, trimmedClip.timelineStart);
     QCOMPARE(trimmedMask.timelineDuration, trimmedClip.timelineDuration);
+}
+
+// Added up, what the first people cutout got wrong stayed in sight; a click-picked subject still stacks.
+void EditorStateTest::peopleCutoutDoneAgainReplacesItself()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    const QString id = state.project()->tracks().at(0).clips.at(0).id;
+    const auto cut = [&](const QString &matte, const QString &foreground) {
+        state.segmentation()->finalizeSegmentation(id, matte, foreground, 0, QStringLiteral("adjustment"));
+    };
+    cut(QStringLiteral("/tmp/mattes/picked.mkv"), {});
+    cut(QStringLiteral("/tmp/mattes/first.mkv"), QStringLiteral("/tmp/mattes/first.fgr.mkv"));
+    cut(QStringLiteral("/tmp/mattes/second.mkv"), QStringLiteral("/tmp/mattes/second.fgr.mkv"));
+
+    QStringList mattes;
+    for (const drift::ClipRef &ref : drift::linkedMaskAdjustments(*state.project(), 0, 0))
+        mattes.append(state.project()->tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask.mediaPath);
+    mattes.sort();
+    QCOMPARE(mattes, QStringList({QStringLiteral("/tmp/mattes/picked.mkv"),
+                                  QStringLiteral("/tmp/mattes/second.mkv")}));
 }
 
 // The inspector edits a mask by copying the map clipAt() reports, changing one key and handing it

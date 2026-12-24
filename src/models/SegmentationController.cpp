@@ -790,10 +790,24 @@ void SegmentationController::finalizeSegmentation(const QString &clipId, const Q
     // Only the window's own click-to-pick session can ask for the inverse; it can still be flipped
     // later from the Masks tab.
     matte.invert = m_segSessionActive && !m_segForTemplate && backendUsesPoints() && m_segRemoveSelection;
+    // «Not this either»: added to the masks before it, an inverse would give back everything.
+    if (matte.invert)
+        matte.op = drift::MaskOp::Intersect;
 
     // The original clip is deliberately left alone: the cutout is a mask pinned to it, visible on
     // its own lane, and removing the lane restores the shot. Stacked, not replaced — a cutout is
     // one more layer on whatever masks the clip already carries.
+    // Except the automatic people cutout done again (another quality, another try): the two were added up, so
+    // what the first one got wrong stayed in sight. Only that model writes a cleaned foreground.
+    if (!matteFgrPath.isEmpty()) {
+        const QList<drift::ClipRef> old =
+            drift::linkedMaskAdjustments(m_app->m_project, trackIndex, clipIndex);
+        for (int i = old.size() - 1; i >= 0; --i) {
+            QList<drift::Clip> &lane = m_app->m_project.tracks()[old.at(i).trackIndex].clips;
+            if (!lane.at(old.at(i).clipIndex).mask.mediaFgrPath.isEmpty())
+                lane.removeAt(old.at(i).clipIndex);
+        }
+    }
     drift::addLinkedMask(m_app->m_project, trackIndex, clipIndex, matte);
 
     m_app->pushProjectEdit(before, tr("Cut out subject"));
