@@ -3417,6 +3417,8 @@ protected:
         // Carried separately because a mask lives on the adjustments pinned to the clip, not on
         // the clip: copying the Clip alone would silently drop it.
         QList<drift::Mask> masks;
+        // The effects and masks pinned to the clip, for pasting the clip itself.
+        QList<drift::Clip> adjustments;
     };
     QList<ClipboardItem> m_clipboard;
     struct CopiedKey

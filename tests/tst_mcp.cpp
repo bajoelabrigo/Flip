@@ -41,6 +41,7 @@
 #include "engine/TransitionCatalog.h"
 #include "engine/GpuCompositor.h"
 #include "engine/ObjectDetector.h"
+#include "core/TimelineOps.h"
 #include "models/AppController.h"
 #include "TestZip.h"
 #include "models/AssetLibrary.h"
@@ -119,6 +120,7 @@ private slots:
     void queryMeansQ();
     void clipSpeedReportsWhatItGot();
     void splitKeepsAnAnimatedMaskInPlace();
+    void aCopiedClipKeepsItsMask();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
     void applyBatchThatChangesNothingLeavesNoUndoStep();
@@ -5032,6 +5034,63 @@ void McpTest::splitKeepsAnAnimatedMaskInPlace()
     QCOMPARE(keys.size(), 2);
     QVERIFY(qAbs(keys.at(0).toObject().value(QStringLiteral("value")).toDouble() - 0.3) < 1e-6);
     QVERIFY(qAbs(keys.at(1).toObject().value(QStringLiteral("value")).toDouble() - 0.6) < 1e-6);
+}
+
+void McpTest::aCopiedClipKeepsItsMask()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Project &project = *state.project();
+    drift::Track track{.type = drift::TrackType::Video};
+    drift::Clip clip;
+    clip.id = QStringLiteral("person-clip");
+    clip.type = drift::ClipType::Video;
+    clip.path = QStringLiteral("missing.mp4");
+    clip.timelineDuration = drift::secondsToUs(2.0);
+    clip.srcOut = drift::secondsToUs(2.0);
+    track.clips.append(clip);
+    project.tracks().clear();
+    project.tracks().append(track);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject mask{{QStringLiteral("shape"), QStringLiteral("rectangle")}, {QStringLiteral("x"), 0.2}, {QStringLiteral("y"), 0.3}};
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_mask"), {{QStringLiteral("clip"), clip.id}, {QStringLiteral("mask"), mask}})
+                .value(QStringLiteral("ok")).toBool());
+    // How many masks clip `id` has, and that each one lies under it.
+    const auto masksOf = [&state](const QString &id) {
+        const QVariantMap at = state.clipLocation(id);
+        const int t = at.value(QStringLiteral("track")).toInt();
+        const int c = at.value(QStringLiteral("clip")).toInt();
+        if (t < 0 || c < 0)
+            return -1;
+        const drift::Project &now = *state.project();
+        const drift::Clip &host = now.tracks().at(t).clips.at(c);
+        const QList<drift::ClipRef> refs = drift::linkedMaskAdjustments(now, t, c);
+        for (const drift::ClipRef &ref : refs) {
+            const drift::Clip &m = now.tracks().at(ref.trackIndex).clips.at(ref.clipIndex);
+            if (m.timelineStart != host.timelineStart || m.timelineDuration != host.timelineDuration)
+                return -2;
+        }
+        return int(refs.size());
+    };
+
+    const QJsonObject copy = dispatcher.applyOne(QStringLiteral("duplicate_clip"), {{QStringLiteral("clip"), clip.id}});
+    QVERIFY2(copy.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(copy).toJson(QJsonDocument::Compact)));
+    const auto selectedId = [&state] { return state.project()->tracks().at(state.selectedTrack()).clips.at(state.selectedClip()).id; };
+    const QString copyId = selectedId();
+    QVERIFY(copyId != clip.id);
+    QCOMPARE(masksOf(copyId), 1);
+    QCOMPARE(masksOf(clip.id), 1);
+
+    // Copy and paste takes it along too, once.
+    state.copySelection();
+    state.setPlayheadSeconds(5.0);
+    state.pasteAtPlayhead();
+    const QString pastedId = selectedId();
+    QVERIFY(pastedId != copyId && pastedId != clip.id);
+    QCOMPARE(masksOf(pastedId), 1);
+    QCOMPARE(masksOf(copyId), 1);
+    QCOMPARE(masksOf(clip.id), 1);
 }
 
 void McpTest::searchFindsOps()

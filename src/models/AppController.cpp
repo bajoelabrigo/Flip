@@ -5050,6 +5050,39 @@ void splitLinkedAdjustmentsAt(drift::Project &project, int parentTrackIndex, con
     }
 }
 
+// The effects and masks pinned to a clip, in the order they apply. A copy of the clip has to take
+// them along: they live on adjustments beside it, so copying the Clip alone drops them.
+QList<drift::Clip> linkedAdjustmentCopies(const drift::Project &project, int trackIndex, const QString &clipId)
+{
+    QList<drift::Clip> copies;
+    for (const int laneIndex : drift::adjustmentLaneIndexes(project, trackIndex)) {
+        for (const drift::Clip &adjustment : project.tracks().at(laneIndex).clips) {
+            if (adjustment.linkedClipId == clipId && adjustment.adjustmentKind != drift::AdjustmentKind::Transform)
+                copies.append(adjustment);
+        }
+    }
+    return copies;
+}
+
+// Pins copies of `adjustments` to clip `clipId`, `shift` later than where they were. INSERTS TRACKS.
+void pinAdjustmentCopies(drift::Project &project, const QString &clipId, const QList<drift::Clip> &adjustments,
+                         drift::TimeUs shift)
+{
+    for (drift::Clip copy : adjustments) {
+        int trackIndex = -1;
+        int clipIndex = -1;
+        if (!findClipById(project, clipId, &trackIndex, &clipIndex))
+            return;
+        copy.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        copy.linkedClipId = clipId;
+        copy.timelineStart = qMax<drift::TimeUs>(0, copy.timelineStart + shift);
+        const int lane = drift::ensureAdjustmentLane(project, trackIndex, copy.adjustmentKind, copy.timelineStart,
+                                                     copy.timelineDuration);
+        if (lane >= 0)
+            project.tracks()[lane].clips.append(copy);
+    }
+}
+
 // Both halves of a split keep the same effects, but only one keeps the original clip id. Where the
 // surviving half is given a fresh id, the adjustment would be left pinned to an id nothing answers
 // to and syncLinkedAdjustments would quietly unlink it.
@@ -9518,6 +9551,7 @@ void AppController::duplicateSelectedClip()
     const drift::Clip original = track.clips.at(m_selectedClip);
     drift::Clip copy = original;
     copy.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const QList<drift::Clip> adjustments = linkedAdjustmentCopies(m_project, m_selectedTrack, original.id);
     // Sharing the original's linkId would pair the copy with the original's partners.
     copy.linkId.clear();
     copy.linkLoose = false;
@@ -9526,19 +9560,20 @@ void AppController::duplicateSelectedClip()
     if (m_preferences && m_preferences->proMode() && !track.isAdjustmentLane()) {
         const int above = drift::insertTrackAboveForClipType(m_project, m_selectedTrack, original.type);
         m_project.tracks()[above].clips.append(copy);
+        pinAdjustmentCopies(m_project, copy.id, adjustments, 0);
         pushProjectEdit(before, tr("Clip duplicated"));
         finishEdit(tr("Clip duplicated"));
-        selectClip(above, m_project.tracks().at(above).clips.size() - 1);
+        selectClipById(copy.id);
         return;
     }
     copy.timelineStart = drift::resolveClipStart(
         m_project, track, -1, original.timelineEnd(), original.timelineDuration, m_snapEnabled, m_playheadUs);
 
     track.clips.append(copy);
-    const int newClipIndex = track.clips.size() - 1;
+    pinAdjustmentCopies(m_project, copy.id, adjustments, copy.timelineStart - original.timelineStart);
     pushProjectEdit(before, tr("Clip duplicated"));
     finishEdit(tr("Clip duplicated"));
-    selectClip(m_selectedTrack, newClipIndex);
+    selectClipById(copy.id);
 }
 
 void AppController::alignSelectedClipLeft()
@@ -34690,8 +34725,16 @@ void AppController::copySelection()
     QList<QPair<int, int>> pairs = m_selection;
     if (pairs.isEmpty() && m_selectedTrack >= 0 && m_selectedClip >= 0)
         pairs.append(qMakePair(m_selectedTrack, m_selectedClip));
+    QSet<QString> picked;
+    for (const QPair<int, int> &pair : pairs) {
+        if (isValidClipIndex(pair.first, pair.second))
+            picked.insert(m_project.tracks().at(pair.first).clips.at(pair.second).id);
+    }
     for (const QPair<int, int> &pair : pairs) {
         if (!isValidClipIndex(pair.first, pair.second))
+            continue;
+        // An effect or mask picked together with its clip goes with it, not twice.
+        if (picked.contains(m_project.tracks().at(pair.first).clips.at(pair.second).linkedClipId))
             continue;
         ClipboardItem item;
         item.clip = m_project.tracks().at(pair.first).clips.at(pair.second);
@@ -34704,6 +34747,7 @@ void AppController::copySelection()
              drift::linkedMaskAdjustments(m_project, pair.first, pair.second)) {
             item.masks.append(m_project.tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask);
         }
+        item.adjustments = linkedAdjustmentCopies(m_project, pair.first, item.clip.id);
         m_clipboard.append(item);
     }
 }
@@ -34774,6 +34818,7 @@ void AppController::pasteAtPlayhead()
         if (targetTrack < 0 || !m_project.tracks()[targetTrack].acceptsClip(clip))
             continue;
         m_project.tracks()[targetTrack].clips.append(clip);
+        pinAdjustmentCopies(m_project, clip.id, item.adjustments, clip.timelineStart - item.clip.timelineStart);
         inserted.append(clip.id);
     }
 

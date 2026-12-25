@@ -1664,8 +1664,13 @@ QJsonObject McpDispatcher::opDuplicateClip(const QJsonObject &args)
     const QSet<QString> before = clipIdSet(m_controller);
     m_controller->selectClip(ref.track, ref.clip);
     m_controller->duplicateSelectedClip();
-    const QString newId = findNewClipId(before, clipIdSet(m_controller));
-    if (newId.isEmpty())
+    // The copy is left selected; its effects and masks are new clips too, so any new id will not do.
+    const QList<drift::Track> &tracks = m_controller->project()->tracks();
+    const int track = m_controller->selectedTrack();
+    const int index = m_controller->selectedClip();
+    const QString newId = track >= 0 && track < tracks.size() && index >= 0 && index < tracks.at(track).clips.size()
+                              ? tracks.at(track).clips.at(index).id : QString();
+    if (newId.isEmpty() || before.contains(newId))
         return err("bad_args", QStringLiteral("Duplicate refused"));
     const QPair<int, int> loc = m_controller->mcp()->locateClip(newId);
     return ok(clipFeedback({loc.first, loc.second, newId}));
