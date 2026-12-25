@@ -680,7 +680,9 @@ const QList<Op> &ops()
           "Delete a clip and its linked A/V partner. Reversible with undo.",
           objectSchema(clipRefProps()), false, true },
         { "duplicate_clip", "timeline", "Copy a clip after itself",
-          "Duplicate a clip immediately after it on the same track. Returns the new clip's id.",
+          "Duplicate a clip, masks, effects and keyframes included. The copy goes right after it on the "
+          "same track, or, in the Pro timeline, on a track above at the same time: read the new clip "
+          "with inspect, then move_clip if you want it elsewhere. Returns the new clip's id.",
           objectSchema(clipRefProps()) },
         { "undo", "timeline", "Revert the last edit",
           "Undo the last project edit; one apply batch is one step. Fails bad_args when the stack is "
