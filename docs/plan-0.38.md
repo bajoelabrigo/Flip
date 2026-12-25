@@ -28,7 +28,10 @@ Contexto y demos: `docs/plan-escenas-3d.md` (en el checkout principal) y `E:\Fli
 Guías, vista previa, error de una escena rota, dos `render_scene` colocados en la línea de tiempo (7 s en 19 s y 6 s en 10 s,
 a 1080×1920), cancelar y deshacer. Compilación de Windows y pruebas: bien.
 
+Segunda pasada (portable de 186a1): el collage pesa 19 MB en vez de 107. Una foto entregada en `assets` no se dibujaba
+(la página no tiene origen propio y la imagen «ensuciaba» el lienzo); corregido en `frame.js` y visto en la misma ventana.
+
 ## Falta
-- Repetir en ventana con el archivo liviano (`Mode::Video`).
+- Compilar otra vez antes de publicar: el arreglo de las fotos (`frame.js`) y su prueba en `tst_mcp` son posteriores a 186a1.
 - Estilo 7 (con ComfyUI).
 - Notas de versión `release-notes/0.38.0.md` y textos de la Store, al publicar.

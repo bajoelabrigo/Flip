@@ -1,4 +1,9 @@
 // Runs one scene inside Flip Studio's render_scene. Talks only to the app's own local server.
+// The page has no origin of its own, so a picture given to the scene counts as foreign and would
+// taint the canvas. Asked for with CORS (our server allows it), it can be drawn like any other.
+const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(url) { this.crossOrigin ??= 'anonymous'; src.set.call(this, url); } });
+
 const say = async (call, body, query = '') => (await fetch(`${call}${query}`, { method: 'POST', body })).json();
 const text = x => (x instanceof Error ? x.stack || x.message : typeof x === 'object' ? JSON.stringify(x) : String(x)).replaceAll(location.origin, '').replace(/\/[0-9a-f]{32}/g, '');
 const fail = x => say('error', text(x)).catch(() => {});

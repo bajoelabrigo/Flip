@@ -1020,14 +1020,21 @@ void McpTest::sceneIsDrawnAndShutIn()
     request.size = {320, 240};
     request.fps = 10;
     request.code = R"JS(
-export default async ({ width, height, data }) => {
+export default async ({ width, height, data, asset }) => {
+  const photo = new Image(); photo.src = asset('photo.png'); await photo.decode();
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const g = canvas.getContext('2d');
   for (const url of ['https://example.com/', 'http://127.0.0.1:8081/', 'file:///C:/Windows/win.ini'])
     try { await fetch(url, { mode: 'no-cors' }); console.log('REACHED', url); } catch { }
-  return { canvas, duration: 1, draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); } };
+  return { canvas, duration: 1, draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); g.drawImage(photo, 0, 100, 60, 60); } };
 })JS";
     request.data = {{QStringLiteral("color"), QStringLiteral("#00c800")}};
+    // A picture handed over must be drawable: the page has no origin, so it would taint the canvas.
+    QTemporaryDir dir;
+    QImage photo(20, 20, QImage::Format_RGB32);
+    photo.fill(QColor(220, 0, 0));
+    QVERIFY(photo.save(dir.filePath(QStringLiteral("photo.png"))));
+    request.assets = {{QStringLiteral("photo.png"), dir.filePath(QStringLiteral("photo.png"))}};
     QList<int> order;
     QImage last;
     const drift::SceneResult result = drift::renderScene(
@@ -1042,6 +1049,8 @@ export default async ({ width, height, data }) => {
     const QColor ground = last.pixelColor(300, 200);
     QVERIFY(qAbs(ground.green() - 200) < 12 && ground.red() < 12);
     QVERIFY(last.pixelColor(80, 4).green() < 40); // t = 0.9: the bar is 90 px long
+    const QColor pasted = last.pixelColor(30, 130);
+    QVERIFY(qAbs(pasted.red() - 220) < 16 && pasted.green() < 24);
     QVERIFY2(!log.contains(QStringLiteral("log: REACHED")), qPrintable(log));
 
     request.code = "export default async () => { nothing.here(); }";
