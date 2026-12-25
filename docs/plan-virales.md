@@ -162,14 +162,14 @@ Un reel está terminado con sus cuatro videos.**
 | 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | **listo** en las dos apps (2026-12-25), `Virales/38-*` |
 | 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | **listo** en las dos apps (2026-12-25), `Virales/39-*` |
 | 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | **listo** en las dos apps (2026-12-25), `Virales/40-*` |
-| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | pendiente |
-| 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | pendiente |
+| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
+| 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
 | 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | pendiente |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | pendiente |
 | 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | pendiente |
-| 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | pendiente |
+| 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | pasos probados completos en el celular; falta grabar es+en, voces y PC |
 | 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | pendiente |
-| 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | pendiente |
+| 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
 | 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | pendiente |
 | 50 | `44w6t0bv7num` | dibujo | un auto se dibuja con un chasquido | difícil | pendiente |
 | 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | pendiente |
@@ -188,3 +188,11 @@ cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
 ## Versiones horizontales (16:9), 2026-12-22
 
 Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés, con acercamientos por zona (carpetas `pruebas\virales\hvNN`). Junto con los 40 de AE, están entregados con portada 1920×1080 y `descripcion.txt` en `E:\FlipStudio\Tutoriales-Horizontales` (ver su `LISTA.md`; `entregar_h.py`).
+
+## Pausa del 2026-12-25, 16:50 (Jorge apaga la PC)
+
+Flip de escritorio quedó **libre**. Todo lo mío se cerró. Al volver, en este orden:
+1. Celular: `graba_sin.sh publicacion-android "es en"`; probar 47, 45, 44, 43, 49 y 51 (`pr.sh <reel> es vN "nums"`) y grabarlos. Ver «Dibujar» en el celular (instalada la app de aa7f1).
+2. ComfyUI (borrar antes `gpu/lote8.log` … `lote12.log`): `bash gpu/lote8.sh`, que salta lo ya hecho; siguen 9, 10, 11 y 12. Los lotes 11 y 12 repiten las fotos si ya existen. Elegidas: controles banco-b, pantallas atras, letra gira (invertida, `letra/t/gira.mp4`).
+3. PC (copia nueva de registro y autosave antes; nunca a la vez que ComfyUI): voces del 41 al 56 y después 57 a 59, versiones de escritorio y prueba en ventana de la 0.37.1 (a50f3).
+4. Canciones repartidas en `E:\FlipStudio\pruebas\virales\canciones-41-59.md`. Rehacer el paquete Play 0.1.12 al final.
