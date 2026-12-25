@@ -8,6 +8,7 @@ description: Explicación en pixel art 3D de cómo funciona un mecanismo, sin vo
 Formato: vertical 1080×1920, 10–20 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Primero la música y sus golpes (`detect_beats`); los cambios de plano caen en el golpe.
    - Una afirmación por cartel, dos líneas cortas como mucho, en mayúsculas.
    - El mecanismo tiene que ser correcto: comprueba las proporciones y el orden de los pasos.

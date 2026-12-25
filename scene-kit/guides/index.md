@@ -12,7 +12,7 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 ```
 
 ## Rules
-- `draw(t)` depends only on `t`: frames are drawn out of order and on two pages at once. No `Math.random()`, `Date`, `requestAnimationFrame`, timers or state carried between frames. Use `random(seed)`. Set every position on every call, also what a shot hides or what stays still.
+- `draw(t)` depends only on `t`: frames may be drawn out of order. No `Math.random()`, `Date`, `requestAnimationFrame`, timers or state carried between frames. Use `random(seed)`. Set every position on every call, also what a shot hides or what stays still.
 - `canvas` may be 2D or WebGL. A WebGL canvas needs `preserveDrawingBuffer: true` (makeRenderer sets it).
 - No internet and no storage. A file is only readable when passed in `assets` ({"photo.jpg": "C:/…"}); load it with `asset('photo.jpg')`. Kinds: images, .hdr, .glb/.gltf/.bin, fonts. Do not fetch from any CDN.
 - Put texts, times and colours in `data` so the video can be changed without rewriting code.
@@ -20,7 +20,8 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 - The video has no sound: add voice, music and effects on the timeline.
 
 ## Way of working
-1. Script first: hook in the first 2 seconds, one idea per shot, a change every 2–4 seconds.
+1. Script first. For a true story of about 50 seconds: 110 to 120 words. It opens with somebody doing something, in under 15 words, never "did you know". At most three numbers. The surprise waits for the end, and the last sentence is short enough to quote. Find a source for every fact and keep its nuance ("one of the first", "according to legend"). Show the user the script and the sources before drawing.
+   One idea per shot, a change every 2–4 seconds, and each thing is on screen when the voice names it. Dates and names go inside the world: a sign, a plaque, a page.
 2. Make the voice (local_tts_generate) and read its word times (transcribe, get_transcript). Write those times in `data`; the picture follows the voice.
 3. `scene_guide({style})`, start from its example.
 4. `preview_scene` at one moment per shot. Look: is anything cut, floating, crossing another object, hidden by a caption? Is the subject lit? Fix and look again.
@@ -38,7 +39,7 @@ A 6 s test takes from seconds to a few minutes; `cinemaCamera` with many exposur
 - `finish(g, gl, w, h, t, {glow, vignette, grain})` copies the picture to a 2D canvas with film finish
 - `captionGroups(line, from, to)` or `captionGroups([{w,t}…], from, to)`; `caption(g,w,h,groups,t,{px,y,font,active})`
 
-`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`.
+`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`. `flip/collage.js`: `picture`, `layer`, `particles`, `paper`, `iris`, `onPicture`, `risingWords`.
 
 Fonts: Poppins 800/900, Montserrat 700, Inter 600, Playfair Display 700, Special Elite, "Press Start 2P".
 

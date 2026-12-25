@@ -8,6 +8,7 @@ description: Mini documental con mapa oscuro, chinchetas, hilo rojo, fichas y fe
 Formato: horizontal 1920×1080, 20–60 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Comprueba cada fecha y cifra en dos fuentes antes de escribirla; di «ilustración» en lo que no es un documento real.
    - Una llegada por frase: cae una chincheta, avanza el hilo, entra una ficha.
    - La lámpara sigue a la cámara; el resto queda a oscuras.

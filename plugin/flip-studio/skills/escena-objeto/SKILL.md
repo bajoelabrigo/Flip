@@ -8,6 +8,7 @@ description: Primer plano realista de un objeto cotidiano que revela un dato esc
 Formato: vertical 1080×1920, 10–25 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Un objeto, una pregunta, una respuesta que se ve.
    - Texturas reales y un .hdr de estudio en `assets` mejoran mucho el resultado; pregunta al usuario si tiene.
    - Cámara lenta; lo que pasa es el corte o el detalle.

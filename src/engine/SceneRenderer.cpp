@@ -411,9 +411,8 @@ SceneResult SceneSession::run()
 #ifdef Q_OS_WIN
     args << QStringLiteral("--use-angle=d3d11");
 #endif
-    const int pages = m_request.times.isEmpty() ? std::clamp(m_request.pages, 1, 4) : 1;
-    for (int i = 0; i < pages; ++i)
-        args << QStringLiteral("http://%1/%2/frame.html?p=%3").arg(origin, m_token).arg(i);
+    // One page only: a headless browser given two addresses quits at once.
+    args << QStringLiteral("http://%1/%2/frame.html").arg(origin, m_token);
 
     QProcess process;
     process.setProcessChannelMode(QProcess::MergedChannels);

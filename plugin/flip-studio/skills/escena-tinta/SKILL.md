@@ -8,6 +8,7 @@ description: Historia corta con un monigote de tinta dentro de un escenario 3D p
 Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Un personaje, un lugar, una regla que se rompe y una consecuencia.
    - El ánimo se cuenta con la luz: cálida al empezar, fría cuando algo sale mal.
    - Las manos tienen que tocar lo que agarran: míralo en la vista previa.

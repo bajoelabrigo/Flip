@@ -8,6 +8,7 @@ description: Video corto 3D con muñecos de bloques: dos personajes que discuten
 Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Dos personajes con ropa de color distinto y opiniones contrarias; cada réplica, una frase corta.
    - Cada réplica cambia de plano: general, dos personajes, primer plano. Quien habla se mueve; el otro reacciona.
    - Remate visual al final (el perro, el letrero). Nada de personajes ni logos de juegos conocidos.

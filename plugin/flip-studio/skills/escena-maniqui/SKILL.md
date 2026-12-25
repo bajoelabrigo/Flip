@@ -8,6 +8,7 @@ description: Reconstrucción de un hecho real con maniquíes de porcelana sin ro
 Formato: panorámico 1920×816, 20–60 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Sin rostros: no se retrata a nadie. Hechos de dos fuentes; lo discutido se dice.
    - Una acción clara por plano y la mano sobre el objeto (`reach`).
    - Pasos cortos con abrigo largo: mira de cerca los cuadros en que camina.

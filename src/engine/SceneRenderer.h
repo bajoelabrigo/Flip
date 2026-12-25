@@ -35,7 +35,6 @@ struct SceneRequest
     double seconds = 0.0;           // 0: the scene's own duration
     QList<double> times;            // non-empty: just these moments, not the whole scene
     bool captions = true;           // handed to the scene as `captions`
-    int pages = 2;                  // frames drawn side by side
     int readyTimeoutMs = 60000;
     int frameTimeoutMs = 60000;
 };

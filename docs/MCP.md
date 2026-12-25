@@ -338,7 +338,7 @@ The agent writes a Three.js or canvas scene; Flip draws it in the system's Edge 
 video on the timeline.
 
 - **`scene_guide({style})`** — the rules and the kit; with a style (`blocks`, `ink`, `pixel`, `board`,
-  `mannequin`, `object`) its recipe and a full example.
+  `mannequin`, `object`, `collage`) its recipe and a full example.
 - **`preview_scene({code | code_path | example, times, …})`** — chosen moments as one picture. Direct call only.
 - **`render_scene({code | code_path | example, width, height, fps, seconds, data, assets, captions, path,
   place, at})`** — a job; its result has `path`, `code_path`, `asset` and `clip`. No sound.
