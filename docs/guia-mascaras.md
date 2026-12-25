@@ -62,3 +62,12 @@ Los reels 31, 32 y 33 hubo que rehacerlos por esto. Revisar cada punto **mirando
    tardan en activarse). Celular y computadora sí pueden grabar a la vez.
 8. **Los guiones esperan al botón**, no a un tiempo fijo, y comprueban la línea de tiempo después de cada arrastre.
 - Al revés también: con Flip abierto, ComfyUI se queda sin memoria de la tarjeta y un paso pasa de 1 a 10 minutos. Cerrar el Flip de prueba antes de generar.
+9. **Lugar vacío que falta:** pintar encima de la persona solo dentro de su máscara (`gen.py inp <nombre> <img> <mascara.png> "<lugar>"`).
+10. **Cámara muy lenta de verdad:** crear los cuadros intermedios con flujo óptico (DIS) sobre los cuadros originales; `minterpolate` deshace las manos.
+11. **Escritorio, línea de tiempo:** al poner una máscara aparece su fila encima del clip y todo baja unos 20 px; elegir los clips con `select_clip`
+    antes de «Dividir» (sin nada elegido corta todas las pistas). En 16:9 el panel queda a la derecha: bajar el divisor a y=738 para ver la curva entera.
+12. **Celular:** antes de tocar otro clip, soltar el elegido con «Volver»; un arrastre de menos de 22 px cuenta como toque.
+13. **Celular, barra de herramientas:** `barra()` (cel.py) le pregunta a la página dónde está el botón; ya no vuelca la pantalla en cada deslizada (6 s cada una). Una grabación pasó de 15 a unos 6 minutos.
+14. **Celular, filas:** un clip de la fila `n` se toca en `capas()[n] + 220` px de pantalla (la barra de estado suma 122). Con `+30` se toca «Deshacer».
+15. **Archivos del celular (canción):** el selector del sistema no lista lo recién copiado; buscarlo por su nombre (`elige_audio`).
+16. **Personas generadas:** un retoque (inp) sobre un lugar vacío suele cortar la cabeza. Mejor una escena completa del hombre y otra toma de espaldas, con la misma descripción de ropa y pelo.

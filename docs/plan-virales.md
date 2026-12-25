@@ -159,9 +159,9 @@ Un reel está terminado con sus cuatro videos.**
 | 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | **listo** en las dos apps (2026-12-24), `Virales/35-*`; mismas versiones que el 34 |
 | 36 | `5py5xs3p5j4v` | paneles | paneles de tu día se abren detrás de ti | media | **listo** en las dos apps (2026-12-24), `Virales/36-*`. Falta en la PC: «Sustituir» un solo clip conservando máscara y claves (el celular ya lo tiene) |
 | 37 | `yfi9gcdi37b5` | franja | franja de cortes rápidos que crece detrás | media | **listo** en las dos apps (2026-12-25), `Virales/37-*` |
-| 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | pendiente |
-| 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | pendiente |
-| 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | pendiente |
+| 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | PC lista, `Virales/38-piezas-pc`; falta Android |
+| 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | PC lista, `Virales/39-salto-pc`; falta Android |
+| 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | **listo** en las dos apps (2026-12-25), `Virales/40-*` |
 | 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | pendiente |
 | 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | pendiente |
 | 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | pendiente |
