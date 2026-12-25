@@ -12979,14 +12979,17 @@ void EditorStateTest::splittingAGradedClipKeepsEffectsOnBothHalves()
     QCOMPARE(byLink.value(tail.id).timelineDuration, tail.timelineDuration);
 
     // The keyframe sat 1s into the original clip, which is 1s into the head and therefore before
-    // the tail starts: the head keeps it, and the tail's copy is rebased off its front rather than
-    // replaying the animation a second time.
+    // the tail starts: the head keeps it, and the tail starts at the value it had at the cut (0.5)
+    // instead of jumping back to the effect's own value.
     const drift::Effect &headEffect = byLink.value(head.id).effects.at(0);
     const drift::Effect &tailEffect = byLink.value(tail.id).effects.at(0);
     QVERIFY(headEffect.paramKeyframes.contains(QStringLiteral("contrast")));
     QCOMPARE(headEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes().firstKey(),
              drift::secondsToUs(1.0));
-    QVERIFY(tailEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes().isEmpty());
+    const auto tailKeys = tailEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes();
+    QCOMPARE(tailKeys.size(), 1);
+    QCOMPARE(tailKeys.firstKey(), drift::TimeUs(0));
+    QCOMPARE(tailKeys.first().value, 0.5);
 
     // And the clips themselves still report the stack, which is what the inspector and MCP read.
     QCOMPARE(state.clipAt(0, 1).value(QStringLiteral("effects")).toList().size(), 1);
