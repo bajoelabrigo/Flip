@@ -156,6 +156,7 @@ private slots:
     void chatterboxSynthesizesWithSplitDecoder();
     void matteWriterRoundTripsThroughClipReader();
     void matteWriterPreservesSoftAlpha();
+    void matteWriterRoundTripsColourForeground_data();
     void matteWriterRoundTripsColourForeground();
     void reverseRendererPlaysSourceBackwards();
     void previewProxyKeepsSourceTiming();
@@ -5326,8 +5327,17 @@ void EngineTest::matteWriterPreservesSoftAlpha()
 // The foreground sidecar goes through a different path in the same writer: swscale rather than a
 // memcpy into luma, and crf rather than qp 0. Colour surviving at all is what this pins — a
 // mismatch between the swscale range and the stream tagging washes it out.
+// Video is the same path at limited range: tagged and written alike, the colours come back the same.
+void EngineTest::matteWriterRoundTripsColourForeground_data()
+{
+    QTest::addColumn<int>("mode");
+    QTest::newRow("colour") << int(drift::MatteWriter::Mode::Colour);
+    QTest::newRow("video") << int(drift::MatteWriter::Mode::Video);
+}
+
 void EngineTest::matteWriterRoundTripsColourForeground()
 {
+    QFETCH(int, mode);
     if (!Exporter::videoCodecById(QStringLiteral("h264")).value(QStringLiteral("available")).toBool())
         QSKIP("No H.264 encoder available in this FFmpeg build");
 
@@ -5340,7 +5350,7 @@ void EngineTest::matteWriterRoundTripsColourForeground()
 
     drift::MatteWriter writer;
     QString error;
-    QVERIFY2(writer.open(path, size, 30, 1, &error, drift::MatteWriter::Mode::Colour),
+    QVERIFY2(writer.open(path, size, 30, 1, &error, drift::MatteWriter::Mode(mode)),
              qPrintable(error));
     QImage rgb(size, QImage::Format_RGB888);
     rgb.fill(Qt::black);

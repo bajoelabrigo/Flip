@@ -215,7 +215,7 @@ QJsonObject render(AppController *controller, const QJsonObject &args)
     const auto work = [request, path, fps](JobContext &job) {
         MatteWriter writer;
         QString writeError;
-        if (!writer.open(path, request.size, fps, 1, &writeError, MatteWriter::Mode::Colour)) {
+        if (!writer.open(path, request.size, fps, 1, &writeError, MatteWriter::Mode::Video)) {
             job.fail(QStringLiteral("write_failed"), writeError);
             return;
         }

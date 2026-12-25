@@ -27,7 +27,7 @@ export default async function ({ width: W, height: H, captions, data, asset }) {
 
   const at = { stick(t) { const k = smooth(t / 3.2), dive = smooth((t - 2.5) / 1.3); dust.userData.at(t); cam.position.set(mix(-1.1, .5, k) + dive * 1.6, mix(-.6, .2, k) + dive * 4.4, mix(13.5, 10.5, k) - dive * 17); cam.userData.target.set(mix(0, SUN.x, dive), mix(.1, SUN.y, dive), dive ? mix(0, SUN.z, dive) : 0); cam.userData.focus = undefined; cam.userData.aperture = .09 * (1 - dive); },
     earth(t) { const s = t - CUT + .5, k = smooth(s / 3.8), land = smooth((s - 1.3) / .45); dust2.userData.at(t); globe.userData.turn(-.25 + s * .07); note.visible = land > 0; note.position.z = 1 + (1 - land) * 5; note.rotation.set((1 - land) * .7, 0, mix(.3, -.06, land)); cam.position.set(mix(1.6, -.4, k), mix(.6, -.4, k), mix(10, 13, k)); cam.userData.target.set(0, -.35, -1); cam.userData.aperture = .07; } };
-  const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), after = makeCanvas(W, H), a = after.getContext('2d'), look = { glow: .22, vignette: .5, grain: .13 }, u = W / 1080;
+  const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), after = makeCanvas(W, H), a = after.getContext('2d'), look = { glow: .22, vignette: .5, grain: .07 }, u = W / 1080;
   return { canvas, duration: T.duration, draw(t) {
     const open = (t - (CUT - .5)) / .75;
     if (open < 1) { at.stick(t); cinema(one, cam, t, at.stick, { n: 10 }); finish(g, gl, W, H, t, look); }

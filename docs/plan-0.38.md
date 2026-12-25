@@ -22,7 +22,13 @@ Contexto y demos: `docs/plan-escenas-3d.md` (en el checkout principal) y `E:\Fli
 - El compilador y `moc` no pueden escribir si se lanzan desde dentro del repo: copia en `E:\FlipStudio\pruebas\render-scene`
   (`env.sh`, `prueba.cpp` compila el motor suelto en segundos).
 
+- `MatteWriter::Mode::Colour` guarda cada cuadro como clave: 7 s con grano pesaban 107 MB. Las escenas usan `Mode::Video`.
+
+## Comprobado en ventana (2026-12-25, portable de 36766c9)
+Guías, vista previa, error de una escena rota, dos `render_scene` colocados en la línea de tiempo (7 s en 19 s y 6 s en 10 s,
+a 1080×1920), cancelar y deshacer. Compilación de Windows y pruebas: bien.
+
 ## Falta
-- Compilación de Windows con pruebas y prueba en ventana con la portable.
-- Estilo 7 (con ComfyUI) y texturas reales para el objeto (lista de Poly Haven, pendiente del sí de Jorge).
+- Repetir en ventana con el archivo liviano (`Mode::Video`).
+- Estilo 7 (con ComfyUI).
 - Notas de versión `release-notes/0.38.0.md` y textos de la Store, al publicar.
