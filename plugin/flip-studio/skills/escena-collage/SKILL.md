@@ -12,7 +12,7 @@ Formato: vertical 1080×1920, 15–50 s. Necesita Flip Studio 0.38 o posterior y
    - Pide las fotos al usuario, o acuerda con él cómo generarlas. Por escena: fondo, figura recortada y un objeto suelto.
    - Frases que se puedan ver: «sacó la libreta y dibujó», no «tuvo una idea». Texto en pantalla de 2 a 6 palabras.
    - Con personas reales sin permiso: de espaldas, sus manos o sus objetos; lo recreado se rotula como recreación.
-2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`.
+2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`. Compara la transcripción con el guion: si sobra o falta una palabra, repite esa frase. Un nombre mal dicho se escribe como suena («Lisárraga») solo para la voz.
 3. **Recortes**: figuras en PNG con transparencia (con `segment_clip` en Flip, o croma si vienen sobre verde). Pásalos en `assets` y míralos antes sobre un fondo oscuro.
    **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"collage"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
 4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.
