@@ -118,6 +118,7 @@ private slots:
     void searchFindsOps();
     void queryMeansQ();
     void clipSpeedReportsWhatItGot();
+    void splitKeepsAnAnimatedMaskInPlace();
     void captureBeyondEndFlags();
     void applyBatchStopsAndUndoRevertsPrefix();
     void applyBatchThatChangesNothingLeavesNoUndoStep();
@@ -4993,6 +4994,44 @@ void McpTest::clipSpeedReportsWhatItGot()
                                                  {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 0.1}});
     QCOMPARE(slow.value(QStringLiteral("speed")).toDouble(), 0.1);
     QVERIFY(!slow.contains(QStringLiteral("note")));
+}
+
+// Splitting a clip whose mask is animated left the second half with only the key after the cut: the mask jumped
+// to where it would end (0.37.1, reel «día y noche»).
+void McpTest::splitKeepsAnAnimatedMaskInPlace()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::Project &project = *state.project();
+    drift::Track track{.type = drift::TrackType::Video};
+    drift::Clip clip;
+    clip.id = QStringLiteral("night-clip");
+    clip.type = drift::ClipType::Video;
+    clip.path = QStringLiteral("missing.mp4");
+    clip.timelineDuration = drift::secondsToUs(7.0);
+    clip.srcOut = drift::secondsToUs(7.0);
+    track.clips.append(clip);
+    project.tracks().clear();
+    project.tracks().append(track);
+    drift::mcp::McpDispatcher dispatcher(&state);
+
+    const QJsonObject mask{{QStringLiteral("shape"), QStringLiteral("rectangle")}, {QStringLiteral("x"), 0.2}, {QStringLiteral("y"), 0.3}};
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_mask"), {{QStringLiteral("clip"), clip.id}, {QStringLiteral("mask"), mask}})
+                .value(QStringLiteral("ok")).toBool());
+    for (const auto &key : {qMakePair(0.0, 0.2), qMakePair(2.0, 0.6)}) {
+        QVERIFY(dispatcher.applyOne(QStringLiteral("set_keyframe"),
+                                    {{QStringLiteral("clip"), clip.id}, {QStringLiteral("prop"), QStringLiteral("mask.x")},
+                                     {QStringLiteral("at"), key.first}, {QStringLiteral("value"), key.second}})
+                    .value(QStringLiteral("ok")).toBool());
+    }
+    const QJsonObject cut = dispatcher.applyOne(QStringLiteral("split_clip"), {{QStringLiteral("clip"), clip.id}, {QStringLiteral("at"), 0.5}});
+    QVERIFY2(cut.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(cut).toJson(QJsonDocument::Compact)));
+    const QString tail = cut.value(QStringLiteral("clips")).toArray().at(1).toString();
+    const QJsonArray keys = dispatcher.applyOne(QStringLiteral("list_keyframes"), {{QStringLiteral("clip"), tail}, {QStringLiteral("prop"), QStringLiteral("mask.x")}})
+                                .value(QStringLiteral("keys")).toArray();
+    QCOMPARE(keys.size(), 2);
+    QVERIFY(qAbs(keys.at(0).toObject().value(QStringLiteral("value")).toDouble() - 0.3) < 1e-6);
+    QVERIFY(qAbs(keys.at(1).toObject().value(QStringLiteral("value")).toDouble() - 0.6) < 1e-6);
 }
 
 void McpTest::searchFindsOps()

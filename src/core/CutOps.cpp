@@ -152,7 +152,11 @@ QList<Clip> segmentsFromSourceRanges(const Clip &src, QList<TimeRangeUs> sourceR
         const TimeUs playStartSource = src.reverse ? r.endUs : r.startUs;
         const TimeUs localOffset = static_cast<TimeUs>(llround(
             (src.reverse ? src.srcOut - playStartSource : playStartSource - src.srcIn) / speed));
-        shiftClipKeyframes(seg, -localOffset);
+        // The value each curve holds where the range begins stays with it: only shifted, an animated clip
+        // jumped to its next key. The time remap is left alone (its values count from srcIn, which moves).
+        const auto remap = seg.timeRemap;
+        rebaseKeyframesForSplitTail(seg, localOffset);
+        seg.timeRemap = remap;
         cursor += seg.timelineDuration;
         out.append(seg);
     }

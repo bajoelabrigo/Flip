@@ -5043,7 +5043,8 @@ void splitLinkedAdjustmentsAt(drift::Project &project, int parentTrackIndex, con
             drift::Clip tailAdjustment = lane.clips.at(c);
             tailAdjustment.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             tailAdjustment.linkedClipId = tailClipId;
-            drift::shiftClipKeyframes(tailAdjustment, -offset);
+            // Holds the value at the cut too: only shifted, an animated mask jumped to its next key.
+            drift::rebaseKeyframesForSplitTail(tailAdjustment, offset);
             lane.clips.insert(c + 1, tailAdjustment);
         }
     }
