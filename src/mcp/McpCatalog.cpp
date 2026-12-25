@@ -1247,7 +1247,7 @@ QStringList undoExemptOps()
         QStringLiteral("transcribe"),          QStringLiteral("diarize"),
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),
         QStringLiteral("sfx_generate"),        QStringLiteral("local_tts_generate"),
-        QStringLiteral("local_tts_discard"),
+        QStringLiteral("local_tts_discard"),   QStringLiteral("render_scene"),
         // Preset stores live on disk, outside the project and its history.
         QStringLiteral("rename_user_text_preset"),      QStringLiteral("delete_user_text_preset"),
         QStringLiteral("export_user_text_preset"),      QStringLiteral("import_user_text_preset"),
@@ -1426,7 +1426,7 @@ QJsonObject catalogPayload(const QJsonObject &args)
         {"segmentation", "SAM-style cutout and mask output."},
         {"ai", "Denoise, face detection, auto-reframe, model add-ons (list/install), acceleration."},
         {"audio", "Waveforms, silence, loudness, ducking, beat detection, beat-synced cuts, clip volume."},
-        {"scene", "Detect shots, read what is in them, and cut or assemble against them."},
+        {"scene", "Detect shots, read what is in them, cut against them; render animated 3D videos from code."},
         {"multicam", "Multi-camera session: set up angles, switch at the playhead, save separate or combined."},
         {"market", "Stock media from the marketplace: search or resolve a link, download into the bin. Needs the user's one-time consent in the app; downloads spend a per-machine quota."},
         {"transcript", "Transcript-first editing: transcribe once, read phrases/words with times, cut by words or by source ranges, assemble takes, label speakers."},
@@ -1795,6 +1795,10 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         {QStringLiteral("sfx"), {QStringLiteral("list_sounds")}},
         {QStringLiteral("voiceover"), {QStringLiteral("local_tts_generate")}},
         {QStringLiteral("narration"), {QStringLiteral("local_tts_generate")}},
+        {QStringLiteral("three_js"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("threejs"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("3d_scene"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("3d_video"), {QStringLiteral("render_scene")}},
     };
 
     QList<QPair<int, const Op *>> scored;

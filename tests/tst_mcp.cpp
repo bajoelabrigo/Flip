@@ -26,6 +26,7 @@
 #include <QTimer>
 #include <QUrlQuery>
 
+#include "engine/SceneRenderer.h"
 #include "mcp/McpCatalog.h"
 #include "mcp/McpDispatcher.h"
 #include "mcp/McpEditing.h"
@@ -130,6 +131,8 @@ private slots:
     void uiRecordingNeedsTheWindow();
     void applyResolvesBatchRefs();
     void localVoiceWithoutTheModel();
+    void sceneOpsCheckBeforeDrawing();
+    void sceneIsDrawnAndShutIn();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -360,9 +363,9 @@ void McpTest::catalogOpsIncludeWhen()
     QVERIFY(!compact.contains(QStringLiteral("guide")));
     QVERIFY(!compact.contains(QStringLiteral("hint")));
     // Budgets, not targets: ~270 ops with one-line "when" hints. Raise only with new ops.
-    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 23400);  // + phrases, review, beds (0.35)
+    QVERIFY(QJsonDocument(compact).toJson(QJsonDocument::Compact).size() < 23800);  // + scenes by code (0.38)
     QVERIFY(QJsonDocument(drift::mcp::catalogPayload({{QStringLiteral("brief"), true}}))
-                .toJson(QJsonDocument::Compact).size() < 11300);  // + phrases, review, beds (0.35)
+                .toJson(QJsonDocument::Compact).size() < 11500);  // + scenes by code (0.38)
 
     const QJsonObject cat = drift::mcp::catalogPayload(
         {{QStringLiteral("guide"), true}, {QStringLiteral("endpoints"), true}});
@@ -964,6 +967,88 @@ void McpTest::localVoiceWithoutTheModel()
     QCOMPARE(failure(call(QStringLiteral("local_tts_place"))), QStringLiteral("not_found"));
     r = call(QStringLiteral("local_tts_discard"));
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
+}
+
+// Videos drawn by code (0.38): what is refused before any browser opens.
+void McpTest::sceneOpsCheckBeforeDrawing()
+{
+    qputenv("DRIFT_SCENE_KIT_DIR", DRIFT_TEST_SCENE_KIT);
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const auto error = [&](const QString &tool, const QJsonObject &args) {
+        return dispatcher.applyOne(tool, args).value(QStringLiteral("error")).toString();
+    };
+
+    const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
+    QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
+    const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
+    QCOMPARE(styles.size(), 6);
+    for (const QJsonValue &style : styles) {
+        const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
+        QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
+        QVERIFY2(one.value(QStringLiteral("example")).toString().contains(QStringLiteral("export default")), qPrintable(style.toString()));
+    }
+
+    const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("blocks")}};
+    if (drift::sceneBrowserPath().isEmpty()) {
+        QCOMPARE(error(QStringLiteral("render_scene"), blocks), QStringLiteral("no_browser"));
+        return;
+    }
+    QCOMPARE(error(QStringLiteral("render_scene"), {}), QStringLiteral("bad_args"));
+    QCOMPARE(error(QStringLiteral("render_scene"), {{QStringLiteral("example"), QStringLiteral("nope")}}), QStringLiteral("not_found"));
+    QJsonObject odd = blocks;
+    odd.insert(QStringLiteral("width"), 1081);
+    QCOMPARE(error(QStringLiteral("render_scene"), odd), QStringLiteral("bad_args"));
+    // Only media may be handed to a scene, whatever it is called.
+    QJsonObject leak = blocks;
+    leak.insert(QStringLiteral("assets"), QJsonObject{{QStringLiteral("a.png"), QCoreApplication::applicationFilePath()}});
+    QCOMPARE(error(QStringLiteral("render_scene"), leak), QStringLiteral("bad_args"));
+    const QJsonObject batch = dispatcher.apply(
+        {{QStringLiteral("ops"), QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("preview_scene")},
+                                                        {QStringLiteral("args"), blocks}}}}});
+    QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+}
+
+// Needs a browser: a plain canvas scene, so it works on a machine without a GPU.
+void McpTest::sceneIsDrawnAndShutIn()
+{
+    if (drift::sceneBrowserPath().isEmpty())
+        QSKIP("No Edge or Chrome on this machine");
+    drift::SceneRequest request;
+    request.kitDir = QString::fromUtf8(DRIFT_TEST_SCENE_KIT);
+    request.size = {320, 240};
+    request.fps = 10;
+    request.code = R"JS(
+export default async ({ width, height, data }) => {
+  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  const g = canvas.getContext('2d');
+  for (const url of ['https://example.com/', 'http://127.0.0.1:8081/', 'file:///C:/Windows/win.ini'])
+    try { await fetch(url, { mode: 'no-cors' }); console.log('REACHED', url); } catch { }
+  return { canvas, duration: 1, draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); } };
+})JS";
+    request.data = {{QStringLiteral("color"), QStringLiteral("#00c800")}};
+    QList<int> order;
+    QImage last;
+    const drift::SceneResult result = drift::renderScene(
+        request, [&](int i, double, const QImage &frame) { order.append(i); last = frame; return true; }, {});
+    // Some CI machines cannot start a browser at all; that is not what this checks.
+    if (!result.ok && result.code == QLatin1String("timeout"))
+        QSKIP("The browser did not start here");
+    const QString log = result.log.join(QLatin1Char(' '));
+    QVERIFY2(result.ok, qPrintable(result.code + QLatin1String(": ") + result.message + log));
+    QCOMPARE(order, QList<int>({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}));
+    QCOMPARE(last.size(), QSize(320, 240));
+    const QColor ground = last.pixelColor(300, 200);
+    QVERIFY(qAbs(ground.green() - 200) < 12 && ground.red() < 12);
+    QVERIFY(last.pixelColor(80, 4).green() < 40); // t = 0.9: the bar is 90 px long
+    QVERIFY2(!log.contains(QStringLiteral("log: REACHED")), qPrintable(log));
+
+    request.code = "export default async () => { nothing.here(); }";
+    const drift::SceneResult broken = drift::renderScene(request, [](int, double, const QImage &) { return true; }, {});
+    QVERIFY(!broken.ok);
+    QCOMPARE(broken.code, QStringLiteral("scene_error"));
+    QVERIFY2(broken.message.contains(QStringLiteral("nothing")), qPrintable(broken.message));
 }
 
 void McpTest::applyResolvesBatchRefs()
@@ -5129,6 +5214,7 @@ void McpTest::searchFindsOps()
         {QStringLiteral("speed ramp"), QStringLiteral("set_speed_curve")},
         {QStringLiteral("auto captions"), QStringLiteral("generate_subtitles")},
         {QStringLiteral("pexels video"), QStringLiteral("market_search")},
+        {QStringLiteral("3d video"), QStringLiteral("render_scene")},
     };
     for (const auto &w : editorWords)
         QVERIFY2(drift::mcp::searchOps(w.first).value(QStringLiteral("hits")).toArray().at(0).toObject()

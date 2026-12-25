@@ -1,0 +1,21 @@
+---
+name: escena-pixel
+description: Explicación en pixel art 3D de cómo funciona un mecanismo, sin voz y al ritmo de la música. Úsala cuando pidan «cómo funciona» algo mecánico, un video retro o de píxeles.
+---
+
+# escena-pixel
+
+Formato: vertical 1080×1920, 10–20 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
+
+1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Primero la música y sus golpes (`detect_beats`); los cambios de plano caen en el golpe.
+   - Una afirmación por cartel, dos líneas cortas como mucho, en mayúsculas.
+   - El mecanismo tiene que ser correcto: comprueba las proporciones y el orden de los pasos.
+2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`.
+3. **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"pixel"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
+4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.
+5. `render_scene({code_path, data, at:0})` y `get_job({id, wait:600})`: el video queda en la línea de tiempo.
+6. **Música y efectos** (`add_music_bed`, sin canciones marcadas «⚠ YouTube»), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
+7. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
+
+El código corre aislado: sin internet y sin leer archivos, salvo los que pases en `assets`.

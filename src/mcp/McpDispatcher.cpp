@@ -793,6 +793,8 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
         const QJsonObject one =
             tool == QLatin1String("get_waveform") && jsonBool(opArgs.value(QStringLiteral("image")))
                 ? err("bad_args", QStringLiteral("image:true cannot be batched — call get_waveform directly"))
+            : tool == QLatin1String("preview_scene")
+                ? err("bad_args", QStringLiteral("preview_scene returns a picture and cannot be batched — call it directly"))
                 : applyOne(tool, opArgs);
         if (!one.value(QStringLiteral("ok")).toBool()) {
             m_controller->mcp()->endBatch(batchLabel(i),

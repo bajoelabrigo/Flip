@@ -1,0 +1,21 @@
+---
+name: escena-bloques
+description: Video corto 3D con muñecos de bloques: dos personajes que discuten, un perro, chistes visuales y subtítulos grandes. Úsala cuando pidan un video tipo juguete, de bloques, «estilo videojuego», o comparar dos opciones con humor.
+---
+
+# escena-bloques
+
+Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
+
+1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
+   - Dos personajes con ropa de color distinto y opiniones contrarias; cada réplica, una frase corta.
+   - Cada réplica cambia de plano: general, dos personajes, primer plano. Quien habla se mueve; el otro reacciona.
+   - Remate visual al final (el perro, el letrero). Nada de personajes ni logos de juegos conocidos.
+2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`.
+3. **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"blocks"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
+4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.
+5. `render_scene({code_path, data, at:0})` y `get_job({id, wait:600})`: el video queda en la línea de tiempo.
+6. **Música y efectos** (`add_music_bed`, sin canciones marcadas «⚠ YouTube»), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
+7. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
+
+El código corre aislado: sin internet y sin leer archivos, salvo los que pases en `assets`.

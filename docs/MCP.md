@@ -332,6 +332,21 @@ cloned. Nothing is billed and nothing leaves the machine.
   adds subtitles timed to the sentences. `[pausa 1s]` in the text is a silence.
 - **`local_tts_place({at, captions})`** / **`local_tts_discard`** — for a take made with `place:false`.
 
+### 3D videos from code (0.38)
+
+The agent writes a Three.js or canvas scene; Flip draws it in the system's Edge or Chrome and puts the
+video on the timeline.
+
+- **`scene_guide({style})`** — the rules and the kit; with a style (`blocks`, `ink`, `pixel`, `board`,
+  `mannequin`, `object`) its recipe and a full example.
+- **`preview_scene({code | code_path | example, times, …})`** — chosen moments as one picture. Direct call only.
+- **`render_scene({code | code_path | example, width, height, fps, seconds, data, assets, captions, path,
+  place, at})`** — a job; its result has `path`, `code_path`, `asset` and `clip`. No sound.
+
+The code is shut in: private throwaway browser profile, every connection goes to Flip's own server, which
+serves only the scene, the kit and the files named in `assets` (images, .hdr, .glb/.gltf, fonts); a time
+limit per frame; the browser closes with the render.
+
 ### Cloud voices
 
 The `voice` toolbox needs the user's own ElevenLabs or Fish Audio account. Keys live in Settings →

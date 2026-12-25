@@ -1,0 +1,32 @@
+// Glossy egg-headed mannequins for documentary re-enactments: no faces, so nobody real is portrayed.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { random, makeCanvas, dataMap } from 'flip/common.js';
+const rnd = random(33), M = (color, roughness = .7, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o });
+const box = (a, b, c, m, r = .02) => new THREE.Mesh(new RoundedBoxGeometry(a, b, c, 3, Math.min(r, a / 2.1, b / 2.1, c / 2.1)), m);
+const porcelain = new THREE.MeshPhysicalMaterial({ color: '#efe9e2', roughness: .22, clearcoat: 1, clearcoatRoughness: .08 });
+const cloth = c => { const t = dataMap(makeCanvas(128, 128, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const v = 110 + ((x + y) / 2 % 2) * 40 + rnd() * 20; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }), [8, 8]); return new THREE.MeshStandardMaterial({ color: c, roughness: .95, bumpMap: t, bumpScale: .9 }); };
+const capsule = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 10, 28), m);
+// mannequin({ coat, trousers, cap }) — 1.75 tall, feet on y = 0, faces +z. userData: hips torso head,
+// and shoulder/elbow/hand/thigh/knee + L|R.
+export function mannequin({ coat, trousers, cap }) {
+  const g = new THREE.Group(), mb = cloth(coat), mp = cloth(trousers), u = g.userData, joint = (x, y, z, p) => { const j = new THREE.Group(); j.position.set(x, y, z); p.add(j); return j; };
+  const hip = u.hips = joint(0, .92, 0, g), chest = u.torso = joint(0, .02, 0, hip);
+  const profile = [[.001, -.42], [.29, -.42], [.305, -.4], [.24, -.1], [.2, .12], [.215, .3], [.205, .42], [.13, .5], [.065, .535], [.001, .54]].map(p => new THREE.Vector2(...p)), b = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(profile).getPoints(60), 56), mb); b.scale.z = .8; chest.add(b);
+  const placket = box(.012, .85, .01, M('#8f8a80', .9)); placket.position.set(0, .03, .168); placket.rotation.x = -.04; chest.add(placket); for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.SphereGeometry(.011, 12, 8), M('#5a554c', .5)); q.position.set(.028, .32 - i * .17, .158 + i * .008); chest.add(q); }
+  const cu = new THREE.Mesh(new THREE.CylinderGeometry(.05, .062, .13, 32), porcelain); cu.position.y = .57; chest.add(cu); const skull = u.head = joint(0, .62, 0, chest), h = new THREE.Mesh(new THREE.SphereGeometry(.13, 56, 40), porcelain); h.scale.set(.86, 1.2, .98); h.position.set(0, .13, .012); skull.add(h);
+  if (cap) { const m = cloth(cap), a = new THREE.Mesh(new THREE.CylinderGeometry(.135, .122, .085, 40), m), v = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .012, 40, 1, false, -Math.PI / 2, Math.PI), M('#0d0d10', .2)); a.position.set(0, .245, 0); v.position.set(0, .205, .055); v.rotation.x = .16; skull.add(a, v); }
+  for (const [n, s] of [['L', -1], ['R', 1]]) {
+    const ho = u['shoulder' + n] = joint(s * .215, .41, 0, chest), br = capsule(.062, .2, mb); br.position.y = -.13; ho.add(br); const co = u['elbow' + n] = joint(0, -.28, 0, ho), an = capsule(.052, .18, mb); an.position.y = -.11; co.add(an); const pu = new THREE.Mesh(new THREE.CylinderGeometry(.058, .056, .04, 28), mb); pu.position.y = -.215; co.add(pu);
+    const ma = u['hand' + n] = joint(0, -.25, 0, co), pa = new THREE.Mesh(new THREE.SphereGeometry(.044, 28, 20), porcelain); pa.scale.set(.88, 1.15, .5); pa.position.y = -.035; ma.add(pa); for (let i = 0; i < 4; i++) { const d = joint(-.028 + i * .0185, -.075, 0, ma), d1 = capsule(.0095, .028, porcelain), k = joint(0, -.036, 0, d), d2 = capsule(.0085, .024, porcelain); d1.position.y = -.016; d2.position.y = -.014; k.rotation.x = d.rotation.x = -.32; d.add(d1); k.add(d2); } const pg = joint(-s * .036, -.03, .008, ma), d = capsule(.0105, .036, porcelain); d.position.y = -.024; pg.rotation.z = -s * .6; pg.add(d);
+    const mu = u['thigh' + n] = joint(s * .1, -.05, 0, hip), m1 = capsule(.082, .3, mp); m1.position.y = -.2; mu.add(m1); const ro = u['knee' + n] = joint(0, -.42, 0, mu), m2 = capsule(.066, .28, mp); m2.position.y = -.18; ro.add(m2); const za = new THREE.Mesh(new THREE.SphereGeometry(.07, 28, 20), M('#100c0b', .25)); za.scale.set(.8, .6, 1.75); za.position.set(0, -.415, .05); ro.add(za);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return g;
+}
+// walk(figure, phase, armSwing = .5): phase grows about 5.6 per second; armSwing 0 leaves the arms alone.
+export const walk = (p, f, br = .5) => { const u = p.userData; for (const [n, s] of [['L', 0], ['R', Math.PI]]) { const a = Math.sin(f + s); u['thigh' + n].rotation.x = -a * .27; u['knee' + n].rotation.x = Math.max(0, Math.sin(f + s + 2)) * .62; if (br) { u['shoulder' + n].rotation.set(a * br, 0, n === 'L' ? -.09 : .09); u['elbow' + n].rotation.set(-.28, 0, 0); } } p.position.y = Math.abs(Math.sin(f)) * .025 - .012; u.torso.rotation.set(.04, Math.sin(f) * .07, 0); u.head.rotation.set(0, -Math.sin(f) * .05, 0); };
+export const stand = (p, t) => { const u = p.userData; p.position.y = 0; for (const n of ['L', 'R']) { const s = n === 'L' ? -1 : 1; u['thigh' + n].rotation.set(0, 0, s * .03); u['knee' + n].rotation.set(0, 0, 0); u['shoulder' + n].rotation.set(.04, 0, s * .1); u['elbow' + n].rotation.set(-.22, 0, 0); u['hand' + n].rotation.set(0, 0, 0); } u.torso.rotation.set(Math.sin(t * 1.7) * .008, 0, 0); u.head.rotation.set(0, 0, 0); };
+// reach(figure, 'L' | 'R', x, y, z): puts the hand on a world point; the elbow drops down and out.
+const v = new THREE.Vector3();
+export const reach = (p, n, x, y, z) => { const u = p.userData, h = u['shoulder' + n], c = u['elbow' + n], s = n === 'L' ? -1 : 1; p.updateMatrixWorld(true); v.set(x, y, z); h.parent.worldToLocal(v).sub(h.position); const A = .28, B = .29, d = Math.min(v.length(), A + B - .003), dir = v.clone().normalize(), pole = new THREE.Vector3(s * .55, -1, -.25), axis = pole.addScaledVector(dir, -pole.dot(dir)).normalize(), ca = (A * A + d * d - B * B) / (2 * A * d), bend = dir.clone().multiplyScalar(A * ca).addScaledVector(axis, A * Math.sqrt(1 - ca * ca)), fore = dir.clone().multiplyScalar(d).sub(bend).normalize(), down = new THREE.Vector3(0, -1, 0); h.quaternion.setFromUnitVectors(down, bend.clone().normalize()); c.quaternion.setFromUnitVectors(down, fore.applyQuaternion(h.quaternion.clone().invert())); };
+

@@ -29,4 +29,7 @@ Plugin de Claude Code (y Cowork en el escritorio) para editar en Flip Studio por
 
 Skills: `reel-flip` (el método completo) y `guia-de-estilo` (la identidad visual de tus videos).
 
+Videos 3D dibujados por código (Flip Studio 0.38, con Edge o Chrome instalado): `escena-bloques`, `escena-tinta`,
+`escena-pixel`, `escena-documental`, `escena-maniqui` y `escena-objeto`.
+
 Nada se publica ni se programa en redes sin que lo confirmes.

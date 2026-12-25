@@ -13,6 +13,7 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
 #include "mcp/McpLocalVoice.h"
+#include "mcp/McpScene.h"
 #include "mcp/McpSafeZones.h"
 #include "mcp/McpUiRecorder.h"
 
@@ -594,6 +595,13 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QJsonObject local = localVoiceOp(m_controller, tool, args, &handled);
         if (handled)
             return local;
+    }
+    // --- scene: videos drawn by code (0.38) ---
+    {
+        bool handled = false;
+        const QJsonObject drawn = sceneOp(m_controller, tool, args, &handled);
+        if (handled)
+            return drawn;
     }
     // --- editing by what is said, many clips at once, review before exporting (0.35) ---
     {
