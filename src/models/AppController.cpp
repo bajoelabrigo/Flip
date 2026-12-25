@@ -20844,7 +20844,7 @@ void retimeKeepingSource(drift::Project &project, int trackIndex, int clipIndex,
     drift::Clip &clip = track.clips[clipIndex];
     const drift::TimeUs oldEnd = clip.timelineEnd();
     const drift::TimeUs span = qMax<drift::TimeUs>(1, clip.srcOut - clip.srcIn);
-    clip.speed = qBound(0.25, speed, 4.0);
+    clip.speed = qBound(0.1, speed, 4.0);   // 0.1 as CapCut and as the curves already allow
     clip.timelineDuration = qMax<drift::TimeUs>(1, llround(double(span) / clip.effectiveSpeed()));
     const drift::TimeUs delta = clip.timelineEnd() - oldEnd;
     const QString movedId = clip.id;

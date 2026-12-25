@@ -4958,7 +4958,7 @@ void McpTest::queryMeansQ()
     QVERIFY(byQuery != everything);
 }
 
-// set_clip_speed keeps 0.25x to 4x; asked for 6x it said 6x while the clip ran at 4x, and the reel's
+// set_clip_speed keeps 0.1x to 4x; asked for 6x it said 6x while the clip ran at 4x, and the reel's
 // captions after it landed 4 s early (0.37, reel 6). It now answers with what the clip got and why.
 void McpTest::clipSpeedReportsWhatItGot()
 {
@@ -4981,13 +4981,18 @@ void McpTest::clipSpeedReportsWhatItGot()
                                                  {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 6.0}});
     QVERIFY2(fast.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(fast).toJson(QJsonDocument::Compact)));
     QCOMPARE(fast.value(QStringLiteral("speed")).toDouble(), 4.0);
-    QVERIFY(fast.value(QStringLiteral("note")).toString().contains(QStringLiteral("0.25 to 4")));
+    QVERIFY(fast.value(QStringLiteral("note")).toString().contains(QStringLiteral("0.1 to 4")));
     QCOMPARE(fast.value(QStringLiteral("dur")).toDouble(), 12.0);
 
     const QJsonObject twice = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
                                                   {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 2.0}});
     QCOMPARE(twice.value(QStringLiteral("speed")).toDouble(), 2.0);
     QVERIFY(!twice.contains(QStringLiteral("note")));
+
+    const QJsonObject slow = dispatcher.applyOne(QStringLiteral("set_clip_speed"),
+                                                 {{QStringLiteral("clip"), QStringLiteral("fast-clip")}, {QStringLiteral("speed"), 0.1}});
+    QCOMPARE(slow.value(QStringLiteral("speed")).toDouble(), 0.1);
+    QVERIFY(!slow.contains(QStringLiteral("note")));
 }
 
 void McpTest::searchFindsOps()

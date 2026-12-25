@@ -75,6 +75,7 @@ Item {
                 spacing: 6
                 Repeater {
                     model: [
+                        { label: "0.1×", value: 0.1 },
                         { label: "0.25×", value: 0.25 },
                         { label: "0.5×", value: 0.5 },
                         { label: "1×", value: 1.0 },
@@ -99,7 +100,7 @@ Item {
             label: qsTr("Speed")
             enabled: !speedColumn.hasSpeedCurve && !EditorState.playing
             width: parent.width
-            from: 0.25
+            from: 0.1
             to: 4.0
             stepSize: 0.05
             Binding on value {
