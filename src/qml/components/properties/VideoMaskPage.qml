@@ -352,6 +352,60 @@ Column {
             }
         }
 
+        // The shape over time: a key holds every point, and with one there, moving a point adds
+        // the next at the playhead.
+        Row {
+            id: shapeKeys
+            width: parent.width
+            spacing: Theme.spacingSm
+
+            readonly property var keys: root.activeMask.pathKeys || []
+            readonly property real now: EditorState.inspectorPlayheadSeconds
+            readonly property bool here: keys.some(k => Math.abs(k - now) < 0.008)
+            readonly property var before: keys.filter(k => k < now - 0.008)
+            readonly property var after: keys.filter(k => k > now + 0.008)
+
+            Text {
+                text: qsTr("Shape")
+                color: Theme.mutedForeground
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            IconButton {
+                visible: shapeKeys.keys.length > 0
+                buttonSize: 20
+                iconSize: 12
+                glyph: Theme.icons.chevronLeft
+                tooltip: qsTr("Previous keyframe")
+                enabled: shapeKeys.before.length > 0
+                onClicked: EditorState.playheadSeconds = shapeKeys.before[shapeKeys.before.length - 1]
+            }
+            IconButton {
+                buttonSize: 24
+                iconSize: 16
+                glyph: shapeKeys.here ? Theme.icons.diamondMinus : Theme.icons.diamondPlus
+                tooltip: shapeKeys.here
+                         ? qsTr("Remove the shape's keyframe at the playhead")
+                         : qsTr("Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.")
+                onClicked: {
+                    if (shapeKeys.here)
+                        EditorState.removeMaskPathKey(root.active.track, root.active.index, shapeKeys.now)
+                    else
+                        EditorState.setMaskPathKey(root.active.track, root.active.index, shapeKeys.now, [])
+                }
+            }
+            IconButton {
+                visible: shapeKeys.keys.length > 0
+                buttonSize: 20
+                iconSize: 12
+                glyph: Theme.icons.chevronRight
+                tooltip: qsTr("Next keyframe")
+                enabled: shapeKeys.after.length > 0
+                onClicked: EditorState.playheadSeconds = shapeKeys.after[0]
+            }
+        }
+
         Row {
             width: parent.width
             spacing: Theme.spacingSm

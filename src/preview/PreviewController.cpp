@@ -1337,7 +1337,8 @@ QVariantMap PreviewController::maskEditorState() const
         const drift::TimeUs maskTimeUs = m_app.m_playheadUs - adjustment.timelineStart;
         // An adjustment layer with several masks shows the handles of the one being edited.
         const drift::Mask &mask = adjustment.focusedMask();
-        const drift::Mask resolved = mask.isAnimated() ? mask.resolvedAt(maskTimeUs) : mask;
+        const drift::Mask resolved = mask.isAnimated() || !mask.pathKeys.isEmpty()
+                                         ? mask.resolvedAt(maskTimeUs) : mask;
         layers.append(QVariantMap{
             {QStringLiteral("track"), trackIndex},
             {QStringLiteral("clip"), clipIndex},

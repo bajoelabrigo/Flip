@@ -35343,6 +35343,26 @@ If playback stutters, try another.</source>
         <translation>마지막 점을 제거합니다. 다른 점을 선택하려면 미리보기에서 점을 클릭하세요.</translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Smooth curves (pen)</source>
         <translation>부드러운 곡선(펜)</translation>
     </message>

@@ -1217,6 +1217,22 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         return ok(clipFeedback(ref));
     }
 
+    if (tool == QLatin1String("set_mask_path_key")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return clipRefError(args);
+        const double at = jsonNumber(args.value(QStringLiteral("at")), 0);
+        const bool remove = args.value(QStringLiteral("remove")).toBool();
+        const bool done = remove
+                              ? m_controller->removeMaskPathKey(ref.track, ref.clip, at)
+                              : m_controller->setMaskPathKey(ref.track, ref.clip, at,
+                                                             args.value(QStringLiteral("points")).toArray().toVariantList());
+        if (!done)
+            return remove ? err("not_found", QStringLiteral("No shape key at that moment"))
+                          : err("bad_args", QStringLiteral("The clip needs a freeform mask, and points at least 3 entries"));
+        return ok(clipFeedback(ref, {{QStringLiteral("at"), at}}));
+    }
+
     if (tool == QLatin1String("set_fade")) {
         const ClipRef ref = resolveClip(args);
         if (!ref.valid())

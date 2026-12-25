@@ -35344,6 +35344,26 @@ If playback stutters, try another.</source>
         <translation>删除最后一个点。单击预览中的点可选择其他点。</translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Smooth curves (pen)</source>
         <translation>平滑曲线（钢笔）</translation>
     </message>

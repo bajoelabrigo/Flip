@@ -35470,6 +35470,26 @@ Si la lecture saccade, essayez une autre option.</translation>
         <translation>Retire le dernier point. Cliquez sur un point dans l&apos;aperçu pour en choisir un autre.</translation>
     </message>
     <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Smooth curves (pen)</source>
         <translation>Courbes lisses (plume)</translation>
     </message>

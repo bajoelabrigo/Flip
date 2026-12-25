@@ -2633,6 +2633,9 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         points.append(QVariantMap{{QStringLiteral("x"), pt.x()},
                                   {QStringLiteral("y"), pt.y()}});
     }
+    QVariantList pathKeys; // when the shape has keys, their timeline seconds
+    for (auto it = m.pathKeys.constBegin(); it != m.pathKeys.constEnd(); ++it)
+        pathKeys.append(drift::usToSeconds(timelineStart + it.key()));
 
     QVariantMap maskKeyframes;
     for (auto it = m.keyframes.constBegin(); it != m.keyframes.constEnd(); ++it) {
@@ -2643,7 +2646,7 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
     // Every field round-trips, media included. The inspector edits a mask by copying this map,
     // changing one key and handing it back to setClipMask, so anything missing here is silently
     // reset to its default — which is how toggling Invert used to erase a cutout's media path.
-    return {
+    QVariantMap out{
         {QStringLiteral("shape"), drift::maskShapeToString(m.shape)},
         {QStringLiteral("op"), drift::maskOpToString(m.op)},
         {QStringLiteral("enabled"), m.enabled},
@@ -2671,10 +2674,13 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         {QStringLiteral("mediaLoop"), m.mediaLoop},
         // Read-only, for the inspector and the preview overlay: keyframe edits go through the
         // generic keyframe invokables under "mask.<key>", never through setClipMask, so these are
-        // deliberately not parsed back in maskFromMap.
+        // deliberately not parsed back in maskFromMap (keepMaskAnimation carries them over).
         {QStringLiteral("animated"), m.isAnimated()},
         {QStringLiteral("keyframes"), maskKeyframes},
     };
+    if (!pathKeys.isEmpty())
+        out.insert(QStringLiteral("pathKeys"), pathKeys);
+    return out;
 }
 
 } // namespace drift::appdetail
@@ -18063,7 +18069,9 @@ void AppController::previewSetClipMask(int trackIndex, int clipIndex, const QVar
 
     beginImplicitPreviewDrag(tr("Mask changed"));
 
-    writeClipMask(trackIndex, clipIndex, maskFromMap(maskMap));
+    drift::Mask mask = maskFromMap(maskMap);
+    keepMaskAnimation(trackIndex, clipIndex, maskMap, mask);
+    writeClipMask(trackIndex, clipIndex, mask);
     emitPreviewEdit(trackIndex, clipIndex, {QStringLiteral("mask.*")});
 }
 
@@ -23995,7 +24003,9 @@ void AppController::setClipMask(int trackIndex, int clipIndex, const QVariantMap
         return;
 
     const drift::Project before = m_project;
-    writeClipMask(trackIndex, clipIndex, maskFromMap(maskMap));
+    drift::Mask mask = maskFromMap(maskMap);
+    keepMaskAnimation(trackIndex, clipIndex, maskMap, mask);
+    writeClipMask(trackIndex, clipIndex, mask);
     pushProjectEdit(before, tr("Mask changed"));
     finishEdit(tr("Clip mask updated"));
 }
@@ -24433,6 +24443,102 @@ void AppController::removeMaskPoint(int trackIndex, int clipIndex, int pointInde
     writeClipMask(trackIndex, clipIndex, mask);
     pushProjectEdit(before, tr("Remove mask point"));
     finishEdit(tr("Mask point removed"));
+}
+
+namespace {
+
+// The key at that moment (half a frame either way), or a new one there. The still shape follows it,
+// so what is left when the keys go is the last shape made.
+void putMaskPathKey(drift::Mask &mask, drift::TimeUs at, drift::TimeUs tolerance,
+                    const QVector<QPointF> &points)
+{
+    for (auto it = mask.pathKeys.begin(); it != mask.pathKeys.end(); ++it) {
+        if (qAbs(it.key() - at) <= tolerance) {
+            it.value() = points;
+            mask.points = points;
+            return;
+        }
+    }
+    mask.pathKeys.insert(at, points);
+    mask.points = points;
+}
+
+} // namespace
+
+// setClipMask gets a map the inspector or the preview copied from the mask and changed. The keys
+// are not in it, so without this any change (Invert, a feather, a dragged point) erased the
+// animation. A map written by hand has no "keyframes" and still replaces the mask whole.
+void AppController::keepMaskAnimation(int trackIndex, int clipIndex, const QVariantMap &maskMap,
+                                      drift::Mask &mask) const
+{
+    if (!maskMap.contains(QStringLiteral("keyframes")))
+        return;
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host)
+        return;
+    const drift::Mask &old = host->focusedMask();
+    mask.keyframes = old.keyframes;
+    // Another number of points, or none (the shape starts over), has no way to follow the old keys.
+    if (old.pathKeys.isEmpty() || mask.shape != drift::MaskShape::Freeform
+        || old.shape != drift::MaskShape::Freeform || mask.points.size() != old.points.size())
+        return;
+    mask.pathKeys = old.pathKeys;
+    const drift::TimeUs at = m_playheadUs - host->timelineStart;
+    if (mask.points == old.points || mask.points == old.resolvedAt(at).points) {
+        mask.points = old.points;
+        return;
+    }
+    putMaskPathKey(mask, at, drift::frameDurationUs(m_project.fps()) / 2, mask.points);
+}
+
+bool AppController::setMaskPathKey(int trackIndex, int clipIndex, double atSeconds,
+                                   const QVariantList &points)
+{
+    // Written on the mask's own clip: through the media clip it would drop its other masks.
+    redirectToEffectHost(&trackIndex, &clipIndex, drift::AdjustmentKind::Mask, /*create=*/false);
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host || host->focusedMask().shape != drift::MaskShape::Freeform)
+        return false;
+    drift::Mask mask = host->focusedMask();
+    const drift::TimeUs at = drift::secondsToUs(atSeconds) - host->timelineStart;
+    QVector<QPointF> shape = mask.resolvedAt(at).points;
+    if (!points.isEmpty()) {
+        shape = maskFromMap(QVariantMap{{QStringLiteral("points"), points}}).points;
+        if (shape.size() < 3)
+            return false;
+    }
+    putMaskPathKey(mask, at, drift::frameDurationUs(m_project.fps()) / 2, shape);
+
+    const drift::Project before = m_project;
+    writeClipMask(trackIndex, clipIndex, mask);
+    pushProjectEdit(before, tr("Mask changed"));
+    finishEdit(tr("Clip mask updated"));
+    return true;
+}
+
+bool AppController::removeMaskPathKey(int trackIndex, int clipIndex, double atSeconds)
+{
+    // Written on the mask's own clip: through the media clip it would drop its other masks.
+    redirectToEffectHost(&trackIndex, &clipIndex, drift::AdjustmentKind::Mask, /*create=*/false);
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host)
+        return false;
+    drift::Mask mask = host->focusedMask();
+    const drift::TimeUs at = drift::secondsToUs(atSeconds) - host->timelineStart;
+    const drift::TimeUs tolerance = drift::frameDurationUs(m_project.fps()) / 2;
+    for (auto it = mask.pathKeys.begin(); it != mask.pathKeys.end(); ++it) {
+        if (qAbs(it.key() - at) > tolerance)
+            continue;
+        if (mask.pathKeys.size() == 1)
+            mask.points = it.value(); // the shape stays as it was seen
+        mask.pathKeys.erase(it);
+        const drift::Project before = m_project;
+        writeClipMask(trackIndex, clipIndex, mask);
+        pushProjectEdit(before, tr("Mask changed"));
+        finishEdit(tr("Clip mask updated"));
+        return true;
+    }
+    return false;
 }
 
 drift::TransformParent AppController::transformParentFor(int trackIndex) const

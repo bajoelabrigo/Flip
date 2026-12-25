@@ -1705,6 +1705,12 @@ public:
     Q_INVOKABLE void insertMaskPoint(int trackIndex, int clipIndex, int pointIndex, double x,
                                      double y);
     Q_INVOKABLE void removeMaskPoint(int trackIndex, int clipIndex, int pointIndex);
+    // A freeform mask's shape over time: a key holds every point. Without `points` the key takes
+    // the shape seen at that moment. Once there is a key, moving a point in the preview writes one
+    // at the playhead.
+    Q_INVOKABLE bool setMaskPathKey(int trackIndex, int clipIndex, double atSeconds,
+                                    const QVariantList &points = {});
+    Q_INVOKABLE bool removeMaskPathKey(int trackIndex, int clipIndex, double atSeconds);
     // Partial patch: only the keys present are applied, like setTextStyle.
     Q_INVOKABLE void setShapeStyle(int trackIndex, int clipIndex, const QVariantMap &style);
 
@@ -3042,6 +3048,8 @@ protected:
     // Write a mask for (trackIndex, clipIndex), whether that names a mask adjustment (the mask is
     // its payload) or a media clip (the mask is pinned to it through a lane). MAY INSERT TRACKS.
     void writeClipMask(int trackIndex, int clipIndex, const drift::Mask &mask);
+    void keepMaskAnimation(int trackIndex, int clipIndex, const QVariantMap &maskMap,
+                           drift::Mask &mask) const;
     // A ready-to-use mask for a maskCatalog() id, Freeform already seeded with the quad its rect
     // implies. An unknown id yields a mask with shape None, which contributes nothing.
     drift::Mask maskFromCatalogId(const QString &shape) const;
