@@ -8,5 +8,6 @@ Illustrated story: a short 2D animated film. One hero, one wish, one consequence
 
 With finished illustrations (the user's, or from any picture generator)
 - Fix the hero in one sentence (age, hair, coat, boots, colours) and the style in another; paste both, word for word, in every prompt. Ask for no letters. Reject a picture where the hero changed.
+- Better than words: approve one picture of the hero first and give it as the reference image of every other shot ("the same girl from the reference picture, in a new place: …"). When a reference shows a place you do not want, crop it to the character. Say how many important objects there are ("only one star in the whole picture").
 - `living(g, picture, W, H, t, k, { from, to, breathe })` moves the camera over it and makes hair, cloth, smoke or water sway. Add `glow`, `weather` and `filmed` on top so all shots share one air.
 - With an image-to-video generator (for example the user's own ComfyUI): start each clip from its approved picture, ask only for the movement, 3 to 5 seconds, then put the clips straight on the timeline with import_media and add_clip. Look at the hands, the face and the last second before accepting one.

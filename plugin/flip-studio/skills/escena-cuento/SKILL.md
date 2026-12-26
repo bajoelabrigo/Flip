@@ -25,6 +25,7 @@ Solo si el usuario ya lo tiene abierto y puedes ejecutar comandos. No instales n
 
 - Pide que guarde su flujo con «Exportar (API)». `scripts/comfy.py` lo ejecuta cambiando textos, tamaño, semilla o foto:
   `python comfy.py flujo.json carpeta/plano1 --set 6.text=@plano1.txt --set 3.seed=7 --upload 10.image=plano1.png`
+- Aprueba primero una ilustración del personaje y úsala como imagen de referencia en todas las demás (FLUX y otros modelos la aceptan): así sale igual en todos los planos. Si la referencia arrastra su lugar, recórtala al personaje.
 - Mismo párrafo de personaje y mismo párrafo de estilo en todos los planos, palabra por palabra. Sin letras en la imagen.
 - Enseña todas las ilustraciones juntas y espera el visto bueno antes de animarlas: el video es lo que más tarda, y copia los defectos de la foto.
 - En el texto del video pide solo el movimiento, uno por plano, y el de la cámara. Mira manos, cara y el último segundo antes de aceptarlo.
