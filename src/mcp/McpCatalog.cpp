@@ -1035,7 +1035,9 @@ const QList<Op> &ops()
         { "set_keyframe", "keyframes", "Add or update a key",
           "Add a keyframe, or overwrite the value of an existing one at that time. Creates the "
           "animation if the property had no keys yet. A prop the clip does not have (a text.* key "
-          "on a video clip, a misspelt layer id) fails bad_args.",
+          "on a video clip, a misspelt layer id) fails bad_args. Once width/height have keys the box grows "
+          "around its anchor (the centre) from the size it had before the first key: x and y are then where "
+          "the box sits at that size, so a wanted left edge L at width w is x = L + (w - size before) / 2.",
           objectSchema(mergeProps({{QStringLiteral("prop"), animPropProp()},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
                                    {QStringLiteral("value"), numberProp(QStringLiteral("Property value, in the property's own units (pixels, degrees, 0..1)"))}},

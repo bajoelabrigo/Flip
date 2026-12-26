@@ -10,6 +10,10 @@ project(Drift VERSION 0.37.1 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# AppController.cpp has more sections than a plain COFF object can hold (C1128, 0.37.1).
+if(MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+endif()
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
