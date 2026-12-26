@@ -173,7 +173,7 @@ Un reel está terminado con sus cuatro videos.**
 | 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | **listo** (2026-12-26), `Virales/49-controles-pc` y `-android` |
 | 50 | `44w6t0bv7num` | dibujo | un auto se dibuja con un chasquido | difícil | **listo** (2026-12-26), `Virales/50-dibujo-pc` y `-android` |
 | 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | **listo** (2026-12-26), `Virales/51-pantallas-pc` y `-android` |
-| 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | **Android listo** (2026-12-25), `Virales/52-reproductor-android`; falta la versión de PC |
+| 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | **listo** (2026-12-26), `Virales/52-reproductor-pc` y `-android` |
 | 53 | `rc02b9ow3c3d` | letra | letra de canción detrás de ti con efectos | media | **listo** (2026-12-26), `Virales/53-letra-pc` y `-android` |
 | 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | **listo** (2026-12-26), `Virales/54-marcos-pc` y `-android` |
 | 55 | `yu3ja8xrfdup` | espalda | cortes por lugares con la espalda fija (seguimiento) | difícil | **listo** (2026-12-26), `Virales/55-espalda-pc` y `-android` |
