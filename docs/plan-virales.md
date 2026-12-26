@@ -166,7 +166,7 @@ Un reel está terminado con sus cuatro videos.**
 | 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | **listo** (2026-12-26), `Virales/42-recortes-pc` y `-android` |
 | 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **Android listo** (2026-12-25), `Virales/43-toque-android`; falta la versión de PC |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | **Android listo** (2026-12-25), `Virales/44-zoomfotos-android`; falta la versión de PC |
-| 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | **Android listo** (2026-12-25), `Virales/45-marco-android`; falta la versión de PC |
+| 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | **listo** (2026-12-26), `Virales/45-marco-pc` y `-android` |
 | 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | **Android listo** (2026-12-25), `Virales/46-publicacion-android`; falta la versión de PC |
 | 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | **Android listo** (2026-12-25), `Virales/47-cuadricula-android`; falta la versión de PC |
 | 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | **Android listo** (2026-12-25), `Virales/48-collage-android`; falta la versión de PC |
