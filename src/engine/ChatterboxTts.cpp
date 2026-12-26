@@ -372,7 +372,9 @@ std::vector<float> ChatterboxTts::Impl::generateChunk(
                 break;
             // A sentence the model never closes ran to kMaxNewTokens: 40 s, nearly all silence, for a
             // few words. Far past what the text needs, it stops (the caller trims and retries).
-            if (step > 120 && step > expectedTokens * 4.0)
+            // Speech runs at about 1.7 tokens a character, 2.5 when slow; every token past that is murmur,
+            // and decoding half a minute of it (up to six tries) took ten minutes and 10 GB.
+            if (step > 120 && step > double(text.size()) * 3.5)
                 break;
             if (next >= 0 && next < vocabSize && !penalised[size_t(next)]) {
                 penalised[size_t(next)] = 1;
