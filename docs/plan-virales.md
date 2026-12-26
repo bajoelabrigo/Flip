@@ -167,7 +167,7 @@ Un reel está terminado con sus cuatro videos.**
 | 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **Android listo** (2026-12-25), `Virales/43-toque-android`; falta la versión de PC |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | **Android listo** (2026-12-25), `Virales/44-zoomfotos-android`; falta la versión de PC |
 | 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | **Android listo** (2026-12-25), `Virales/45-marco-android`; falta la versión de PC |
-| 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | pasos probados completos en el celular; falta grabar es+en, voces y PC |
+| 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | **Android listo** (2026-12-25), `Virales/46-publicacion-android`; falta la versión de PC |
 | 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | **Android listo** (2026-12-25), `Virales/47-cuadricula-android`; falta la versión de PC |
 | 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | **Android listo** (2026-12-25), `Virales/48-collage-android`; falta la versión de PC |
 | 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | pendiente |
