@@ -162,11 +162,11 @@ Un reel está terminado con sus cuatro videos.**
 | 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | **listo** en las dos apps (2026-12-25), `Virales/38-*` |
 | 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | **listo** en las dos apps (2026-12-25), `Virales/39-*` |
 | 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | **listo** en las dos apps (2026-12-25), `Virales/40-*` |
-| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
-| 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
-| 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | pendiente |
+| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | **Android listo** (2026-12-25), `Virales/41-texturas-android`; falta la versión de PC |
+| 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | **Android listo** (2026-12-25), `Virales/42-recortes-android`; falta la versión de PC |
+| 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **Android listo** (2026-12-25), `Virales/43-toque-android`; falta la versión de PC |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | pendiente |
-| 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | pendiente |
+| 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | **Android listo** (2026-12-25), `Virales/45-marco-android`; falta la versión de PC |
 | 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | pasos probados completos en el celular; falta grabar es+en, voces y PC |
 | 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | pendiente |
 | 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | Android grabado es+en y resultado exportado; faltan voces, armado y PC |
