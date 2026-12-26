@@ -164,7 +164,7 @@ Un reel está terminado con sus cuatro videos.**
 | 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | **listo** en las dos apps (2026-12-25), `Virales/40-*` |
 | 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | **Android listo** (2026-12-25), `Virales/41-texturas-android`; falta la versión de PC |
 | 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | **listo** (2026-12-26), `Virales/42-recortes-pc` y `-android` |
-| 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **Android listo** (2026-12-25), `Virales/43-toque-android`; falta la versión de PC |
+| 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **listo** (2026-12-26), `Virales/43-toque-pc` y `-android` |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | **Android listo** (2026-12-25), `Virales/44-zoomfotos-android`; falta la versión de PC |
 | 45 | `82qvh30u6bhs` | marco-dedos | marco con los dedos abre otro video | media | **listo** (2026-12-26), `Virales/45-marco-pc` y `-android` |
 | 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | **Android listo** (2026-12-25), `Virales/46-publicacion-android`; falta la versión de PC |
