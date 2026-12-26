@@ -34,7 +34,8 @@ Segunda pasada (portable de 186a1): el collage pesa 19 MB en vez de 107. Una fot
 Tercera pasada (2026-12-26, portable de 49e10): los tres caminos del cuento (dibujado por código, con ilustraciones propias
 y con videos de ComfyUI), collage con foto propia, máscara animada, sombra con color, duplicar, velocidad 0,1× y recorte
 desde un punto a mitad del clip. **Fallo encontrado:** al dividir, la forma animada de la máscara (`Mask::pathKeys`) empezaba
-de cero en la segunda mitad: no estaba en `forEachKeyframeTrack`. Corregido en 9db06b, con prueba en `tst_core`.
+de cero en la segunda mitad: no estaba en `forEachKeyframeTrack`. Corregido en 9db06b, con prueba en `tst_core`, y visto en
+ventana (portable de 9db06b).
 
 ## Estilo 7, cuento (`story`, skill `escena-cuento`)
 - Kit `story.js`: planos a varias distancias, héroe con cara, luz que tiñe todo, clima. `living()` anima una ilustración quieta.
@@ -43,5 +44,5 @@ de cero en la segunda mitad: no estaba en `forEachKeyframeTrack`. Corregido en 9
   referencia (20 s cada una; el personaje sale igual) y video con Wan 2.2 (unos 3 min 20 s por plano de 5 s).
 
 ## Falta
-- Ver en ventana el arreglo de la máscara y publicar.
+- Tras el release: MSIX en `tienda\FlipStudio-Store\paquete-0.38.0`; Jorge lo sube a Partner Center y pone el TXT.
 - La 0.37.1 no sale sola (Jorge, 2026-12-26): unida hasta 8dfaf; sus novedades van en las notas de la 0.38.0.
