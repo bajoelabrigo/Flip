@@ -178,7 +178,7 @@ Un reel está terminado con sus cuatro videos.**
 | 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | **Android listo** (2026-12-25), `Virales/54-marcos-android`; falta la versión de PC. El resultado completo sale de `marcos/sin_ventana.py` |
 | 55 | `yu3ja8xrfdup` | espalda | cortes por lugares con la espalda fija (seguimiento) | difícil | **listo** (2026-12-26), `Virales/55-espalda-pc` y `-android` |
 | 56 | `qgvga1rtsd0i` | gorra | gorra lanzada a la cámara (croma) | difícil | **listo** (2026-12-26), `Virales/56-gorra-pc` y `-android` |
-| 57 | `cun8o1q389mm` | brillo | persona que brilla; allá con IA de pago, aquí con recorte y resplandor | adaptar | **Android listo** (2026-12-25), `Virales/57-brillo-android`; falta la versión de PC |
+| 57 | `cun8o1q389mm` | brillo | persona que brilla; allá con IA de pago, aquí con recorte y resplandor | adaptar | **listo** (2026-12-26), `Virales/57-brillo-pc` y `-android` |
 | 58 | `l1pus2ffkhmb` | titulos-doble | títulos de doble exposición; allá con IA de otra marca, aquí con lo del reel 23 | adaptar | **listo** (2026-12-26), `Virales/58-titulos-pc` y `-android` |
 | 59 | `oum0bachvuf6` | luz | cambiar la luz; allá con IA de otra marca: ver si Flip lo logra, si no, avisar a Jorge | adaptar | **listo** (2026-12-26), `Virales/59-luz-pc` y `-android` |
 
