@@ -566,8 +566,13 @@ QPainterPath shapePath(const ShapeStyle &style, const QRectF &bounds)
     }
     case ShapeKind::Custom: {
         const QPainterPath unit = customUnitPath(style.customPath, style.customEvenOdd);
-        if (unit.isEmpty())
-            break;
+        // A path of one point (the pen's first click, "M 0 0 Z" before it) has nothing to draw:
+        // falling through to the box would paint the whole layer, the whole canvas while the pen draws.
+        if (unit.isEmpty()) {
+            if (style.customPath.trimmed().isEmpty())
+                break;
+            return QPainterPath();
+        }
         QTransform fit;
         fit.translate(bounds.left(), bounds.top());
         fit.scale(bounds.width() / 100.0, bounds.height() / 100.0);

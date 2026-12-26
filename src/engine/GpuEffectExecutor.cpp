@@ -22,6 +22,7 @@ out vec4 fragColor;
 uniform sampler2D u_currentTexture; // overlay (newer)
 uniform sampler2D u_texture1;       // base (accumulated)
 uniform float opacity;
+uniform float baseWeight; // what the frames already gathered weigh together (normal)
 uniform float blendMode; // 0 normal, 1 add, 2 screen
 void main() {
     vec4 over = texture(u_currentTexture, v_texCoord);
@@ -34,7 +35,10 @@ void main() {
     } else if (blendMode > 0.5) {
         rgb = base.rgb + over.rgb;
     } else {
-        rgb = mix(base.rgb, over.rgb, a);
+        // Each frame weighed against the ones before it. Laid over them, an opaque picture hid
+        // its whole trail and the effect did nothing on ordinary video.
+        float total = baseWeight * base.a + a;
+        rgb = total > 0.0 ? mix(base.rgb, over.rgb, a / total) : over.rgb;
     }
     float outA = clamp(base.a + a, 0.0, 1.0);
     fragColor = vec4(clamp(rgb, 0.0, 1.0), outA);
@@ -233,6 +237,7 @@ QImage GpuEffectExecutor::blendTimeEcho(const QList<QImage> &framesNewestFirst, 
         // which is a full pipeline stall per echo frame.
         GlTarget accumulated;
         QSize accumulatedSize;
+        double accumulatedWeight = 0.0;
 
         for (int age = framesNewestFirst.size() - 1; age >= 0; --age) {
             const QImage layer = framesNewestFirst.at(age).convertToFormat(QImage::Format_RGBA8888);
@@ -245,6 +250,7 @@ QImage GpuEffectExecutor::blendTimeEcho(const QList<QImage> &framesNewestFirst, 
                 if (!accumulated.isValid())
                     return;
                 accumulatedSize = layer.size();
+                accumulatedWeight = opacity;
                 continue;
             }
             if (accumulatedSize != layer.size())
@@ -268,7 +274,9 @@ QImage GpuEffectExecutor::blendTimeEcho(const QList<QImage> &framesNewestFirst, 
             program->setUniformValue("u_currentTexture", 0);
             program->setUniformValue("u_texture1", 1);
             program->setUniformValue("opacity", float(opacity));
+            program->setUniformValue("baseWeight", float(accumulatedWeight));
             program->setUniformValue("blendMode", float(blendMode));
+            accumulatedWeight += opacity;
             gl->glActiveTexture(GL_TEXTURE0);
             gl->glBindTexture(GL_TEXTURE_2D, overTex);
             gl->glActiveTexture(GL_TEXTURE1);

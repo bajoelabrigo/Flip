@@ -168,6 +168,7 @@ private slots:
     void timeRemapAndAutoOrient();
     void legacyShapeStyleLoadsWithDefaults();
     void shapeCatalogPathsFitBounds();
+    void customPathOfOnePointDrawsNothing();
     void vectorSourceSerialization();
     void dotLottieUnpacks();
     void zipRejectsTruncatedAndOversizedDeflate();
@@ -3250,6 +3251,21 @@ void CoreTest::foldVectorTimeTable()
 
 // Guards ~28 hand-written path formulas: a typo shows up as an empty path or one that escapes the
 // layout rect and gets clipped out of the layer.
+void CoreTest::customPathOfOnePointDrawsNothing()
+{
+    // The pen's first click makes a layer the size of the canvas with a path of one point: it must
+    // draw nothing, not the whole box.
+    drift::ShapeStyle style;
+    style.kind = drift::ShapeKind::Custom;
+    const QRectF box(0, 0, 1920, 1080);
+    for (const char *svg : {"M 0 0 Z", "M 40 20 Z", "M 40 20"}) {
+        style.customPath = QString::fromLatin1(svg);
+        QVERIFY2(drift::shapePath(style, box).boundingRect().isEmpty(), svg);
+    }
+    style.customPath = QStringLiteral("M 0 0 L 100 0 L 100 100 Z");
+    QVERIFY(!drift::shapePath(style, box).boundingRect().isEmpty());
+}
+
 void CoreTest::shapeCatalogPathsFitBounds()
 {
     const QRectF bounds(0, 0, 200, 120);
@@ -4023,6 +4039,26 @@ void CoreTest::splitCarriesTheAnimationOntoBothHalves()
     QCOMPARE(gradedTail.effects.size(), 1);
     QCOMPARE(gradedTail.effects.at(0).paramKeyframes.value(QStringLiteral("contrast")).evaluateAt(0),
              0.5);
+
+    // The shape of a freeform mask too, on the first mask and on the ones stacked after it.
+    drift::Clip masked;
+    masked.type = drift::ClipType::Adjustment;
+    masked.timelineDuration = drift::secondsToUs(6.0);
+    masked.mask.shape = drift::MaskShape::Freeform;
+    masked.mask.pathKeys.insert(0, {{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}});
+    masked.mask.pathKeys.insert(drift::secondsToUs(4.0), {{0.4, 0.0}, {1.0, 0.0}, {1.0, 1.0}});
+    masked.extraMasks.append(masked.mask);
+    drift::Clip maskedTail = masked;
+    drift::rebaseKeyframesForSplitTail(maskedTail, drift::secondsToUs(1.0));
+    for (const drift::Mask &mask : {maskedTail.mask, maskedTail.extraMasks.first()}) {
+        QCOMPARE(mask.resolvedAt(0).points.first().x(), 0.1);
+        QCOMPARE(mask.resolvedAt(drift::secondsToUs(1.0)).points.first().x(), 0.2);
+        QCOMPARE(mask.resolvedAt(drift::secondsToUs(3.0)).points.first().x(), 0.4);
+    }
+    // A cut after the last key keeps the last shape.
+    drift::Clip lateTail = masked;
+    drift::rebaseKeyframesForSplitTail(lateTail, drift::secondsToUs(5.0));
+    QCOMPARE(lateTail.mask.resolvedAt(0).points.first().x(), 0.4);
 }
 
 void CoreTest::clipSplitMergeRoundTrip()

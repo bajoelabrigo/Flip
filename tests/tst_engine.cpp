@@ -1,6 +1,8 @@
 #include <QtTest>
 #include "engine/SileroVad.h"
 #include "engine/ChatterboxTokenizer.h"
+#include "engine/SpeechTail.h"
+#include "engine/CompositorFrameHistory.h"
 #include "engine/ChatterboxTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
@@ -46,6 +48,7 @@
 #include "engine/TextStyleCatalog.h"
 #include "engine/AudioMixer.h"
 #include "engine/ClipReader.h"
+#include "engine/MediaThumbnail.h"
 #include "engine/LoudnessMeter.h"
 #include "engine/StillImage.h"
 #include "engine/DebugReport.h"
@@ -145,11 +148,15 @@ private slots:
     void initTestCase();
     void textStylePackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
+    void speechTailCutsAMurmur();
+    void timeEchoShowsItsTrailOnOpaqueVideo();
+    void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
     void chatterboxSynthesizesWithSplitDecoder();
     void matteWriterRoundTripsThroughClipReader();
     void matteWriterPreservesSoftAlpha();
+    void matteWriterRoundTripsColourForeground_data();
     void matteWriterRoundTripsColourForeground();
     void reverseRendererPlaysSourceBackwards();
     void previewProxyKeepsSourceTiming();
@@ -500,6 +507,7 @@ private slots:
     void glStatusIdsAreStableAndOnlyShareContextRetries();
     void softwareRenderersAreRecognisedByName();
     void limitedPreviewGpusAreRecognised();
+    void filmstripTilesShowTheirOwnTime();
 
 private:
     static QString makeColorSegmentsVideo(QTemporaryDir &dir);
@@ -512,6 +520,98 @@ private:
     static QString makeSweepAudio(QTemporaryDir &dir);
     static QString makeLongGopVideo(QTemporaryDir &dir);
 };
+
+// Keyframes of this source are at 0 s and 2 s: the tile at 1 s used to be the picture of 0 s.
+void EngineTest::filmstripTilesShowTheirOwnTime()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = makeLongGopVideo(dir);
+    if (path.isEmpty())
+        QSKIP("ffmpeg not available to generate a test clip");
+
+    MediaThumbnail::TileDecoder decoder;
+    QCOMPARE(decoder.generateTiles(path, 0, {0, 1, 3}).size(), 3);
+    const QImage zero(MediaThumbnail::tilePath(path, 0, 0));
+    const QImage one(MediaThumbnail::tilePath(path, 0, 1));
+    const QImage three(MediaThumbnail::tilePath(path, 0, 3));
+    QVERIFY(!zero.isNull() && !one.isNull() && !three.isNull());
+    QVERIFY(zero != one);
+    QVERIFY(one != three);
+}
+
+// The published acceleration addon has onnxruntime-ep/webgpu/ep.json with its root at onnxruntime-ep: it was
+// never found and every model ran on the processor.
+void EngineTest::accelerationAddonIsFoundOneFolderIn()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("testep/lib")));
+    const auto put = [&](const QString &name, const QByteArray &bytes) {
+        QFile f(QDir(dir.path()).filePath(name));
+        return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+    };
+    QVERIFY(put(QStringLiteral("testep/ep.json"),
+                R"({"variant":"testep","library":"provider.bin","minApiVersion":24})"));
+    QVERIFY(put(QStringLiteral("testep/lib/provider.bin"), "x"));
+    const QByteArray before = qgetenv("DRIFT_ONNXRUNTIME_EP_DIR");
+    qputenv("DRIFT_ONNXRUNTIME_EP_DIR", dir.path().toLocal8Bit());
+    int found = 0;
+    for (const drift::ort::PluginEp &ep : drift::ort::installedPluginEps())
+        found += ep.variant == QLatin1String("testep");
+    if (before.isEmpty())
+        qunsetenv("DRIFT_ONNXRUNTIME_EP_DIR");
+    else
+        qputenv("DRIFT_ONNXRUNTIME_EP_DIR", before);
+    QCOMPARE(found, 1);
+}
+
+void EngineTest::timeEchoShowsItsTrailOnOpaqueVideo()
+{
+    // An object that moved: white now where it was black one frame ago, and the other way round.
+    QImage now(16, 16, QImage::Format_RGBA8888);
+    now.fill(Qt::black);
+    QImage before = now;
+    for (int y = 0; y < 16; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            now.setPixelColor(x, y, Qt::white);
+            before.setPixelColor(x + 8, y, Qt::white);
+        }
+    }
+    const QImage out = CompositorFrameHistory::applyTimeEcho(
+        {now, before}, 0.5, CompositorFrameHistory::EchoBlendMode::Normal);
+    QCOMPARE(out.size(), now.size());
+    // 1 and 0.5 weighed together: two thirds of this frame, one third of the last one.
+    QVERIFY2(qAbs(out.pixelColor(3, 8).red() - 170) < 6, qPrintable(QString::number(out.pixelColor(3, 8).red())));
+    QVERIFY2(qAbs(out.pixelColor(12, 8).red() - 85) < 6, qPrintable(QString::number(out.pixelColor(12, 8).red())));
+    QCOMPARE(out.pixelColor(12, 8).alpha(), 255);
+}
+
+void EngineTest::speechTailCutsAMurmur()
+{
+    constexpr int rate = 24000;
+    const auto tone = [](std::vector<float> &wav, double seconds, float peak) {
+        const size_t n = size_t(seconds * rate);
+        for (size_t k = 0; k < n; ++k)
+            wav.push_back(peak * float(std::sin(double(k) * 0.05)));
+    };
+    // Speech, then 13 s of a murmur 25 dB under it: the sentence ends where the speech does.
+    std::vector<float> murmur;
+    tone(murmur, 2.0, 0.4f);
+    tone(murmur, 13.0, 0.022f);
+    drift::SpeechTail tail = drift::findSpeechTail(murmur, rate);
+    QVERIFY(tail.droned);
+    QVERIFY(std::abs(double(tail.end) / rate - 2.0) < 0.1);
+    // A soft last syllable stays, and so does a plain sentence with silence after it.
+    std::vector<float> soft;
+    tone(soft, 2.0, 0.4f);
+    tone(soft, 0.4, 0.022f);
+    soft.resize(soft.size() + size_t(rate) * 5, 0.0f);
+    tail = drift::findSpeechTail(soft, rate);
+    QVERIFY(!tail.droned);
+    QVERIFY(std::abs(double(tail.end) / rate - 2.4) < 0.1);
+    QCOMPARE(drift::findSpeechTail({}, rate).end, size_t(0));
+}
 
 void EngineTest::chatterboxTokenizerMatchesReference()
 {
@@ -5227,8 +5327,17 @@ void EngineTest::matteWriterPreservesSoftAlpha()
 // The foreground sidecar goes through a different path in the same writer: swscale rather than a
 // memcpy into luma, and crf rather than qp 0. Colour surviving at all is what this pins — a
 // mismatch between the swscale range and the stream tagging washes it out.
+// Video is the same path at limited range: tagged and written alike, the colours come back the same.
+void EngineTest::matteWriterRoundTripsColourForeground_data()
+{
+    QTest::addColumn<int>("mode");
+    QTest::newRow("colour") << int(drift::MatteWriter::Mode::Colour);
+    QTest::newRow("video") << int(drift::MatteWriter::Mode::Video);
+}
+
 void EngineTest::matteWriterRoundTripsColourForeground()
 {
+    QFETCH(int, mode);
     if (!Exporter::videoCodecById(QStringLiteral("h264")).value(QStringLiteral("available")).toBool())
         QSKIP("No H.264 encoder available in this FFmpeg build");
 
@@ -5241,7 +5350,7 @@ void EngineTest::matteWriterRoundTripsColourForeground()
 
     drift::MatteWriter writer;
     QString error;
-    QVERIFY2(writer.open(path, size, 30, 1, &error, drift::MatteWriter::Mode::Colour),
+    QVERIFY2(writer.open(path, size, 30, 1, &error, drift::MatteWriter::Mode(mode)),
              qPrintable(error));
     QImage rgb(size, QImage::Format_RGB888);
     rgb.fill(Qt::black);
@@ -10388,6 +10497,35 @@ void EngineTest::unheardTailWordsAreDropped()
     QList<drift::TranscriptWord> unscored{word("uno", 1.0f), word("dos", NAN)};
     drift::dropUnheardTail(unscored);
     QCOMPARE(unscored.size(), 2);
+
+    // Horizontal reel 6: «You you» over 2.8 s of silence after the voice, unplaced by the aligner.
+    auto at = [&](const char *text, double from, double to) {
+        drift::TranscriptWord w = word(text, NAN, true);
+        w.startUs = drift::TimeUs(from * 1e6);
+        w.endUs = drift::TimeUs(to * 1e6);
+        return w;
+    };
+    QList<drift::TranscriptWord> tail{at("And", 7.3, 7.6), at("done.", 7.6, 8.1), at("Enjoy!", 8.2, 8.8),
+                                      at("You", 8.9, 10.4), at("you", 10.4, 11.9)};
+    drift::dropSilentTail(tail, {drift::VadRange{300'000, 2'700'000}, drift::VadRange{2'800'000, 8'700'000}});
+    QCOMPARE(tail.size(), 3);
+    QCOMPARE(tail.constLast().text, QStringLiteral("Enjoy!"));
+    // As the app makes them: the invented words share out their stretch from the end of the last real one.
+    QList<drift::TranscriptWord> shared{at("Enjoy!", 8.213, 8.72), at("You", 8.72, 10.36), at("you", 10.36, 12.0)};
+    drift::dropSilentTail(shared, {drift::VadRange{300'000, 8'700'000}});
+    QCOMPARE(shared.size(), 1);
+    QCOMPARE(shared.constLast().text, QStringLiteral("Enjoy!"));
+    // No speech model: the last loud moment stands in for the speech map.
+    std::vector<float> sound(16000 * 12, 0.0f);
+    for (size_t i = 0; i < 16000 * 8 + 11200; ++i)
+        sound[i] = (i % 40 < 20) ? 0.2f : -0.2f;
+    const drift::TimeUs loud = drift::lastLoudUs(sound, 16000);
+    QVERIFY(loud > 8'680'000 && loud <= 8'700'000);
+    QCOMPARE(drift::lastLoudUs(std::vector<float>(16000, 0.0f), 16000), drift::TimeUs(0));
+    // No speech map: nothing to go by, nothing dropped.
+    QList<drift::TranscriptWord> nomap{at("uno", 0.0, 0.5), at("dos", 5.0, 5.5)};
+    drift::dropSilentTail(nomap, {});
+    QCOMPARE(nomap.size(), 2);
 }
 
 void EngineTest::wordAccentRecoloursChosenWords()

@@ -82,6 +82,33 @@ void dropUnheardTail(QList<TranscriptWord> &words)
     }
 }
 
+TimeUs lastLoudUs(const std::vector<float> &pcm, int sampleRate)
+{
+    // 20 ms frames; a frame is loud above -40 dBFS (RMS 0.01). Silence after it reads -90 dB.
+    const size_t frame = static_cast<size_t>(std::max(1, sampleRate / 50));
+    for (size_t end = pcm.size(); end >= frame; end -= frame) {
+        double sum = 0.0;
+        for (size_t i = end - frame; i < end; ++i)
+            sum += double(pcm[i]) * pcm[i];
+        if (std::sqrt(sum / double(frame)) > 0.01)
+            return static_cast<TimeUs>(double(end) * 1'000'000.0 / sampleRate);
+    }
+    return 0;
+}
+
+void dropSilentTail(QList<TranscriptWord> &words, const QList<VadRange> &speech)
+{
+    if (speech.isEmpty())
+        return;
+    // By the middle of the word: words the aligner could not place share out their stretch, so the
+    // first invented one starts where the last real word ends, inside the slack («Enjoy!» 8.2-8.72,
+    // «You» 8.72-10.36 over a silence from 8.8 s).
+    constexpr TimeUs kSlack = 200'000;
+    const TimeUs lastVoice = speech.constLast().endUs + kSlack;
+    while (!words.isEmpty() && (words.constLast().startUs + words.constLast().endUs) / 2 >= lastVoice)
+        words.removeLast();
+}
+
 LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs offsetUs,
                                       const LocalTranscribeOptions &options,
                                       const std::function<bool(double, const QString &)> &progress)
@@ -247,6 +274,17 @@ LocalTranscribeResult transcribeLocal(const std::vector<float> &pcmIn, TimeUs of
     // Whisper likes to end on words nobody said (0.37, reel 6).
     if (aligned > 0)
         dropUnheardTail(transcript->words);
+    // Over a silent end Whisper invents words the aligner cannot place («You you»): the speech map
+    // knows nobody spoke there.
+    if (haveVad) {
+        dropSilentTail(transcript->words, speech);
+    } else {
+        // Without the speech model (most machines: it is an add-on), the sound itself says where the
+        // voice ends: after the last loud moment there is only silence, and nothing to write.
+        const TimeUs loud = lastLoudUs(pcmIn, kSpeechSampleRate);
+        if (loud > 0)
+            dropSilentTail(transcript->words, {VadRange{0, loud}});
+    }
 
     // 3b. Whisper sometimes jumps over ten seconds of clear speech in the middle of a window (a verse
     // read aloud went missing, and Remove silences then cut it out). Listen again, on its own, to every

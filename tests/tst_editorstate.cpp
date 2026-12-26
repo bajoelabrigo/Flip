@@ -106,6 +106,7 @@ private slots:
     void transformTogetherWrapsTheSelection();
     void lockedTrackRefusesSelectionSplitAndDrops();
     void splitCutsOnlyThePickedClips();
+    void splitWithTheEffectRowPickedCutsItsClip();
     void selectToTheRightAndLeftTakeEveryTrack();
     void videoFitsAGraphicTrack();
     void masksAreEditedInPlaceOnTheClip();
@@ -168,6 +169,7 @@ private slots:
     void transitionJunctionFindsTheCut();
     void previewDropCentresOverlayInOneUndo();
     void previewClipAtCanvasPointPicksTopmost();
+    void previewClipAtCanvasPointSkipsMaskedOutParts();
     void compositorRequestDedupKeepsEveryOption();
     void addTextClipEmptyUsesPlaceholder();
     void addTextClipWithTextDoesNotRequestEdit();
@@ -350,6 +352,7 @@ private slots:
     void linkedAdjustmentFollowsItsClip();
     void deletingAClipUnlinksRatherThanStrandsItsAdjustment();
     void cutoutLandsAsAMaskLayerOnTheClipsOwnLane();
+    void peopleCutoutDoneAgainReplacesItself();
     void hairColorPinsItsOwnMaskedAdjustment();
     void poseTrackTravelsWithTheClip();
     void maskRoundTripsThroughTheInspectorMap();
@@ -363,6 +366,7 @@ private slots:
     void effectAdjustmentReportsItsSourceClipsFaceState();
     void standaloneMaskAdjustmentGetsAnEditorFrame();
     void freeformPointsCrossToQmlAsNamedFields();
+    void freeformMaskShapeKeyframes();
     void trackMovesAndDeletesCarryTheirAdjustmentLanes();
     void projectV3MigratesEffectsOntoAdjustmentLanes();
     void adjustmentMovesBetweenStandaloneAndNested();
@@ -379,6 +383,7 @@ private slots:
     void sceneTemplateColourChangesFirstTime();
     void sceneTemplateSwapWithoutPhotosKeepsTheTiming();
     void sceneTemplateLetterTitleIsOneField();
+    void sceneTemplateLetterTitlesWithTheSameWordStayTwo();
     void sceneTemplateTextsComeInTheUiLanguage();
     void sceneTemplateYourVideoComesFromTheTimeline();
     void sceneTemplateRepeatsWhenStretched();
@@ -3120,6 +3125,72 @@ void EditorStateTest::sceneTemplateLetterTitleIsOneField()
 
 // 0.32.3 (Jorge: «que cada usuario lo vea en su idioma»): template.json "sampleTexts" gives each sample text in every
 // language; placed in a Spanish UI, a plain text and a title drawn letter by letter come in Spanish.
+// 0.37.1 (horizontal tutorials, fx-y34-e04): «SMOOOOTH» over «ANIMATION», both drawn letter by letter. Writing
+// «ANIMATION» in the first joined it to the second as if they were layers of one title: the form lost a field and the
+// next edit, meant for the second, wrote «CURVES» in both.
+void EditorStateTest::sceneTemplateLetterTitlesWithTheSameWordStayTwo()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    const auto restore = qScopeGuard([] {
+        QStandardPaths::setTestModeEnabled(false);
+        reloadSceneTemplateCatalog();
+    });
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QList<drift::Track> tracks;
+    const QStringList words{QStringLiteral("SUAVE"), QStringLiteral("CURVA")};
+    int number = 0;
+    for (int w = 0; w < words.size(); ++w) {
+        for (int i = 0; i < words.at(w).size(); ++i) {
+            drift::Clip letter;
+            letter.id = QStringLiteral("w%1-%2").arg(w).arg(i);
+            letter.type = drift::ClipType::Text;
+            letter.textContent = words.at(w).mid(i, 1);
+            letter.placeholderId = QStringLiteral("t%1").arg(++number);
+            letter.placeholderLabel = letter.textContent;
+            letter.textStyle.pixelSize = 100.0;
+            letter.timelineDuration = drift::secondsToUs(3.0);
+            letter.srcOut = letter.timelineDuration;
+            letter.transformX.setKeyframe(0, 750.0 + i * 70.0);
+            letter.transformY.setKeyframe(0, 400.0 + w * 160.0);
+            letter.transformW.setKeyframe(0, 100.0);
+            letter.transformH.setKeyframe(0, 100.0);
+            tracks.append(drift::Track{.type = drift::TrackType::Text, .clips = {letter}});
+        }
+    }
+    QVERIFY(writeTestSceneTemplate(root.path(), QStringLiteral("dos-titulos"), QStringLiteral("intro"), tracks, 3.0));
+    reloadSceneTemplateCatalog({root.path()});
+
+    AssetLibrary library;
+    AppController state(&library);
+    QVERIFY(!state.insertSceneTemplate(QStringLiteral("dos-titulos")).isEmpty());
+    const QString assetId = state.sceneTemplateAssetAt(state.selectedTrack(), state.selectedClip());
+    QVERIFY(!assetId.isEmpty());
+    const auto letterFields = [&] {
+        QStringList keys, texts;
+        for (const QVariant &v : state.sceneTemplateInfo(assetId).value(QStringLiteral("texts")).toList()) {
+            const QVariantMap m = v.toMap();
+            if (m.value(QStringLiteral("letters")).toBool()) {
+                keys.append(m.value(QStringLiteral("clipId")).toString());
+                texts.append(m.value(QStringLiteral("text")).toString());
+            }
+        }
+        return std::pair{keys, texts};
+    };
+    auto [keys, texts] = letterFields();
+    QCOMPARE(texts.size(), 2);
+    const QString suave = keys.at(texts.indexOf(QStringLiteral("SUAVE")));
+    const QString curva = keys.at(texts.indexOf(QStringLiteral("CURVA")));
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{suave, QStringLiteral("CURVA")}}), 1);
+    std::tie(keys, texts) = letterFields();
+    QCOMPARE(texts, (QStringList{QStringLiteral("CURVA"), QStringLiteral("CURVA")}));
+    QVERIFY(keys.contains(curva)); // the untouched title keeps its field
+    QCOMPARE(state.setTemplateTexts(QVariantMap{{curva, QStringLiteral("ANIMADA")}}), 1);
+    std::tie(keys, texts) = letterFields();
+    texts.sort();
+    QCOMPARE(texts, (QStringList{QStringLiteral("ANIMADA"), QStringLiteral("CURVA")}));
+}
+
 void EditorStateTest::sceneTemplateTextsComeInTheUiLanguage()
 {
     QStandardPaths::setTestModeEnabled(true);
@@ -10000,6 +10071,39 @@ void EditorStateTest::previewClipAtCanvasPointPicksTopmost()
     QVERIFY(state.preview()->clipAtCanvasPoint(-500.0, -500.0).isEmpty());
 }
 
+// A picture masked to a window lets a press outside the window reach the layer under it (reel 27: the
+// white border under a masked clip could not be grabbed).
+void EditorStateTest::previewClipAtCanvasPointSkipsMaskedOutParts()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    const QString shape = firstShapeId(state);
+    state.project()->tracks().clear();
+    state.preview()->dropAsset(QStringLiteral("shape"), shape, QString(), 500.0, 400.0);
+    state.preview()->dropAsset(QStringLiteral("shape"), shape, QString(), 500.0, 400.0);
+    for (int t = 0; t < 2; ++t) {
+        drift::Clip &clip = state.project()->tracks()[t].clips[0];
+        clip.id = QStringLiteral("masked-%1").arg(t);
+        clip.transformX.setKeyframe(0, 100.0);
+        clip.transformY.setKeyframe(0, 100.0);
+        clip.transformW.setKeyframe(0, 400.0);
+        clip.transformH.setKeyframe(0, 400.0);
+    }
+    drift::Mask window;
+    window.shape = drift::MaskShape::Rectangle;
+    window.x = window.y = 0.5;
+    window.w = window.h = 0.5;
+    drift::addLinkedMask(*state.project(), 0, 0, window);
+    const auto idAt = [&](double x, double y) {
+        const QVariantMap hit = state.preview()->clipAtCanvasPoint(x, y);
+        return hit.isEmpty() ? QString()
+                             : state.project()->tracks().at(hit.value(QStringLiteral("track")).toInt())
+                                   .clips.at(hit.value(QStringLiteral("clip")).toInt()).id;
+    };
+    QCOMPARE(idAt(300.0, 300.0), QStringLiteral("masked-0"));
+    QCOMPARE(idAt(120.0, 120.0), QStringLiteral("masked-1"));
+}
+
 // The compositor used to rebuild each request from four fields and drop the rest, so proxies and
 // the inline-edit skip never reached a frame. What decides "already drawn" must see every option,
 // and a scrub's exact settle must never be mistaken for the approximate frame before it.
@@ -11889,6 +11993,32 @@ QList<drift::TimeUs> keyTimes(const drift::Effect &effect, const QString &param)
 
 } // namespace
 
+// Right after curves or a mask are set, their row is what is picked: Split did nothing then.
+void EditorStateTest::splitWithTheEffectRowPickedCutsItsClip()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    state.project()->ensureTrackIds();
+    state.selectClip(0, 0);
+    state.addEffect(0, 0, QStringLiteral("adjust.contrast"));
+    const drift::Clip host = state.project()->tracks().at(0).clips.at(0);
+    const int clipsBefore = state.project()->tracks().at(0).clips.size();
+    int lane = -1;
+    for (int t = 0; t < state.project()->tracks().size(); ++t) {
+        const drift::Track &track = state.project()->tracks().at(t);
+        if (track.isAdjustmentLane() && !track.clips.isEmpty() && track.clips.at(0).linkedClipId == host.id)
+            lane = t;
+    }
+    QVERIFY(lane >= 0);
+
+    state.selectClip(lane, 0);
+    state.setPlayheadSeconds(drift::usToSeconds(host.timelineStart + host.timelineDuration / 2));
+    state.splitAtPlayhead();
+    QCOMPARE(state.project()->tracks().at(0).clips.size(), clipsBefore + 1);
+    QCOMPARE(state.project()->tracks().at(lane).clips.size(), 2);
+}
+
 // Retiming carries each key across through the moment of source it sat on, but it used to rebuild
 // the track from scratch and lose the enabled flag with it — silently switching an animation the
 // user had turned off back on.
@@ -12850,14 +12980,17 @@ void EditorStateTest::splittingAGradedClipKeepsEffectsOnBothHalves()
     QCOMPARE(byLink.value(tail.id).timelineDuration, tail.timelineDuration);
 
     // The keyframe sat 1s into the original clip, which is 1s into the head and therefore before
-    // the tail starts: the head keeps it, and the tail's copy is rebased off its front rather than
-    // replaying the animation a second time.
+    // the tail starts: the head keeps it, and the tail starts at the value it had at the cut (0.5)
+    // instead of jumping back to the effect's own value.
     const drift::Effect &headEffect = byLink.value(head.id).effects.at(0);
     const drift::Effect &tailEffect = byLink.value(tail.id).effects.at(0);
     QVERIFY(headEffect.paramKeyframes.contains(QStringLiteral("contrast")));
     QCOMPARE(headEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes().firstKey(),
              drift::secondsToUs(1.0));
-    QVERIFY(tailEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes().isEmpty());
+    const auto tailKeys = tailEffect.paramKeyframes.value(QStringLiteral("contrast")).keyframes();
+    QCOMPARE(tailKeys.size(), 1);
+    QCOMPARE(tailKeys.firstKey(), drift::TimeUs(0));
+    QCOMPARE(tailKeys.first().value, 0.5);
 
     // And the clips themselves still report the stack, which is what the inspector and MCP read.
     QCOMPARE(state.clipAt(0, 1).value(QStringLiteral("effects")).toList().size(), 1);
@@ -13963,6 +14096,28 @@ void EditorStateTest::cutoutLandsAsAMaskLayerOnTheClipsOwnLane()
     QCOMPARE(trimmedMask.timelineDuration, trimmedClip.timelineDuration);
 }
 
+// Added up, what the first people cutout got wrong stayed in sight; a click-picked subject still stacks.
+void EditorStateTest::peopleCutoutDoneAgainReplacesItself()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    const QString id = state.project()->tracks().at(0).clips.at(0).id;
+    const auto cut = [&](const QString &matte, const QString &foreground) {
+        state.segmentation()->finalizeSegmentation(id, matte, foreground, 0, QStringLiteral("adjustment"));
+    };
+    cut(QStringLiteral("/tmp/mattes/picked.mkv"), {});
+    cut(QStringLiteral("/tmp/mattes/first.mkv"), QStringLiteral("/tmp/mattes/first.fgr.mkv"));
+    cut(QStringLiteral("/tmp/mattes/second.mkv"), QStringLiteral("/tmp/mattes/second.fgr.mkv"));
+
+    QStringList mattes;
+    for (const drift::ClipRef &ref : drift::linkedMaskAdjustments(*state.project(), 0, 0))
+        mattes.append(state.project()->tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask.mediaPath);
+    mattes.sort();
+    QCOMPARE(mattes, QStringList({QStringLiteral("/tmp/mattes/picked.mkv"),
+                                  QStringLiteral("/tmp/mattes/second.mkv")}));
+}
+
 // The inspector edits a mask by copying the map clipAt() reports, changing one key and handing it
 // back. Anything the map drops is silently reset — which is how toggling Invert on a cutout used
 // to erase its media path and leave a mask pointing at nothing.
@@ -14371,6 +14526,55 @@ void EditorStateTest::standaloneMaskAdjustmentGetsAnEditorFrame()
     QVERIFY(layers.constFirst().toMap().value(QStringLiteral("selected")).toBool());
     QCOMPARE(layers.constFirst().toMap().value(QStringLiteral("mask")).toMap()
                  .value(QStringLiteral("shape")).toString(), QStringLiteral("bars"));
+}
+
+// The shape of a freeform mask over time: a key at one moment, the points moved at another, and
+// the change of any other setting of the mask leaves the keys alone.
+void EditorStateTest::freeformMaskShapeKeyframes()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    const auto mask = [&] { return state.clipAt(0, 0).value(QStringLiteral("mask")).toMap(); };
+    const auto shapeAt = [&](double seconds) {
+        const drift::ClipRef ref = drift::linkedMaskAdjustments(*state.project(), 0, 0).constFirst();
+        return state.project()->tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask
+            .resolvedAt(drift::secondsToUs(seconds)).points;
+    };
+
+    QVERIFY2(!state.setMaskPathKey(0, 0, 0.0), "no freeform mask yet");
+    state.setClipMask(0, 0, QVariantMap{{QStringLiteral("shape"), QStringLiteral("freeform")}});
+    QVERIFY(state.setMaskPathKey(0, 0, 0.0));
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 1);
+
+    // A point moved at another moment, as the preview does it: a second key, not a new still shape.
+    state.setPlayheadSeconds(1.0);
+    QVariantMap edited = mask();
+    QVariantList points = edited.value(QStringLiteral("points")).toList();
+    points[0] = QVariantMap{{QStringLiteral("x"), 0.0}, {QStringLiteral("y"), 0.2}};
+    edited.insert(QStringLiteral("points"), points);
+    state.setClipMask(0, 0, edited);
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 2);
+    QVERIFY(qAbs(shapeAt(0.0).at(0).x() - 0.2) < 1e-6);
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.1) < 1e-6);
+    QVERIFY(qAbs(shapeAt(1.0).at(0).x()) < 1e-6);
+
+    // Any other setting keeps both kinds of keys.
+    state.setClipKeyframe(0, 0, QStringLiteral("mask.feather"), 0.0, 5.0);
+    state.setPlayheadSeconds(0.5);
+    edited = mask();
+    edited.insert(QStringLiteral("invert"), true);
+    state.setClipMask(0, 0, edited);
+    QVERIFY(mask().value(QStringLiteral("invert")).toBool());
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 2);
+    QCOMPARE(mask().value(QStringLiteral("keyframes")).toMap().size(), 1);
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.1) < 1e-6);
+
+    QVERIFY(!state.removeMaskPathKey(0, 0, 0.5));
+    QVERIFY(state.removeMaskPathKey(0, 0, 1.0));
+    QVERIFY(state.removeMaskPathKey(0, 0, 0.0));
+    QVERIFY(!mask().contains(QStringLiteral("pathKeys")));
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.2) < 1e-6);
 }
 
 // Vertices reach QML as {x, y} objects, not [x, y] pairs: a Repeater delegate's `modelData` does

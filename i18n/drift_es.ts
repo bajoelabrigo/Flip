@@ -8755,7 +8755,7 @@
     </message>
     <message>
         <source>Unbend in</source>
-        <translation>Enderezar al entrar</translation>
+        <translation>Enderezar</translation>
     </message>
     <message>
         <source>Starts bent and straightens out from the playhead</source>
@@ -18212,6 +18212,26 @@ LA PRÓXIMA</translation>
         <source>Black &amp; White</source>
         <translation>Blanco y negro</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Blanco y negro intenso</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Cine negro</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Blanco y negro suave</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Plata</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sepia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24136,6 +24156,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Se procesa cada momento, por lo que los clips más largos tardan más.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Dejar lo marcado</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Quitar lo marcado</translation>
     </message>
 </context>
 <context>
@@ -35436,6 +35464,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Removes the last point. Click a point in the preview to choose another.</source>
         <translation>Borra el último punto. Haz clic en un punto de la vista previa para elegir otro.</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Forma</translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation>Fotograma clave anterior</translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation>Quitar el fotograma clave de la forma en el cabezal</translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation>Agrega un fotograma clave con la forma en el cabezal. Después mueve los puntos en otro momento y la máscara cambia de una a otra.</translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation>Fotograma clave siguiente</translation>
     </message>
     <message>
         <source>Smooth curves (pen)</source>

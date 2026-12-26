@@ -331,6 +331,19 @@
           objectSchema(mergeProps({{QStringLiteral("mask"), maskSchema()}},
                                   clipRefProps()),
                        {QStringLiteral("mask")}) },
+        { "set_mask_path_key", "canvas", "Animate the points of a freeform or pen mask",
+          "Write a keyframe of a freeform mask's whole outline at `at` (timeline seconds): between two "
+          "keys with the same number of points every point travels in a straight line. `points` omitted "
+          "keys the shape seen at that moment; remove:true deletes the key there. The clip needs a "
+          "freeform mask first (set_mask). The keys come back as mask.pathKeys in "
+          "inspect({clips:true,detail:true}).",
+          objectSchema(mergeProps({{QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
+                                   {QStringLiteral("points"),
+                                    arrayProp({{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("object")}}},
+                                              QStringLiteral("[{x,y}, …] or [[x,y], …], normalised 0..1, at least 3"))},
+                                   {QStringLiteral("remove"), boolProp(QStringLiteral("Delete the key at that moment"))}},
+                                  clipRefProps()),
+                       {QStringLiteral("at")}) },
         { "set_fade", "canvas", "Fade a clip's audio/video in or out over N seconds",
           "Set fade-in and fade-out lengths in seconds. Omitted ends keep their current value. A fade "
           "reveals the canvas background (the project background colour or blur), not black. Use "
@@ -355,14 +368,14 @@
                           QStringLiteral("Custom curve points, at least two. Selects the custom curve."))}},
               clipRefProps())) },
         { "set_clip_speed", "canvas", "Play a whole clip faster or slower (ramps: set_speed_curve)",
-          "Set a single playback rate for the whole clip (1.0 = normal, 2.0 = double speed), 0.25..4. "
+          "Set a single playback rate for the whole clip (1.0 = normal, 2.0 = double speed), 0.1..4. "
           "Keeps the timeline duration and scales the source span (srcOut = srcIn + duration × speed); "
           "the duration only changes when that span would run past the end of the source, where it "
           "becomes (source end − srcIn) / speed. So an untrimmed clip shrinks to fit when sped up, and "
           "a trimmed one plays further into its media. Works on video, audio and composite clips (a "
           "composite plays its nested timeline at that rate); other clips fail bad_args. Clears any "
           "speed curve — use set_speed_curve for a ramp.",
-          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, 0.25 to 4: 0.5 half speed, 2.0 double"))}},
+          objectSchema(mergeProps({{QStringLiteral("speed"), numberProp(QStringLiteral("Playback rate, 0.1 to 4: 0.5 half speed, 2.0 double"))}},
                                   clipRefProps()),
                        {QStringLiteral("speed")}) },
         { "set_clip_reverse", "canvas", "Play a clip backwards",
@@ -1175,7 +1188,8 @@
           "Segment a clip with explicit points in a single call — no session needed. Prefer this over "
           "the session ops for scripted use. Async: returns job_id; get_job {id, wait:600} returns the moment it "
           "ends (ok, or failed with the reason). For people use rvm (about 7 s per second of 1080p video); sam2 "
-          "(objects) runs on the processor and takes minutes per second of video. points are required for "
+          "(objects) takes minutes per second of video on the processor, about 15 s with the graphics card "
+          "addon. points are required for "
           "the sam2 backend and ignored by rvm, which finds people on its own.",
           objectSchema(mergeProps(
               {{QStringLiteral("points"),
@@ -1183,6 +1197,8 @@
                                         {QStringLiteral("y"), numberProp(QStringLiteral("Y, 0..1 down the frame"))},
                                         {QStringLiteral("include"), boolProp(QStringLiteral("true keeps this region, false excludes it (default true)"))}}),
                            QStringLiteral("Hint points, at least one"))},
+               {QStringLiteral("at"),
+                numberProp(QStringLiteral("sam2: timeline seconds of the frame the points are on (default: the clip's first frame). The subject is followed forwards and backwards from it"))},
                {QStringLiteral("output"),
                 propWithDefault(enumProp(QStringLiteral("adjustment adds the cutout as a mask layer on the clip's own lane, leaving the clip itself untouched. clips and mask are older spellings of the same thing, kept working."),
                                          {QStringLiteral("adjustment"), QStringLiteral("clips"), QStringLiteral("mask")}),
@@ -1920,6 +1936,43 @@
         { "local_tts_discard", "voice", "Drop or stop the offline voice take",
           "Cancels a take being spoken, or throws away one waiting to be placed. {cancelled} or {discarded}.",
           objectSchema({}) },
+        { "scene_guide", "scene", "How to write a 3D scene",
+          "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
+          "that look's recipe and a complete example to start from.",
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage or story"))}}),
+          true, false, true },
+        { "preview_scene", "scene", "See moments of a scene as one picture",
+          "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
+          "render. Errors carry the scene's console in log. BLOCKS a few seconds; not inside apply.",
+          objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
+                        {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
+                        {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
+                        {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
+                        {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments"))},
+                        {QStringLiteral("cols"), integerProp(QStringLiteral("Columns of the sheet"), 1, 6)}}),
+          true, false, true },
+        { "render_scene", "scene", "Animated 3D video from code (Three.js)",
+          "Renders a scene you wrote to an MP4 without sound and puts it on the timeline. Call "
+          "scene_guide first and preview_scene before this. The code runs shut in: no internet, no files "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip}. "
+          "Needs Microsoft Edge or Chrome installed (no_browser).",
+          objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
+                        {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
+                        {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
+                        {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
+                        {QStringLiteral("fps"), integerProp(QStringLiteral("Default: the project"), 10, 60)},
+                        {QStringLiteral("seconds"), numberProp(QStringLiteral("Length (default: the scene's own duration)"), 0, 600)},
+                        {QStringLiteral("path"), stringProp(QStringLiteral("New .mp4 to write (default under AppData/scenes)"))},
+                        {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put it on the timeline when ready")), true)},
+                        {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds (default: the playhead)"))}}) },
         { "cloud_provider_status", "voice", "Which cloud services are ready",
           "For elevenlabs and fish: {configured, key_source, consent, tts_model, default_voice, "
           "stt_model}. Keys are never returned.",

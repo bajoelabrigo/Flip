@@ -18142,6 +18142,26 @@ LẦN SAU</translation>
         <source>Black &amp; White</source>
         <translation>Đen trắng</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Đen trắng đậm</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Phim noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Đen trắng nhẹ</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Bạc</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Nâu đỏ</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24035,6 +24055,14 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>Mỗi khoảnh khắc đều được xử lý nên các clip dài hơn sẽ mất nhiều thời gian hơn.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Giữ phần đã chọn</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Xóa phần đã chọn</translation>
     </message>
 </context>
 <context>
@@ -35315,6 +35343,26 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Removes the last point. Click a point in the preview to choose another.</source>
         <translation>Xóa điểm cuối cùng. Nhấp vào một điểm trong bản xem trước để chọn điểm khác.</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Smooth curves (pen)</source>

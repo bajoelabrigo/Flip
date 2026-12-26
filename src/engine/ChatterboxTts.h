@@ -46,6 +46,8 @@ public:
 
     // Resolves the model directory and loads the sessions. Safe to call repeatedly.
     bool load(QString *err);
+    // Gives the model's memory back (several GB); the next load() reads it again.
+    void unload();
 
     // Language codes the model was trained for and this build can prepare text for.
     static QStringList supportedLanguages();

@@ -6,10 +6,14 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.37.0 LANGUAGES CXX C)
+project(Drift VERSION 0.38.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# AppController.cpp has more sections than a plain COFF object can hold (C1128, 0.37.1).
+if(MSVC)
+    add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+endif()
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
@@ -679,6 +683,8 @@ add_library(driftengine STATIC
     src/engine/SceneDetect.cpp
     src/engine/FrameSheet.h
     src/engine/FrameSheet.cpp
+    src/engine/SceneRenderer.h
+    src/engine/SceneRenderer.cpp
     src/engine/WaveformSheet.h
     src/engine/WaveformSheet.cpp
     src/engine/ObjectDetector.h
@@ -755,6 +761,7 @@ add_library(driftengine STATIC
     src/engine/SpellCheck.h
     src/engine/SpellCheck.cpp
     src/engine/ChatterboxTokenizer.h
+    src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
     src/engine/ChatterboxTts.h
     src/engine/ChatterboxTts.cpp
@@ -1088,6 +1095,7 @@ target_sources(drift PRIVATE
     src/mcp/McpValidate.cpp
     src/mcp/McpMarket.cpp
     src/mcp/McpLocalVoice.cpp
+    src/mcp/McpScene.cpp
     src/mcp/McpSafeZones.cpp
     src/mcp/McpEditing.cpp
     src/mcp/McpReview.cpp
@@ -1936,6 +1944,8 @@ if(NOT ANDROID)
     drift_copy_effects(drift)
     drift_copy_effect_templates(drift)
     drift_copy_scene_templates(drift)
+    # The page, Three.js and pieces render_scene draws with (0.38).
+    drift_stage_packages(drift scene-kit)
     drift_copy_transitions(drift)
     drift_copy_audio_effects(drift)
     drift_bundle_onnxruntime(drift)
@@ -1980,7 +1990,7 @@ else()
     # the app searches <appDir>/<subdir> (GpuPackageParse::defaultSearchPaths). Installing
     # them here (rather than via the DRIFT_*_DIR env vars) keeps installed addons able to
     # supersede the bundled copies.
-    foreach(_assetdir effects transitions effect-templates scene-templates audio-effects)
+    foreach(_assetdir effects transitions effect-templates scene-templates audio-effects scene-kit)
         install(DIRECTORY ${CMAKE_SOURCE_DIR}/${_assetdir}
                 DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT drift)
     endforeach()

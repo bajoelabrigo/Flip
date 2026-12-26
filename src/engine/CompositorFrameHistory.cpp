@@ -81,13 +81,18 @@ QImage applyTimeEcho(const QList<QImage> &framesNewestFirst, double decay, EchoB
 
     const double clampedDecay = qBound(0.0, decay, 1.0);
     QImage result;
+    double gathered = 0.0;
     for (int age = framesNewestFirst.size() - 1; age >= 0; --age) {
         const QImage layer = framesNewestFirst.at(age).convertToFormat(QImage::Format_RGBA8888);
         if (layer.isNull())
             continue;
 
-        const double opacity = age == 0 ? 1.0 : qPow(clampedDecay, static_cast<double>(age));
-        compositeEchoLayer(result, layer, opacity, blendMode);
+        const double weight = age == 0 ? 1.0 : qPow(clampedDecay, static_cast<double>(age));
+        gathered += weight;
+        // Normal weighs each frame against the older ones, as the GPU pass does; laid over them,
+        // an opaque picture would hide its whole trail.
+        compositeEchoLayer(result, layer,
+                           blendMode == EchoBlendMode::Normal ? weight / gathered : weight, blendMode);
     }
 
     return result;

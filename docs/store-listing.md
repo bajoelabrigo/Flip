@@ -110,6 +110,58 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.38.0)**. La 0.37.1 no se publicó: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.38
+> - Videos 3D con tu asistente de IA: pídeselo y lo dibuja en tu equipo, ya puesto en la línea de tiempo. Ocho estilos: bloques, píxeles, tinta, tablero, maqueta, objeto realista, collage con tus fotos y cuento en 2D.
+> - Recortar un sujeto y la profundidad, de cuatro a seis veces más rápido con tarjeta gráfica (extra «Aceleración con tarjeta gráfica»).
+> - Marca el sujeto en cualquier momento del clip; con «Quitar lo marcado» desaparece el cielo o el fondo.
+> - La forma de una máscara de pluma o libre se anima con fotogramas clave; rectángulo hasta 150 %.
+> - Cinco filtros en blanco y negro: intenso, suave, Cine negro, Plata y Sepia.
+> - Velocidad hasta 0,1×; «Eco temporal» deja estela en cualquier video.
+> - Duplicar o copiar un clip se lleva sus máscaras y efectos; dividirlo no hace saltar su animación.
+> - Ocultar un rostro u objeto tapa bien también de cerca.
+> - Corregido: la Pluma ya no pinta el cuadro al primer clic, subtítulos sin palabras inventadas al final, miniaturas en su momento exacto y voz local sin murmullos ni esperas de minutos.
+> - Tu asistente de IA ve y cambia los colores de plantillas y efectos.
+
+> What's new in 0.38
+> - 3D videos with your AI assistant: ask for one and it is drawn on your computer, already on the timeline. Eight styles: blocks, pixels, ink, board, dark diorama, realistic object, a collage of your photos and a 2D animated tale.
+> - Cutting out a subject and depth run four to six times faster with a graphics card (with the acceleration add-on installed).
+> - Mark the subject at any moment of the clip; «Remove selection» makes the sky or the background go.
+> - The shape of a pen or freeform mask animates with keyframes; rectangle mask up to 150%.
+> - Five black-and-white filters: Strong, Soft, Noir, Silver and Sepia.
+> - Speed down to 0.1x; Time Echo leaves its trail on any video.
+> - Duplicating or copying a clip takes its masks and effects along; splitting it no longer makes its animation jump.
+> - Hiding a face or an object covers it up close too.
+> - Fixed: the Pen no longer fills the frame on the first click, no invented words at the end of captions, thumbnails show their exact moment, and local voice without mumbling or minutes-long waits.
+> - Your AI assistant sees and changes the colours of templates and effects.
+
+**Notas para la Store (0.37.1)**. Lo nuevo desde la 0.37.0 (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.37.1
+> - Recortar un sujeto y el efecto de profundidad van de cuatro a seis veces más rápido con tarjeta gráfica (extra «Aceleración con tarjeta gráfica»).
+> - «Quitar lo marcado»: marca el cielo o el fondo y desaparece.
+> - Repetir el recorte de personas reemplaza el anterior; antes se sumaban.
+> - Cinco filtros en blanco y negro: intenso, suave, Cine negro, Plata y Sepia.
+> - Curvas de color: los extremos también se deslizan de lado.
+> - Máscara de rectángulo hasta 150 %; un clic en la parte escondida elige la capa de abajo.
+> - Dividir corta el clip aunque esté elegida su fila de máscara o de curvas; miniaturas en su momento exacto.
+> - Ocultar un rostro u objeto tapa bien también de cerca.
+> - Corregido: la Pluma ya no pinta el cuadro al primer clic, subtítulos sin palabras inventadas al final, títulos con la misma palabra que ya no se unen y voz local sin murmullos ni esperas de minutos.
+> - Tu asistente de IA ve y cambia los colores de una plantilla.
+
+> What's new in 0.37.1
+> - Cutting out a subject and the depth effect run four to six times faster with a graphics card (with the acceleration add-on installed).
+> - «Remove selection»: mark the sky or the background and it is gone.
+> - Cutting people out again replaces the last cutout; before, they added up.
+> - Five black-and-white filters: Strong, Soft, Noir, Silver and Sepia.
+> - Colour curves: the end points slide sideways too.
+> - Rectangle mask up to 150%; a click on the hidden part picks the layer below.
+> - Split cuts the clip even with its mask or curves row picked; thumbnails show their exact moment.
+> - Hiding a face or an object covers it up close too.
+> - Fixed: the Pen no longer fills the frame on the first click, no invented words at the end of captions, titles sharing a word no longer merge, and local voice without mumbling or minutes-long waits.
+> - Your AI assistant sees and changes a template's colours.
+
 **Notas para la Store (0.37.0)**. La 0.36.0 nunca se subió: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.37

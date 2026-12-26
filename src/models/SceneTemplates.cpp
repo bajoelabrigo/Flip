@@ -1739,6 +1739,10 @@ QPointF pointAlong(const QList<QPointF> &pts, const QList<double> &at, double s)
 
 QList<double> characterCentres(const QString &text, const drift::TextStyle &style);
 
+// The letters a rewrite laid out are numbered from a block of their own, one per rewrite (see retitleLetters).
+constexpr int kLetterBlock = 100000;
+int letterBlock(int order) { return order / kLetterBlock; }
+
 QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
 {
     struct Item
@@ -1860,7 +1864,10 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
         lines.append(line);
     }
 
-    // Titles: the lines that spell the same letters (the layers or placements of one title).
+    // Titles: the lines that spell the same letters (the layers or placements of one title), laid out together: a
+    // title rewritten with another title's word is still its own title (0.37.1, tutorials: «ANIMATION» written over
+    // «SMOOOOTH» joined the «ANIMATION» below it, the form lost a field and the next edit wrote «CURVES» twice).
+    // Each rewrite numbers its letters in a block of its own (retitleLetters); the template's are in block 0.
     QList<LetterTitle> titles;
     for (const LetterLine &line : std::as_const(lines)) {
         QString letters = line.text;
@@ -1869,7 +1876,8 @@ QList<LetterTitle> findLetterTitles(const QList<drift::Track> &tracks)
         for (LetterTitle &title : titles) {
             QString theirs = title.text;
             theirs.remove(QLatin1Char(' '));
-            if (theirs == letters && title.lines.first().cells.size() == line.cells.size()) {
+            if (theirs == letters && title.lines.first().cells.size() == line.cells.size()
+                && letterBlock(title.lines.first().cells.first().order) == letterBlock(line.cells.first().order)) {
                 title.lines.append(line);
                 joined = true;
                 break;
@@ -1944,7 +1952,7 @@ bool retitleLetters(QList<drift::Track> &tracks, const LetterTitle &title, const
     for (const drift::Track &track : tracks)
         for (const drift::Clip &clip : track.clips)
             base = qMax(base, placeholderNumber(clip.placeholderId));
-    base = (base / 1000 + 1) * 1000;
+    base = (base / kLetterBlock + 1) * kLetterBlock; // its own block: see findLetterTitles
 
     QHash<int, QList<drift::Clip>> clonesByTrack;
     QSet<QString> removed;

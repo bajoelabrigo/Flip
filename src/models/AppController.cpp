@@ -2633,6 +2633,9 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         points.append(QVariantMap{{QStringLiteral("x"), pt.x()},
                                   {QStringLiteral("y"), pt.y()}});
     }
+    QVariantList pathKeys; // when the shape has keys, their timeline seconds
+    for (auto it = m.pathKeys.constBegin(); it != m.pathKeys.constEnd(); ++it)
+        pathKeys.append(drift::usToSeconds(timelineStart + it.key()));
 
     QVariantMap maskKeyframes;
     for (auto it = m.keyframes.constBegin(); it != m.keyframes.constEnd(); ++it) {
@@ -2643,7 +2646,7 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
     // Every field round-trips, media included. The inspector edits a mask by copying this map,
     // changing one key and handing it back to setClipMask, so anything missing here is silently
     // reset to its default — which is how toggling Invert used to erase a cutout's media path.
-    return {
+    QVariantMap out{
         {QStringLiteral("shape"), drift::maskShapeToString(m.shape)},
         {QStringLiteral("op"), drift::maskOpToString(m.op)},
         {QStringLiteral("enabled"), m.enabled},
@@ -2671,10 +2674,13 @@ QVariantMap maskToMap(const drift::Mask &m, drift::TimeUs timelineStart)
         {QStringLiteral("mediaLoop"), m.mediaLoop},
         // Read-only, for the inspector and the preview overlay: keyframe edits go through the
         // generic keyframe invokables under "mask.<key>", never through setClipMask, so these are
-        // deliberately not parsed back in maskFromMap.
+        // deliberately not parsed back in maskFromMap (keepMaskAnimation carries them over).
         {QStringLiteral("animated"), m.isAnimated()},
         {QStringLiteral("keyframes"), maskKeyframes},
     };
+    if (!pathKeys.isEmpty())
+        out.insert(QStringLiteral("pathKeys"), pathKeys);
+    return out;
 }
 
 } // namespace drift::appdetail
@@ -5043,9 +5049,43 @@ void splitLinkedAdjustmentsAt(drift::Project &project, int parentTrackIndex, con
             drift::Clip tailAdjustment = lane.clips.at(c);
             tailAdjustment.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
             tailAdjustment.linkedClipId = tailClipId;
-            drift::shiftClipKeyframes(tailAdjustment, -offset);
+            // Holds the value at the cut too: only shifted, an animated mask jumped to its next key.
+            drift::rebaseKeyframesForSplitTail(tailAdjustment, offset);
             lane.clips.insert(c + 1, tailAdjustment);
         }
+    }
+}
+
+// The effects and masks pinned to a clip, in the order they apply. A copy of the clip has to take
+// them along: they live on adjustments beside it, so copying the Clip alone drops them.
+QList<drift::Clip> linkedAdjustmentCopies(const drift::Project &project, int trackIndex, const QString &clipId)
+{
+    QList<drift::Clip> copies;
+    for (const int laneIndex : drift::adjustmentLaneIndexes(project, trackIndex)) {
+        for (const drift::Clip &adjustment : project.tracks().at(laneIndex).clips) {
+            if (adjustment.linkedClipId == clipId && adjustment.adjustmentKind != drift::AdjustmentKind::Transform)
+                copies.append(adjustment);
+        }
+    }
+    return copies;
+}
+
+// Pins copies of `adjustments` to clip `clipId`, `shift` later than where they were. INSERTS TRACKS.
+void pinAdjustmentCopies(drift::Project &project, const QString &clipId, const QList<drift::Clip> &adjustments,
+                         drift::TimeUs shift)
+{
+    for (drift::Clip copy : adjustments) {
+        int trackIndex = -1;
+        int clipIndex = -1;
+        if (!findClipById(project, clipId, &trackIndex, &clipIndex))
+            return;
+        copy.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        copy.linkedClipId = clipId;
+        copy.timelineStart = qMax<drift::TimeUs>(0, copy.timelineStart + shift);
+        const int lane = drift::ensureAdjustmentLane(project, trackIndex, copy.adjustmentKind, copy.timelineStart,
+                                                     copy.timelineDuration);
+        if (lane >= 0)
+            project.tracks()[lane].clips.append(copy);
     }
 }
 
@@ -8681,8 +8721,12 @@ void AppController::splitAtPlayhead()
         if (!isValidClipIndex(sel.first, sel.second))
             continue;
         const drift::Clip &c = m_project.tracks().at(sel.first).clips.at(sel.second);
-        if (c.containsTime(m_playheadUs) && m_playheadUs != c.timelineStart)
-            picked.insert(c.id);
+        if (!c.containsTime(m_playheadUs) || m_playheadUs == c.timelineStart)
+            continue;
+        picked.insert(c.id);
+        // Its mask or curves row picked (they are, right after setting them): the cut is the clip's.
+        if (!c.linkedClipId.isEmpty())
+            picked.insert(c.linkedClipId);
     }
 
     const QList<drift::Track> &tracksView = m_project.tracks();
@@ -9513,6 +9557,7 @@ void AppController::duplicateSelectedClip()
     const drift::Clip original = track.clips.at(m_selectedClip);
     drift::Clip copy = original;
     copy.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const QList<drift::Clip> adjustments = linkedAdjustmentCopies(m_project, m_selectedTrack, original.id);
     // Sharing the original's linkId would pair the copy with the original's partners.
     copy.linkId.clear();
     copy.linkLoose = false;
@@ -9521,19 +9566,20 @@ void AppController::duplicateSelectedClip()
     if (m_preferences && m_preferences->proMode() && !track.isAdjustmentLane()) {
         const int above = drift::insertTrackAboveForClipType(m_project, m_selectedTrack, original.type);
         m_project.tracks()[above].clips.append(copy);
+        pinAdjustmentCopies(m_project, copy.id, adjustments, 0);
         pushProjectEdit(before, tr("Clip duplicated"));
         finishEdit(tr("Clip duplicated"));
-        selectClip(above, m_project.tracks().at(above).clips.size() - 1);
+        selectClipById(copy.id);
         return;
     }
     copy.timelineStart = drift::resolveClipStart(
         m_project, track, -1, original.timelineEnd(), original.timelineDuration, m_snapEnabled, m_playheadUs);
 
     track.clips.append(copy);
-    const int newClipIndex = track.clips.size() - 1;
+    pinAdjustmentCopies(m_project, copy.id, adjustments, copy.timelineStart - original.timelineStart);
     pushProjectEdit(before, tr("Clip duplicated"));
     finishEdit(tr("Clip duplicated"));
-    selectClip(m_selectedTrack, newClipIndex);
+    selectClipById(copy.id);
 }
 
 void AppController::alignSelectedClipLeft()
@@ -18023,7 +18069,9 @@ void AppController::previewSetClipMask(int trackIndex, int clipIndex, const QVar
 
     beginImplicitPreviewDrag(tr("Mask changed"));
 
-    writeClipMask(trackIndex, clipIndex, maskFromMap(maskMap));
+    drift::Mask mask = maskFromMap(maskMap);
+    keepMaskAnimation(trackIndex, clipIndex, maskMap, mask);
+    writeClipMask(trackIndex, clipIndex, mask);
     emitPreviewEdit(trackIndex, clipIndex, {QStringLiteral("mask.*")});
 }
 
@@ -20840,7 +20888,7 @@ void retimeKeepingSource(drift::Project &project, int trackIndex, int clipIndex,
     drift::Clip &clip = track.clips[clipIndex];
     const drift::TimeUs oldEnd = clip.timelineEnd();
     const drift::TimeUs span = qMax<drift::TimeUs>(1, clip.srcOut - clip.srcIn);
-    clip.speed = qBound(0.25, speed, 4.0);
+    clip.speed = qBound(0.1, speed, 4.0);   // 0.1 as CapCut and as the curves already allow
     clip.timelineDuration = qMax<drift::TimeUs>(1, llround(double(span) / clip.effectiveSpeed()));
     const drift::TimeUs delta = clip.timelineEnd() - oldEnd;
     const QString movedId = clip.id;
@@ -23955,7 +24003,9 @@ void AppController::setClipMask(int trackIndex, int clipIndex, const QVariantMap
         return;
 
     const drift::Project before = m_project;
-    writeClipMask(trackIndex, clipIndex, maskFromMap(maskMap));
+    drift::Mask mask = maskFromMap(maskMap);
+    keepMaskAnimation(trackIndex, clipIndex, maskMap, mask);
+    writeClipMask(trackIndex, clipIndex, mask);
     pushProjectEdit(before, tr("Mask changed"));
     finishEdit(tr("Clip mask updated"));
 }
@@ -24393,6 +24443,102 @@ void AppController::removeMaskPoint(int trackIndex, int clipIndex, int pointInde
     writeClipMask(trackIndex, clipIndex, mask);
     pushProjectEdit(before, tr("Remove mask point"));
     finishEdit(tr("Mask point removed"));
+}
+
+namespace {
+
+// The key at that moment (half a frame either way), or a new one there. The still shape follows it,
+// so what is left when the keys go is the last shape made.
+void putMaskPathKey(drift::Mask &mask, drift::TimeUs at, drift::TimeUs tolerance,
+                    const QVector<QPointF> &points)
+{
+    for (auto it = mask.pathKeys.begin(); it != mask.pathKeys.end(); ++it) {
+        if (qAbs(it.key() - at) <= tolerance) {
+            it.value() = points;
+            mask.points = points;
+            return;
+        }
+    }
+    mask.pathKeys.insert(at, points);
+    mask.points = points;
+}
+
+} // namespace
+
+// setClipMask gets a map the inspector or the preview copied from the mask and changed. The keys
+// are not in it, so without this any change (Invert, a feather, a dragged point) erased the
+// animation. A map written by hand has no "keyframes" and still replaces the mask whole.
+void AppController::keepMaskAnimation(int trackIndex, int clipIndex, const QVariantMap &maskMap,
+                                      drift::Mask &mask) const
+{
+    if (!maskMap.contains(QStringLiteral("keyframes")))
+        return;
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host)
+        return;
+    const drift::Mask &old = host->focusedMask();
+    mask.keyframes = old.keyframes;
+    // Another number of points, or none (the shape starts over), has no way to follow the old keys.
+    if (old.pathKeys.isEmpty() || mask.shape != drift::MaskShape::Freeform
+        || old.shape != drift::MaskShape::Freeform || mask.points.size() != old.points.size())
+        return;
+    mask.pathKeys = old.pathKeys;
+    const drift::TimeUs at = m_playheadUs - host->timelineStart;
+    if (mask.points == old.points || mask.points == old.resolvedAt(at).points) {
+        mask.points = old.points;
+        return;
+    }
+    putMaskPathKey(mask, at, drift::frameDurationUs(m_project.fps()) / 2, mask.points);
+}
+
+bool AppController::setMaskPathKey(int trackIndex, int clipIndex, double atSeconds,
+                                   const QVariantList &points)
+{
+    // Written on the mask's own clip: through the media clip it would drop its other masks.
+    redirectToEffectHost(&trackIndex, &clipIndex, drift::AdjustmentKind::Mask, /*create=*/false);
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host || host->focusedMask().shape != drift::MaskShape::Freeform)
+        return false;
+    drift::Mask mask = host->focusedMask();
+    const drift::TimeUs at = drift::secondsToUs(atSeconds) - host->timelineStart;
+    QVector<QPointF> shape = mask.resolvedAt(at).points;
+    if (!points.isEmpty()) {
+        shape = maskFromMap(QVariantMap{{QStringLiteral("points"), points}}).points;
+        if (shape.size() < 3)
+            return false;
+    }
+    putMaskPathKey(mask, at, drift::frameDurationUs(m_project.fps()) / 2, shape);
+
+    const drift::Project before = m_project;
+    writeClipMask(trackIndex, clipIndex, mask);
+    pushProjectEdit(before, tr("Mask changed"));
+    finishEdit(tr("Clip mask updated"));
+    return true;
+}
+
+bool AppController::removeMaskPathKey(int trackIndex, int clipIndex, double atSeconds)
+{
+    // Written on the mask's own clip: through the media clip it would drop its other masks.
+    redirectToEffectHost(&trackIndex, &clipIndex, drift::AdjustmentKind::Mask, /*create=*/false);
+    const drift::Clip *host = effectHostClip(trackIndex, clipIndex, drift::AdjustmentKind::Mask);
+    if (!host)
+        return false;
+    drift::Mask mask = host->focusedMask();
+    const drift::TimeUs at = drift::secondsToUs(atSeconds) - host->timelineStart;
+    const drift::TimeUs tolerance = drift::frameDurationUs(m_project.fps()) / 2;
+    for (auto it = mask.pathKeys.begin(); it != mask.pathKeys.end(); ++it) {
+        if (qAbs(it.key() - at) > tolerance)
+            continue;
+        if (mask.pathKeys.size() == 1)
+            mask.points = it.value(); // the shape stays as it was seen
+        mask.pathKeys.erase(it);
+        const drift::Project before = m_project;
+        writeClipMask(trackIndex, clipIndex, mask);
+        pushProjectEdit(before, tr("Mask changed"));
+        finishEdit(tr("Clip mask updated"));
+        return true;
+    }
+    return false;
 }
 
 drift::TransformParent AppController::transformParentFor(int trackIndex) const
@@ -27287,6 +27433,11 @@ const FactoryLook kFactoryLooks[] = {
     {"vintage.cube", QT_TRANSLATE_NOOP("Lut", "Vintage"), "vintage"},
     {"teal_orange.cube", QT_TRANSLATE_NOOP("Lut", "Teal & Orange"), "tealOrange"},
     {"black_white.cube", QT_TRANSLATE_NOOP("Lut", "Black & White"), "blackWhite"},
+    {"bw_strong.cube", QT_TRANSLATE_NOOP("Lut", "Strong Black & White"), "blackWhite"},
+    {"bw_noir.cube", QT_TRANSLATE_NOOP("Lut", "Noir"), "blackWhite"},
+    {"bw_soft.cube", QT_TRANSLATE_NOOP("Lut", "Soft Black & White"), "blackWhite"},
+    {"silver.cube", QT_TRANSLATE_NOOP("Lut", "Silver"), "blackWhite"},
+    {"sepia.cube", QT_TRANSLATE_NOOP("Lut", "Sepia"), "vintage"},
 };
 
 } // namespace
@@ -34680,8 +34831,16 @@ void AppController::copySelection()
     QList<QPair<int, int>> pairs = m_selection;
     if (pairs.isEmpty() && m_selectedTrack >= 0 && m_selectedClip >= 0)
         pairs.append(qMakePair(m_selectedTrack, m_selectedClip));
+    QSet<QString> picked;
+    for (const QPair<int, int> &pair : pairs) {
+        if (isValidClipIndex(pair.first, pair.second))
+            picked.insert(m_project.tracks().at(pair.first).clips.at(pair.second).id);
+    }
     for (const QPair<int, int> &pair : pairs) {
         if (!isValidClipIndex(pair.first, pair.second))
+            continue;
+        // An effect or mask picked together with its clip goes with it, not twice.
+        if (picked.contains(m_project.tracks().at(pair.first).clips.at(pair.second).linkedClipId))
             continue;
         ClipboardItem item;
         item.clip = m_project.tracks().at(pair.first).clips.at(pair.second);
@@ -34694,6 +34853,7 @@ void AppController::copySelection()
              drift::linkedMaskAdjustments(m_project, pair.first, pair.second)) {
             item.masks.append(m_project.tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask);
         }
+        item.adjustments = linkedAdjustmentCopies(m_project, pair.first, item.clip.id);
         m_clipboard.append(item);
     }
 }
@@ -34764,6 +34924,7 @@ void AppController::pasteAtPlayhead()
         if (targetTrack < 0 || !m_project.tracks()[targetTrack].acceptsClip(clip))
             continue;
         m_project.tracks()[targetTrack].clips.append(clip);
+        pinAdjustmentCopies(m_project, clip.id, item.adjustments, clip.timelineStart - item.clip.timelineStart);
         inserted.append(clip.id);
     }
 

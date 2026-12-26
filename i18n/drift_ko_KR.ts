@@ -18142,6 +18142,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation>흑백</translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>강한 흑백</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>느와르</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>부드러운 흑백</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>실버</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>세피아</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24034,6 +24054,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation>각 순간을 처리하므로 클립이 길수록 오래 걸립니다.</translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>선택 영역 유지</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>선택 영역 제거</translation>
     </message>
 </context>
 <context>
@@ -35313,6 +35341,26 @@ If playback stutters, try another.</source>
     <message>
         <source>Removes the last point. Click a point in the preview to choose another.</source>
         <translation>마지막 점을 제거합니다. 다른 점을 선택하려면 미리보기에서 점을 클릭하세요.</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Smooth curves (pen)</source>

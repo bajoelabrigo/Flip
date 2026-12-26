@@ -13,6 +13,7 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
 #include "mcp/McpLocalVoice.h"
+#include "mcp/McpScene.h"
 #include "mcp/McpSafeZones.h"
 #include "mcp/McpUiRecorder.h"
 
@@ -594,6 +595,13 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QJsonObject local = localVoiceOp(m_controller, tool, args, &handled);
         if (handled)
             return local;
+    }
+    // --- scene: videos drawn by code (0.38) ---
+    {
+        bool handled = false;
+        const QJsonObject drawn = sceneOp(m_controller, tool, args, &handled);
+        if (handled)
+            return drawn;
     }
     // --- editing by what is said, many clips at once, review before exporting (0.35) ---
     {
@@ -1217,6 +1225,22 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         return ok(clipFeedback(ref));
     }
 
+    if (tool == QLatin1String("set_mask_path_key")) {
+        const ClipRef ref = resolveClip(args);
+        if (!ref.valid())
+            return clipRefError(args);
+        const double at = jsonNumber(args.value(QStringLiteral("at")), 0);
+        const bool remove = args.value(QStringLiteral("remove")).toBool();
+        const bool done = remove
+                              ? m_controller->removeMaskPathKey(ref.track, ref.clip, at)
+                              : m_controller->setMaskPathKey(ref.track, ref.clip, at,
+                                                             args.value(QStringLiteral("points")).toArray().toVariantList());
+        if (!done)
+            return remove ? err("not_found", QStringLiteral("No shape key at that moment"))
+                          : err("bad_args", QStringLiteral("The clip needs a freeform mask, and points at least 3 entries"));
+        return ok(clipFeedback(ref, {{QStringLiteral("at"), at}}));
+    }
+
     if (tool == QLatin1String("set_fade")) {
         const ClipRef ref = resolveClip(args);
         if (!ref.valid())
@@ -1264,13 +1288,13 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const double speed = jsonNumber(args.value(QStringLiteral("speed")), 1.0);
         if (!m_controller->setClipSpeed(ref.track, ref.clip, speed))
             return err("bad_args", QStringLiteral("Speed applies to video, audio and composite clips"));
-        // The clip keeps 0.25x to 4x. Say what it got: a reel asked for 6x, was told 6x, and every
+        // The clip keeps 0.1x to 4x. Say what it got: a reel asked for 6x, was told 6x, and every
         // caption after that clip landed 4 s early (0.37, reel 6).
         const double applied = m_controller->project()->tracks().at(ref.track).clips.at(ref.clip).speed;
         QJsonObject extra{{QStringLiteral("speed"), applied}};
         if (std::abs(applied - speed) > 1e-6)
             extra.insert(QStringLiteral("note"),
-                         QStringLiteral("Speed goes from 0.25 to 4; %1 became %2. For more, cut the clip shorter "
+                         QStringLiteral("Speed goes from 0.1 to 4; %1 became %2. For more, cut the clip shorter "
                                         "or use set_speed_curve")
                              .arg(speed).arg(applied));
         return ok(clipFeedback(ref, extra));
@@ -2478,7 +2502,8 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QString output = argString(args, QStringLiteral("output"));
         SegmentationController *seg = m_controller->segmentation();
         seg->segmentClip(ref.track, ref.clip, segmentationPointsFromJson(pointArray),
-                         output.isEmpty() ? QStringLiteral("adjustment") : output, backend);
+                         output.isEmpty() ? QStringLiteral("adjustment") : output, backend, {},
+                         args.value(QStringLiteral("at")).toDouble(-1.0));
         QJsonObject extra{{QStringLiteral("output"), output.isEmpty() ? QStringLiteral("adjustment") : output},
                           {QStringLiteral("backend"), rvm ? QStringLiteral("rvm") : QStringLiteral("sam2")}};
         // A job to wait on (0.36): get_job {id, wait} returns the moment the cutout ends, in any UI language,

@@ -609,9 +609,11 @@ PanelFrame {
             anchors.left: parent.left
             // Wider than the icons alone: each carries its name under it (13 unnamed icons were the
             // first thing a beginner had to decode).
-            width: root.sheetMode ? 0 : Theme.tabRailWidth + 16
+            // A short panel scrolls: the bar gets its own strip instead of covering the ends of the names.
+            readonly property bool scrolls: contentHeight > height
+            width: root.sheetMode ? 0 : Theme.tabRailWidth + 16 + (scrolls ? 10 : 0)
             visible: !root.sheetMode
-            contentWidth: width
+            contentWidth: Theme.tabRailWidth + 16
             contentHeight: propertiesTabRailColumn.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds

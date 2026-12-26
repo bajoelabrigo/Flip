@@ -3,6 +3,7 @@
 #include "ChatterboxTokenizer.h"
 #include "GpuPackageParse.h"
 #include "OrtSupport.h"
+#include "SpeechTail.h"
 
 #include <QCoreApplication>
 #include <QDataStream>
@@ -371,7 +372,9 @@ std::vector<float> ChatterboxTts::Impl::generateChunk(
                 break;
             // A sentence the model never closes ran to kMaxNewTokens: 40 s, nearly all silence, for a
             // few words. Far past what the text needs, it stops (the caller trims and retries).
-            if (step > 120 && step > expectedTokens * 4.0)
+            // Speech runs at about 1.7 tokens a character, 2.5 when slow; every token past that is murmur,
+            // and decoding half a minute of it (up to six tries) took ten minutes and 10 GB.
+            if (step > 120 && step > double(text.size()) * 3.5)
                 break;
             if (next >= 0 && next < vocabSize && !penalised[size_t(next)]) {
                 penalised[size_t(next)] = 1;
@@ -507,6 +510,11 @@ ChatterboxTts::ChatterboxTts()
 
 ChatterboxTts::~ChatterboxTts() = default;
 
+void ChatterboxTts::unload()
+{
+    d = std::make_unique<Impl>();
+}
+
 bool ChatterboxTts::load(QString *err)
 {
     return d->ensureLoaded(err);
@@ -591,16 +599,18 @@ std::vector<float> ChatterboxTts::synthesize(const QString &text, const QString 
     std::vector<float> out;
     bool cancelled = false;
     const double span = 1.0 / double(chunks.size());
-    // Silence after the last voiced sample, beyond a short tail, is cut: an unclosed sentence came
-    // back as a few words and half a minute of nothing. Returns the voiced length in samples.
+    // What follows the speech, beyond a short tail, is cut: an unclosed sentence came back as a few
+    // words and half a minute of nothing, or of a murmur.
     const auto trimTail = [](std::vector<float> &wav) {
-        constexpr float kQuiet = 0.008f;
-        size_t last = wav.size();
-        while (last > 0 && std::fabs(wav[last - 1]) < kQuiet)
-            --last;
-        const size_t keep = std::min(wav.size(), last + size_t(kSampleRate) * 15 / 100);
+        const SpeechTail tail = findSpeechTail(wav, kSampleRate);
+        const size_t keep = std::min(wav.size(), tail.end + size_t(kSampleRate) * 15 / 100);
         wav.resize(keep);
-        return last;
+        if (tail.droned) {
+            // The murmur is cut in the middle: it fades instead of clicking.
+            for (size_t k = tail.end; k < keep; ++k)
+                wav[k] *= float(keep - k) / float(keep - tail.end);
+        }
+        return tail;
     };
     for (qsizetype i = 0; i < chunks.size(); ++i) {
         std::vector<float> wav = d->generateChunk(chunks.at(i), lang, voice, exaggeration, progress,
@@ -617,8 +627,10 @@ std::vector<float> ChatterboxTts::synthesize(const QString &text, const QString 
         const QString chunk = chunks.at(i).trimmed();
         const size_t minVoiced = std::max<size_t>(size_t(kSampleRate) * 3 / 10,
                                                   size_t(double(chunk.size()) / 22.0 * kSampleRate));
-        size_t voiced = trimTail(wav);
-        if (voiced < minVoiced && !chunk.isEmpty()) {
+        // One that ends in a murmur went wrong too, however long it is.
+        SpeechTail voiced = trimTail(wav);
+        const auto good = [minVoiced](const SpeechTail &t) { return t.end >= minVoiced && !t.droned; };
+        if (!good(voiced) && !chunk.isEmpty()) {
             QString noColon = chunk;
             noColon.replace(QLatin1Char(':'), QLatin1Char(','));
             QString noCommas = chunk;
@@ -640,12 +652,13 @@ std::vector<float> ChatterboxTts::synthesize(const QString &text, const QString 
                     return {};
                 if (again.empty())
                     continue;
-                const size_t againVoiced = trimTail(again);
-                if (againVoiced > voiced) {
+                const SpeechTail againVoiced = trimTail(again);
+                if (good(againVoiced) || (againVoiced.droned == voiced.droned ? againVoiced.end > voiced.end
+                                                                              : againVoiced.end >= minVoiced && voiced.droned)) {
                     wav = std::move(again);
                     voiced = againVoiced;
                 }
-                if (voiced >= minVoiced)
+                if (good(voiced))
                     break;
             }
         }

@@ -253,11 +253,12 @@ bool VdaDepth::Impl::ensureLoaded()
 
     // fp16 only pays on a GPU provider; on CPU ONNX Runtime runs a half graph through inserted
     // casts and it measured about 30% slower than fp32.
-    const bool wantHalf = !drift::ort::providerToTry().isEmpty() && !root.fp16.encoder.isEmpty();
+    const bool wantHalf = !drift::ort::providerToTry("depth").isEmpty() && !root.fp16.encoder.isEmpty();
     const ModelFiles files = wantHalf || root.fp32.encoder.isEmpty() ? root.fp16 : root.fp32;
 
     Ort::Env &env = drift::ort::env();
     QString loadError;
+    const drift::ort::GpuTurn turn;
     const bool built = drift::ort::buildSessions(
         env, "depth", false, &loadError, [&](Ort::SessionOptions &opts) {
             encoder = std::make_unique<Ort::Session>(
@@ -357,6 +358,7 @@ VdaDepth::Pass::State::Features VdaDepth::Pass::State::encode(const QImage &rgb)
     const int64_t shape[4] = {1, 3, h, w};
     Ort::Value tensor = Ort::Value::CreateTensor<float>(drift::ort::cpuMemory(), input.data(),
                                                         input.size(), shape, 4);
+    const drift::ort::GpuTurn turn;
     std::vector<Ort::Value> out = encoder->Run(Ort::RunOptions{nullptr}, kEncoderInputs, &tensor,
                                                1, kEncoderOutputs, kFeatures);
     if (featurePlane == 0)
@@ -389,6 +391,7 @@ bool VdaDepth::Pass::State::runWindow()
                                                          headInput[size_t(i)].data(),
                                                          headInput[size_t(i)].size(), shape, 4));
     }
+    const drift::ort::GpuTurn turn;
     std::vector<Ort::Value> out = head->Run(Ort::RunOptions{nullptr}, kHeadInputs, inputs.data(),
                                             inputs.size(), kHeadOutputs, 1);
 

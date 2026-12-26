@@ -122,8 +122,8 @@ QJsonObject maskSchema()
                    QStringLiteral("matte"), QStringLiteral("gradient"), QStringLiteral("path")})},
         {QStringLiteral("x"), numberProp(QStringLiteral("Center x, fraction of canvas (default 0.5)"), 0, 1)},
         {QStringLiteral("y"), numberProp(QStringLiteral("Center y, fraction of canvas (default 0.5)"), 0, 1)},
-        {QStringLiteral("w"), numberProp(QStringLiteral("Width, fraction of canvas (default 0.6)"), 0, 1)},
-        {QStringLiteral("h"), numberProp(QStringLiteral("Height, fraction of canvas (default 0.6)"), 0, 1)},
+        {QStringLiteral("w"), numberProp(QStringLiteral("Width, fraction of canvas (default 0.6; over 1 lets round corners fall outside a full-frame mask)"), 0, 2)},
+        {QStringLiteral("h"), numberProp(QStringLiteral("Height, fraction of canvas (default 0.6; over 1 lets round corners fall outside a full-frame mask)"), 0, 2)},
         {QStringLiteral("rotation"), numberProp(QStringLiteral("Degrees clockwise (default 0)"))},
         {QStringLiteral("feather"), numberProp(QStringLiteral("Alpha edge blur in pixels (default 0)"))},
         {QStringLiteral("invert"), boolProp(QStringLiteral("Invert coverage (default false)"))},
@@ -680,7 +680,9 @@ const QList<Op> &ops()
           "Delete a clip and its linked A/V partner. Reversible with undo.",
           objectSchema(clipRefProps()), false, true },
         { "duplicate_clip", "timeline", "Copy a clip after itself",
-          "Duplicate a clip immediately after it on the same track. Returns the new clip's id.",
+          "Duplicate a clip, masks, effects and keyframes included. The copy goes right after it on the "
+          "same track, or, in the Pro timeline, on a track above at the same time: read the new clip "
+          "with inspect, then move_clip if you want it elsewhere. Returns the new clip's id.",
           objectSchema(clipRefProps()) },
         { "undo", "timeline", "Revert the last edit",
           "Undo the last project edit; one apply batch is one step. Fails bad_args when the stack is "
@@ -843,12 +845,12 @@ const QList<Op> &ops()
           "Set one numeric/boolean video effect parameter, or a clip param (type \"clip\", e.g. "
           "depth.occlude's target) to a clip id string — \"\" leaves the choice to the effect. Fails "
           "not_found on a key the effect does not declare or a stack index that is not there. Take "
-          "keys from list_effects({id}). Use set_effect_color_param for colors.",
+          "keys from list_effects({id}). A color param takes \"#rrggbb\", as in set_effect_color_param.",
           objectSchema(mergeProps({{QStringLiteral("index"), effectIndexProp()},
                                    {QStringLiteral("key"), stringProp(QStringLiteral("Parameter key from the effect's params in list_effects"))},
                                    {QStringLiteral("value"),
                                     QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("number"), QStringLiteral("string")}},
-                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params); range from list_effects({id})")}}}},
+                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params; #rrggbb for colors); range from list_effects({id})")}}}},
                                   clipRefProps()),
                        {QStringLiteral("index"), QStringLiteral("key"), QStringLiteral("value")}) },
         { "add_audio_effect", "effects", "Put an audio effect on a clip",
@@ -927,8 +929,8 @@ const QList<Op> &ops()
                        {QStringLiteral("id")}) },
         { "template_info", "effects", "A template's photo slots and texts",
           "The slots (photos / videos to put in) and texts of a template on the timeline, as its panel shows them: "
-          "{slots:[{clipId, slotId, label, ...}], texts:[{order, clipId, text, original, pixelSize}], ...}; texts "
-          "come in reading order.",
+          "{slots:[{clipId, slotId, label, ...}], texts:[{order, clipId, text, original, pixelSize}], "
+          "colours:[{hex, uses}], ...}; texts come in reading order.",
           objectSchema(clipRefProps()) },
         { "fill_template_slot", "effects", "Put a photo or video in a template slot",
           "Fill one slot of a template (clipId from template_info) with a bin asset, as dropping it on the slot does.",
@@ -942,6 +944,13 @@ const QList<Op> &ops()
                         {QStringLiteral("text"), stringProp(QStringLiteral("New text"))},
                         {QStringLiteral("size"), numberProp(QStringLiteral("Letter size in px (8-800)"))}},
                        {QStringLiteral("text_clip")}) },
+        { "set_template_colour", "effects", "Change one of a template's colours",
+          "Every use of one colour of a template (hex from template_info's colours) becomes another, as its Colours "
+          "panel does. Returns the template's colours afterwards.",
+          objectSchema(mergeProps({{QStringLiteral("from"), stringProp(QStringLiteral("Colour to replace, #RRGGBB"))},
+                                   {QStringLiteral("to"), stringProp(QStringLiteral("New colour, #RRGGBB"))}},
+                                  clipRefProps()),
+                       {QStringLiteral("from"), QStringLiteral("to")}) },
         { "apply_effect_preset", "effects", "Apply a saved effect stack (a look)",
           "Apply one of My effects (a Stock look installs there; its id is market_download's installed) to a clip, "
           "as clicking it in Effects › My effects does.",
@@ -1026,7 +1035,9 @@ const QList<Op> &ops()
         { "set_keyframe", "keyframes", "Add or update a key",
           "Add a keyframe, or overwrite the value of an existing one at that time. Creates the "
           "animation if the property had no keys yet. A prop the clip does not have (a text.* key "
-          "on a video clip, a misspelt layer id) fails bad_args.",
+          "on a video clip, a misspelt layer id) fails bad_args. Once width/height have keys the box grows "
+          "around its anchor (the centre) from the size it had before the first key: x and y are then where "
+          "the box sits at that size, so a wanted left edge L at width w is x = L + (w - size before) / 2.",
           objectSchema(mergeProps({{QStringLiteral("prop"), animPropProp()},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
                                    {QStringLiteral("value"), numberProp(QStringLiteral("Property value, in the property's own units (pixels, degrees, 0..1)"))}},
@@ -1238,7 +1249,7 @@ QStringList undoExemptOps()
         QStringLiteral("transcribe"),          QStringLiteral("diarize"),
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),
         QStringLiteral("sfx_generate"),        QStringLiteral("local_tts_generate"),
-        QStringLiteral("local_tts_discard"),
+        QStringLiteral("local_tts_discard"),   QStringLiteral("render_scene"),
         // Preset stores live on disk, outside the project and its history.
         QStringLiteral("rename_user_text_preset"),      QStringLiteral("delete_user_text_preset"),
         QStringLiteral("export_user_text_preset"),      QStringLiteral("import_user_text_preset"),
@@ -1417,7 +1428,7 @@ QJsonObject catalogPayload(const QJsonObject &args)
         {"segmentation", "SAM-style cutout and mask output."},
         {"ai", "Denoise, face detection, auto-reframe, model add-ons (list/install), acceleration."},
         {"audio", "Waveforms, silence, loudness, ducking, beat detection, beat-synced cuts, clip volume."},
-        {"scene", "Detect shots, read what is in them, and cut or assemble against them."},
+        {"scene", "Detect shots, read what is in them, cut against them; render animated 3D videos from code."},
         {"multicam", "Multi-camera session: set up angles, switch at the playhead, save separate or combined."},
         {"market", "Stock media from the marketplace: search or resolve a link, download into the bin. Needs the user's one-time consent in the app; downloads spend a per-machine quota."},
         {"transcript", "Transcript-first editing: transcribe once, read phrases/words with times, cut by words or by source ranges, assemble takes, label speakers."},
@@ -1786,6 +1797,10 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         {QStringLiteral("sfx"), {QStringLiteral("list_sounds")}},
         {QStringLiteral("voiceover"), {QStringLiteral("local_tts_generate")}},
         {QStringLiteral("narration"), {QStringLiteral("local_tts_generate")}},
+        {QStringLiteral("three_js"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("threejs"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("3d_scene"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("3d_video"), {QStringLiteral("render_scene")}},
     };
 
     QList<QPair<int, const Op *>> scored;

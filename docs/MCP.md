@@ -308,6 +308,8 @@ through silence instead.
 - **`insert_template({id, at|at_words, duration, texts:[…], photos:[…]})`**: texts in reading order, the same order as
   `template_info`. `photos:"none"` leaves its photos out: only its titles, over your video. `list_templates({q})` has
   the ones installed.
+- **`set_template_colour({clip, from, to})`** (0.37.1): every use of one of a template's colours (`template_info` lists
+  them in `colours:[{hex, uses}]`) becomes another, as its Colours panel does: white text on a white splash, made readable.
 - `add_text` takes `duration` and `style` in the same call, and goes to a track of its own where there is text already.
 - `place_clip` and `move_clip` answer **`pushed:[{clip, start, by}]`** when other clips moved to make room.
 - **`for_each_clip({op, track|clips, args, min_spacing})`**: the same op on many clips, one undo step; a list of args is taken
@@ -329,6 +331,21 @@ cloned. Nothing is billed and nothing leaves the machine.
   takes a few minutes; the finished job's `result` is `{seconds, path, sentences}`. With `place` (default true) the take lands on a free audio lane at `at` when it is ready; `captions`
   adds subtitles timed to the sentences. `[pausa 1s]` in the text is a silence.
 - **`local_tts_place({at, captions})`** / **`local_tts_discard`** — for a take made with `place:false`.
+
+### 3D videos from code (0.38)
+
+The agent writes a Three.js or canvas scene; Flip draws it in the system's Edge or Chrome and puts the
+video on the timeline.
+
+- **`scene_guide({style})`** — the rules and the kit; with a style (`blocks`, `ink`, `pixel`, `board`,
+  `mannequin`, `object`, `collage`) its recipe and a full example.
+- **`preview_scene({code | code_path | example, times, …})`** — chosen moments as one picture. Direct call only.
+- **`render_scene({code | code_path | example, width, height, fps, seconds, data, assets, captions, path,
+  place, at})`** — a job; its result has `path`, `code_path`, `asset` and `clip`. No sound.
+
+The code is shut in: private throwaway browser profile, every connection goes to Flip's own server, which
+serves only the scene, the kit and the files named in `assets` (images, .hdr, .glb/.gltf, fonts); a time
+limit per frame; the browser closes with the render.
 
 ### Cloud voices
 
@@ -666,7 +683,7 @@ For short vertical videos that show Flip working (TikTok, Reels, Shorts):
 - **`export_video` inherits the settings you leave out** from the last export made through MCP (agent exports keep their own memory, separate from the export dialog's). Mode switches are the exception — `audio_only` and `gif` never carry over — but a codec, a bitrate or a scale does. Pass every setting you care about.
 - **A single key is moved, not added to.** Visual clips are born with one key at their start on x/y/width/height; with auto-key off `set_transform` moves that key, so the value holds for the whole clip. Only a property that already has two or more keys (or any property with `autoKey` on) gets a key at the playhead. Writes are clamped into the clip's own span.
 - **`auto_reframe` cannot make a crop sharper than the canvas.** The decode is bounded by the canvas, not by the layout rect, so a crop achieved with an oversized transform resolves at canvas resolution at best. The reply's `scale` says how far the source is being pushed; `upscaled:true` means it is past its own resolution.
-- **`set_mask` replaces the whole mask.** Omitted keys revert to defaults and omitting `shape` turns the mask off. Read the current mask from `inspect({clips:true, detail:true}).tracks[].items[].mask` and send it back merged (its `points` come as `[{x,y}]`, which the schema accepts alongside `[[x,y]]`; drop the read-only `animated`/`keyframes`).
+- **`set_mask` replaces the whole mask.** Omitted keys revert to defaults and omitting `shape` turns the mask off. Read the current mask from `inspect({clips:true, detail:true}).tracks[].items[].mask` and send it back merged (its `points` come as `[{x,y}]`, which the schema accepts alongside `[[x,y]]`; drop the read-only `animated`/`keyframes`/`pathKeys`). To animate a freeform's points, `set_mask_path_key {at, points}` after it.
 - **`set_subtitle_cues` replaces every cue.** Read `inspect({clips:true, cues:true})` (or a detail row's `subtitleCues`), merge, send.
 - **`set_effect_param`, `set_audio_effect_param` and `set_transition_param` fail `not_found`** on a key the effect does not declare or a stack index that is not there. They used to accept anything and store it silently; a batch that relied on that now stops at the bad op.
 - **`set_speed_curve` returns a new clip id.** The old UUID stops resolving. Later ops of the same batch reach the new id with `{"$ref":"N.id"}`; nothing else can.

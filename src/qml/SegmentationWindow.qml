@@ -31,9 +31,11 @@ ToolWindow {
         root.clipIndex = clip
         root.clipStartSeconds = startSeconds
         root.clipDurationSeconds = durationSeconds
-        frameSlider.value = 0
+        // It opens on the frame under the playhead: the one in the preview, where the subject was seen.
+        const offset = sessionAlreadyStarted ? 0 : EditorState.playheadSeconds - startSeconds
+        frameSlider.value = offset > 0 && offset < durationSeconds ? offset : 0
         if (!sessionAlreadyStarted)
-            EditorState.segmentation.beginSession(track, clip, startSeconds)
+            EditorState.segmentation.beginSession(track, clip, startSeconds + frameSlider.value)
         if (backend && EditorState.segmentation.backends().indexOf(backend) >= 0
                 && EditorState.segmentation.backend !== backend) {
             EditorState.segmentation.setBackend(backend, qualityBox.currentValue || "")
@@ -334,10 +336,32 @@ ToolWindow {
 
                 ThemedLabel { text: qsTr("Result") }
 
-                // No mode to pick any more: the cutout always lands as a mask layer on the clip's
+                // One above the other: side by side the Spanish names were cut off.
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingSm
+                    visible: EditorState.segmentation.backendUsesPoints && !EditorState.segmentation.forTemplate
+
+                    ThemedButton {
+                        width: parent.width
+                        variant: EditorState.segmentation.removeSelection ? "secondary" : "primary"
+                        text: qsTr("Keep selection")
+                        enabled: !EditorState.segmentation.running
+                        onClicked: EditorState.segmentation.removeSelection = false
+                    }
+                    ThemedButton {
+                        width: parent.width
+                        variant: EditorState.segmentation.removeSelection ? "primary" : "secondary"
+                        text: qsTr("Remove selection")
+                        enabled: !EditorState.segmentation.running
+                        onClicked: EditorState.segmentation.removeSelection = true
+                    }
+                }
+
+                // The cutout always lands as a mask layer on the clip's
                 // own lane. Keeping the subject or the background is one Invert toggle in the
                 // Masks tab afterwards, rather than a choice that has to be made up front and
-                // redone from scratch if it was the wrong one.
+                // redone from scratch if it was the wrong one. The two buttons above only set that toggle.
                 ThemedLabel {
                     width: parent.width
                     wrapMode: Text.WordWrap

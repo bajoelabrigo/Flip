@@ -382,9 +382,9 @@ Item {
                   shapes: ["rectangle", "ellipse", "star", "heart", "text", "gradient"] },
                 { key: "mask.y", label: qsTr("Center Y"), def: 0.5, decimals: 3, min: 0, max: 1,
                   shapes: ["rectangle", "ellipse", "star", "heart", "text", "gradient"] },
-                { key: "mask.w", label: qsTr("Width"), def: 0.6, decimals: 3, min: 0.05, max: 1,
+                { key: "mask.w", label: qsTr("Width"), def: 0.6, decimals: 3, min: 0.05, max: 1.5,
                   shapes: ["rectangle", "ellipse", "star", "heart", "text"] },
-                { key: "mask.h", label: qsTr("Height"), def: 0.6, decimals: 3, min: 0.05, max: 1,
+                { key: "mask.h", label: qsTr("Height"), def: 0.6, decimals: 3, min: 0.05, max: 1.5,
                   shapes: ["rectangle", "ellipse", "star", "heart", "bars", "text"] },
                 // A gradient's height is the depth of its fade.
                 { key: "mask.h", label: qsTr("Fade length"), def: 0.4, decimals: 3, min: 0.01, max: 1,

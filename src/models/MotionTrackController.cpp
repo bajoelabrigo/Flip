@@ -126,11 +126,15 @@ int resetTrackedKeys(drift::Clip &clip)
     const drift::TimeUs to = clip.motionTrack ? clip.motionTrack->bakedToUs : -1;
     int removed = 0;
     for (drift::KeyframeTrack<double> *keys : tracks) {
+        // A single key is the layer's still value, not an animation: replacing it loses nothing,
+        // so it is not counted (a fresh tracking warned «keys replaced» over «Tracking done»).
+        const bool animated = keys->keyframes().size() > 1;
         for (const drift::TimeUs time : keys->keyframes().keys()) {
             if (from >= 0 && (time < from || time > to))
                 continue;
             keys->removeKeyframe(time);
-            ++removed;
+            if (animated)
+                ++removed;
         }
     }
     return from < 0 ? removed : 0;
@@ -734,9 +738,9 @@ void MotionTrackController::blurFace(int trackIndex, int clipIndex, const QStrin
     double faceWidth = 0.0;
     for (const Key &k : keys) {
         hideKeys.append({k.t, k.r});
-        faceWidth += k.r.width() * projectW / 1.35;
+        faceWidth = qMax(faceWidth, k.r.width() * projectW / 1.35);
     }
-    addHideLayer(trackIndex, video, hideKeys, style, faceWidth / keys.size() / 8.0,
+    addHideLayer(trackIndex, video, hideKeys, style, faceWidth / 8.0,
                  style == QLatin1String("blur") ? tr("Blurred face") : tr("Pixelated face"), tr("Hide face"),
                  tr("Face hidden: its layer is above the clip, where it can be trimmed or removed"));
 }
@@ -753,7 +757,9 @@ void MotionTrackController::addHideLayer(int trackIndex, const drift::Clip &vide
     if (!effect)
         return;
     if (style == QLatin1String("blur")) {
-        effect->parameters.insert(QStringLiteral("u_blurRadius"), 40.0);
+        // Sized to what is hidden at its largest: a fixed blur that covers a far face leaves a near
+        // one recognisable. A third of its width (blockPx is an eighth of it).
+        effect->parameters.insert(QStringLiteral("u_blurRadius"), qBound(40.0, std::round(blockPx * 2.56), 100.0));
     } else {
         // Blocks sized to what is hidden, about eight across it: small blocks still let a face be
         // recognised, and a fixed size meant a different look on every video.
@@ -908,7 +914,7 @@ void MotionTrackController::hideObject(int trackIndex, int clipIndex, const QStr
                 // A little larger than the box, so the oval covers its corners.
                 keys.append({t, QRectF(c.center().x() / projectW, c.center().y() / projectH,
                                        c.width() * 1.2 / projectW, c.height() * 1.2 / projectH)});
-                width += c.width();
+                width = qMax(width, c.width());
             }
             if (keys.isEmpty()) {
                 const QString message = tr("Nothing to follow was found");
@@ -916,7 +922,7 @@ void MotionTrackController::hideObject(int trackIndex, int clipIndex, const QStr
                 emit finished(false, message);
                 return;
             }
-            addHideLayer(trackIndex, videoCopy, keys, style, width / keys.size() / 8.0,
+            addHideLayer(trackIndex, videoCopy, keys, style, width / 8.0,
                          style == QLatin1String("blur") ? tr("Blurred object") : tr("Pixelated object"),
                          tr("Hide object"),
                          tr("Object hidden: its layer is above the clip, where it can be trimmed or removed"));

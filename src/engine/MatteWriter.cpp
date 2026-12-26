@@ -5,6 +5,8 @@
 #include <QStandardPaths>
 #include <QUuid>
 
+#include <algorithm>
+
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -28,7 +30,7 @@ struct MatteWriter::Impl
     QString tmpPath;
     QSize size;
     MatteWriter::Mode mode = MatteWriter::Mode::Coverage;
-    SwsContext *sws = nullptr; // Colour mode only: RGB888 -> YUV420P
+    SwsContext *sws = nullptr; // Colour and Video: RGB888 -> YUV420P
     int64_t nextPts = 0;
     bool headerWritten = false;
     bool finished = false;
@@ -142,15 +144,24 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
     // expands 16..235 back out to 0..255 on the way in, which shifts every midtone by about 7% and
     // crushes both ends. A binary SAM2 mask survives that because 0 and 255 clamp back to
     // themselves; a soft RVM alpha does not, and neither does a colour foreground.
-    d->ctx->color_range = AVCOL_RANGE_JPEG;
+    const AVColorRange range = mode == Mode::Video ? AVCOL_RANGE_MPEG : AVCOL_RANGE_JPEG;
+    d->ctx->color_range = range;
+    if (mode == Mode::Video) {
+        d->ctx->colorspace = AVCOL_SPC_BT709;
+        d->ctx->color_primaries = AVCOL_PRI_BT709;
+        d->ctx->color_trc = AVCOL_TRC_BT709;
+    }
     // Every frame a keyframe: the compositor seeks to arbitrary times, and a matte that has to
     // decode a GOP to answer costs far more than the size it saves.
-    d->ctx->gop_size = 1;
+    // (A video is played, not sampled at random: with every frame a key, 7 s took 107 MB.)
+    d->ctx->gop_size = mode == Mode::Video ? std::max(1, fpsNum / (fpsDen * 2)) : 1;
     d->ctx->max_b_frames = 0;
     if (d->fmt->oformat->flags & AVFMT_GLOBALHEADER)
         d->ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
     if (mode == Mode::Coverage) {
         av_opt_set(d->ctx->priv_data, "qp", "0", 0); // lossless luma: the mask edge is the payload
+    } else if (mode == Mode::Video) {
+        av_opt_set(d->ctx->priv_data, "crf", "21", 0);
     } else {
         // Ordinary picture content. Lossless would run to hundreds of megabytes for a clip and buy
         // nothing: this is only ever sampled where the alpha is already non-zero.
@@ -195,20 +206,20 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
     d->frame->format = AV_PIX_FMT_YUV420P;
     d->frame->width = d->size.width();
     d->frame->height = d->size.height();
-    d->frame->color_range = AVCOL_RANGE_JPEG;
+    d->frame->color_range = range;
     if (av_frame_get_buffer(d->frame, 0) < 0)
         return fail(QStringLiteral("Could not allocate the matte frame"));
 
-    if (mode == Mode::Colour) {
+    if (mode != Mode::Coverage) {
         d->sws = sws_getContext(d->size.width(), d->size.height(), AV_PIX_FMT_RGB24, d->size.width(),
                                 d->size.height(), AV_PIX_FMT_YUV420P, SWS_BILINEAR, nullptr, nullptr,
                                 nullptr);
         if (!d->sws)
             return fail(QStringLiteral("Could not create the matte colour converter"));
-        // Match the full-range tagging above, or swscale writes limited-range luma into a stream
+        // Match the range tagged above, or swscale writes limited-range luma into a stream
         // that says otherwise.
         const int *coeff = sws_getCoefficients(SWS_CS_ITU709);
-        sws_setColorspaceDetails(d->sws, coeff, 1, coeff, 1, 0, 1 << 16, 1 << 16);
+        sws_setColorspaceDetails(d->sws, coeff, 1, coeff, mode == Mode::Video ? 0 : 1, 0, 1 << 16, 1 << 16);
     }
 
     return true;

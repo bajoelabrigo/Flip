@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Transcript.h"
+#include "engine/SileroVad.h"
 
 #include <QString>
 
@@ -41,5 +42,12 @@ QList<TranscriptWord> interpolatedWords(const QString &text, TimeUs startUs, Tim
 // Drops the words at the end that the aligner placed with no sound behind them (Whisper's invented
 // «Gracias.» or a repeated last syllable). Exposed for tests.
 void dropUnheardTail(QList<TranscriptWord> &words);
+
+// Drops the words at the end that fall where the speech map found no voice: over a silent tail Whisper
+// invents «You you» the aligner cannot place, so dropUnheardTail keeps it (horizontal reel 6). Exposed for tests.
+void dropSilentTail(QList<TranscriptWord> &words, const QList<VadRange> &speech);
+// Where the sound last rises above -40 dBFS (0 when it never does): the end of the voice when there is
+// no speech model. Exposed for tests.
+TimeUs lastLoudUs(const std::vector<float> &pcm, int sampleRate);
 
 } // namespace drift

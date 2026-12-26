@@ -10,7 +10,7 @@
       "type": "float",
       "minValue": 0,
       "maxValue": 1,
-      "defaultValue": 0
+      "defaultValue": 0.6
     },
     {
       "identifier": "rotation",

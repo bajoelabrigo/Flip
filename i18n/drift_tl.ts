@@ -18208,6 +18208,26 @@ NEXT TIME</source>
         <source>Black &amp; White</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Strong Black &amp; White</source>
+        <translation>Matinding Black &amp; White</translation>
+    </message>
+    <message>
+        <source>Noir</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>Soft Black &amp; White</source>
+        <translation>Banayad na Black &amp; White</translation>
+    </message>
+    <message>
+        <source>Silver</source>
+        <translation>Pilak</translation>
+    </message>
+    <message>
+        <source>Sepia</source>
+        <translation>Sepia</translation>
+    </message>
 </context>
 <context>
     <name>LutPage</name>
@@ -24125,6 +24145,14 @@ If playback stutters, try another.</source>
     <message>
         <source>Each moment is processed, so longer clips take longer.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep selection</source>
+        <translation>Panatilihin ang napili</translation>
+    </message>
+    <message>
+        <source>Remove selection</source>
+        <translation>Alisin ang napili</translation>
     </message>
 </context>
 <context>
@@ -35423,6 +35451,26 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Removes the last point. Click a point in the preview to choose another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous keyframe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the shape&apos;s keyframe at the playhead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a keyframe with the shape at the playhead. Then move the points at another moment and the mask changes from one to the other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next keyframe</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -323,6 +323,8 @@ private:
     // overlay measures in). `active` reports whether a camera clip covers the playhead at all;
     // when it does not, the camera comes back at rest and every caller keeps its old path.
     drift::SceneCamera3d sceneCamera(bool *active = nullptr) const;
+    // Whether the clip's masks hide this point of its box (0..1 each way, a box of `frame` canvas px).
+    bool maskHidesPoint(int trackIndex, int clipIndex, const QPointF &unit, const QSizeF &frame) const;
     // A clipsAtPlayhead box as the snapping maths needs it, in canvas px.
     drift::snap::PlacedClip placedClip(const QVariantMap &box) const;
     // The edges and centre lines of the other layers seen at the playhead (Jorge, 0.26: images, texts

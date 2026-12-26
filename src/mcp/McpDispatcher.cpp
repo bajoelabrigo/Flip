@@ -12,6 +12,7 @@
 #include "models/AppController.h"
 #include "models/AssetLibrary.h"
 
+#include <QColor>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -792,6 +793,8 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
         const QJsonObject one =
             tool == QLatin1String("get_waveform") && jsonBool(opArgs.value(QStringLiteral("image")))
                 ? err("bad_args", QStringLiteral("image:true cannot be batched — call get_waveform directly"))
+            : tool == QLatin1String("preview_scene")
+                ? err("bad_args", QStringLiteral("preview_scene returns a picture and cannot be batched — call it directly"))
                 : applyOne(tool, opArgs);
         if (!one.value(QStringLiteral("ok")).toBool()) {
             m_controller->mcp()->endBatch(batchLabel(i),
@@ -950,7 +953,26 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
     }
     // A template's slots and texts, filled the way its panel does (0.32.7).
     if (tool == QLatin1String("template_info") || tool == QLatin1String("fill_template_slot")
-        || tool == QLatin1String("set_template_text")) {
+        || tool == QLatin1String("set_template_text") || tool == QLatin1String("set_template_colour")) {
+        if (tool == QLatin1String("set_template_colour")) {
+            // The template panel's Colours: every use of one colour becomes another (0.37.1).
+            const ClipRef ref = resolveClip(args);
+            if (!ref.valid())
+                return err("not_found", QStringLiteral("clip (the template on the timeline) required"));
+            const QString assetId = m_controller->sceneTemplateAssetAt(ref.track, ref.clip);
+            if (assetId.isEmpty())
+                return err("not_found", QStringLiteral("That clip is not a template"));
+            const QString from = args.value(QStringLiteral("from")).toString().trimmed();
+            const QString to = args.value(QStringLiteral("to")).toString().trimmed();
+            if (!QColor(from).isValid() || !QColor(to).isValid())
+                return err("bad_args", QStringLiteral("from (a hex colour from template_info's colours) and to (#RRGGBB) required"));
+            if (!m_controller->replaceTemplateColour(assetId, from, to))
+                return err("failed", QStringLiteral("The template does not use that colour"));
+            QJsonArray colours;
+            for (const QVariant &row : m_controller->templateColours(assetId))
+                colours.append(QJsonObject::fromVariantMap(row.toMap()));
+            return ok({{QStringLiteral("colours"), colours}});
+        }
         if (tool == QLatin1String("fill_template_slot")) {
             const QString slot = args.value(QStringLiteral("slot")).toString().trimmed();
             const int asset = resolveAsset(args.value(QStringLiteral("asset")));
@@ -981,6 +1003,10 @@ QJsonObject McpDispatcher::applyOneUnchecked(const QString &tool, const QJsonObj
             return err("not_found", QStringLiteral("That clip is not a template"));
         QJsonObject info = QJsonObject::fromVariantMap(m_controller->sceneTemplateInfo(assetId));
         info.insert(QStringLiteral("asset"), assetId);
+        QJsonArray colours;
+        for (const QVariant &row : m_controller->templateColours(assetId))
+            colours.append(QJsonObject::fromVariantMap(row.toMap()));
+        info.insert(QStringLiteral("colours"), colours);
         orderTemplateTexts(info);
         return ok(info);
     }
@@ -1611,8 +1637,17 @@ QJsonObject McpDispatcher::opSplitClip(const QJsonObject &args)
     const QSet<QString> afterIds = clipIdSet(m_controller);
     QJsonArray ids;
     ids.append(ref.id);
+    // The other half comes second, always: the masks, cutouts and effects of the clip are split with it, and
+    // their new ids (in any order) used to turn up in its place.
+    const QPair<int, int> head = m_controller->mcp()->locateClip(ref.id);
+    const QList<drift::Track> &tracks = m_controller->project()->tracks();
+    QString tail;
+    if (head.first >= 0 && head.second + 1 < tracks.at(head.first).clips.size())
+        tail = tracks.at(head.first).clips.at(head.second + 1).id;
+    if (!tail.isEmpty() && !before.contains(tail))
+        ids.append(tail);
     for (const QString &id : afterIds) {
-        if (!before.contains(id))
+        if (!before.contains(id) && id != tail)
             ids.append(id);
     }
     if (ids.size() < 2)
@@ -1640,8 +1675,13 @@ QJsonObject McpDispatcher::opDuplicateClip(const QJsonObject &args)
     const QSet<QString> before = clipIdSet(m_controller);
     m_controller->selectClip(ref.track, ref.clip);
     m_controller->duplicateSelectedClip();
-    const QString newId = findNewClipId(before, clipIdSet(m_controller));
-    if (newId.isEmpty())
+    // The copy is left selected; its effects and masks are new clips too, so any new id will not do.
+    const QList<drift::Track> &tracks = m_controller->project()->tracks();
+    const int track = m_controller->selectedTrack();
+    const int index = m_controller->selectedClip();
+    const QString newId = track >= 0 && track < tracks.size() && index >= 0 && index < tracks.at(track).clips.size()
+                              ? tracks.at(track).clips.at(index).id : QString();
+    if (newId.isEmpty() || before.contains(newId))
         return err("bad_args", QStringLiteral("Duplicate refused"));
     const QPair<int, int> loc = m_controller->mcp()->locateClip(newId);
     return ok(clipFeedback({loc.first, loc.second, newId}));
@@ -1914,7 +1954,7 @@ QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
                                      {QStringLiteral("async"), QStringLiteral("hair")},
                                      {QStringLiteral("note"), QStringLiteral("Finding the hair, then colouring it, as color_hair does")}}));
     if (after.size() <= before.size())
-        return err("not_found", QStringLiteral("Unknown effect id"));
+        return err("bad_args", QStringLiteral("This clip did not take the effect"));
     const int added = int(after.size()) - 1;
     QJsonObject rejected;
     const QJsonObject params = args.value(QStringLiteral("params")).toObject();
@@ -1956,11 +1996,13 @@ QJsonObject McpDispatcher::opSetEffectParam(const QJsonObject &args)
     QStringList keys;
     const QString key = paramKey(m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList(), index,
                                  args.value(QStringLiteral("key")).toString(), &keys);
-    // A string value is a clip id for a "clip" param (depth.occlude's target); "" is automatic.
+    // A string value is a clip id for a "clip" param (depth.occlude's target; "" is automatic), or
+    // "#rrggbb" for a colour one.
     const QJsonValue value = args.value(QStringLiteral("value"));
     const bool set = value.isString()
                          ? m_controller->setEffectClipParam(ref.track, ref.clip, index, key,
                                                             value.toString())
+                               || m_controller->setEffectColorParam(ref.track, ref.clip, index, key, value.toString())
                          : m_controller->setEffectParam(ref.track, ref.clip, index, key,
                                                         jsonNumber(value, 0));
     if (!set) {

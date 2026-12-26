@@ -8,6 +8,7 @@
 
 #include "engine/ClipReaderPool.h"
 
+#include <QBuffer>
 #include <QFile>
 #include <QImageReader>
 #include <QTransform>
@@ -137,9 +138,18 @@ void SegmentationController::beginSession(int trackIndex, int clipIndex, double 
     m_segClip = clipIndex;
     m_segPoints.clear();
     m_segForTemplate = forTemplate;
+    m_segRemoveSelection = false;
     m_segSessionActive = true;
     emit sessionChanged();
     setFrame(seconds);
+}
+
+void SegmentationController::setRemoveSelection(bool remove)
+{
+    if (m_segRemoveSelection == remove)
+        return;
+    m_segRemoveSelection = remove;
+    emit sessionChanged();
 }
 
 void SegmentationController::endSession()
@@ -405,7 +415,7 @@ void SegmentationController::runSession(const QString &outputMode)
     QString mode = outputMode;
     if (m_segForTemplate && m_app->m_pendingEffectTemplate && m_app->m_pendingEffectTemplate->valid())
         mode = QStringLiteral("template");
-    segmentClip(m_segTrack, m_segClip, m_segPoints, mode);
+    segmentClip(m_segTrack, m_segClip, m_segPoints, mode, {}, {}, m_segSeconds);
 }
 
 void SegmentationController::openSegmentationForTemplate(int trackIndex, int clipIndex)
@@ -428,7 +438,7 @@ void SegmentationController::openSegmentationForTemplate(int trackIndex, int cli
 
 void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QVariantList &points,
                                 const QString &outputMode, const QString &backend,
-                                const QString &quality)
+                                const QString &quality, double pointsSeconds)
 {
     if (m_segmenting) {
         m_app->setLastMessage(tr("Cutout is already running"), QStringLiteral("warning"));
@@ -486,6 +496,13 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
     const drift::TimeUs srcIn = clip.srcIn;
     // A photo has no source range of its own: the matte covers as long as it is on screen.
     const drift::TimeUs srcOut = still ? clip.srcIn + clip.timelineDuration : clip.srcOut;
+    // The points belong to the frame they were placed on, not to the clip's first one (0.37.1: a ball marked
+    // half way through a clip cut out whatever was at that spot when the clip began).
+    drift::TimeUs promptUs = srcIn;
+    if (!rvm && !still && pointsSeconds >= 0.0) {
+        promptUs = clip.timelineToSourceUs(qBound(clip.timelineStart, drift::secondsToUs(pointsSeconds),
+                                                  clip.timelineStart + clip.timelineDuration - 1));
+    }
     const int fps = qMax(1, m_app->m_project.fps());
     const int canvasW = m_app->m_project.width();
     const int canvasH = m_app->m_project.height();
@@ -497,7 +514,7 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
     // Masks are traced against the frames the compositor shows, so they must decode at the same
     // orientation or the matte lands transposed.
     const int rotationCorrection = clip.rotationCorrection;
-    (void)QtConcurrent::run([this, path, srcIn, srcOut, fps, canvasW, canvasH, normalized, mode,
+    (void)QtConcurrent::run([this, path, srcIn, srcOut, promptUs, fps, canvasW, canvasH, normalized, mode,
                              clipId, rvm, rvmQuality, rotationCorrection, still]() {
         auto setProgress = [this](double fraction, const QString &status) {
             QMetaObject::invokeMethod(
@@ -619,6 +636,65 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
         QImage stillCoverage;
         QImage stillForeground;
 
+        const auto promptFor = [&normalized](const QImage &frame) {
+            drift::Sam2Prompt prompt;
+            for (int p = 0; p < normalized.points.size(); ++p) {
+                prompt.points.append(QPointF(normalized.points.at(p).x() * frame.width(),
+                                             normalized.points.at(p).y() * frame.height()));
+                prompt.labels.append(normalized.labels.at(p));
+            }
+            return prompt;
+        };
+
+        // The frames before the marked one are followed backwards from it, on a track of their own, and kept
+        // compressed (a mask is a few kB) until the file can be written in order.
+        const int seedIndex = qBound(0, int((promptUs - srcIn + step / 2) / step), totalFrames - 1);
+        const int totalWork = totalFrames + (seedIndex > 0 ? 1 : 0);
+        QList<QByteArray> before(seedIndex);
+        if (seedIndex > 0) {
+            const std::unique_ptr<drift::Sam2Segmenter::Track> back = sam.newTrack();
+            if (!back) {
+                finish(false, sam.lastError(), {});
+                return;
+            }
+            for (int i = seedIndex; i >= 0; --i) {
+                if (m_segmentCancel.loadRelaxed() != 0) {
+                    finish(false, tr("Cutout cancelled"), {});
+                    return;
+                }
+                const QImage frame = sourceFrame(false, path, kCutoutRenderStreamId,
+                                                 srcIn + drift::TimeUs(i) * step, canvasW, canvasH,
+                                                 rotationCorrection);
+                if (frame.isNull()) {
+                    finish(false, tr("Could not decode frame %1").arg(i), {});
+                    return;
+                }
+                const drift::Sam2Embedding embedding = sam.encode(frame);
+                if (!embedding.valid) {
+                    finish(false, sam.lastError(), {});
+                    return;
+                }
+                const drift::Sam2Result result =
+                    i == seedIndex ? back->seed(embedding, promptFor(frame)) : back->step(embedding);
+                if (!result.ok) {
+                    finish(false, result.error, {});
+                    return;
+                }
+                if (i < seedIndex) {
+                    if (result.occluded)
+                        ++occludedFrames;
+                    QBuffer buffer(&before[i]);
+                    if (!buffer.open(QIODevice::WriteOnly) || !result.mask.save(&buffer, "PNG", 80)) {
+                        finish(false, tr("Could not create a cutout file"), {});
+                        return;
+                    }
+                }
+                const int done = seedIndex - i + 1;
+                setProgress(double(done) / totalWork,
+                            tr("Processing frame %1 of %2\u2026").arg(done).arg(totalWork));
+            }
+        }
+
         for (int i = 0; i < totalFrames; ++i) {
             if (m_segmentCancel.loadRelaxed() != 0) {
                 abortAll();
@@ -630,7 +706,9 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
             if (still && stillFrame.isNull())
                 stillFrame = sourceFrame(true, path, kCutoutRenderStreamId, sourceUs, canvasW,
                                          canvasH, rotationCorrection);
-            const QImage frame = still ? stillFrame
+            const QImage kept = i < seedIndex ? QImage::fromData(before.at(i), "PNG") : QImage();
+            const QImage frame = i < seedIndex ? kept
+                                 : still ? stillFrame
                                        : sourceFrame(false, path, kCutoutRenderStreamId, sourceUs,
                                                      canvasW, canvasH, rotationCorrection);
             if (frame.isNull()) {
@@ -655,7 +733,9 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
             }
 
             QImage coverage;
-            if (still && !stillCoverage.isNull()) {
+            if (i < seedIndex) {
+                coverage = kept;
+            } else if (still && !stillCoverage.isNull()) {
                 coverage = stillCoverage;
                 if (wantFgr && !fgrWriter.writeFrame(stillForeground, &error)) {
                     abortAll();
@@ -687,17 +767,11 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
                     return;
                 }
 
-                // The first frame is prompted; every later frame is propagated purely from the
+                // The marked frame is prompted; every later frame is propagated purely from the
                 // model's memory bank, so no prompt is carried forward by hand.
                 drift::Sam2Result result;
-                if (i == 0) {
-                    drift::Sam2Prompt prompt;
-                    for (int p = 0; p < normalized.points.size(); ++p) {
-                        prompt.points.append(QPointF(normalized.points.at(p).x() * frame.width(),
-                                                     normalized.points.at(p).y() * frame.height()));
-                        prompt.labels.append(normalized.labels.at(p));
-                    }
-                    result = track->seed(embedding, prompt);
+                if (i == seedIndex) {
+                    result = track->seed(embedding, promptFor(frame));
                 } else {
                     result = track->step(embedding);
                 }
@@ -720,8 +794,11 @@ void SegmentationController::segmentClip(int trackIndex, int clipIndex, const QV
                 return;
             }
 
-            setProgress(double(i + 1) / totalFrames,
-                        tr("Processing frame %1 of %2\u2026").arg(i + 1).arg(totalFrames));
+            if (i >= seedIndex) {
+                const int done = i + 1 + totalWork - totalFrames;
+                setProgress(double(done) / totalWork,
+                            tr("Processing frame %1 of %2\u2026").arg(done).arg(totalWork));
+            }
         }
 
         if (!writer.finish(&error) || (wantFgr && !fgrWriter.finish(&error))) {
@@ -778,11 +855,27 @@ void SegmentationController::finalizeSegmentation(const QString &clipId, const Q
     // "clips" used to derive a foreground/background pair onto two new video tracks. One mask
     // layer on the clip itself does the same job non-destructively, so both output modes now land
     // here; the string is kept accepted for the agents that still pass it.
-    matte.invert = false;
+    // Only the window's own click-to-pick session can ask for the inverse; it can still be flipped
+    // later from the Masks tab.
+    matte.invert = m_segSessionActive && !m_segForTemplate && backendUsesPoints() && m_segRemoveSelection;
+    // «Not this either»: added to the masks before it, an inverse would give back everything.
+    if (matte.invert)
+        matte.op = drift::MaskOp::Intersect;
 
     // The original clip is deliberately left alone: the cutout is a mask pinned to it, visible on
     // its own lane, and removing the lane restores the shot. Stacked, not replaced — a cutout is
     // one more layer on whatever masks the clip already carries.
+    // Except the automatic people cutout done again (another quality, another try): the two were added up, so
+    // what the first one got wrong stayed in sight. Only that model writes a cleaned foreground.
+    if (!matteFgrPath.isEmpty()) {
+        const QList<drift::ClipRef> old =
+            drift::linkedMaskAdjustments(m_app->m_project, trackIndex, clipIndex);
+        for (int i = old.size() - 1; i >= 0; --i) {
+            QList<drift::Clip> &lane = m_app->m_project.tracks()[old.at(i).trackIndex].clips;
+            if (!lane.at(old.at(i).clipIndex).mask.mediaFgrPath.isEmpty())
+                lane.removeAt(old.at(i).clipIndex);
+        }
+    }
     drift::addLinkedMask(m_app->m_project, trackIndex, clipIndex, matte);
 
     m_app->pushProjectEdit(before, tr("Cut out subject"));
