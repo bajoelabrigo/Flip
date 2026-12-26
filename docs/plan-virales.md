@@ -170,7 +170,7 @@ Un reel está terminado con sus cuatro videos.**
 | 46 | `cn1oy3tm6p0l` | publicacion | el video sale de su publicación | media | **listo** (2026-12-26), `Virales/46-publicacion-pc` y `-android` |
 | 47 | `1a9lvkulxt03` | cuadricula | cuadrícula de franjas con la persona delante | media | **listo** (2026-12-26), `Virales/47-cuadricula-pc` y `-android` |
 | 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | **listo** (2026-12-26), `Virales/48-collage-pc` y `-android` |
-| 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | **Android listo** (2026-12-25), `Virales/49-controles-android`; falta la versión de PC |
+| 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | **listo** (2026-12-26), `Virales/49-controles-pc` y `-android` |
 | 50 | `44w6t0bv7num` | dibujo | un auto se dibuja con un chasquido | difícil | **listo** (2026-12-26), `Virales/50-dibujo-pc` y `-android` |
 | 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | **Android listo** (2026-12-25), `Virales/51-pantallas-android`; falta la versión de PC |
 | 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | **Android listo** (2026-12-25), `Virales/52-reproductor-android`; falta la versión de PC |
