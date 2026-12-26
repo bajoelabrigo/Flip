@@ -1,0 +1,86 @@
+// Illustrated story: a 2D animated-film look. Painted layers at several distances, one light that
+// colours everything, a small hero with a face, and weather. Everything draws on a 2D canvas.
+import { clamp, fbm, makeCanvas, mix, random, smooth } from 'flip/common.js';
+
+// Multiplane camera. plane(depth, fn): depth 0 is glued to the sky, 1 is the subject, above 1 is close
+// to the lens. cam = { x, y, zoom }, x and y in pixels of the subject's plane. blur is out-of-focus.
+export function stage(g, W, H, cam) {
+  return (depth, fn, blur = 0) => { const z = 1 + (cam.zoom - 1) * depth; g.save(); if (blur) g.filter = `blur(${blur}px)`; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2 - cam.x * depth, -H / 2 - cam.y * depth); fn(g); g.restore(); };
+}
+
+export const gradient = (g, y0, y1, stops) => { const q = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => q.addColorStop(i / (stops.length - 1), c)); return q; };
+export function glow(g, x, y, r, color, power = 1) { if (power <= 0) return; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, color); q.addColorStop(.25, color + '6a'); q.addColorStop(.6, color + '18'); q.addColorStop(1, color + '00'); g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = clamp(power); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); }
+
+// Night sky with brush marks, stars and a moon; call it once per shot. colors run from top to horizon.
+export function paintedSky(W, H, { colors = ['#0b1033', '#1d2a66', '#4a4c94', '#c58aa0'], seed = 1, strokes = 260 } = {}) {
+  const r = random(seed); return makeCanvas(W, H, g => { g.fillStyle = gradient(g, 0, H, colors); g.fillRect(0, 0, W, H); for (let i = 0; i < strokes; i++) { g.globalAlpha = .035; g.fillStyle = r() > .45 ? '#cfd6ff' : '#050822'; g.beginPath(); g.ellipse(r() * W, r() * H, W * (.08 + r() * .3), H * (.004 + r() * .012), -.08, 0, 7); g.fill(); } });
+}
+export function stars(g, W, H, t, { n = 110, seed = 2, color = '#fff6d8' } = {}) { const r = random(seed); g.save(); g.fillStyle = color; for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, s = W * (.0009 + r() * r() * .0026), p = r() * 6.3; g.globalAlpha = .35 + .5 * Math.abs(Math.sin(t * (.6 + r()) + p)); g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } g.restore(); }
+
+// Rolling ground or far hills: top edge from noise, darker below, with grass blades that sway.
+export function hill(g, W, H, t, { y, rise = .06, scale = 1, seed = 1, colors = ['#27356b', '#121a3d'], grass = 0, wind = 1 } = {}) {
+  const top = x => y - (fbm(x / W * 2.2 * scale + seed * 7.3, seed, 3) - .5) * H * rise * 2, a = -W * .3, b = W * 1.3; g.fillStyle = gradient(g, y - H * rise, y + H * .3, colors); g.beginPath(); g.moveTo(a, H * 1.4); for (let x = a; x <= b; x += W / 90) g.lineTo(x, top(x)); g.lineTo(b, H * 1.4); g.fill();
+  if (grass) { const r = random(seed + 50); g.strokeStyle = colors[0]; g.lineCap = 'round'; for (let x = a; x < b; x += W * .006) { const h = grass * (.4 + r() * .9), k = Math.sin(t * 1.7 + x * .01) * wind * h * .22 + (r() - .5) * h * .5; g.lineWidth = W * (.0018 + r() * .0022); g.beginPath(); g.moveTo(x, top(x) + 3); g.quadraticCurveTo(x, top(x) - h * .5, x + k, top(x) - h); g.stroke(); } }
+  return top;
+}
+
+// House in silhouette with lit windows. (x, y) is the middle of its base.
+export function house(g, x, y, w, { h = w * .8, wall = '#1a2350', roof = '#0f1535', window = '#ffcf6b', lit = 1, seed = 1 } = {}) {
+  const r = random(seed); g.save(); g.translate(x, y); g.fillStyle = roof; g.fillRect(w * .2, -h * 1.5, w * .11, h * .5); g.fillStyle = gradient(g, -h, 0, [wall, roof]); g.fillRect(-w / 2, -h, w, h * 1.3); g.fillStyle = roof; g.beginPath(); g.moveTo(-w * .6, -h * .96); g.lineTo(-w * .06, -h * 1.55); g.lineTo(w * .6, -h * .96); g.fill();
+  for (const i of [-.27, .13]) { const on = lit * (r() > .2 ? 1 : .35); g.fillStyle = '#0b1030'; g.fillRect(w * i, -h * .72, w * .17, h * .3); g.globalAlpha = on; g.fillStyle = window; g.fillRect(w * i, -h * .72, w * .17, h * .3); g.globalAlpha = 1; g.strokeStyle = roof; g.lineWidth = w * .016; g.strokeRect(w * i, -h * .72, w * .17, h * .3); g.beginPath(); g.moveTo(w * (i + .085), -h * .72); g.lineTo(w * (i + .085), -h * .42); g.stroke(); glow(g, w * (i + .085), -h * .57, w * .34, window, .4 * on); } g.restore();
+}
+
+// Five soft points with a halo. r: size of the star; beat: 0..1 how strongly it shines.
+export function littleStar(g, x, y, r, t, { color = '#ffd76a', beat = 1, turn = 0 } = {}) {
+  const pulse = beat * (.88 + .12 * Math.sin(t * 5)); glow(g, x, y, r * 9, '#ff9a3c', .6 * pulse); glow(g, x, y, r * 3.6, '#fff0b8', .9 * pulse); g.save(); g.translate(x, y); g.rotate(turn); g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .52 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.lineWidth = r * .42; g.strokeStyle = color; g.stroke(); g.fillStyle = '#fff3c4'; g.fill(); g.restore();
+}
+// Tail of a falling star. path(k) -> [x, y] along the fall, k: where it is now, length: how much it leaves.
+export function tail(g, path, k, { width, length = .3, color = '#ffe9ab' }) { if (k <= 0) return; g.save(); g.globalCompositeOperation = 'screen'; const n = 24, side = [[], []], from = Math.max(0, k - length); for (let i = 0; i <= n; i++) { const a = mix(from, k, i / n), [x, y] = path(a), [p, q] = path(a - .01), d = Math.hypot(x - p, y - q) || 1, w = width * (i / n) ** 1.6 / 2; side[0].push([x - (y - q) / d * w, y + (x - p) / d * w]); side[1].unshift([x + (y - q) / d * w, y - (x - p) / d * w]); } const [a, b] = [path(from), path(k)], f = g.createLinearGradient(...a, ...b); f.addColorStop(0, color + '00'); f.addColorStop(1, color + 'dd'); g.fillStyle = f; g.beginPath(); side.flat().forEach(p => g.lineTo(...p)); g.fill(); g.restore(); }
+export function jar(g, x, y, h, { lid = 1, color = '#cfe4ff' } = {}) { g.save(); g.translate(x, y); const w = h * .72; g.fillStyle = color + '2a'; g.strokeStyle = color + 'cc'; g.lineWidth = h * .035; g.beginPath(); g.roundRect(-w / 2, -h, w, h, h * .16); g.fill(); g.stroke(); g.strokeStyle = '#ffffffaa'; g.lineWidth = h * .05; g.lineCap = 'round'; g.beginPath(); g.moveTo(-w * .33, -h * .78); g.lineTo(-w * .33, -h * .35); g.stroke(); if (lid > 0) { g.globalAlpha = lid; g.fillStyle = '#b98a4e'; g.beginPath(); g.roundRect(-w * .4, -h * 1.14, w * .8, h * .2, h * .04); g.fill(); } g.restore(); }
+
+const FACES = { calm: [1, .5], smile: [1, 1], wonder: [1.22, -1], sad: [.92, -.6] };
+// The hero of the story, three heads tall. (x, y) between the feet, h: height, dir: 1 looks right, -1 left.
+// hands: [[x, y], [x, y]] in fractions of h from the feet (up is negative); a hand may hold something.
+// look: [x, y] -1..1 where the eyes go. step: phase of the walk in radians (undefined = standing).
+// light: { x, y, color, power, shade } in the same pixels as x, y: one side lit, the other in shade.
+export function hero(g, { x, y, h, t = 0, dir = 1, face = 'calm', look = [.4, 0], hands = [[-.16, -.3], [.16, -.3]], step, lean = 0, kneel = 0, back = false, light, coat = '#e8a92e', dark = '#b97a18', skin = '#f3c9a5', hair = '#231b33', boots = '#c63d3a', line = '#191430' } = {}) {
+  const P = Math.ceil(h * 1.5), c = hero.sheet?.width === P ? hero.sheet : hero.sheet = makeCanvas(P, P), q = c.getContext('2d'), S = v => v * h; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, P, P); q.translate(P / 2, P * .93); q.scale(dir, 1); q.lineCap = q.lineJoin = 'round'; q.strokeStyle = line; const ink = S(.011), breath = Math.sin(t * 2.1) * .004, bob = step === undefined ? breath : Math.abs(Math.sin(step)) * -.018, drop = kneel * .15;
+  const shape = (color, f, w = ink) => { q.beginPath(); f(); q.fillStyle = color; q.fill(); if (w) { q.lineWidth = w; q.stroke(); } };
+  const limb = (color, w, ...p) => { const go = (s, l) => { q.strokeStyle = s; q.lineWidth = l; q.beginPath(); q.moveTo(S(p[0][0]), S(p[0][1])); p.length > 2 ? q.quadraticCurveTo(S(p[1][0]), S(p[1][1]), S(p[2][0]), S(p[2][1])) : q.lineTo(S(p[1][0]), S(p[1][1])); q.stroke(); }; go(line, S(w) + ink * 2); go(color, S(w)); q.strokeStyle = line; };
+  for (const s of [-1, 1]) { const w = step === undefined ? 0 : Math.sin(step + (s > 0 ? Math.PI : 0)), up = step === undefined ? 0 : Math.max(0, Math.cos(step + (s > 0 ? Math.PI : 0))) * .05, fx = s * .055 + w * .1 + kneel * s * .05, fy = -.03 - up; limb('#3a3358', .055, [s * .05, -.24 + drop], [fx, fy - .05]); shape(boots, () => { q.roundRect(S(fx - .042), S(fy - .1 * (1 - kneel * .4)), S(.09), S(.1), S(.02)); q.roundRect(S(fx - .042), S(fy - .02), S(.13), S(.05), S(.024)); }); }
+  q.translate(0, S(drop + bob)); q.rotate(lean); const arm = i => { const [hx, hy] = hands[i], s = i ? 1 : -1, sx = s * .1, sy = -.47, ty = hy - drop; limb(coat, .072, [sx, sy], [(sx + hx) / 2 + s * .05, (sy + ty) / 2 + .05], [hx, ty]); shape(skin, () => q.arc(S(hx), S(ty), S(.034), 0, 7)); };
+  const shut = Math.sin(t * 1.31 - 1.2) > .994, front = hands[0][0] > -.1; if (!back && !front) arm(0);
+  shape(coat, () => { q.moveTo(S(-.1), S(-.53)); q.quadraticCurveTo(S(-.17), S(-.34), S(-.2), S(-.17)); q.quadraticCurveTo(0, S(-.135), S(.2), S(-.17)); q.quadraticCurveTo(S(.17), S(-.34), S(.1), S(-.53)); q.closePath(); });
+  if (!back) { q.lineWidth = ink * .8; q.beginPath(); q.moveTo(S(.02), S(-.5)); q.quadraticCurveTo(S(.045), S(-.32), S(.035), S(-.155)); q.stroke(); q.fillStyle = dark; for (const b of [-.42, -.33, -.24]) { q.beginPath(); q.arc(S(.07), S(b), S(.013), 0, 7); q.fill(); } }
+  const hx = back ? 0 : S(.012), hy = S(-.72), sway = Math.sin(t * 1.6) * .012;
+  shape(hair, () => { q.moveTo(hx - S(.19), hy + S(.13)); q.bezierCurveTo(hx - S(.26), hy - S(.12), hx - S(.13), hy - S(.25), hx, hy - S(.24)); q.bezierCurveTo(hx + S(.15), hy - S(.25), hx + S(.24), hy - S(.1), hx + S(.19), hy + S(.13)); q.quadraticCurveTo(hx + S(.1 + sway), hy + S(.2), hx, hy + S(.18)); q.quadraticCurveTo(hx - S(.14 - sway), hy + S(.21), hx - S(.19), hy + S(.13)); });
+  if (!back) {
+    const [wide, mouth] = FACES[face] ?? FACES.calm, ex = look[0] * .016, ey = look[1] * .014; shape(skin, () => { q.moveTo(hx - S(.145), hy - S(.03)); q.bezierCurveTo(hx - S(.15), hy + S(.12), hx - S(.06), hy + S(.165), hx + S(.02), hy + S(.165)); q.bezierCurveTo(hx + S(.11), hy + S(.16), hx + S(.17), hy + S(.09), hx + S(.155), hy - S(.03)); q.closePath(); }, ink * .7);
+    shape(hair, () => { q.moveTo(hx - S(.17), hy + S(.02)); q.quadraticCurveTo(hx - S(.19), hy - S(.2), hx, hy - S(.215)); q.quadraticCurveTo(hx + S(.2), hy - S(.2), hx + S(.175), hy + S(.02)); q.quadraticCurveTo(hx + S(.14), hy - S(.045), hx + S(.09), hy - S(.035)); q.quadraticCurveTo(hx + S(.02), hy - S(.02), hx - S(.03), hy - S(.04)); q.quadraticCurveTo(hx - S(.11), hy - S(.02), hx - S(.17), hy + S(.02)); }, 0);
+    for (const s of [-1, 1]) { const px = hx + S(.022 + s * .066 + ex), py = hy + S(.04 + ey); q.fillStyle = '#ef8f7c66'; q.beginPath(); q.ellipse(hx + S(.022 + s * .1), hy + S(.09), S(.026), S(.015), 0, 0, 7); q.fill(); if (shut) { q.lineWidth = ink; q.beginPath(); q.arc(px, py - S(.004), S(.02), .3, Math.PI - .3); q.stroke(); continue; } q.fillStyle = line; q.beginPath(); q.ellipse(px, py, S(.018), S(.027 * wide), 0, 0, 7); q.fill(); q.fillStyle = '#fff'; q.beginPath(); q.arc(px + S(.006), py - S(.01), S(.0075), 0, 7); q.fill(); if (face === 'sad' || face === 'wonder') { q.lineWidth = ink * .8; q.beginPath(); q.moveTo(px - S(.02), py - S(face === 'sad' && s > 0 ? .05 : .044)); q.lineTo(px + S(.02), py - S(face === 'sad' && s < 0 ? .05 : .044)); q.stroke(); } }
+    q.lineWidth = ink * .9; q.beginPath(); if (face === 'wonder') { q.fillStyle = '#7d2b35'; q.ellipse(hx + S(.03), hy + S(.112), S(.012), S(.016), 0, 0, 7); q.fill(); } else { q.moveTo(hx, hy + S(.108)); q.quadraticCurveTo(hx + S(.028), hy + S(.108 + mouth * .02), hx + S(.056), hy + S(.106)); q.stroke(); }
+  }
+  shape(dark, () => { q.moveTo(S(-.12), S(-.555)); q.quadraticCurveTo(0, S(-.5), S(.12), S(-.555)); q.quadraticCurveTo(S(.13), S(-.51), S(.09), S(-.495)); q.quadraticCurveTo(0, S(-.455), S(-.09), S(-.495)); q.quadraticCurveTo(S(-.13), S(-.51), S(-.12), S(-.555)); }); if (back || front) arm(0); arm(1);
+  if (light) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; const lx = light.x - x + P / 2, ly = light.y - y + P * .93, d = Math.max(h * .3, Math.hypot(lx - P / 2, ly - P * .5)), e = q.createRadialGradient(lx, ly, 0, lx, ly, d + h * .55), night = light.shade ?? '#141a4a'; e.addColorStop(0, night + '00'); e.addColorStop(clamp((d - h * .1) / (d + h * .55), .05, .95), night + '40'); e.addColorStop(1, night + 'c8'); q.fillStyle = e; q.fillRect(0, 0, P, P); const f = q.createRadialGradient(lx, ly, 0, lx, ly, d + h * .12); f.addColorStop(0, light.color ?? '#ffd76a'); f.addColorStop(1, (light.color ?? '#ffd76a') + '00'); q.globalAlpha = .5 * (light.power ?? 1); q.fillStyle = f; q.fillRect(0, 0, P, P); q.globalAlpha = 1; }
+  g.drawImage(c, x - P / 2, y - P * .93);
+}
+// Where a hand of the hero is on the picture, to put an object in it.
+export const handAt = ({ x, y, h, dir = 1 }, [hx, hy]) => [x + hx * h * dir, y + hy * h];
+
+// Weather over the whole frame: 'snow', 'rain', 'embers', 'fireflies' or 'dust'. depth moves it with cam.
+export function weather(g, W, H, t, kind = 'fireflies', { n = 60, seed = 5, color, power = 1 } = {}) {
+  const r = random(seed), k = { snow: [.09, .02, .0035, '#fff'], rain: [1.9, .12, .0011, '#b9cbff'], embers: [-.12, .03, .002, '#ff9a4a'], fireflies: [-.01, .05, .0022, '#ffe58a'], dust: [.012, .02, .0016, '#fff0cf'] }[kind] ?? [.05, .02, .002, '#fff']; g.save(); g.fillStyle = g.strokeStyle = color ?? k[3];
+  for (let i = 0; i < n; i++) { const v = .6 + r() * .8, p = r() * 6.3, s = W * k[2] * (.6 + r() * 1.3), x = r() * W + Math.sin(t * v + p) * W * k[1], y = (((r() * 1.1 + t * k[0] * v) % 1.1) + 1.1) % 1.1 * H - H * .05; g.globalAlpha = power * (kind === 'rain' ? .35 : kind === 'fireflies' ? Math.max(0, Math.sin(t * 1.6 * v + p)) : .7); if (kind === 'rain') { g.lineWidth = s; g.beginPath(); g.moveTo(x, y); g.lineTo(x - W * .008, y + H * .03); g.stroke(); } else { g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); if (kind === 'fireflies' || kind === 'embers') glow(g, x, y, s * 7, color ?? k[3], g.globalAlpha * .5); } } g.restore();
+}
+export function fog(g, W, H, t, { y = .8, color = '#8f9be0', power = .3, seed = 3 } = {}) { const r = random(seed); g.save(); for (let i = 0; i < 9; i++) { const x = ((r() * 1.6 + t * .012 * (.5 + r())) % 1.6 - .3) * W, w = W * (.3 + r() * .35), q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, color); q.addColorStop(1, color + '00'); g.save(); g.translate(x, H * (y + (r() - .5) * .08)); g.scale(w, H * .05); g.globalAlpha = power * (.5 + r() * .5); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); } g.restore(); }
+
+// Brings a still illustration to life: slow camera, and regions that move by themselves.
+// breathe: [{ x, y, r, dx, dy, speed }] in fractions of the picture: a soft patch (hair, cloth, smoke,
+// water, a tree) that sways. from/to: { x, y, zoom }, x and y 0..1 = the point kept in the middle.
+export function living(g, picture, W, H, t, k, { from = { x: .5, y: .5, zoom: 1.04 }, to = { x: .5, y: .46, zoom: 1.16 }, breathe = [] } = {}) {
+  const pw = picture.naturalWidth || picture.width, ph = picture.naturalHeight || picture.height, e = smooth(k), z = mix(from.zoom, to.zoom, e) * Math.max(W / pw, H / ph), w = pw * z, h = ph * z, x = clamp(W / 2 - mix(from.x, to.x, e) * w, W - w, 0), y = clamp(H / 2 - mix(from.y, to.y, e) * h, H - h, 0); g.drawImage(picture, x, y, w, h);
+  for (const b of breathe) { const r = b.r * w, D = Math.max(8, Math.ceil(r * 2)), c = makeCanvas(D, D), q = c.getContext('2d'), bx = x + b.x * w, by = y + b.y * h, p = Math.sin(t * (b.speed ?? 1.4) + (b.phase ?? 0)); q.drawImage(picture, x - bx + r + p * (b.dx ?? .004) * w, y - by + r + p * (b.dy ?? 0) * h, w, h); q.globalCompositeOperation = 'destination-in'; const m = q.createRadialGradient(r, r, r * .35, r, r, r); m.addColorStop(0, '#000'); m.addColorStop(1, 'transparent'); q.fillStyle = m; q.fillRect(0, 0, D, D); g.drawImage(c, bx - r, by - r); }
+}
+
+// Film look over the finished picture: vignette, grain and a flash of paint between shots (cut: 0..1).
+export function filmed(g, W, H, t, { vignette = .5, tone = '#0a0d2a', grain = .05 } = {}) { const v = g.createRadialGradient(W / 2, H * .5, W * .4, W / 2, H * .5, Math.hypot(W, H) * .56); v.addColorStop(0, tone + '00'); v.addColorStop(1, tone); g.save(); g.globalAlpha = vignette; g.fillStyle = v; g.fillRect(0, 0, W, H); g.restore(); if (grain) { filmed.noise ??= Array.from({ length: 5 }, (_, s) => makeCanvas(384, 384, (c, w, h) => { const d = c.createImageData(w, h), r = random(300 + s); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = r() * 255; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); })); g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = grain; g.fillStyle = g.createPattern(filmed.noise[Math.round(t * 12) % 5], 'repeat'); g.fillRect(0, 0, W, H); g.restore(); } }

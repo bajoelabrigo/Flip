@@ -34,5 +34,6 @@ Segunda pasada (portable de 186a1): el collage pesa 19 MB en vez de 107. Una fot
 ## Falta
 - La 0.37.1 no sale sola (Jorge, 2026-12-26): unida hasta 8dfaf; sus novedades van en las notas de la 0.38.0.
 - Compilar otra vez antes de publicar: el arreglo de las fotos (`frame.js`) y su prueba en `tst_mcp` son posteriores a 186a1.
-- Estilo 7 (con ComfyUI).
+- Estilo 7, «cuento» (`story`, skill `escena-cuento`): kit, guía y ejemplo dibujado por código hechos el 2026-12-26; con ComfyUI va por
+  `scripts/comfy.py`. Falta la demo con ComfyUI («La estrella de Lucía», `E:\FlipStudio\pruebas\estilos-3d\cuento`) y verlo en ventana.
 - Notas de versión `release-notes/0.38.0.md` y textos de la Store, al publicar.

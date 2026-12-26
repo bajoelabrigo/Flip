@@ -983,7 +983,7 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 7);
+    QCOMPARE(styles.size(), 8);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));

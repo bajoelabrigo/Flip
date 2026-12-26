@@ -113,7 +113,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 **Notas para la Store (0.38.0)**. La 0.37.1 no se publicó: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.38
-> - Videos 3D con tu asistente de IA: pídeselo y lo dibuja en tu equipo, ya puesto en la línea de tiempo. Siete estilos: bloques, píxeles, tinta, tablero, maqueta, objeto realista y collage con tus fotos.
+> - Videos 3D con tu asistente de IA: pídeselo y lo dibuja en tu equipo, ya puesto en la línea de tiempo. Ocho estilos: bloques, píxeles, tinta, tablero, maqueta, objeto realista, collage con tus fotos y cuento en 2D.
 > - Recortar un sujeto y la profundidad, de cuatro a seis veces más rápido con tarjeta gráfica (extra «Aceleración con tarjeta gráfica»).
 > - Marca el sujeto en cualquier momento del clip; con «Quitar lo marcado» desaparece el cielo o el fondo.
 > - La forma de una máscara de pluma o libre se anima con fotogramas clave; rectángulo hasta 150 %.
@@ -125,7 +125,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Tu asistente de IA ve y cambia los colores de plantillas y efectos.
 
 > What's new in 0.38
-> - 3D videos with your AI assistant: ask for one and it is drawn on your computer, already on the timeline. Seven styles: blocks, pixels, ink, board, dark diorama, realistic object and a collage of your photos.
+> - 3D videos with your AI assistant: ask for one and it is drawn on your computer, already on the timeline. Eight styles: blocks, pixels, ink, board, dark diorama, realistic object, a collage of your photos and a 2D animated tale.
 > - Cutting out a subject and depth run four to six times faster with a graphics card (with the acceleration add-on installed).
 > - Mark the subject at any moment of the clip; «Remove selection» makes the sky or the background go.
 > - The shape of a pen or freeform mask animates with keyframes; rectangle mask up to 150%.
