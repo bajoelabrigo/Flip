@@ -31,9 +31,17 @@ a 1080×1920), cancelar y deshacer. Compilación de Windows y pruebas: bien.
 Segunda pasada (portable de 186a1): el collage pesa 19 MB en vez de 107. Una foto entregada en `assets` no se dibujaba
 (la página no tiene origen propio y la imagen «ensuciaba» el lienzo); corregido en `frame.js` y visto en la misma ventana.
 
+Tercera pasada (2026-12-26, portable de 49e10): los tres caminos del cuento (dibujado por código, con ilustraciones propias
+y con videos de ComfyUI), collage con foto propia, máscara animada, sombra con color, duplicar, velocidad 0,1× y recorte
+desde un punto a mitad del clip. **Fallo encontrado:** al dividir, la forma animada de la máscara (`Mask::pathKeys`) empezaba
+de cero en la segunda mitad: no estaba en `forEachKeyframeTrack`. Corregido en 9db06b, con prueba en `tst_core`.
+
+## Estilo 7, cuento (`story`, skill `escena-cuento`)
+- Kit `story.js`: planos a varias distancias, héroe con cara, luz que tiñe todo, clima. `living()` anima una ilustración quieta.
+- Con ComfyUI: `scripts/comfy.py` ejecuta cualquier flujo exportado en formato API. Demo «La estrella de Lucía» (24 s) en
+  `E:\FlipStudio\pruebas\estilos-3d\cuento`: primera ilustración con MOSS, las otras cinco con FLUX 3 usando la primera como
+  referencia (20 s cada una; el personaje sale igual) y video con Wan 2.2 (unos 3 min 20 s por plano de 5 s).
+
 ## Falta
+- Ver en ventana el arreglo de la máscara y publicar.
 - La 0.37.1 no sale sola (Jorge, 2026-12-26): unida hasta 8dfaf; sus novedades van en las notas de la 0.38.0.
-- Compilar otra vez antes de publicar: el arreglo de las fotos (`frame.js`) y su prueba en `tst_mcp` son posteriores a 186a1.
-- Estilo 7, «cuento» (`story`, skill `escena-cuento`): kit, guía y ejemplo dibujado por código hechos el 2026-12-26; con ComfyUI va por
-  `scripts/comfy.py`. Falta la demo con ComfyUI («La estrella de Lucía», `E:\FlipStudio\pruebas\estilos-3d\cuento`) y verlo en ventana.
-- Notas de versión `release-notes/0.38.0.md` y textos de la Store, al publicar.
