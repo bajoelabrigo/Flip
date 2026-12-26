@@ -2494,7 +2494,8 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QString output = argString(args, QStringLiteral("output"));
         SegmentationController *seg = m_controller->segmentation();
         seg->segmentClip(ref.track, ref.clip, segmentationPointsFromJson(pointArray),
-                         output.isEmpty() ? QStringLiteral("adjustment") : output, backend);
+                         output.isEmpty() ? QStringLiteral("adjustment") : output, backend, {},
+                         args.value(QStringLiteral("at")).toDouble(-1.0));
         QJsonObject extra{{QStringLiteral("output"), output.isEmpty() ? QStringLiteral("adjustment") : output},
                           {QStringLiteral("backend"), rvm ? QStringLiteral("rvm") : QStringLiteral("sam2")}};
         // A job to wait on (0.36): get_job {id, wait} returns the moment the cutout ends, in any UI language,

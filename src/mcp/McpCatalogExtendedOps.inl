@@ -1197,6 +1197,8 @@
                                         {QStringLiteral("y"), numberProp(QStringLiteral("Y, 0..1 down the frame"))},
                                         {QStringLiteral("include"), boolProp(QStringLiteral("true keeps this region, false excludes it (default true)"))}}),
                            QStringLiteral("Hint points, at least one"))},
+               {QStringLiteral("at"),
+                numberProp(QStringLiteral("sam2: timeline seconds of the frame the points are on (default: the clip's first frame). The subject is followed forwards and backwards from it"))},
                {QStringLiteral("output"),
                 propWithDefault(enumProp(QStringLiteral("adjustment adds the cutout as a mask layer on the clip's own lane, leaving the clip itself untouched. clips and mask are older spellings of the same thing, kept working."),
                                          {QStringLiteral("adjustment"), QStringLiteral("clips"), QStringLiteral("mask")}),
