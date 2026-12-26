@@ -32,8 +32,7 @@ Segunda pasada (portable de 186a1): el collage pesa 19 MB en vez de 107. Una fot
 (la página no tiene origen propio y la imagen «ensuciaba» el lienzo); corregido en `frame.js` y visto en la misma ventana.
 
 ## Falta
-- Antes de la compilación final, unir `origin/flip/v0.37.1` (e5ed4 o posterior; 6429d, ya compilado bien, añade /bigobj; d2020 solo no compila en Windows: fotogramas clave de la forma de una máscara
-  libre), cuando su última compilación y su prueba en ventana estén bien.
+- La 0.37.1 no sale sola (Jorge, 2026-12-26): unida hasta 8dfaf; sus novedades van en las notas de la 0.38.0.
 - Compilar otra vez antes de publicar: el arreglo de las fotos (`frame.js`) y su prueba en `tst_mcp` son posteriores a 186a1.
 - Estilo 7 (con ComfyUI).
 - Notas de versión `release-notes/0.38.0.md` y textos de la Store, al publicar.
