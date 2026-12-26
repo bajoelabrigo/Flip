@@ -1637,8 +1637,17 @@ QJsonObject McpDispatcher::opSplitClip(const QJsonObject &args)
     const QSet<QString> afterIds = clipIdSet(m_controller);
     QJsonArray ids;
     ids.append(ref.id);
+    // The other half comes second, always: the masks, cutouts and effects of the clip are split with it, and
+    // their new ids (in any order) used to turn up in its place.
+    const QPair<int, int> head = m_controller->mcp()->locateClip(ref.id);
+    const QList<drift::Track> &tracks = m_controller->project()->tracks();
+    QString tail;
+    if (head.first >= 0 && head.second + 1 < tracks.at(head.first).clips.size())
+        tail = tracks.at(head.first).clips.at(head.second + 1).id;
+    if (!tail.isEmpty() && !before.contains(tail))
+        ids.append(tail);
     for (const QString &id : afterIds) {
-        if (!before.contains(id))
+        if (!before.contains(id) && id != tail)
             ids.append(id);
     }
     if (ids.size() < 2)
@@ -1945,7 +1954,7 @@ QJsonObject McpDispatcher::opAddEffect(const QJsonObject &args)
                                      {QStringLiteral("async"), QStringLiteral("hair")},
                                      {QStringLiteral("note"), QStringLiteral("Finding the hair, then colouring it, as color_hair does")}}));
     if (after.size() <= before.size())
-        return err("not_found", QStringLiteral("Unknown effect id"));
+        return err("bad_args", QStringLiteral("This clip did not take the effect"));
     const int added = int(after.size()) - 1;
     QJsonObject rejected;
     const QJsonObject params = args.value(QStringLiteral("params")).toObject();
@@ -1987,11 +1996,13 @@ QJsonObject McpDispatcher::opSetEffectParam(const QJsonObject &args)
     QStringList keys;
     const QString key = paramKey(m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList(), index,
                                  args.value(QStringLiteral("key")).toString(), &keys);
-    // A string value is a clip id for a "clip" param (depth.occlude's target); "" is automatic.
+    // A string value is a clip id for a "clip" param (depth.occlude's target; "" is automatic), or
+    // "#rrggbb" for a colour one.
     const QJsonValue value = args.value(QStringLiteral("value"));
     const bool set = value.isString()
                          ? m_controller->setEffectClipParam(ref.track, ref.clip, index, key,
                                                             value.toString())
+                               || m_controller->setEffectColorParam(ref.track, ref.clip, index, key, value.toString())
                          : m_controller->setEffectParam(ref.track, ref.clip, index, key,
                                                         jsonNumber(value, 0));
     if (!set) {

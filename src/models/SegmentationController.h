@@ -61,10 +61,11 @@ public:
     Q_INVOKABLE QStringList rvmQualities();
     Q_INVOKABLE void setBackend(const QString &backend, const QString &quality = {});
     // points: [{x, y, include}] with x/y normalized to the source frame.
+    // pointsSeconds: the timeline second the points were placed on; negative = the clip's first frame.
     // outputMode: "clips" (foreground + background on two new tracks) or "mask" (in place).
     Q_INVOKABLE void segmentClip(int trackIndex, int clipIndex, const QVariantList &points,
                                  const QString &outputMode, const QString &backend = {},
-                                 const QString &quality = {});
+                                 const QString &quality = {}, double pointsSeconds = -1.0);
     Q_INVOKABLE void cancel();
     Q_INVOKABLE bool available();
     Q_INVOKABLE QString modelVariant();

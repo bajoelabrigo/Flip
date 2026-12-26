@@ -4629,6 +4629,15 @@ void McpTest::faceAndDepthEffectsStayOffAdjustmentLayers()
     const int textTrack = adjustmentTrack == 0 ? 1 : 0;
     QVERIFY(state.effectFitsTrack(textTrack, QStringLiteral("depth.fog")));
     QVERIFY(!state.effectFitsTrack(-1, QStringLiteral("depth.fog")));
+
+    // A colour goes in with the other params, as "#rrggbb"; it used to come back as rejected (0.37.1).
+    r = dispatcher.applyOne(QStringLiteral("add_effect"),
+                            {{QStringLiteral("track"), textTrack}, {QStringLiteral("index"), 0},
+                             {QStringLiteral("effect"), QStringLiteral("layer.drop_shadow")},
+                             {QStringLiteral("params"), QJsonObject{{QStringLiteral("color"), QStringLiteral("#f97316")},
+                                                                    {QStringLiteral("size"), 40}}}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QVERIFY2(!r.contains(QStringLiteral("rejected")), QJsonDocument(r).toJson().constData());
 }
 
 // Two saves of one project share clip ids: after load_project an id still named its old place.
@@ -5128,6 +5137,27 @@ void McpTest::splitKeepsAnAnimatedMaskInPlace()
     QCOMPARE(keys.size(), 2);
     QVERIFY(qAbs(keys.at(0).toObject().value(QStringLiteral("value")).toDouble() - 0.3) < 1e-6);
     QVERIFY(qAbs(keys.at(1).toObject().value(QStringLiteral("value")).toDouble() - 0.6) < 1e-6);
+
+    // The mask is split along with the clip: the reply's second id is still the clip's other half, never the mask's.
+    QString piece = tail;
+    for (int second = 1; second <= 6; ++second) {
+        const QJsonArray halves = dispatcher.applyOne(QStringLiteral("split_clip"), {{QStringLiteral("clip"), piece}, {QStringLiteral("at"), double(second)}})
+                                      .value(QStringLiteral("clips")).toArray();
+        QVERIFY(halves.size() >= 2);
+        const QString half = halves.at(1).toString();
+        bool found = false;
+        for (const drift::Track &t : state.project()->tracks()) {
+            for (const drift::Clip &c : t.clips) {
+                if (c.id == half) {
+                    found = true;
+                    QCOMPARE(c.type, drift::ClipType::Video);
+                    QCOMPARE(c.timelineStart, drift::secondsToUs(double(second)));
+                }
+            }
+        }
+        QVERIFY(found);
+        piece = half;
+    }
 }
 
 void McpTest::aCopiedClipKeepsItsMask()

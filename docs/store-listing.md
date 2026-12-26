@@ -121,7 +121,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Máscara de rectángulo hasta 150 %; un clic en la parte escondida elige la capa de abajo.
 > - Dividir corta el clip aunque esté elegida su fila de máscara o de curvas; miniaturas en su momento exacto.
 > - Ocultar un rostro u objeto tapa bien también de cerca.
-> - Corregido: la Pluma ya no pinta el cuadro al primer clic, subtítulos sin palabras inventadas al final, títulos con la misma palabra que ya no se unen y voz local sin murmullos al final.
+> - Corregido: la Pluma ya no pinta el cuadro al primer clic, subtítulos sin palabras inventadas al final, títulos con la misma palabra que ya no se unen y voz local sin murmullos ni esperas de minutos.
 > - Tu asistente de IA ve y cambia los colores de una plantilla.
 
 > What's new in 0.37.1
@@ -133,7 +133,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Rectangle mask up to 150%; a click on the hidden part picks the layer below.
 > - Split cuts the clip even with its mask or curves row picked; thumbnails show their exact moment.
 > - Hiding a face or an object covers it up close too.
-> - Fixed: the Pen no longer fills the frame on the first click, no invented words at the end of captions, titles sharing a word no longer merge, and local voice without mumbling at the end.
+> - Fixed: the Pen no longer fills the frame on the first click, no invented words at the end of captions, titles sharing a word no longer merge, and local voice without mumbling or minutes-long waits.
 > - Your AI assistant sees and changes a template's colours.
 
 **Notas para la Store (0.37.0)**. La 0.36.0 nunca se subió: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).

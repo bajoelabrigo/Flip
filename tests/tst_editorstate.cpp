@@ -366,6 +366,7 @@ private slots:
     void effectAdjustmentReportsItsSourceClipsFaceState();
     void standaloneMaskAdjustmentGetsAnEditorFrame();
     void freeformPointsCrossToQmlAsNamedFields();
+    void freeformMaskShapeKeyframes();
     void trackMovesAndDeletesCarryTheirAdjustmentLanes();
     void projectV3MigratesEffectsOntoAdjustmentLanes();
     void adjustmentMovesBetweenStandaloneAndNested();
@@ -14525,6 +14526,55 @@ void EditorStateTest::standaloneMaskAdjustmentGetsAnEditorFrame()
     QVERIFY(layers.constFirst().toMap().value(QStringLiteral("selected")).toBool());
     QCOMPARE(layers.constFirst().toMap().value(QStringLiteral("mask")).toMap()
                  .value(QStringLiteral("shape")).toString(), QStringLiteral("bars"));
+}
+
+// The shape of a freeform mask over time: a key at one moment, the points moved at another, and
+// the change of any other setting of the mask leaves the keys alone.
+void EditorStateTest::freeformMaskShapeKeyframes()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    const auto mask = [&] { return state.clipAt(0, 0).value(QStringLiteral("mask")).toMap(); };
+    const auto shapeAt = [&](double seconds) {
+        const drift::ClipRef ref = drift::linkedMaskAdjustments(*state.project(), 0, 0).constFirst();
+        return state.project()->tracks().at(ref.trackIndex).clips.at(ref.clipIndex).mask
+            .resolvedAt(drift::secondsToUs(seconds)).points;
+    };
+
+    QVERIFY2(!state.setMaskPathKey(0, 0, 0.0), "no freeform mask yet");
+    state.setClipMask(0, 0, QVariantMap{{QStringLiteral("shape"), QStringLiteral("freeform")}});
+    QVERIFY(state.setMaskPathKey(0, 0, 0.0));
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 1);
+
+    // A point moved at another moment, as the preview does it: a second key, not a new still shape.
+    state.setPlayheadSeconds(1.0);
+    QVariantMap edited = mask();
+    QVariantList points = edited.value(QStringLiteral("points")).toList();
+    points[0] = QVariantMap{{QStringLiteral("x"), 0.0}, {QStringLiteral("y"), 0.2}};
+    edited.insert(QStringLiteral("points"), points);
+    state.setClipMask(0, 0, edited);
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 2);
+    QVERIFY(qAbs(shapeAt(0.0).at(0).x() - 0.2) < 1e-6);
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.1) < 1e-6);
+    QVERIFY(qAbs(shapeAt(1.0).at(0).x()) < 1e-6);
+
+    // Any other setting keeps both kinds of keys.
+    state.setClipKeyframe(0, 0, QStringLiteral("mask.feather"), 0.0, 5.0);
+    state.setPlayheadSeconds(0.5);
+    edited = mask();
+    edited.insert(QStringLiteral("invert"), true);
+    state.setClipMask(0, 0, edited);
+    QVERIFY(mask().value(QStringLiteral("invert")).toBool());
+    QCOMPARE(mask().value(QStringLiteral("pathKeys")).toList().size(), 2);
+    QCOMPARE(mask().value(QStringLiteral("keyframes")).toMap().size(), 1);
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.1) < 1e-6);
+
+    QVERIFY(!state.removeMaskPathKey(0, 0, 0.5));
+    QVERIFY(state.removeMaskPathKey(0, 0, 1.0));
+    QVERIFY(state.removeMaskPathKey(0, 0, 0.0));
+    QVERIFY(!mask().contains(QStringLiteral("pathKeys")));
+    QVERIFY(qAbs(shapeAt(0.5).at(0).x() - 0.2) < 1e-6);
 }
 
 // Vertices reach QML as {x, y} objects, not [x, y] pairs: a Repeater delegate's `modelData` does

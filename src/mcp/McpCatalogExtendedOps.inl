@@ -331,6 +331,19 @@
           objectSchema(mergeProps({{QStringLiteral("mask"), maskSchema()}},
                                   clipRefProps()),
                        {QStringLiteral("mask")}) },
+        { "set_mask_path_key", "canvas", "Animate the points of a freeform or pen mask",
+          "Write a keyframe of a freeform mask's whole outline at `at` (timeline seconds): between two "
+          "keys with the same number of points every point travels in a straight line. `points` omitted "
+          "keys the shape seen at that moment; remove:true deletes the key there. The clip needs a "
+          "freeform mask first (set_mask). The keys come back as mask.pathKeys in "
+          "inspect({clips:true,detail:true}).",
+          objectSchema(mergeProps({{QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
+                                   {QStringLiteral("points"),
+                                    arrayProp({{QStringLiteral("type"), QJsonArray{QStringLiteral("array"), QStringLiteral("object")}}},
+                                              QStringLiteral("[{x,y}, …] or [[x,y], …], normalised 0..1, at least 3"))},
+                                   {QStringLiteral("remove"), boolProp(QStringLiteral("Delete the key at that moment"))}},
+                                  clipRefProps()),
+                       {QStringLiteral("at")}) },
         { "set_fade", "canvas", "Fade a clip's audio/video in or out over N seconds",
           "Set fade-in and fade-out lengths in seconds. Omitted ends keep their current value. A fade "
           "reveals the canvas background (the project background colour or blur), not black. Use "
@@ -1184,6 +1197,8 @@
                                         {QStringLiteral("y"), numberProp(QStringLiteral("Y, 0..1 down the frame"))},
                                         {QStringLiteral("include"), boolProp(QStringLiteral("true keeps this region, false excludes it (default true)"))}}),
                            QStringLiteral("Hint points, at least one"))},
+               {QStringLiteral("at"),
+                numberProp(QStringLiteral("sam2: timeline seconds of the frame the points are on (default: the clip's first frame). The subject is followed forwards and backwards from it"))},
                {QStringLiteral("output"),
                 propWithDefault(enumProp(QStringLiteral("adjustment adds the cutout as a mask layer on the clip's own lane, leaving the clip itself untouched. clips and mask are older spellings of the same thing, kept working."),
                                          {QStringLiteral("adjustment"), QStringLiteral("clips"), QStringLiteral("mask")}),

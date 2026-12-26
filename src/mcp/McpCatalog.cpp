@@ -845,12 +845,12 @@ const QList<Op> &ops()
           "Set one numeric/boolean video effect parameter, or a clip param (type \"clip\", e.g. "
           "depth.occlude's target) to a clip id string — \"\" leaves the choice to the effect. Fails "
           "not_found on a key the effect does not declare or a stack index that is not there. Take "
-          "keys from list_effects({id}). Use set_effect_color_param for colors.",
+          "keys from list_effects({id}). A color param takes \"#rrggbb\", as in set_effect_color_param.",
           objectSchema(mergeProps({{QStringLiteral("index"), effectIndexProp()},
                                    {QStringLiteral("key"), stringProp(QStringLiteral("Parameter key from the effect's params in list_effects"))},
                                    {QStringLiteral("value"),
                                     QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("number"), QStringLiteral("string")}},
-                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params); range from list_effects({id})")}}}},
+                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params; #rrggbb for colors); range from list_effects({id})")}}}},
                                   clipRefProps()),
                        {QStringLiteral("index"), QStringLiteral("key"), QStringLiteral("value")}) },
         { "add_audio_effect", "effects", "Put an audio effect on a clip",
@@ -1035,7 +1035,9 @@ const QList<Op> &ops()
         { "set_keyframe", "keyframes", "Add or update a key",
           "Add a keyframe, or overwrite the value of an existing one at that time. Creates the "
           "animation if the property had no keys yet. A prop the clip does not have (a text.* key "
-          "on a video clip, a misspelt layer id) fails bad_args.",
+          "on a video clip, a misspelt layer id) fails bad_args. Once width/height have keys the box grows "
+          "around its anchor (the centre) from the size it had before the first key: x and y are then where "
+          "the box sits at that size, so a wanted left edge L at width w is x = L + (w - size before) / 2.",
           objectSchema(mergeProps({{QStringLiteral("prop"), animPropProp()},
                                    {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds"))},
                                    {QStringLiteral("value"), numberProp(QStringLiteral("Property value, in the property's own units (pixels, degrees, 0..1)"))}},
