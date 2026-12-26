@@ -153,7 +153,7 @@ Un reel está terminado con sus cuatro videos.**
 | 29 | `wr7n7msa3lkb` | silueta | silueta blanca que parpadea antes de aparecer | fácil | **listo** en las dos apps (2026-12-24), `Virales/29-*` |
 | 30 | `cbfyj1pailgn` | aparecer | apareces de la nada con «Flashback» | fácil | **listo** en las dos apps (2026-12-24), `Virales/30-*` |
 | 31 | `dk51yua0f8i2` | copias | copias tuyas aparecen en un lugar vacío | fácil | **listo** en las dos apps (2026-12-24), `Virales/31-*` |
-| 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | **listo** en las dos apps (2026-12-24), `Virales/32-*` |
+| 32 | `4le8ar45lnlw` | pasaporte | pasaporte que barre la cámara y cambia de lugar | fácil | **listo** en las dos apps, rehecho el 2026-12-26, `Virales/32-*` |
 | 33 | `oi4gqchvfueh` | gimnasio | de la sala al gimnasio en plena caída | fácil | **listo** en las dos apps (2026-12-24), `Virales/33-*` |
 | 34 | `59w4s7tjtb3t` | multitud | quieto entre gente en cámara rápida | media | **listo** en las dos apps (2026-12-24), `Virales/34-*`; Android necesita la 0.1.12 y la PC la 0.37.1 (Eco temporal) |
 | 35 | `dyiou3e0dhao` | cielo | cielo en cámara rápida detrás de ti | fácil | **listo** en las dos apps (2026-12-24), `Virales/35-*`; mismas versiones que el 34 |
@@ -201,3 +201,9 @@ Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés
 - Un efecto que mueve la imagen (Sacudida, Ondas…) sobre un clip recortado no mueve su recorte: queda un contorno doble (reel 53). El recorte debería ir antes que los efectos, como en CapCut.
 - MCP: falta una orden para poner una capa de ajuste suelta con un efecto (la app sí puede: `addAdjustmentClipWithEffect`).
 - Android: borrar cientos de proyectos tarda minutos y no muestra avance; poner una barra o ir quitando las tarjetas.
+
+## Correcciones de Jorge del 2026-12-26 (reels 56 y 32)
+
+- **56 gorra:** lanza, la gorra gira gigante dentro del Instagram y la agarra en el aire. La gorra conserva la misma forma rígida hasta la mano: la primera y la última imagen de la toma llevan pegada la misma gorra que gira (`gorra/rigida.py`), y el último cuadro de la capa coincide con el primero de la toma (`gorra/gira7.py`, `toma7.py`, `medidas.py`).
+- **32 pasaporte:** tres golpes de frente y una cachetada de lado; el pasaporte pasa borroso en dos cuadros y el segundo lugar entra con un destello, él ya girado (sin la mano doblada vacía) (`pasaporte/hace3.py`).
+- **Lecciones:** mirar la unión a 30 cuadros por segundo en el video exportado de las DOS apps; tiempos exactos en cuadros (2,7 s y no 2,6667) para que no quede un cuadro vacío; en lo rápido, cuadros reales de la toma y no intermedios calculados.
