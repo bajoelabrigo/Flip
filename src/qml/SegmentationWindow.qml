@@ -31,9 +31,11 @@ ToolWindow {
         root.clipIndex = clip
         root.clipStartSeconds = startSeconds
         root.clipDurationSeconds = durationSeconds
-        frameSlider.value = 0
+        // It opens on the frame under the playhead: the one in the preview, where the subject was seen.
+        const offset = sessionAlreadyStarted ? 0 : EditorState.playheadSeconds - startSeconds
+        frameSlider.value = offset > 0 && offset < durationSeconds ? offset : 0
         if (!sessionAlreadyStarted)
-            EditorState.segmentation.beginSession(track, clip, startSeconds)
+            EditorState.segmentation.beginSession(track, clip, startSeconds + frameSlider.value)
         if (backend && EditorState.segmentation.backends().indexOf(backend) >= 0
                 && EditorState.segmentation.backend !== backend) {
             EditorState.segmentation.setBackend(backend, qualityBox.currentValue || "")
