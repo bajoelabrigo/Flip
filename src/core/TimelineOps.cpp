@@ -1707,6 +1707,28 @@ void forEachKeyframeTrack(Clip &clip, Fn &&fn)
     visitMap(clip.pdf.keyframes);
 }
 
+// The shape keys of every mask: whole outlines, not a KeyframeTrack, so forEachKeyframeTrack cannot
+// carry them. `pin` keeps the outline the mask has at -delta, like pinValueAt. Keys that land before
+// the clip's start are dropped, as shiftBy does.
+void shiftMaskPathKeys(Clip &clip, TimeUs delta, bool pin)
+{
+    const auto shift = [delta, pin](Mask &mask) {
+        if (mask.pathKeys.isEmpty())
+            return;
+        QMap<TimeUs, QVector<QPointF>> moved;
+        if (pin)
+            moved.insert(0, mask.resolvedAt(-delta).points);
+        for (auto it = mask.pathKeys.constBegin(); it != mask.pathKeys.constEnd(); ++it) {
+            if (it.key() + delta >= 0)
+                moved.insert(it.key() + delta, it.value());
+        }
+        mask.pathKeys = moved;
+    };
+    shift(clip.mask);
+    for (Mask &extra : clip.extraMasks)
+        shift(extra);
+}
+
 } // namespace
 
 void shiftClipKeyframes(Clip &clip, TimeUs delta)
@@ -1714,6 +1736,7 @@ void shiftClipKeyframes(Clip &clip, TimeUs delta)
     if (delta == 0)
         return;
     forEachKeyframeTrack(clip, [delta](KeyframeTrack<double> &track) { track.shiftBy(delta); });
+    shiftMaskPathKeys(clip, delta, false);
 }
 
 void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
@@ -1727,6 +1750,7 @@ void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
         track.pinValueAt(offset);
         track.shiftBy(-offset);
     });
+    shiftMaskPathKeys(tail, -offset, true);
     // The time remap too: its keys are clip-relative and its values source seconds from srcIn,
     // which a remapped split leaves where it was. (Not in forEachKeyframeTrack: the silence cut
     // moves srcIn per range and would have to rewrite the values as well.)

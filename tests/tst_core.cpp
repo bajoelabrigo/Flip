@@ -4039,6 +4039,26 @@ void CoreTest::splitCarriesTheAnimationOntoBothHalves()
     QCOMPARE(gradedTail.effects.size(), 1);
     QCOMPARE(gradedTail.effects.at(0).paramKeyframes.value(QStringLiteral("contrast")).evaluateAt(0),
              0.5);
+
+    // The shape of a freeform mask too, on the first mask and on the ones stacked after it.
+    drift::Clip masked;
+    masked.type = drift::ClipType::Adjustment;
+    masked.timelineDuration = drift::secondsToUs(6.0);
+    masked.mask.shape = drift::MaskShape::Freeform;
+    masked.mask.pathKeys.insert(0, {{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}});
+    masked.mask.pathKeys.insert(drift::secondsToUs(4.0), {{0.4, 0.0}, {1.0, 0.0}, {1.0, 1.0}});
+    masked.extraMasks.append(masked.mask);
+    drift::Clip maskedTail = masked;
+    drift::rebaseKeyframesForSplitTail(maskedTail, drift::secondsToUs(1.0));
+    for (const drift::Mask &mask : {maskedTail.mask, maskedTail.extraMasks.first()}) {
+        QCOMPARE(mask.resolvedAt(0).points.first().x(), 0.1);
+        QCOMPARE(mask.resolvedAt(drift::secondsToUs(1.0)).points.first().x(), 0.2);
+        QCOMPARE(mask.resolvedAt(drift::secondsToUs(3.0)).points.first().x(), 0.4);
+    }
+    // A cut after the last key keeps the last shape.
+    drift::Clip lateTail = masked;
+    drift::rebaseKeyframesForSplitTail(lateTail, drift::secondsToUs(5.0));
+    QCOMPARE(lateTail.mask.resolvedAt(0).points.first().x(), 0.4);
 }
 
 void CoreTest::clipSplitMergeRoundTrip()
