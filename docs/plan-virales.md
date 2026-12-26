@@ -198,5 +198,6 @@ Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés
 5. App: 0.37.1 (6429d compilando, 79a29 por subir) y rehacer al final el paquete Play 0.1.12. Canciones en `E:\FlipStudio\pruebas\virales\canciones-41-59.md`.
 
 **Ideas anotadas para la app de escritorio:** en «Desenfoque gaussiano», una casilla «Repetir los bordes» (como After Effects): hoy el borde del cuadro se oscurece y hay que agrandar el clip (reel 56).
+- Efecto «Temperatura» (`adjust.temperature`): el control va de 3000 a 7000 con el neutro en 6500, así que casi no deja calentar la imagen. El sombreado ya admite hasta 10000: basta subir `maxValue` a 10000 (reel 59).
 - Un efecto que mueve la imagen (Sacudida, Ondas…) sobre un clip recortado no mueve su recorte: queda un contorno doble (reel 53). El recorte debería ir antes que los efectos, como en CapCut.
 - MCP: falta una orden para poner una capa de ajuste suelta con un efecto (la app sí puede: `addAdjustmentClipWithEffect`).
