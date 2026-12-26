@@ -189,15 +189,15 @@ cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
 
 Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés, con acercamientos por zona (carpetas `pruebas\virales\hvNN`). Junto con los 40 de AE, están entregados con portada 1920×1080 y `descripcion.txt` en `E:\FlipStudio\Tutoriales-Horizontales` (ver su `LISTA.md`; `entregar_h.py`).
 
-## Estado del 2026-12-25, 21:20
+## Estado del 2026-12-26, 07:20: terminado
 
-1. Celular (Android): entregados 41 a 49 y 54. Grabados y a la espera de sus voces: 50 y 51 (al resultado del 51 se le quitó la cola en negro). En fila: 53 y 55. Faltan las tomas de 52, 56, 57, 58 y 59.
-2. ComfyUI: `gpu/lote11.sh` … `lote16.sh`, uno tras otro (cada uno salta lo ya hecho). Después, los videos de brillo, títulos y luz a partir de las fotos del lote 12.
-3. Voces, solo con ComfyUI cerrado: `voces_varias.sh dibujo pantallas reproductor letra espalda gorra brillo titulos luz`; armar con `acaba2.sh <reel> "<canción>"`.
-4. Escritorio 41 a 59: guiones `<reel>-pc/grabar.py` en prueba; la grabación de verdad, con ComfyUI cerrado: `graba_pc.sh <reel>-pc "es en"`.
-5. App: 0.37.1 (6429d compilando, 79a29 por subir) y rehacer al final el paquete Play 0.1.12. Canciones en `E:\FlipStudio\pruebas\virales\canciones-41-59.md`.
+1. Los 35 reels (25 a 59) están en `E:\FlipStudio\Virales`, en las dos apps y en español e inglés; falta el repaso final con Jorge. No se ha publicado nada.
+2. Android 0.1.12 (código 14): paquete en `pruebas\android\play-0.1.12`, probado en el celular; lo sube Jorge. Los reels 34 a 36, 38, 39 y 41 en adelante lo necesitan.
+3. Escritorio 0.37.1: rama `flip/v0.37.1` en 8dfaf, compilada con todas las pruebas y vista en ventana; MSIX en `tienda\FlipStudio-Store\paquete-0.37.1`. Faltan PR, tag, release y subida, con el «sí» de Jorge. Publicarla antes que la 0.38 (que debe traer 6429d, 79a29, 86ae0, e5ed4, fb2f6, 992bc y 8dfaf).
+4. Lecciones (guiones en `pruebas\virales\gpu`): el final no puede quedar congelado: `hielo.py` lo mide en todos los entregados y `bucle.py` lo repite rehaciendo solo el último sexto; `CORTO=` pone un resumen de escenas cuando el resultado es más largo que el final (reel 52). Antes de entregar, mirar que `m.log` diga «listo»: el 32 salió una vez con la imagen vieja porque el armado había fallado (`acaba.sh` ahora borra `sinaudio.mp4` antes). En el celular, tocar solo con `toca.sh`, que comprueba que Flip esté al frente.
 
 **Ideas anotadas para la app de escritorio:** en «Desenfoque gaussiano», una casilla «Repetir los bordes» (como After Effects): hoy el borde del cuadro se oscurece y hay que agrandar el clip (reel 56). Al borrar un trozo de un clip con máscara o efectos, sus barras «Máscara» y «Curvas» quedan flotando sobre el hueco (viene de Drift, a propósito, con su prueba `deletingAClipUnlinksRatherThanStrandsItsAdjustment`); en CapCut se van con el clip: decidir con Jorge (reel 57).
 - Efecto «Temperatura» (`adjust.temperature`): el control va de 3000 a 7000 con el neutro en 6500, así que casi no deja calentar la imagen. El sombreado ya admite hasta 10000: basta subir `maxValue` a 10000 (reel 59).
 - Un efecto que mueve la imagen (Sacudida, Ondas…) sobre un clip recortado no mueve su recorte: queda un contorno doble (reel 53). El recorte debería ir antes que los efectos, como en CapCut.
 - MCP: falta una orden para poner una capa de ajuste suelta con un efecto (la app sí puede: `addAdjustmentClipWithEffect`).
+- Android: borrar cientos de proyectos tarda minutos y no muestra avance; poner una barra o ir quitando las tarjetas.
