@@ -845,12 +845,12 @@ const QList<Op> &ops()
           "Set one numeric/boolean video effect parameter, or a clip param (type \"clip\", e.g. "
           "depth.occlude's target) to a clip id string — \"\" leaves the choice to the effect. Fails "
           "not_found on a key the effect does not declare or a stack index that is not there. Take "
-          "keys from list_effects({id}). Use set_effect_color_param for colors.",
+          "keys from list_effects({id}). A color param takes \"#rrggbb\", as in set_effect_color_param.",
           objectSchema(mergeProps({{QStringLiteral("index"), effectIndexProp()},
                                    {QStringLiteral("key"), stringProp(QStringLiteral("Parameter key from the effect's params in list_effects"))},
                                    {QStringLiteral("value"),
                                     QJsonObject{{QStringLiteral("type"), QJsonArray{QStringLiteral("number"), QStringLiteral("string")}},
-                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params); range from list_effects({id})")}}}},
+                                                {QStringLiteral("description"), QStringLiteral("Value (booleans as 0/1; a clip id for clip params; #rrggbb for colors); range from list_effects({id})")}}}},
                                   clipRefProps()),
                        {QStringLiteral("index"), QStringLiteral("key"), QStringLiteral("value")}) },
         { "add_audio_effect", "effects", "Put an audio effect on a clip",

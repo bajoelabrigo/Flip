@@ -4535,6 +4535,15 @@ void McpTest::faceAndDepthEffectsStayOffAdjustmentLayers()
     const int textTrack = adjustmentTrack == 0 ? 1 : 0;
     QVERIFY(state.effectFitsTrack(textTrack, QStringLiteral("depth.fog")));
     QVERIFY(!state.effectFitsTrack(-1, QStringLiteral("depth.fog")));
+
+    // A colour goes in with the other params, as "#rrggbb"; it used to come back as rejected (0.37.1).
+    r = dispatcher.applyOne(QStringLiteral("add_effect"),
+                            {{QStringLiteral("track"), textTrack}, {QStringLiteral("index"), 0},
+                             {QStringLiteral("effect"), QStringLiteral("layer.drop_shadow")},
+                             {QStringLiteral("params"), QJsonObject{{QStringLiteral("color"), QStringLiteral("#f97316")},
+                                                                    {QStringLiteral("size"), 40}}}});
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QVERIFY2(!r.contains(QStringLiteral("rejected")), QJsonDocument(r).toJson().constData());
 }
 
 // Two saves of one project share clip ids: after load_project an id still named its old place.

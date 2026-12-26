@@ -1994,11 +1994,13 @@ QJsonObject McpDispatcher::opSetEffectParam(const QJsonObject &args)
     QStringList keys;
     const QString key = paramKey(m_controller->clipAt(ref.track, ref.clip).value(QStringLiteral("effects")).toList(), index,
                                  args.value(QStringLiteral("key")).toString(), &keys);
-    // A string value is a clip id for a "clip" param (depth.occlude's target); "" is automatic.
+    // A string value is a clip id for a "clip" param (depth.occlude's target; "" is automatic), or
+    // "#rrggbb" for a colour one.
     const QJsonValue value = args.value(QStringLiteral("value"));
     const bool set = value.isString()
                          ? m_controller->setEffectClipParam(ref.track, ref.clip, index, key,
                                                             value.toString())
+                               || m_controller->setEffectColorParam(ref.track, ref.clip, index, key, value.toString())
                          : m_controller->setEffectParam(ref.track, ref.clip, index, key,
                                                         jsonNumber(value, 0));
     if (!set) {
