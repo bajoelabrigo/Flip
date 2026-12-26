@@ -189,10 +189,10 @@ cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
 
 Los virales 1–8 y 17–22 están rehechos en horizontal, en español e inglés, con acercamientos por zona (carpetas `pruebas\virales\hvNN`). Junto con los 40 de AE, están entregados con portada 1920×1080 y `descripcion.txt` en `E:\FlipStudio\Tutoriales-Horizontales` (ver su `LISTA.md`; `entregar_h.py`).
 
-## Pausa del 2026-12-25, 16:50 (Jorge apaga la PC)
+## Estado del 2026-12-25, 21:20
 
-Flip de escritorio quedó **libre**. Todo lo mío se cerró. Al volver, en este orden:
-1. Celular: `graba_sin.sh publicacion-android "es en"`; probar 47, 45, 44, 43, 49 y 51 (`pr.sh <reel> es vN "nums"`) y grabarlos. Ver «Dibujar» en el celular (instalada la app de aa7f1).
-2. ComfyUI (borrar antes `gpu/lote8.log` … `lote12.log`): `bash gpu/lote8.sh`, que salta lo ya hecho; siguen 9, 10, 11 y 12. Los lotes 11 y 12 repiten las fotos si ya existen. Elegidas: controles banco-b, pantallas atras, letra gira (invertida, `letra/t/gira.mp4`).
-3. PC (copia nueva de registro y autosave antes; nunca a la vez que ComfyUI): voces del 41 al 56 y después 57 a 59, versiones de escritorio y prueba en ventana de la 0.37.1 (a50f3).
-4. Canciones repartidas en `E:\FlipStudio\pruebas\virales\canciones-41-59.md`. Rehacer el paquete Play 0.1.12 al final.
+1. Celular (Android): entregados 41 a 49 y 54. Grabados y a la espera de sus voces: 50 y 51 (al resultado del 51 se le quitó la cola en negro). En fila: 53 y 55. Faltan las tomas de 52, 56, 57, 58 y 59.
+2. ComfyUI: `gpu/lote11.sh` … `lote16.sh`, uno tras otro (cada uno salta lo ya hecho). Después, los videos de brillo, títulos y luz a partir de las fotos del lote 12.
+3. Voces, solo con ComfyUI cerrado: `voces_varias.sh dibujo pantallas reproductor letra espalda gorra brillo titulos luz`; armar con `acaba2.sh <reel> "<canción>"`.
+4. Escritorio 41 a 59: guiones `<reel>-pc/grabar.py` en prueba; la grabación de verdad, con ComfyUI cerrado: `graba_pc.sh <reel>-pc "es en"`.
+5. App: 0.37.1 (6429d compilando, 79a29 por subir) y rehacer al final el paquete Play 0.1.12. Canciones en `E:\FlipStudio\pruebas\virales\canciones-41-59.md`.
