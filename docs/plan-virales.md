@@ -175,7 +175,7 @@ Un reel está terminado con sus cuatro videos.**
 | 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | pendiente |
 | 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | pendiente |
 | 53 | `rc02b9ow3c3d` | letra | letra de canción detrás de ti con efectos | media | pendiente |
-| 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | pendiente |
+| 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | **Android listo** (2026-12-25), `Virales/54-marcos-android`; falta la versión de PC. El resultado completo sale de `marcos/sin_ventana.py` |
 | 55 | `yu3ja8xrfdup` | espalda | cortes por lugares con la espalda fija (seguimiento) | difícil | pendiente |
 | 56 | `qgvga1rtsd0i` | gorra | gorra lanzada a la cámara (croma) | difícil | pendiente |
 | 57 | `cun8o1q389mm` | brillo | persona que brilla; allá con IA de pago, aquí con recorte y resplandor | adaptar | pendiente |
