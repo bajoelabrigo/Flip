@@ -180,7 +180,7 @@ Un reel está terminado con sus cuatro videos.**
 | 56 | `qgvga1rtsd0i` | gorra | gorra lanzada a la cámara (croma) | difícil | **Android listo** (2026-12-25), `Virales/56-gorra-android`; falta la versión de PC |
 | 57 | `cun8o1q389mm` | brillo | persona que brilla; allá con IA de pago, aquí con recorte y resplandor | adaptar | **Android listo** (2026-12-25), `Virales/57-brillo-android`; falta la versión de PC |
 | 58 | `l1pus2ffkhmb` | titulos-doble | títulos de doble exposición; allá con IA de otra marca, aquí con lo del reel 23 | adaptar | **Android listo** (2026-12-25), `Virales/58-titulos-android`; falta la versión de PC |
-| 59 | `oum0bachvuf6` | luz | cambiar la luz; allá con IA de otra marca: ver si Flip lo logra, si no, avisar a Jorge | adaptar | **Android listo** (2026-12-25), `Virales/59-luz-android`; falta la versión de PC |
+| 59 | `oum0bachvuf6` | luz | cambiar la luz; allá con IA de otra marca: ver si Flip lo logra, si no, avisar a Jorge | adaptar | **listo** (2026-12-26), `Virales/59-luz-pc` y `-android` |
 
 Fuera: cambio de cara (TikTok, app ajena), animación que habla (Flip no mueve la boca), foto dentro del texto, look de
 cine nocturno y texto AE sobre papel (repiten reels 3, 8 y los tutoriales).
