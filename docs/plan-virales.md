@@ -162,7 +162,7 @@ Un reel está terminado con sus cuatro videos.**
 | 38 | `kb372jv7uax8` | piezas | apareces armado por piezas al ritmo | media | **listo** en las dos apps (2026-12-25), `Virales/38-*` |
 | 39 | `pr9c86w4yjxm` | salto | siluetas blancas que saltan | media | **listo** en las dos apps (2026-12-25), `Virales/39-*` |
 | 40 | `oghzl7f67zql` | dia-noche | cuadros de día y de noche | media | **listo** en las dos apps (2026-12-25), `Virales/40-*` |
-| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | **Android listo** (2026-12-25), `Virales/41-texturas-android`; falta la versión de PC |
+| 41 | `fac9tt882o47` | texturas | tu cuerpo relleno de imágenes | media | **listo** (2026-12-26), `Virales/41-texturas-pc` y `-android` |
 | 42 | `jw5v0wivkc9v` | recortes | jugada aislada sobre blanco | media | **listo** (2026-12-26), `Virales/42-recortes-pc` y `-android` |
 | 43 | `bpndk1ex17nq` | toque | tu copia te toca y cambias de lugar | media | **listo** (2026-12-26), `Virales/43-toque-pc` y `-android` |
 | 44 | `44t7lu47qeej` | zoom-fotos | alejar foto dentro de foto | media | **listo** (2026-12-26), `Virales/44-zoomfotos-pc` y `-android` |
