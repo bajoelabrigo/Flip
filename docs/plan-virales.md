@@ -172,7 +172,7 @@ Un reel está terminado con sus cuatro videos.**
 | 48 | `3k7g39771t09` | collage | collage de cuadros al ritmo | media | **Android listo** (2026-12-25), `Virales/48-collage-android`; falta la versión de PC |
 | 49 | `0jcf1195lg93` | controles | controles del teléfono flotando | media | **Android listo** (2026-12-25), `Virales/49-controles-android`; falta la versión de PC |
 | 50 | `44w6t0bv7num` | dibujo | un auto se dibuja con un chasquido | difícil | **Android listo** (2026-12-25), `Virales/50-dibujo-android`; falta la versión de PC |
-| 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | pendiente |
+| 51 | `7c8nhjyy9h6g` | pantallas | pantallas del teléfono detrás de ti | media | **Android listo** (2026-12-25), `Virales/51-pantallas-android`; falta la versión de PC |
 | 52 | `ax30vzrcew3z` | reproductor | reproductor de música flotante | media | pendiente |
 | 53 | `rc02b9ow3c3d` | letra | letra de canción detrás de ti con efectos | media | pendiente |
 | 54 | `iubdmga4ve1f` | marcos | marcos dentro de marcos y destellos | media | **Android listo** (2026-12-25), `Virales/54-marcos-android`; falta la versión de PC. El resultado completo sale de `marcos/sin_ventana.py` |
