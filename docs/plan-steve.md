@@ -34,36 +34,36 @@ barba sigue siendo el presentador.
 
 | # | Original | Clave | Qué es | Estado |
 |---|---|---|---|---|
-| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | ✅ PC y Android (PC se vuelve a montar: vista previa) |
-| 61 | 03 | dedos | dedos en círculo ante la cámara y sales hacia un lado | ✅ PC y Android (PC se vuelve a montar) |
-| 62 | 04 | zoom4x | pose a 4x y se abre al gran angular al separar las manos | ✅ Android; PC en montaje |
+| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | ✅ PC y Android |
+| 61 | 03 | dedos | dedos en círculo ante la cámara y sales hacia un lado | ✅ PC y Android |
+| 62 | 04 | zoom4x | pose a 4x y se abre al gran angular al separar las manos | ✅ PC y Android |
 | 63 | 11 | tarjeta | tarjeta que tapa la cámara y cambia de lugar | ✅ PC y Android |
-| 64 | 17 | circulo-dedos | marco con los dedos, otro lugar (con Edits) | grabado en las dos, en montaje |
-| 65 | 10 | paraguas | el paraguas te tapa y cambias de ropa | ✅ PC y Android (PC se vuelve a montar) |
-| 66 | 21 | agacharse | te agachas y te levantas con otra ropa | ✅ Android; PC en montaje |
-| 67 | 25 | espejo | el celular baja en el espejo y cambias de ropa | fotos en marcha, textos listos (falta «Invertir» en `une_pc.py`) |
-| 68 | 18 | zapato | pateas el zapato y cambias de ropa, con curva de velocidad | fotos en marcha, textos listos |
-| 69 | 14 | saltos-ropa | saltas y la ropa cambia por partes | |
-| 70 | 27 | calle | en la calle aparecen tus amigos, con curva de velocidad | fotos en marcha, textos listos |
-| 71 | 13 | penal | chutas y atajas tu propio penal | textos listos |
-| 72 | 08 | moto | saltas y caes sobre la moto | |
-| 73 | 22 | cafe | sacas el café de la pantalla del celular | tomas en marcha |
-| 74 | 30 | libros | los libros caen de la pantalla | |
-| 75 | 19 | zapato-vuela | el zapato vuela hacia ti | |
-| 76 | 05 | plato | el plato se arma solo | |
-| 77 | 24 | carro | el carro aparece y desaparece en la calle | |
-| 78 | 02 | cumple | fotos de niño alineadas por los ojos y la torta | |
-| 79 | 07 | horizonte | el horizonte en espejo | |
-| 80 | 26 | lugar | el nombre del lugar sale detrás de ti | |
-| 81 | 01 | letra | letra de la canción detrás de ti y datos digitales | |
-| 82 | 12 | seguimiento | la cámara te sigue y el texto queda en ti | |
-| 83 | 15 | texto-mano | el texto se mueve con tu mano | |
-| 84 | 20 | love | la rueda es la O de LOVE | |
-| 85 | 16 | clones-cielo | copias tuyas en el cielo | |
-| 86 | 23 | correr | la carrera se dibuja en el cuerpo y salen tus datos | |
-| 87 | 28 | alma | dos lugares alternados al ritmo | |
-| 88 | 29 | exposicion | subes la exposición y anochece de un golpe | |
-| 89 | 31 | giro | el cuadro gira alrededor de tu pecho (fotogramas clave) | |
+| 64 | 17 | circulo-dedos | marco con los dedos, otro lugar (con Edits) | ✅ PC y Android |
+| 65 | 10 | paraguas | el paraguas te tapa y cambias de ropa | ✅ PC y Android |
+| 66 | 21 | agacharse | te agachas y te levantas con otra ropa | ✅ PC y Android |
+| 67 | 25 | espejo | el celular baja en el espejo y cambias de ropa | ✅ PC y Android |
+| 68 | 18 | zapato | pateas el zapato y cambias de ropa, con curva de velocidad | ✅ PC y Android |
+| 69 | 14 | saltos-ropa | saltas y la ropa cambia por partes | grabadores escritos; faltan las tomas |
+| 70 | 27 | calle | en la calle aparecen tus amigos, con curva de velocidad | ✅ PC y Android |
+| 71 | 13 | penal | chutas y atajas tu propio penal | ✅ Android; PC se graba otra vez |
+| 72 | 08 | moto | saltas y caes sobre la moto | ✅ Android; PC en cola |
+| 73 | 22 | cafe | sacas el café de la pantalla del celular | ✅ PC y Android |
+| 74 | 30 | libros | los libros caen de la pantalla | libros listos; falta la toma del dedo |
+| 75 | 19 | zapato-vuela | el zapato vuela hacia ti | falta una toma (la mano que da el vaso) |
+| 76 | 05 | plato | el plato se arma solo | Android en montaje; PC por grabar |
+| 77 | 24 | carro | el carro aparece y desaparece en la calle | ✅ Android; PC en cola |
+| 78 | 02 | cumple | fotos de niño alineadas por los ojos y la torta | fotos listas (`cumple/alinea.py`); faltan las tomas |
+| 79 | 07 | horizonte | el horizonte en espejo | grabadores escritos; faltan las tomas |
+| 80 | 26 | lugar | el nombre del lugar sale detrás de ti | grabadores escritos; faltan las tomas |
+| 81 | 01 | letra | letra de la canción detrás de ti y datos digitales | grabadores escritos; faltan las tomas |
+| 82 | 12 | seguimiento | la cámara te sigue y el texto queda en ti | grabadores escritos; faltan las tomas |
+| 83 | 15 | texto-mano | el texto se mueve con tu mano | tomas de la mano otra vez |
+| 84 | 20 | love | la rueda es la O de LOVE | clips listos; Android se graba otra vez (texto fijo) |
+| 85 | 16 | clones-cielo | copias tuyas en el cielo | grabadores escritos; faltan las tomas |
+| 86 | 23 | correr | la carrera se dibuja en el cuerpo y salen tus datos | grabadores escritos; faltan las tomas |
+| 87 | 28 | alma | dos lugares alternados al ritmo | grabadores escritos; faltan las tomas |
+| 88 | 29 | exposicion | subes la exposición y anochece de un golpe | grabadores escritos; faltan las tomas |
+| 89 | 31 | giro | el cuadro gira alrededor de tu pecho (fotogramas clave) | grabadores escritos; faltan las tomas |
 
 Orden: primero los de cortar y unir (60–69), luego los de capas, texto y máscaras.
 
@@ -85,3 +85,13 @@ En PC la app se ve en tres filas (vista previa, botones, pistas) para que se lea
 **Empalme exacto (Jorge, 2026-12-27):** la foto del corte del lugar 2 se hace editando la del lugar 1; se mide con
 `steve/casa.py` (menos de 3 px a 1080p) y el resultado con `steve/junta_mide.py`. Sin caras ni ojos deformados.
 `une_montar.py` busca solo el instante en que la vista previa cruza el corte y salta el negro del segundo clip.
+
+## Colas y reels libres (2026-12-27)
+
+- `steve/pc.txt` y `steve/cel.txt`: una sola cola por aparato (`steve/cola_pc.sh`, `steve/cola_movil.sh`); se añade con
+  `python steve/pc.py antes|luego "<orden>"` (`COLA=cel` para el celular).
+- Los reels que no son «dos clips, dos cortes» llevan `<reel>/libre.json` y los monta `une_libre.py`. La sección gratis va
+  antes de la última frase («Listo, exporta»), no en la frase 7.
+- **Texto en el celular:** el título nuevo trae entrada y salida con desenfoque: `sin_anim()` las quita y `estira_a()` lo
+  alarga hasta el final exacto. Un arrastre corto pierde los primeros píxeles (`coloca` lo repite hasta caer a menos de 3).
+- **Mano con pellizco:** revisar pulgar y número de dedos fotograma a fotograma antes de usar una toma.
