@@ -1841,7 +1841,7 @@ void McpTest::audioToolboxReturnsSchemas()
     const QJsonObject payload = drift::mcp::toolboxPayload(QStringLiteral("audio"));
     QVERIFY(payload.value(QStringLiteral("ok")).toBool());
     const QJsonArray tools = payload.value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 16); // list_sounds (0.36)
+    QCOMPARE(tools.size(), 18); // music_status and music_generate (0.39)
 
     QStringList names;
     for (const QJsonValue &v : tools) {
@@ -1860,6 +1860,8 @@ void McpTest::audioToolboxReturnsSchemas()
     QVERIFY(names.contains(QStringLiteral("normalize_volume")));
     QVERIFY(names.contains(QStringLiteral("duck_under")));
     QVERIFY(names.contains(QStringLiteral("clear_beat_analysis")));
+    QVERIFY(names.contains(QStringLiteral("music_status")));
+    QVERIFY(names.contains(QStringLiteral("music_generate")));
 
     // detect_beats is on /mcp/audio, not the homepage.
     QCOMPARE(drift::mcp::toolboxForOp(QStringLiteral("detect_beats")), QStringLiteral("audio"));
