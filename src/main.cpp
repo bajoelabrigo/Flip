@@ -675,7 +675,10 @@ int main(int argc, char *argv[])
             QCoreApplication app(argc, argv);
             QCoreApplication::setApplicationName("Flip Studio");
             QCoreApplication::setOrganizationName("Flip Studio");
-            return drift::mcp::runStdioAttach();
+            bool prompts = true;
+            for (int k = 1; k < argc; ++k)
+                prompts = prompts && qstrcmp(argv[k], "--no-prompts") != 0;
+            return drift::mcp::runStdioAttach(prompts);
         }
     }
 #endif

@@ -25,6 +25,7 @@ qt_add_executable(tst_editorstate
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
     ../src/models/McpController.cpp
+    ../src/models/ClaudeConnector.cpp
     ../src/models/McpSpeech.cpp
     ../src/models/PreferencesController.cpp
     ../src/models/ProjectFileController.cpp
@@ -73,6 +74,8 @@ qt_add_executable(tst_editorstate
     ../src/mcp/McpMarket.cpp
     ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpScene.cpp
+    ../src/mcp/McpGuides.cpp
+    ../src/mcp/McpMusic.cpp
     ../src/mcp/McpSafeZones.cpp
     ../src/mcp/McpEditing.cpp
     ../src/mcp/McpReview.cpp
@@ -229,6 +232,7 @@ qt_add_executable(tst_mcp
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
     ../src/models/McpController.cpp
+    ../src/models/ClaudeConnector.cpp
     ../src/models/McpSpeech.cpp
     ../src/models/PreferencesController.cpp
     ../src/models/ProjectFileController.cpp
@@ -269,6 +273,8 @@ qt_add_executable(tst_mcp
     ../src/mcp/McpMarket.cpp
     ../src/mcp/McpLocalVoice.cpp
     ../src/mcp/McpScene.cpp
+    ../src/mcp/McpGuides.cpp
+    ../src/mcp/McpMusic.cpp
     ../src/mcp/McpSafeZones.cpp
     ../src/mcp/McpEditing.cpp
     ../src/mcp/McpReview.cpp
@@ -283,7 +289,8 @@ qt_add_executable(tst_mcp
 )
 target_include_directories(tst_mcp PRIVATE ../src)
 target_link_libraries(tst_mcp PRIVATE Qt6::Test Qt6::Gui Qt6::Network Qt6::Multimedia Qt6::Concurrent driftcore driftengine ${DRIFT_SOUNDTOUCH_TARGET})
-target_compile_definitions(tst_mcp PRIVATE DRIFT_TEST_SCENE_KIT="${CMAKE_SOURCE_DIR}/scene-kit")
+target_compile_definitions(tst_mcp PRIVATE DRIFT_TEST_SCENE_KIT="${CMAKE_SOURCE_DIR}/scene-kit"
+    DRIFT_TEST_PLUGIN_DIR="${CMAKE_SOURCE_DIR}/plugin/flip-studio")
 target_compile_definitions(tst_mcp PRIVATE DRIFT_VERSION="${PROJECT_VERSION}"
     DRIFT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 add_test(NAME Mcp COMMAND tst_mcp)

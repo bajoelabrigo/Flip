@@ -2,7 +2,7 @@
   "mcpServers": {
     "flip": {
       "command": "flipstudio",
-      "args": ["--mcp-stdio"]
+      "args": ["--mcp-stdio", "--no-prompts"]
     }
   }
 }

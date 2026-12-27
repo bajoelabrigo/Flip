@@ -6,6 +6,9 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpProtocol.h"
 #include "mcp/McpSession.h"
+#include "models/AppController.h"
+#include "models/ClaudeConnector.h"
+#include "models/McpController.h"
 
 #include <QEventLoop>
 #include <QMetaObject>
@@ -57,9 +60,8 @@ QString McpServer::claudeCommand() const
 {
     if (!m_running)
         return {};
-    return QStringLiteral(
-               "claude mcp add --transport http drift %1 --header \"Authorization: Bearer %2\"")
-        .arg(url(), m_token);
+    // The program itself rather than an address with a key: it opens Flip Studio when it is closed (0.39).
+    return QStringLiteral("claude mcp add --scope user flip -- \"%1\" --mcp-stdio").arg(ClaudeConnector::command());
 }
 
 QString McpServer::makeToken() const
@@ -202,12 +204,40 @@ void McpServer::stop()
 
 QJsonValue McpServer::handleRpc(const QString &toolbox, const QJsonValue &body)
 {
+    const QJsonObject request = body.toObject();
+    if (request.value(QStringLiteral("method")).toString() == QLatin1String("initialize")) {
+        const QString client = request.value(QStringLiteral("params")).toObject().value(QStringLiteral("clientInfo")).toObject()
+                                   .value(QStringLiteral("name")).toString().left(60);
+        // «Test the connection» is not an assistant.
+        if (client != QLatin1String("flip-studio-check"))
+            m_client = client;
+    }
     return handleJsonRpc(body, toolbox, [this](const QString &name, const QJsonObject &args) {
         return dispatchTool(name, args);
     });
 }
 
 QJsonObject McpServer::dispatchTool(const QString &name, const QJsonObject &args)
+{
+    // Shown in the editor while it lasts; after Stop nothing more is done (0.39).
+    McpController *mcp = m_controller->mcp();
+    static const QStringList looking{QStringLiteral("catalog"), QStringLiteral("toolbox"), QStringLiteral("search")};
+    const bool counts = mcp && !looking.contains(name);
+    if (counts) {
+        if (mcp->agentStopped())
+            return textResult(err("stopped_by_user",
+                                  QStringLiteral("The user pressed Stop in Flip Studio. Do nothing more: end your turn and ask them. To "
+                                                 "go on, they press «Let it continue» in Flip Studio.")),
+                              true);
+        mcp->agentCallStarted(m_client, name, args);
+    }
+    const QJsonObject result = runTool(name, args);
+    if (counts)
+        mcp->agentCallEnded();
+    return result;
+}
+
+QJsonObject McpServer::runTool(const QString &name, const QJsonObject &args)
 {
     if (name == QLatin1String("catalog"))
         return textResult(catalogPayload(args));

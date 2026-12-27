@@ -13,6 +13,8 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMarket.h"
 #include "mcp/McpLocalVoice.h"
+#include "mcp/McpGuides.h"
+#include "mcp/McpMusic.h"
 #include "mcp/McpScene.h"
 #include "mcp/McpSafeZones.h"
 #include "mcp/McpUiRecorder.h"
@@ -602,6 +604,15 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const QJsonObject drawn = sceneOp(m_controller, tool, args, &handled);
         if (handled)
             return drawn;
+    }
+    // --- the plugin's guides and songs from the user's own ComfyUI (0.39) ---
+    if (tool == QLatin1String("how_to"))
+        return howTo(args.value(QStringLiteral("topic")).toString());
+    {
+        bool handled = false;
+        const QJsonObject song = musicOp(m_controller, tool, args, &handled);
+        if (handled)
+            return song;
     }
     // --- editing by what is said, many clips at once, review before exporting (0.35) ---
     {

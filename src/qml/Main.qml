@@ -928,6 +928,23 @@ ApplicationWindow {
         addonInstallAllDialog.ask(only || [])
     }
 
+    // The assistant (0.39): its card while it works, its request to come in, and the gallery of ideas.
+    AgentActivityStrip {
+        z: 998
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.spacing3xl
+    }
+    AgentRequestDialog {}
+    AgentAccessDialog {
+        id: startAgentDialog
+        onCreateRequested: createWithClaudeLoader.ensure().openDialog()
+    }
+    LazyLoader {
+        id: createWithClaudeLoader
+        sourceComponent: Component { CreateWithClaudeDialog { onConnectRequested: startAgentDialog.openDialog() } }
+    }
+
     AddonBulkStrip {
         id: addonBulkStrip
         z: 999
@@ -2281,6 +2298,7 @@ ApplicationWindow {
                 onOpenProjectRequested: window.requestOpenProjectDialog()
                 onOpenRecentRequested: (path) => window.requestOpenRecentProject(path)
                 onSampleRequested: (id) => window.requestOpenSample(id)
+                onCreateWithClaudeRequested: createWithClaudeLoader.ensure().openDialog()
             }
         }
     }

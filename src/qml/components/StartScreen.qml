@@ -28,6 +28,7 @@ Rectangle {
     }
     property bool samplesForced: false
     signal samplesHidden()
+    signal createWithClaudeRequested()
     readonly property bool showSamples: EditorState.projectFile.sampleExamples.length > 0
                                         && (root.samplesForced || (!root.sampleStore.hidden && root.items.length < 3))
     Component.onCompleted: EditorState.projectFile.refreshSampleExamples()
@@ -210,6 +211,12 @@ Rectangle {
                     glyph: Theme.icons.store
                     label: qsTr("Stock")
                     onActivated: root.newProjectWithSetupRequested(0, 0, "market")
+                }
+                NavItem {
+                    glyph: Theme.icons.sparkles
+                    label: qsTr("Create with Claude")
+                    tip: qsTr("Tell Claude your idea and it makes the video here")
+                    onActivated: root.createWithClaudeRequested()
                 }
                 NavItem {
                     glyph: Theme.icons.package

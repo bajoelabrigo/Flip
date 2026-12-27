@@ -11,4 +11,15 @@ bool writeSessionFile(quint16 port, const QString &token);
 void removeSessionFile();
 bool readSessionFile(quint16 *port, QString *token, QString *error);
 
+// Left by `--mcp-stdio` when an assistant calls and nobody is listening (0.39): the open editor, or the one
+// the bridge starts, takes it and asks the user. It grants nothing by itself. Older than a few minutes = gone.
+QString accessRequestPath();
+bool writeAccessRequest(const QString &client);
+bool accessRequestPending();
+// True once: removes the request and says who asked.
+bool takeAccessRequest(QString *client);
+// The user said no. The bridge waiting for them takes it (true once).
+void writeAccessDenied();
+bool takeAccessAnswer();
+
 } // namespace drift::mcp

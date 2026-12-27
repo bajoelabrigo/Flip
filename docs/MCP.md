@@ -9,15 +9,33 @@ Drift can expose a localhost MCP server so Cursor, Claude Code, or other agents 
 
 ## Connect
 
-**Cursor / Claude (this session):** copy the snippet from Settings after enabling. The bearer token rotates each session.
+**Claude Code (0.39):** press **Connect with Claude** in Advanced › Agent Access. It turns access on, writes the plugin
+to `~/.flip-studio/claude` (a local marketplace whose `.mcp.json` names this very program), installs it with
+`claude plugin marketplace add` + `claude plugin install`, and tests the whole way. **Test the connection** says which
+step fails and why.
+
+**The editor opens by itself (0.39).** The stdio bridge answers `initialize`, `tools/list` and `prompts/*` with the editor
+closed. On the first tool call it leaves a request beside the session file and opens Flip Studio; the window asks the user
+to let the assistant in (unless access starts on launch) and the call goes on. A refusal comes back as a tool error.
+
+**Guides (0.39).** The plugin's commands and skills ship with the program: as MCP prompts, and through
+`how_to({topic})` for clients without prompts. `--no-prompts` hides the prompts (the plugin already brings them).
+
+**Stop (0.39).** While an assistant works, the window shows a card with what it does and a Stop button. Stopping cancels its
+jobs; every later call returns `stopped_by_user` until the user presses «Let it continue».
+
+**Own music (0.39).** `music_status` / `music_generate({style, lyrics, seconds, seed, place})` use the ComfyUI of this
+computer (127.0.0.1:8188) with ACE Music V1 Flash. Optional; nothing is downloaded.
+
+**Cursor (this session):** copy the snippet from Settings after enabling. The bearer token rotates each session.
 
 **One-time stdio attach** (no token in `mcp.json`):
 
 ```json
 {
   "mcpServers": {
-    "drift": {
-      "command": "/path/to/drift",
+    "flip": {
+      "command": "/path/to/flipstudio",
       "args": ["--mcp-stdio"]
     }
   }
@@ -26,9 +44,8 @@ Drift can expose a localhost MCP server so Cursor, Claude Code, or other agents 
 
 `drift --mcp-stdio` attaches to a running editor with Agent access enabled. It speaks
 newline-delimited JSON-RPC, the framing the MCP stdio transport specifies. If the editor
-is closed or Agent access is off, each call comes back as a JSON-RPC error and the bridge
-keeps running, so enabling Agent access is enough to make it work — no need to restart the
-client.
+is closed or Agent access is off, it opens the editor and asks (above); the bridge keeps
+running, so there is no need to restart the client.
 
 ## Headless
 
