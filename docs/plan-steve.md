@@ -43,27 +43,27 @@ barba sigue siendo el presentador.
 | 66 | 21 | agacharse | te agachas y te levantas con otra ropa | ✅ PC y Android |
 | 67 | 25 | espejo | el celular baja en el espejo y cambias de ropa | ✅ PC y Android |
 | 68 | 18 | zapato | pateas el zapato y cambias de ropa, con curva de velocidad | ✅ PC y Android |
-| 69 | 14 | saltos-ropa | saltas y la ropa cambia por partes | grabadores escritos; faltan las tomas |
+| 69 | 14 | saltos-ropa | saltas y la ropa cambia por partes | ✅ PC y Android |
 | 70 | 27 | calle | en la calle aparecen tus amigos, con curva de velocidad | ✅ PC y Android |
-| 71 | 13 | penal | chutas y atajas tu propio penal | ✅ Android; PC se graba otra vez |
-| 72 | 08 | moto | saltas y caes sobre la moto | ✅ Android; PC en cola |
+| 71 | 13 | penal | chutas y atajas tu propio penal | ✅ PC y Android |
+| 72 | 08 | moto | saltas y caes sobre la moto | ✅ PC y Android |
 | 73 | 22 | cafe | sacas el café de la pantalla del celular | ✅ PC y Android |
-| 74 | 30 | libros | los libros caen de la pantalla | libros listos; falta la toma del dedo |
-| 75 | 19 | zapato-vuela | el zapato vuela hacia ti | falta una toma (la mano que da el vaso) |
-| 76 | 05 | plato | el plato se arma solo | Android en montaje; PC por grabar |
-| 77 | 24 | carro | el carro aparece y desaparece en la calle | ✅ Android; PC en cola |
-| 78 | 02 | cumple | fotos de niño alineadas por los ojos y la torta | fotos listas (`cumple/alinea.py`); faltan las tomas |
-| 79 | 07 | horizonte | el horizonte en espejo | grabadores escritos; faltan las tomas |
-| 80 | 26 | lugar | el nombre del lugar sale detrás de ti | grabadores escritos; faltan las tomas |
-| 81 | 01 | letra | letra de la canción detrás de ti y datos digitales | grabadores escritos; faltan las tomas |
-| 82 | 12 | seguimiento | la cámara te sigue y el texto queda en ti | grabadores escritos; faltan las tomas |
-| 83 | 15 | texto-mano | el texto se mueve con tu mano | tomas de la mano otra vez |
-| 84 | 20 | love | la rueda es la O de LOVE | clips listos; Android se graba otra vez (texto fijo) |
-| 85 | 16 | clones-cielo | copias tuyas en el cielo | grabadores escritos; faltan las tomas |
-| 86 | 23 | correr | la carrera se dibuja en el cuerpo y salen tus datos | grabadores escritos; faltan las tomas |
-| 87 | 28 | alma | dos lugares alternados al ritmo | grabadores escritos; faltan las tomas |
-| 88 | 29 | exposicion | subes la exposición y anochece de un golpe | grabadores escritos; faltan las tomas |
-| 89 | 31 | giro | el cuadro gira alrededor de tu pecho (fotogramas clave) | grabadores escritos; faltan las tomas |
+| 74 | 30 | libros | los libros caen de la pantalla | ✅ PC y Android |
+| 75 | 19 | zapato-vuela | el zapato vuela hacia ti | ✅ PC y Android |
+| 76 | 05 | plato | el plato se arma solo | ✅ PC y Android |
+| 77 | 24 | carro | el carro aparece y desaparece en la calle | ✅ PC y Android |
+| 78 | 02 | cumple | fotos de niño alineadas por los ojos y la torta | ✅ PC y Android |
+| 79 | 07 | horizonte | el horizonte en espejo | ✅ PC y Android |
+| 80 | 26 | lugar | el nombre del lugar sale detrás de ti | ✅ PC y Android |
+| 81 | 01 | letra | letra de la canción detrás de ti y datos digitales | ✅ PC y Android |
+| 82 | 12 | seguimiento | la cámara te sigue y el texto queda en ti | ✅ PC y Android |
+| 83 | 15 | texto-mano | el texto se mueve con tu mano | ✅ PC y Android |
+| 84 | 20 | love | la rueda es la O de LOVE | ✅ PC y Android |
+| 85 | 16 | clones-cielo | copias tuyas en el cielo | ✅ PC y Android |
+| 86 | 23 | correr | la carrera se dibuja en el cuerpo y salen tus datos | ✅ PC y Android |
+| 87 | 28 | alma | dos lugares alternados al ritmo | ✅ PC y Android |
+| 88 | 29 | exposicion | subes la exposición y anochece de un golpe | ✅ PC y Android |
+| 89 | 31 | giro | el cuadro gira alrededor de tu pecho (fotogramas clave) | ✅ PC y Android |
 
 Orden: primero los de cortar y unir (60–69), luego los de capas, texto y máscaras.
 
@@ -95,3 +95,7 @@ En PC la app se ve en tres filas (vista previa, botones, pistas) para que se lea
 - **Texto en el celular:** el título nuevo trae entrada y salida con desenfoque: `sin_anim()` las quita y `estira_a()` lo
   alarga hasta el final exacto. Un arrastre corto pierde los primeros píxeles (`coloca` lo repite hasta caer a menos de 3).
 - **Mano con pellizco:** revisar pulgar y número de dedos fotograma a fotograma antes de usar una toma.
+
+## Pendiente en la app de Android
+
+- El texto de ejemplo de un estilo de Stock («Tu texto aquí») queda en el idioma que tenía la app al descargarlo: `textStyleOfStock` (`src/stock/stock.ts`) guarda solo `sample`; guardar `sampleTexts` y elegir al usarlo.

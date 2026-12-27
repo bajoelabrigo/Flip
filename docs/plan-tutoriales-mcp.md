@@ -1,0 +1,40 @@
+# Tutoriales: crear videos con Claude y Flip Studio (MCP)
+
+Pedido de Jorge (2026-12-27), para empezar al cerrar los reels 60–89: tomar lo del hilo «Videos virales 3D con antigravedad» y
+hacer «tutoriales detallados en formato Android, pc y también horizontal sobre la creación de cada tipo de videos usando el mcp
+con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde Flip, la página y cómo crear los videos**.
+
+## De dónde sale
+- App 0.39.0 (`codigo\Flip-039`, `docs/plan-0.39.md`): Avanzado › Acceso de agente › **Conectar con Claude** (tres marcas verdes),
+  Avanzado › **Crear con Claude** (galería de 12 estilos), tarjeta con **Detener**, música propia con ComfyUI.
+- Página: getflipstudio.com/claude/ (12 estilos con su video, botón de copiar el pedido, aviso de ComfyUI en Collage y Cuento).
+- Lista de estilos y pedidos: `flipstudio-web/tools/claude/estilos.py`; al publicar cada tutorial, su dirección va en `TUTORIALES`.
+- Demos y motor: `E:\FlipStudio\pruebas\estilos-3d`. Guías: `Flip-039/plugin/flip-studio/skills/escena-*`.
+- Horizontales: método de `E:\FlipStudio\Tutoriales-Horizontales\LISTA.md`.
+
+## Límites comprobados
+- El MCP solo existe en la app de Windows: en `flipstudio-android` no hay código de MCP.
+- El 2026-12-27 el TXT `version` sigue en 0.38.0: los tutoriales necesitan la 0.39.0, así que no se publican antes de que esté en la Store.
+
+## Propuesta
+1. Instalar y conectar, completo: Flip, Claude Code, Conectar con Claude, la página, el primer video, Detener y quitar el permiso.
+2. Uno por estilo (12): collage, cuento, papel, sombras, bloques, tinta, documental, maniquíes, píxel, objeto, corte técnico, mapa vivo.
+   Cada uno: recordatorio corto de la conexión, elegir el estilo en la página o en la galería, el pedido, revisar el guion,
+   ver cómo lo arma, pedir cambios, voz, música, subtítulos y exportar.
+3. Español e inglés. Primero una muestra completa para que Jorge la vea; después el resto.
+
+## Por decidir (Jorge)
+- Qué significa «formato Android», porque la app de Android no se conecta con Claude.
+
+## Datos del hilo «Videos virales 3D con antigravedad» (2026-12-27)
+- El tutorial usa **el mismo pedido que copia la página** (`estilos.py`, GRUPOS + FIN). Enlace directo: getflipstudio.com/claude/#papel.
+- Videos y portadas: `flipstudio-web/assets/claude/`. Documental y Maniquíes son horizontales; los demás, verticales.
+- Leer el skill del estilo antes de cada guion, para no prometer algo que no existe.
+- Conectar necesita Claude Code instalado y una cuenta de Claude, que puede ser de pago.
+- «Crear con Claude»: 12 estilos y pedidos rápidos (Reel sin cara, Subtítulos, Quitar el fondo, Antes y después, Gancho), Tu idea,
+  Vertical/Horizontal, «Con voz en off», «Con música propia», «Copiar el pedido», «Abrir en Claude».
+- La primera vez sale «Claude quiere editar contigo» (No / Permitir); mientras trabaja, tarjeta con «Detener».
+- **ComfyUI, decirlo claro:** las muestras de Collage y Cuento llevan imágenes hechas con él; sin él, Collage usa las fotos del
+  usuario y Cuento sale más sencillo. «Con música propia» también lo usa.
+- Al publicar: pasarle a ese hilo la dirección de YouTube y el estilo; él actualiza la web. No desplegarla desde aquí.
+- **Flip de escritorio:** ese hilo lo usa para renovar capturas. Escribirle antes de abrirlo y esperar su aviso.
