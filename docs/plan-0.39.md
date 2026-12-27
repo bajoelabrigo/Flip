@@ -10,10 +10,12 @@ llegar a más gente y para que sea más divertido: hazlo todo»; él graba los t
 | 3 | Guías dentro de Flip (`how_to`, prompts) | `McpGuides`; el plugin viaja en `plugin/` | escrito |
 | 4 | **Probar la conexión** con el motivo exacto | `ClaudeConnector::test` | escrito |
 | 5 | Directorio oficial de Claude | icono y validador en verde; **lo envía Jorge** (claude.ai/directory/manage, plan de pago) | listo para enviar |
-| 6 | Página `getflipstudio.com/claude` | `flipstudio-web/claude.html` | pendiente |
+| 6 | Página `getflipstudio.com/claude/`: los 12 estilos con su video, el pedido para copiar y sitio para su tutorial | `flipstudio-web/claude/`, `tools/claude/estilos.py` | hecha, se despliega con la versión |
 | 7 | Galería **¿Qué quieres crear?** | `CreateWithClaudeDialog.qml`, `resources/claude` | escrito |
 | 8 | Tarjeta «Claude está trabajando» con **Detener** | `AgentActivityStrip.qml`, `McpController` | escrito |
 | 9 | Música propia con ComfyUI | `McpMusic` (`music_status`, `music_generate`) | el grafo hizo una canción real (15 s en 218 s) |
+| 10 | **Cuatro estilos nuevos** (papel, sombras, mapa vivo, corte técnico) | `scene-kit/{kit,guides,examples}/{paper,shadow,map,cutaway}`, `plugin/flip-studio/skills/escena-{papel,sombras,mapa,corte}`, tarjetas de la galería | dibujados y revisados fuera de la app |
+| 11 | Muestras que se mueven en la galería al pasar el mouse | `resources/claude/*.mp4` | escrito |
 
 ## Decisiones
 - El plugin se instala desde una carpeta local que escribe Flip (`~/.flip-studio/claude`), con la ruta exacta del programa. Claude
@@ -23,5 +25,8 @@ llegar a más gente y para que sea más divertido: hazlo todo»; él graba los t
 - `flip-studio-check` es el nombre con que se presenta la prueba de conexión: no cuenta como asistente.
 
 ## Falta
-Compilar en GitHub, probar en ventana (conectar, abrir solo, permitir / no, galería, detener, música, portable), página web,
-PR, tag, release, MSIX, notas de la Store. Después: tutoriales por estilo, e investigación de estilos nuevos.
+Compilar en GitHub, probar en ventana (conectar, abrir solo, permitir / no, galería, detener, música, portable, muestras que se mueven, `render_scene` de los cuatro estilos nuevos), desplegar la página web,
+PR, tag, release, MSIX, notas de la Store. Después: tutoriales por estilo; al tener uno, poner su dirección en `TUTORIALES` de `tools/claude/estilos.py`.
+
+**Compilación:** la del 27 de diciembre no encontró la caché de vcpkg (casi una hora). No lanzar otra en la misma rama hasta que
+termine: la cancela.
