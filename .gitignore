@@ -98,3 +98,6 @@ work/
 
 # tools/precheck.ps1 scratch
 .qmcheck/
+
+# The samples of «What do you want to make?» ship with the app.
+!resources/claude/*.mp4
