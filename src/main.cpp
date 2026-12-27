@@ -8,6 +8,7 @@
 #include "engine/ReverseProxyCache.h"
 #ifndef Q_OS_ANDROID
 #include "HeadlessApp.h"
+#include "mcp/McpSession.h"
 #include "mcp/McpStdio.h"
 #include "mcp/McpUiRecorder.h"
 #endif
@@ -675,7 +676,10 @@ int main(int argc, char *argv[])
             QCoreApplication app(argc, argv);
             QCoreApplication::setApplicationName("Flip Studio");
             QCoreApplication::setOrganizationName("Flip Studio");
-            return drift::mcp::runStdioAttach();
+            bool prompts = true;
+            for (int k = 1; k < argc; ++k)
+                prompts = prompts && qstrcmp(argv[k], "--no-prompts") != 0;
+            return drift::mcp::runStdioAttach(prompts);
         }
     }
 #endif
@@ -731,6 +735,9 @@ int main(int argc, char *argv[])
     // must be in the environment before QApplication is constructed.
     QCoreApplication::setApplicationName("Flip Studio");
     QCoreApplication::setOrganizationName("Flip Studio");
+#ifndef Q_OS_ANDROID
+    drift::mcp::holdEditorLock();
+#endif
     PreferencesController::applyStoredUiScale();
     // Qt's xcb plugin defaults to GLX, so eglGetCurrentDisplay() is null and
     // zero-copy sticky-disables. Only force EGL when the user opted in — default

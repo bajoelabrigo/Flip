@@ -7,13 +7,16 @@ import Drift
 ThemedDialog {
     id: root
 
-    title: qsTr("Agent access")
+    title: qsTr("Edit with Claude")
+    signal createRequested()
     preferredWidth: Theme.dialogWidthMd
     showAccept: false
     rejectText: qsTr("Close")
 
     function openDialog() {
         body.detailsOpen = false
+        body.pressed = false
+        EditorState.mcp.claude.look()
         open()
     }
 
@@ -34,6 +37,7 @@ ThemedDialog {
         AgentAccessControls {
             id: body
             width: contentFlick.width
+            onCreateRequested: { root.close(); root.createRequested() }
         }
     }
 }

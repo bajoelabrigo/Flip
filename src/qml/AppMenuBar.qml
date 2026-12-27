@@ -527,6 +527,10 @@ Row {
                 onTriggered: root.win.openExtras()
             }
             ThemedMenuItem {
+                text: qsTr("Create with Claude…")
+                onTriggered: root.header.openCreateWithClaude()
+            }
+            ThemedMenuItem {
                 text: qsTr("Agent Access…")
                 onTriggered: root.header.openAgentAccess()
             }

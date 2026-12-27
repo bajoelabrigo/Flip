@@ -53,6 +53,7 @@ private:
     QString makeToken() const;
     QString persistedToken() const;
     QJsonObject dispatchTool(const QString &name, const QJsonObject &args);
+    QJsonObject runTool(const QString &name, const QJsonObject &args);
 
     AppController *m_controller = nullptr;
     std::unique_ptr<McpDispatcher> m_dispatcher;
@@ -61,6 +62,7 @@ private:
     QString m_token;
     QString m_fixedToken;
     QString m_error;
+    QString m_client; // who the assistant says it is («claude-code»)
     quint16 m_port = 0;
     quint16 m_requestedPort = 4731;
     // stop() must not delete a session file this server never wrote: a headless instance

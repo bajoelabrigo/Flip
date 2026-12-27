@@ -1936,10 +1936,31 @@
         { "local_tts_discard", "voice", "Drop or stop the offline voice take",
           "Cancels a take being spoken, or throws away one waiting to be placed. {cancelled} or {discarded}.",
           objectSchema({}) },
+        { "how_to", "project", "The method for a reel, captions, a hook, a before/after, a drawn video",
+          "Flip Studio's own guides, step by step. Without topic: {topics:{name: what it is for}}. With one: its text. "
+          "Read the matching one before starting that kind of video.",
+          objectSchema({{QStringLiteral("topic"), stringProp(QStringLiteral("A name from topics, e.g. reel-flip"))}}),
+          true, false, true },
+        { "music_status", "audio", "Can this computer make its own music",
+          "Whether the user has ComfyUI open with the ACE Music V1 Flash model: {ready, comfyui, hint?}. Optional; "
+          "without it use list_sounds.",
+          objectSchema({{QStringLiteral("port"), propWithDefault(integerProp(QStringLiteral("ComfyUI's port"), 1, 65535), 8188)}}),
+          true, false, true },
+        { "music_generate", "audio", "Make a new song on the user's own computer",
+          "Asks the ComfyUI the user has open for a song (ACE Music V1 Flash), brings it into the bin and, with place, lays it "
+          "under the whole timeline with add_music_bed (so do it after the voice). Free and private. Async: {job_id, "
+          "seed}; the job has {asset, path, bed?}. Fails no_comfyui or no_model when it is not set up: then use list_sounds.",
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("The sound, in English: genre, instruments, mood, BPM, key. Not the words"))},
+                        {QStringLiteral("lyrics"), stringProp(QStringLiteral("Words with [Verse] / [Chorus] on their own lines, in any language; empty = instrumental"))},
+                        {QStringLiteral("seconds"), propWithDefault(numberProp(QStringLiteral("At most; it may end earlier"), 5, 600), 30)},
+                        {QStringLiteral("seed"), integerProp(QStringLiteral("Another number, another song"), 0, 2147483647)},
+                        {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Lay it under the timeline")), true)},
+                        {QStringLiteral("port"), propWithDefault(integerProp(QStringLiteral("ComfyUI's port"), 1, 65535), 8188)}},
+                       {QStringLiteral("style")}) },
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage or story"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map or cutaway"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "

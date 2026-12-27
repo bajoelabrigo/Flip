@@ -15,19 +15,111 @@ Column {
     id: root
 
     property bool detailsOpen: false
+    property bool pressed: false
+    readonly property bool phone: Qt.platform.os === "android"
+    signal createRequested()
     // The dialog leads with its own explanation; the settings section has a heading above
     // it and does not need a second one.
     property bool showIntro: true
 
     spacing: Theme.spacingXl
 
+    readonly property var claude: EditorState.mcp.claude
+    // After a test that found something wrong, the button puts it right.
+    readonly property bool working: claude.connected && (claude.checks.length === 0 || claude.allGood)
+
+    Component.onCompleted: claude.look()
+
     ThemedLabel {
         width: parent.width
         size: "sm"
-        wrapMode: Text.WordWrap
         visible: root.showIntro
-        text: qsTr("Let Cursor or Claude edit this project for you — add clips, change the timeline, and check how it looks. Only programs on this device. Off by default each time you open Flip Studio, unless you turn on “Start agent on startup” below; turn it off here when you finish. The key stays the same between sessions, so a setup you pasted once keeps working.")
+        text: qsTr("Tell Claude what you want and it edits here, in this window: videos from an idea, captions, cuts, music. You watch, you can stop it at any moment, and everything can be undone.")
     }
+
+    // One button (0.39). What it needs — access, the plugin, where this program is — is done by it.
+    Column {
+        width: parent.width
+        spacing: Theme.spacingLg
+        visible: !root.phone
+
+        ThemedButton {
+            width: parent.width
+            variant: root.working ? "secondary" : "primary"
+            glyph: Theme.icons.sparkles
+            enabled: !root.claude.busy
+            text: root.claude.busy ? qsTr("One moment…")
+                  : root.working ? qsTr("Test the connection") : qsTr("Connect with Claude")
+            onClicked: {
+                root.pressed = true
+                if (root.working)
+                    root.claude.test()
+                else
+                    root.claude.connectNow()
+            }
+        }
+
+        Repeater {
+            model: root.claude.checks
+            delegate: Row {
+                required property var modelData
+                width: root.width
+                spacing: Theme.spacingMd
+                IconGlyph {
+                    id: mark
+                    glyph: modelData.ok ? Theme.icons.success : Theme.icons.warning
+                    iconSize: Theme.iconSizeMd
+                    iconColor: modelData.ok ? Theme.constructive : Theme.warning
+                }
+                ThemedLabel {
+                    width: parent.width - mark.width - parent.spacing
+                    size: "sm"
+                    tone: "default"
+                    text: modelData.text + (modelData.detail.length > 0 ? ": " + modelData.detail : "")
+                }
+            }
+        }
+
+        ThemedLabel {
+            width: parent.width
+            size: "sm"
+            visible: !root.claude.busy && root.claude.allGood
+            color: Theme.constructive
+            text: qsTr("Ready. Open a new conversation in Claude Code and ask for your video. If Flip Studio is closed, it opens by itself.")
+        }
+
+        // Claude Code is not here: say how to get it instead of failing.
+        Column {
+            width: parent.width
+            spacing: Theme.spacingLg
+            visible: root.pressed && !root.claude.busy && !root.claude.found
+
+            ThemedLabel {
+                width: parent.width
+                size: "sm"
+                tone: "default"
+                text: qsTr("Claude Code is not on this computer yet. Install it, sign in once, come back and press Connect again.")
+            }
+            ThemedButton {
+                width: parent.width
+                variant: "secondary"
+                glyph: Theme.icons.download
+                text: qsTr("How to install Claude Code")
+                onClicked: Qt.openUrlExternally("https://getflipstudio.com/claude")
+            }
+        }
+
+        ThemedButton {
+            width: parent.width
+            visible: root.showIntro && root.claude.connected
+            variant: "primary"
+            glyph: Theme.icons.wand
+            text: qsTr("What do you want to make?")
+            onClicked: root.createRequested()
+        }
+    }
+
+    Rectangle { width: parent.width; height: Theme.borderWidth; color: Theme.panelBorder; visible: !root.phone }
 
     ThemedSwitch {
         checked: EditorState.mcp.enabled
@@ -57,7 +149,7 @@ Column {
 
     ThemedLabel {
         width: parent.width
-        visible: !EditorState.mcp.running
+        visible: !EditorState.mcp.running && root.phone
         wrapMode: Text.WordWrap
         text: qsTr("Turn this on, then copy the setup for Cursor or Claude and paste it into that app.")
     }
@@ -99,67 +191,8 @@ Column {
 
         ThemedButton {
             variant: "ghost"
-            glyph: Theme.icons.refresh
-            text: qsTr("New key")
-            tooltip: qsTr("Replace the key. Every assistant set up with the old one stops working until you copy the setup again.")
-            onClicked: {
-                EditorState.mcp.rotateToken()
-                Toasts.success(qsTr("New key made — copy the setup again"))
-            }
-        }
-
-        ThemedLabel {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: qsTr("Copy the setup for the assistant you use. You only need one.")
-        }
-
-        ThemedButton {
-            width: parent.width
-            variant: "secondary"
-            glyph: Theme.icons.copy
-            text: qsTr("Copy for Cursor")
-            tooltip: qsTr("Copy a setup snippet to paste into Cursor")
-            onClicked: {
-                EditorState.mcp.copyCursorSnippet()
-                Toasts.success(qsTr("Copied for Cursor"))
-            }
-        }
-
-        ThemedButton {
-            width: parent.width
-            variant: "secondary"
-            glyph: Theme.icons.copy
-            text: qsTr("Copy for Claude")
-            tooltip: qsTr("Copy a command to paste into Claude Code")
-            onClicked: {
-                EditorState.mcp.copyClaudeCommand()
-                Toasts.success(qsTr("Copied for Claude"))
-            }
-        }
-
-        ThemedLabel {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: qsTr("Paste that into the assistant. To help it use this editor, copy the how-to next and paste it into the chat.")
-        }
-
-        ThemedButton {
-            width: parent.width
-            variant: "ghost"
-            glyph: Theme.icons.copy
-            text: qsTr("Copy a how-to for the agent")
-            tooltip: qsTr("A short list of what the agent can do here — paste it into the chat")
-            onClicked: {
-                EditorState.mcp.copyAgentGuide()
-                Toasts.success(qsTr("Copied how-to"))
-            }
-        }
-
-        ThemedButton {
-            variant: "ghost"
             glyph: root.detailsOpen ? Theme.icons.chevronDown : Theme.icons.chevronRight
-            text: qsTr("More options")
+            text: qsTr("Other assistants and more options")
             onClicked: root.detailsOpen = !root.detailsOpen
         }
 
@@ -168,10 +201,70 @@ Column {
             spacing: Theme.spacingMd
             visible: root.detailsOpen
 
+            ThemedButton {
+                variant: "ghost"
+                glyph: Theme.icons.refresh
+                text: qsTr("New key")
+                tooltip: qsTr("Replace the key. Every assistant set up with the old one stops working until you copy the setup again.")
+                onClicked: {
+                    EditorState.mcp.rotateToken()
+                    Toasts.success(qsTr("New key made — copy the setup again"))
+                }
+            }
+
             ThemedLabel {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: qsTr("For a different assistant, copy a one-time setup. The address and key are already in the Cursor and Claude copies above.")
+                text: qsTr("Copy the setup for the assistant you use. You only need one.")
+            }
+
+            ThemedButton {
+                width: parent.width
+                variant: "secondary"
+                glyph: Theme.icons.copy
+                text: qsTr("Copy for Cursor")
+                tooltip: qsTr("Copy a setup snippet to paste into Cursor")
+                onClicked: {
+                    EditorState.mcp.copyCursorSnippet()
+                    Toasts.success(qsTr("Copied for Cursor"))
+                }
+            }
+
+            ThemedButton {
+                width: parent.width
+                variant: "secondary"
+                glyph: Theme.icons.copy
+                text: qsTr("Copy for Claude")
+                tooltip: qsTr("Copy a command to paste into Claude Code")
+                onClicked: {
+                    EditorState.mcp.copyClaudeCommand()
+                    Toasts.success(qsTr("Copied for Claude"))
+                }
+            }
+
+            ThemedLabel {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: qsTr("Paste that into the assistant. To help it use this editor, copy the how-to next and paste it into the chat.")
+            }
+
+            ThemedButton {
+                width: parent.width
+                variant: "ghost"
+                glyph: Theme.icons.copy
+                text: qsTr("Copy a how-to for the agent")
+                tooltip: qsTr("A short list of what the agent can do here — paste it into the chat")
+                onClicked: {
+                    EditorState.mcp.copyAgentGuide()
+                    Toasts.success(qsTr("Copied how-to"))
+                }
+            }
+
+
+            ThemedLabel {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: qsTr("For a different assistant, copy a one-time setup: it opens Flip Studio by itself.")
             }
 
             ThemedButton {
@@ -184,6 +277,15 @@ Column {
                     EditorState.mcp.copyStdioSnippet()
                     Toasts.success(qsTr("Copied one-time setup"))
                 }
+            }
+
+            ThemedButton {
+                visible: root.claude.connected && !root.claude.busy
+                variant: "ghost"
+                glyph: Theme.icons.x
+                text: qsTr("Disconnect from Claude")
+                tooltip: qsTr("Takes the plugin out of Claude Code and turns access off")
+                onClicked: root.claude.disconnectNow()
             }
         }
     }

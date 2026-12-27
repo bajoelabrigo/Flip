@@ -110,6 +110,32 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.39.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.39
+> - Edita con Claude con un botón: Avanzado › Acceso de agente › «Conectar con Claude». Flip instala su plugin en Claude Code y comprueba que todo responde, sin comandos.
+> - Flip Studio se abre solo cuando Claude lo necesita, y te pregunta si lo dejas entrar.
+> - «¿Qué quieres crear?»: elige un estilo (collage, cuento, bloques, tinta, píxel, documental, maniquíes, objeto…) o una tarea, escribe tu idea y el pedido queda listo.
+> - Cuatro estilos nuevos para videos dibujados por código: papel iluminado, teatro de sombras, mapa vivo y corte técnico.
+> - Mientras Claude trabaja, una tarjeta muestra qué está haciendo, con un botón Detener.
+> - «Probar la conexión» dice qué funciona y, si algo falla, el motivo.
+> - Las guías para hacer reels, ganchos y videos 3D van dentro de Flip: también las leen Cursor y otros asistentes.
+> - Opcional: con ComfyUI y el modelo ACE Music, tu asistente compone una canción en tu equipo y la pone en el video.
+>
+> Claude Code es de Anthropic, se instala aparte y puede necesitar un plan de pago.
+
+> What's new in 0.39
+> - Edit with Claude in one button: Advanced › Agent Access › «Connect with Claude». Flip installs its plugin in Claude Code and checks that everything answers, with no commands.
+> - Flip Studio opens by itself when Claude needs it, and asks whether to let it in.
+> - «What do you want to make?»: pick a look (collage, tale, blocks, ink, pixel, documentary, mannequins, object…) or a task, write your idea and the request is ready.
+> - Four new styles for videos drawn by code: lit paper, shadow theatre, living map and technical cutaway.
+> - While Claude works, a card shows what it is doing, with a Stop button.
+> - «Test the connection» says what works and, if something fails, why.
+> - The guides for reels, hooks and 3D videos ship inside Flip: Cursor and other assistants read them too.
+> - Optional: with ComfyUI and the ACE Music model, your assistant composes a song on your computer and puts it in the video.
+>
+> Claude Code is made by Anthropic, is installed separately and may need a paid plan.
+
 **Notas para la Store (0.38.0)**. La 0.37.1 no se publicó: estas notas ya traen lo de las dos (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.38

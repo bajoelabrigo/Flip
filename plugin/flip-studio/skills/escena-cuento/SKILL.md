@@ -16,7 +16,7 @@ Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y
 4. **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"story"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
 5. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. ¿Es el mismo personaje en todos? ¿Se ve quién lleva la luz? ¿Tapa el texto una cara? Corrige y vuelve a mirar.
 6. `render_scene({code_path, data, at:0})` y `get_job({id, wait:600})`: el video queda en la línea de tiempo.
-7. **Música y efectos** (`add_music_bed`, sin canciones marcadas «⚠ YouTube»), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
+7. **Música y efectos** (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
 8. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
 
 ## Con ComfyUI (opcional)

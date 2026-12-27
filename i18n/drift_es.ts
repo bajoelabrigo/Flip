@@ -1289,6 +1289,10 @@
         <translation>Escuchando en %1</translation>
     </message>
     <message>
+        <source>Other assistants and more options</source>
+        <translation>Otros asistentes y más opciones</translation>
+    </message>
+    <message>
         <source>New key</source>
         <translation>Nueva clave</translation>
     </message>
@@ -1345,12 +1349,16 @@
         <translation>Guía copiada</translation>
     </message>
     <message>
-        <source>More options</source>
-        <translation>Más opciones</translation>
+        <source>For a different assistant, copy a one-time setup: it opens Flip Studio by itself.</source>
+        <translation>Para otro asistente, copia esta configuración una sola vez: abre Flip Studio por sí sola.</translation>
     </message>
     <message>
-        <source>For a different assistant, copy a one-time setup. The address and key are already in the Cursor and Claude copies above.</source>
-        <translation>Para un asistente diferente, copia una configuración única. La dirección y la clave ya están en las copias de Cursor y Claude anteriores.</translation>
+        <source>Disconnect from Claude</source>
+        <translation>Desconectar de Claude</translation>
+    </message>
+    <message>
+        <source>Takes the plugin out of Claude Code and turns access off</source>
+        <translation>Quita el plugin de Claude Code y apaga el acceso</translation>
     </message>
     <message>
         <source>Copy one-time setup</source>
@@ -1369,23 +1377,109 @@
         <translation>Iniciar agente al inicio</translation>
     </message>
     <message>
-        <source>Skip the manual toggle next time you open Flip Studio. Turning access off resets this.</source>
-        <translation>Omite la activación manual la próxima vez que abras Flip Studio. Desactivar el acceso restablece esto.</translation>
+        <source>Tell Claude what you want and it edits here, in this window: videos from an idea, captions, cuts, music. You watch, you can stop it at any moment, and everything can be undone.</source>
+        <translation>Dile a Claude lo que quieres y edita aquí, en esta ventana: videos a partir de una idea, subtítulos, cortes, música. Tú miras, puedes detenerlo en cualquier momento y todo se puede deshacer.</translation>
     </message>
     <message>
-        <source>Let Cursor or Claude edit this project for you — add clips, change the timeline, and check how it looks. Only programs on this device. Off by default each time you open Flip Studio, unless you turn on “Start agent on startup” below; turn it off here when you finish. The key stays the same between sessions, so a setup you pasted once keeps working.</source>
-        <translation>Deja que Cursor o Claude editen este proyecto por ti — añade clips, cambia la línea de tiempo y comprueba cómo queda. Solo programas en este dispositivo. Desactivado por defecto cada vez que abres Flip Studio, a menos que actives “Iniciar agente al inicio” más abajo; desactívalo aquí cuando termines. La clave se mantiene entre sesiones, por lo que una configuración que hayas pegado una vez seguirá funcionando.</translation>
+        <source>One moment…</source>
+        <translation>Un momento…</translation>
+    </message>
+    <message>
+        <source>Test the connection</source>
+        <translation>Probar la conexión</translation>
+    </message>
+    <message>
+        <source>Connect with Claude</source>
+        <translation>Conectar con Claude</translation>
+    </message>
+    <message>
+        <source>Ready. Open a new conversation in Claude Code and ask for your video. If Flip Studio is closed, it opens by itself.</source>
+        <translation>Listo. Abre una conversación nueva en Claude Code y pide tu video. Si Flip Studio está cerrado, se abre solo.</translation>
+    </message>
+    <message>
+        <source>Claude Code is not on this computer yet. Install it, sign in once, come back and press Connect again.</source>
+        <translation>Claude Code todavía no está en este equipo. Instálalo, inicia sesión una vez, vuelve y pulsa Conectar otra vez.</translation>
+    </message>
+    <message>
+        <source>How to install Claude Code</source>
+        <translation>Cómo instalar Claude Code</translation>
+    </message>
+    <message>
+        <source>What do you want to make?</source>
+        <translation>¿Qué quieres crear?</translation>
+    </message>
+    <message>
+        <source>Skip the manual toggle next time you open Flip Studio. Turning access off resets this.</source>
+        <translation>Omite la activación manual la próxima vez que abras Flip Studio. Desactivar el acceso restablece esto.</translation>
     </message>
 </context>
 <context>
     <name>AgentAccessDialog</name>
     <message>
-        <source>Agent access</source>
-        <translation>Acceso de agente</translation>
+        <source>Edit with Claude</source>
+        <translation>Editar con Claude</translation>
     </message>
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>AgentActivityStrip</name>
+    <message>
+        <source>You stopped %1</source>
+        <translation>Detuviste a %1</translation>
+    </message>
+    <message>
+        <source>%1 is working</source>
+        <translation>%1 está trabajando</translation>
+    </message>
+    <message>
+        <source>Nothing more changes until you let it continue. What it did can be undone.</source>
+        <translation>Nada más cambia hasta que lo dejes seguir. Lo que hizo se puede deshacer.</translation>
+    </message>
+    <message>
+        <source>Let it continue</source>
+        <translation>Dejar que siga</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Then write to %1 to go on</source>
+        <translation>Después escríbele a %1 para que siga</translation>
+    </message>
+    <message>
+        <source>Stop the assistant and what it is making</source>
+        <translation>Detiene al asistente y lo que está creando</translation>
+    </message>
+</context>
+<context>
+    <name>AgentRequestDialog</name>
+    <message>
+        <source>%1 wants to edit with you</source>
+        <translation>%1 quiere editar contigo</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Permitir</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <source>It is a program on this computer. It will be able to change this project, use your files and export. You will see what it does, you can stop it at any moment, and everything can be undone.</source>
+        <translation>Es un programa de este equipo. Podrá cambiar este proyecto, usar tus archivos y exportar. Verás lo que hace, puedes detenerlo en cualquier momento y todo se puede deshacer.</translation>
+    </message>
+    <message>
+        <source>Do not ask again</source>
+        <translation>No volver a preguntar</translation>
+    </message>
+    <message>
+        <source>You can change it in Advanced › Agent Access</source>
+        <translation>Puedes cambiarlo en Avanzado › Acceso de agente</translation>
     </message>
 </context>
 <context>
@@ -7731,6 +7825,10 @@
         <translation>Extras…</translation>
     </message>
     <message>
+        <source>Create with Claude…</source>
+        <translation>Crear con Claude…</translation>
+    </message>
+    <message>
         <source>Agent Access…</source>
         <translation>Acceso de agente…</translation>
     </message>
@@ -13825,6 +13923,61 @@ LA PRÓXIMA</translation>
     </message>
 </context>
 <context>
+    <name>ClaudeConnector</name>
+    <message>
+        <source>The plugin folder is missing from this installation</source>
+        <translation>A esta instalación le falta la carpeta del plugin</translation>
+    </message>
+    <message>
+        <source>Could not write in %1</source>
+        <translation>No se pudo escribir en %1</translation>
+    </message>
+    <message>
+        <source>Agent access</source>
+        <translation>Acceso de agente</translation>
+    </message>
+    <message>
+        <source>The Flip Studio plugin</source>
+        <translation>El plugin de Flip Studio</translation>
+    </message>
+    <message>
+        <source>It is off: turn it on below.</source>
+        <translation>Está apagado: enciéndelo aquí abajo.</translation>
+    </message>
+    <message>
+        <source>Claude Code</source>
+        <translation>Claude Code</translation>
+    </message>
+    <message>
+        <source>It is not installed on this computer.</source>
+        <translation>No está instalado en este equipo.</translation>
+    </message>
+    <message>
+        <source>It is switched off in Claude: press Connect again.</source>
+        <translation>Está apagado en Claude: pulsa Conectar otra vez.</translation>
+    </message>
+    <message>
+        <source>Claude does not have it: press Connect.</source>
+        <translation>Claude no lo tiene: pulsa Conectar.</translation>
+    </message>
+    <message>
+        <source>Claude and Flip Studio talk to each other</source>
+        <translation>Claude y Flip Studio se comunican</translation>
+    </message>
+    <message>
+        <source>It closed without answering.</source>
+        <translation>Se cerró sin responder.</translation>
+    </message>
+    <message>
+        <source>It did not answer in time.</source>
+        <translation>No respondió a tiempo.</translation>
+    </message>
+    <message>
+        <source>Agent access is off.</source>
+        <translation>El acceso de agente está apagado.</translation>
+    </message>
+</context>
+<context>
     <name>ClipAnimPresetTile</name>
     <message>
         <source>None</source>
@@ -13939,6 +14092,285 @@ LA PRÓXIMA</translation>
     <message>
         <source>If no browser window opened, paste this link into your browser to sign in.</source>
         <translation>Si no se abrió el navegador, pega este enlace en tu navegador para iniciar sesión.</translation>
+    </message>
+</context>
+<context>
+    <name>CreateWithClaudeDialog</name>
+    <message>
+        <source>Collage</source>
+        <translation>Collage</translation>
+    </message>
+    <message>
+        <source>Photos that become a film</source>
+        <translation>Fotos que se vuelven película</translation>
+    </message>
+    <message>
+        <source>The story of my town, with these photos</source>
+        <translation>La historia de mi pueblo, con estas fotos</translation>
+    </message>
+    <message>
+        <source>Tale</source>
+        <translation>Cuento</translation>
+    </message>
+    <message>
+        <source>An illustrated story</source>
+        <translation>Una historia ilustrada</translation>
+    </message>
+    <message>
+        <source>A girl who looks after a fallen star</source>
+        <translation>Una niña que cuida una estrella caída</translation>
+    </message>
+    <message>
+        <source>Blocks</source>
+        <translation>Bloques</translation>
+    </message>
+    <message>
+        <source>Toy characters in 3D</source>
+        <translation>Personajes de juguete en 3D</translation>
+    </message>
+    <message>
+        <source>Coffee or tea: which side are you on?</source>
+        <translation>Café o té: ¿de qué lado estás?</translation>
+    </message>
+    <message>
+        <source>Ink</source>
+        <translation>Tinta</translation>
+    </message>
+    <message>
+        <source>A drawn figure in a 3D place</source>
+        <translation>Un dibujo en un lugar 3D</translation>
+    </message>
+    <message>
+        <source>Your first night as a lighthouse keeper</source>
+        <translation>Tu primera noche como guardián de un faro</translation>
+    </message>
+    <message>
+        <source>Pixel</source>
+        <translation>Píxel</translation>
+    </message>
+    <message>
+        <source>How something works</source>
+        <translation>Cómo funciona algo</translation>
+    </message>
+    <message>
+        <source>How does a key open a lock?</source>
+        <translation>¿Cómo abre una llave la cerradura?</translation>
+    </message>
+    <message>
+        <source>Documentary</source>
+        <translation>Documental</translation>
+    </message>
+    <message>
+        <source>Maps, photos and thread</source>
+        <translation>Mapas, fotos e hilo rojo</translation>
+    </message>
+    <message>
+        <source>Who reached Machu Picchu first?</source>
+        <translation>¿Quién llegó primero a Machu Picchu?</translation>
+    </message>
+    <message>
+        <source>Mannequins</source>
+        <translation>Maniquíes</translation>
+    </message>
+    <message>
+        <source>Rebuild what happened</source>
+        <translation>Reconstruye lo que pasó</translation>
+    </message>
+    <message>
+        <source>The day the Mona Lisa was stolen</source>
+        <translation>El día que robaron la Mona Lisa</translation>
+    </message>
+    <message>
+        <source>Object</source>
+        <translation>Objeto</translation>
+    </message>
+    <message>
+        <source>The secret of a thing</source>
+        <translation>El secreto de una cosa</translation>
+    </message>
+    <message>
+        <source>Why does a pen cap have a hole?</source>
+        <translation>¿Por qué la tapa del lapicero tiene un hueco?</translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation>Papel</translation>
+    </message>
+    <message>
+        <source>Lit paper in layers</source>
+        <translation>Papel iluminado por capas</translation>
+    </message>
+    <message>
+        <source>Jonah inside the great fish</source>
+        <translation>Jonás dentro del gran pez</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Sombras</translation>
+    </message>
+    <message>
+        <source>Puppets behind a cloth</source>
+        <translation>Marionetas tras una tela</translation>
+    </message>
+    <message>
+        <source>The father who ran to meet his son</source>
+        <translation>El padre que corrió al encuentro de su hijo</translation>
+    </message>
+    <message>
+        <source>Living map</source>
+        <translation>Mapa vivo</translation>
+    </message>
+    <message>
+        <source>A journey over the map</source>
+        <translation>Un viaje sobre el mapa</translation>
+    </message>
+    <message>
+        <source>Paul&apos;s voyage to Rome</source>
+        <translation>El viaje de Pablo a Roma</translation>
+    </message>
+    <message>
+        <source>Cutaway</source>
+        <translation>Corte técnico</translation>
+    </message>
+    <message>
+        <source>A machine seen from inside</source>
+        <translation>Una máquina por dentro</translation>
+    </message>
+    <message>
+        <source>How does a canal lock lift a boat?</source>
+        <translation>¿Cómo sube un barco en una esclusa?</translation>
+    </message>
+    <message>
+        <source>Faceless reel</source>
+        <translation>Reel sin cara</translation>
+    </message>
+    <message>
+        <source>Three tricks to save time cooking</source>
+        <translation>Tres trucos para ahorrar tiempo cocinando</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation>Subtítulos</translation>
+    </message>
+    <message>
+        <source>Big and yellow, one word at a time</source>
+        <translation>Grandes y amarillos, una palabra a la vez</translation>
+    </message>
+    <message>
+        <source>Remove the background</source>
+        <translation>Quitar el fondo</translation>
+    </message>
+    <message>
+        <source>The person in the first clip</source>
+        <translation>La persona del primer clip</translation>
+    </message>
+    <message>
+        <source>Before and after</source>
+        <translation>Antes y después</translation>
+    </message>
+    <message>
+        <source>The colour filter on this clip</source>
+        <translation>El filtro de color de este clip</translation>
+    </message>
+    <message>
+        <source>Hook</source>
+        <translation>Gancho</translation>
+    </message>
+    <message>
+        <source>A reel about sleeping better</source>
+        <translation>Un reel sobre dormir mejor</translation>
+    </message>
+    <message>
+        <source>What do you want to make?</source>
+        <translation>¿Qué quieres crear?</translation>
+    </message>
+    <message>
+        <source>With Flip Studio, make this: %1 — %2</source>
+        <translation>Con Flip Studio, haz esto: %1 — %2</translation>
+    </message>
+    <message>
+        <source>First read the Flip Studio guide “%1”.</source>
+        <translation>Primero lee la guía de Flip Studio «%1».</translation>
+    </message>
+    <message>
+        <source>Vertical, 1080×1920.</source>
+        <translation>Vertical, 1080×1920.</translation>
+    </message>
+    <message>
+        <source>Horizontal, 1920×1080.</source>
+        <translation>Horizontal, 1920×1080.</translation>
+    </message>
+    <message>
+        <source>With a voice-over from Flip Studio&apos;s own voice.</source>
+        <translation>Con voz en off, de la voz local de Flip Studio.</translation>
+    </message>
+    <message>
+        <source>With a new song made on this computer.</source>
+        <translation>Con una canción nueva hecha en este equipo.</translation>
+    </message>
+    <message>
+        <source>Show me the script first and wait for my OK.</source>
+        <translation>Enséñame primero el guion y espera mi visto bueno.</translation>
+    </message>
+    <message>
+        <source>Your idea</source>
+        <translation>Tu idea</translation>
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation>Por ejemplo: %1</translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation>Vertical</translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation>Horizontal</translation>
+    </message>
+    <message>
+        <source>With voice-over</source>
+        <translation>Con voz en off</translation>
+    </message>
+    <message>
+        <source>With my own music</source>
+        <translation>Con música propia</translation>
+    </message>
+    <message>
+        <source>A new song made on this computer by your ComfyUI, with the ACE Music model</source>
+        <translation>Una canción nueva que hace tu ComfyUI en este equipo, con el modelo ACE Music</translation>
+    </message>
+    <message>
+        <source>Open in Claude</source>
+        <translation>Abrir en Claude</translation>
+    </message>
+    <message>
+        <source>Opens Claude Code with your request written: press Enter there</source>
+        <translation>Abre Claude Code con tu pedido escrito: ahí pulsa Enter</translation>
+    </message>
+    <message>
+        <source>Connect with Claude</source>
+        <translation>Conectar con Claude</translation>
+    </message>
+    <message>
+        <source>Copy the request</source>
+        <translation>Copiar el pedido</translation>
+    </message>
+    <message>
+        <source>Claude does it here, in this window, and you watch.</source>
+        <translation>Claude lo hace aquí, en esta ventana, y tú miras.</translation>
+    </message>
+    <message>
+        <source>The first time, connect Flip Studio with Claude: it is one button.</source>
+        <translation>La primera vez, conecta Flip Studio con Claude: es un botón.</translation>
+    </message>
+    <message>
+        <source>Claude Code opened with your request: press Enter there. If you do not see it, paste it: it is copied too.</source>
+        <translation>Claude Code se abrió con tu pedido: ahí pulsa Enter. Si no lo ves, pégalo: también quedó copiado.</translation>
+    </message>
+    <message>
+        <source>Copied. Paste it in Claude and press Enter.</source>
+        <translation>Copiado. Pégalo en Claude y pulsa Enter.</translation>
     </message>
 </context>
 <context>
@@ -19267,6 +19699,65 @@ LA PRÓXIMA</translation>
     <message>
         <source>Apply to selected clip</source>
         <translation>Aplicar al clip seleccionado</translation>
+    </message>
+</context>
+<context>
+    <name>McpController</name>
+    <message>
+        <source>An assistant</source>
+        <translation>Un asistente</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation>Pensando</translation>
+    </message>
+    <message>
+        <source>Exporting the video</source>
+        <translation>Exportando el video</translation>
+    </message>
+    <message>
+        <source>Drawing the scene</source>
+        <translation>Dibujando la escena</translation>
+    </message>
+    <message>
+        <source>Recording the voice</source>
+        <translation>Grabando la voz</translation>
+    </message>
+    <message>
+        <source>Making the music</source>
+        <translation>Haciendo la música</translation>
+    </message>
+    <message>
+        <source>Working on the subtitles</source>
+        <translation>Trabajando en los subtítulos</translation>
+    </message>
+    <message>
+        <source>Cutting out the background</source>
+        <translation>Recortando el fondo</translation>
+    </message>
+    <message>
+        <source>Bringing in media</source>
+        <translation>Trayendo archivos</translation>
+    </message>
+    <message>
+        <source>Looking at the video</source>
+        <translation>Mirando el video</translation>
+    </message>
+    <message>
+        <source>Writing the texts</source>
+        <translation>Escribiendo los textos</translation>
+    </message>
+    <message>
+        <source>Working on the sound</source>
+        <translation>Trabajando en el sonido</translation>
+    </message>
+    <message>
+        <source>Animating</source>
+        <translation>Animando</translation>
+    </message>
+    <message>
+        <source>Editing the timeline</source>
+        <translation>Editando la línea de tiempo</translation>
     </message>
 </context>
 <context>
@@ -27551,6 +28042,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Subtitles from the voice, on your computer, without internet</source>
         <translation>Subtítulos desde la voz, en tu computadora, sin internet</translation>
+    </message>
+    <message>
+        <source>Create with Claude</source>
+        <translation>Crear con Claude</translation>
+    </message>
+    <message>
+        <source>Tell Claude your idea and it makes the video here</source>
+        <translation>Cuéntale tu idea a Claude y hace el video aquí</translation>
     </message>
     <message>
         <source>A simpler version in the browser: it doesn&apos;t have every tool of this app and gets no new ones. Everything new comes to this app.</source>

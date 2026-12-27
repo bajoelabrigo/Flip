@@ -1,11 +1,13 @@
 #include "mcp/McpSession.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QStandardPaths>
 
 namespace drift::mcp {
@@ -92,6 +94,79 @@ bool readSessionFile(quint16 *port, QString *token, QString *error)
     if (token)
         *token = t;
     return true;
+}
+
+QString accessRequestPath()
+{
+    return QFileInfo(sessionFilePath()).dir().filePath(QStringLiteral("mcp-request.json"));
+}
+
+bool writeAccessRequest(const QString &client)
+{
+    const QString path = accessRequestPath();
+    if (!QDir().mkpath(QFileInfo(path).absolutePath()))
+        return false;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    const QJsonObject body{{QStringLiteral("client"), client.left(60)}};
+    return file.write(QJsonDocument(body).toJson(QJsonDocument::Compact)) > 0;
+}
+
+bool accessRequestPending()
+{
+    const QFileInfo info(accessRequestPath());
+    return info.exists() && info.lastModified().secsTo(QDateTime::currentDateTime()) < 180;
+}
+
+bool takeAccessRequest(QString *client)
+{
+    const bool fresh = accessRequestPending();
+    QFile file(accessRequestPath());
+    if (fresh && client && file.open(QIODevice::ReadOnly)) {
+        *client = QJsonDocument::fromJson(file.read(4096)).object().value(QStringLiteral("client")).toString().left(60);
+        file.close();
+    }
+    file.remove();
+    return fresh;
+}
+
+static QString accessDeniedPath()
+{
+    return QFileInfo(sessionFilePath()).dir().filePath(QStringLiteral("mcp-denied.json"));
+}
+
+void writeAccessDenied()
+{
+    QFile file(accessDeniedPath());
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        file.write("{}");
+}
+
+bool takeAccessAnswer()
+{
+    return QFile::remove(accessDeniedPath());
+}
+
+static QString editorLockPath()
+{
+    return QFileInfo(sessionFilePath()).dir().filePath(QStringLiteral("mcp-editor.lock"));
+}
+
+void holdEditorLock()
+{
+    if (!QDir().mkpath(QFileInfo(editorLockPath()).absolutePath()))
+        return;
+    static QLockFile lock(editorLockPath());
+    lock.setStaleLockTime(0); // a dead process is still noticed; a long session is not «stale»
+    lock.tryLock(300);        // a second window goes without it: the first one answers
+}
+
+bool editorIsOpen()
+{
+    QLockFile lock(editorLockPath());
+    lock.setStaleLockTime(0);
+    return !lock.tryLock(0) && lock.error() == QLockFile::LockFailedError;
 }
 
 } // namespace drift::mcp

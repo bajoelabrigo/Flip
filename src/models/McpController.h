@@ -9,6 +9,7 @@
 #include <QList>
 #include <QObject>
 #include <QPair>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
@@ -16,6 +17,8 @@
 #include <memory>
 
 class AppController;
+class ClaudeConnector;
+class QTimer;
 
 namespace drift::mcp {
 class McpServer;
@@ -26,6 +29,7 @@ class McpServer;
 class McpController : public QObject
 {
     Q_OBJECT
+    Q_MOC_INCLUDE("models/ClaudeConnector.h")
 
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY runningChanged)
     Q_PROPERTY(bool running READ running NOTIFY runningChanged)
@@ -43,6 +47,15 @@ class McpController : public QObject
     Q_PROPERTY(bool startOnLaunch READ startOnLaunch WRITE setStartOnLaunch NOTIFY startOnLaunchChanged)
     // The export running now was started by an agent (export_video): its progress dialog closes by itself when it
     // ends, so nobody has to be at the screen to dismiss «Export finished» (0.36, viral reels).
+    Q_PROPERTY(ClaudeConnector *claude READ claude CONSTANT)
+    // An assistant called while access was off (0.39): who, or empty. The window asks the user.
+    Q_PROPERTY(QString agentRequest READ agentRequest NOTIFY agentRequestChanged)
+    // What the assistant is doing, for the card with the Stop button.
+    Q_PROPERTY(bool agentBusy READ agentBusy NOTIFY agentActivityChanged)
+    Q_PROPERTY(bool agentStopped READ agentStopped NOTIFY agentActivityChanged)
+    Q_PROPERTY(QString agentName READ agentName NOTIFY agentActivityChanged)
+    Q_PROPERTY(QString agentAction READ agentAction NOTIFY agentActivityChanged)
+    Q_PROPERTY(double agentProgress READ agentProgress NOTIFY agentActivityChanged) // -1: unknown
     Q_PROPERTY(bool exportByAgent READ exportByAgent NOTIFY exportByAgentChanged)
 
 public:
@@ -66,6 +79,7 @@ public:
     Q_INVOKABLE void copyClaudeCommand();
     Q_INVOKABLE void copyStdioSnippet();
     Q_INVOKABLE void copyAgentGuide();
+    Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void rotateToken();
     bool startOnLaunch() const { return m_mcpStartOnLaunch; }
     Q_INVOKABLE void setStartOnLaunch(bool enabled);
@@ -74,6 +88,20 @@ public:
     // and starts the server itself from --mcp-port/--mcp-token/--mcp-stdio.
     Q_INVOKABLE void applyStartOnLaunch();
     QString agentGuide() const;
+    ClaudeConnector *claude() const { return m_claude; }
+
+    QString agentRequest() const { return m_agentRequest; }
+    Q_INVOKABLE void answerAgentRequest(bool allow, bool always);
+    bool agentBusy() const { return m_agentBusy; }
+    bool agentStopped() const { return m_agentStopped; }
+    QString agentName() const { return m_agentName; }
+    QString agentAction() const { return m_agentAction; }
+    double agentProgress() const { return m_agentProgress; }
+    // Cancels its jobs and refuses its calls until resumeAgent().
+    Q_INVOKABLE void stopAgent();
+    Q_INVOKABLE void resumeAgent();
+    void agentCallStarted(const QString &client, const QString &tool, const QJsonObject &args);
+    void agentCallEnded();
 
     // Helpers (GUI thread). Used by src/mcp, not QML.
     QPair<int, int> locateClip(const QString &id) const;
@@ -247,8 +275,25 @@ signals:
     void errorChanged();
     void startOnLaunchChanged();
     void exportByAgentChanged();
+    void agentRequestChanged();
+    void agentActivityChanged();
 
 private:
+    void checkAgentRequest();
+    void refreshAgentActivity();
+    ClaudeConnector *m_claude = nullptr;
+    QTimer *m_requestTimer = nullptr;
+    QTimer *m_activityTimer = nullptr;
+    QString m_agentRequest;
+    QString m_agentName;
+    QString m_agentAction;
+    double m_agentProgress = -1.0;
+    qint64 m_agentLastMs = 0;
+    QSet<QString> m_jobsBefore;
+    QSet<QString> m_agentJobs; // started by the assistant: Stop leaves the user's own alone
+    int m_agentCalls = 0; // running now; a call can wait inside another's event loop
+    bool m_agentBusy = false;
+    bool m_agentStopped = false;
     bool m_exportByAgent = false;
     QJsonObject buildCaptions(const QList<CaptionSource> &sources, const QJsonObject &options);
     void rebuildClipIndexIfNeeded() const;

@@ -1,17 +1,34 @@
 #include "mcp/McpStdio.h"
+#include "mcp/McpJson.h"
+#include "mcp/McpProtocol.h"
 #include "mcp/McpSession.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QProcess>
 #include <QTcpSocket>
+#include <QThread>
 
 #include <cstdio>
+#include <string>
 
 #ifdef Q_OS_WIN
 #include <fcntl.h>
 #include <io.h>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <appmodel.h>
 #endif
 
 namespace drift::mcp {
@@ -51,8 +68,9 @@ int httpStatus(const QByteArray &response)
     return parts.size() >= 2 ? parts.at(1).toInt() : 0;
 }
 
+// `connected` stays false when nobody listens there: only then may the message be sent again.
 QByteArray postJson(quint16 port, const QString &token, const QByteArray &body, QString *error,
-                    int *statusOut)
+                    int *statusOut, bool *connected = nullptr)
 {
     QTcpSocket socket;
     socket.connectToHost(QStringLiteral("127.0.0.1"), port);
@@ -62,6 +80,8 @@ QByteArray postJson(quint16 port, const QString &token, const QByteArray &body, 
                 "Could not connect to Flip Studio. Is the editor open with Agent access enabled?");
         return {};
     }
+    if (connected)
+        *connected = true;
 
     QByteArray req;
     req += "POST /mcp HTTP/1.1\r\n";
@@ -91,6 +111,74 @@ QByteArray postJson(quint16 port, const QString &token, const QByteArray &body, 
     if (statusOut)
         *statusOut = httpStatus(response);
     return response.mid(sep + 4);
+}
+
+// Opens the editor the way a double click would. Never as our own child: an assistant from the Store runs us in
+// its private copy of the user's settings, and ends everything it started when it closes.
+void openEditor()
+{
+    const QString self = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+#ifdef Q_OS_WIN
+    if (qEnvironmentVariableIsEmpty("DRIFT_MCP_SESSION_PATH")) {
+        QString target = self;
+        UINT32 length = 0;
+        if (GetCurrentApplicationUserModelId(&length, nullptr) == ERROR_INSUFFICIENT_BUFFER) {
+            std::wstring id(length, L'\0');
+            if (GetCurrentApplicationUserModelId(&length, id.data()) == ERROR_SUCCESS)
+                target = QStringLiteral("shell:AppsFolder\\") + QString::fromWCharArray(id.c_str());
+        }
+        if (QProcess::startDetached(QStringLiteral("explorer.exe"), {target}))
+            return;
+    }
+#endif
+    QProcess::startDetached(self, {});
+}
+
+bool someoneListens()
+{
+    quint16 port = 0;
+    if (!readSessionFile(&port, nullptr, nullptr))
+        return false;
+    QTcpSocket socket;
+    socket.connectToHost(QStringLiteral("127.0.0.1"), port);
+    return socket.waitForConnected(500);
+}
+
+// An assistant called and Flip Studio is closed, or open with Agent access off: opens it if needed and waits
+// until the user has let the assistant in. Empty when it is ready; otherwise what to tell the assistant.
+QString bringEditor(const QString &client)
+{
+    takeAccessAnswer();
+    if (!writeAccessRequest(client))
+        return QStringLiteral("Flip Studio is closed. Ask the user to open it and turn on Agent access.");
+
+    QElapsedTimer clock;
+    clock.start();
+    bool opened = false;
+    while (clock.elapsed() < 110000) {
+        QThread::msleep(250);
+        if (someoneListens()) {
+            takeAccessRequest(nullptr);
+            return {};
+        }
+        if (takeAccessAnswer())
+            return QStringLiteral("The user answered No when Flip Studio asked to let you in. Do not try again unless they ask.");
+        // One that is open takes the request as soon as it has loaded.
+        if (!opened && clock.elapsed() > 1500 && accessRequestPending() && !editorIsOpen()) {
+            fprintf(stderr, "Opening Flip Studio\n");
+            openEditor();
+            opened = true;
+        }
+    }
+    return QStringLiteral("Flip Studio is asking the user whether to let you in. Tell them to press Allow in its window, then try again.");
+}
+
+QByteArray toolError(const QJsonValue &id, const QString &text)
+{
+    return QJsonDocument(QJsonObject{{QStringLiteral("jsonrpc"), QStringLiteral("2.0")},
+                                     {QStringLiteral("id"), id},
+                                     {QStringLiteral("result"), textResult(err("not_connected", text), true)}})
+        .toJson(QJsonDocument::Compact);
 }
 
 // The body of a Content-Length framed message, once its header block has been read.
@@ -164,62 +252,97 @@ void writeStdioMessage(std::FILE *out, const QByteArray &json)
     std::fflush(out);
 }
 
-int runStdioAttach()
+int runStdioAttach(bool prompts)
 {
 #ifdef Q_OS_WIN
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
 
-    // Say why up front for whoever ran this in a terminal, but keep serving: a client
-    // that spawned us before the editor was up, or before Agent access was switched on,
-    // gets a working bridge as soon as the user gets there. stderr only — the spec lets
-    // nothing but MCP messages onto stdout.
-    {
-        QString error;
-        if (!readSessionFile(nullptr, nullptr, &error))
-            fprintf(stderr, "%s\n", qPrintable(error));
-    }
+    QByteArray hello; // the client's initialize, for an editor that opens after it
+    QString client;
+    QString greeted; // the session that has had it
 
     for (;;) {
         const QByteArray message = readStdioMessage(stdin);
         if (message.isEmpty())
             return 0; // stdin closed
 
+        const QJsonDocument doc = QJsonDocument::fromJson(message);
         const QJsonValue id = requestId(message);
-
-        // Re-read per request rather than once at startup: the token rotates every time
-        // Agent access is toggled, and the old bridge died with HTTP 401 for the rest of
-        // its life the first time that happened.
-        quint16 port = 0;
-        QString token;
-        QString error;
-        if (!readSessionFile(&port, &token, &error)) {
-            fprintf(stderr, "%s\n", qPrintable(error));
-            writeRpcError(id, -32000, error);
+        const QString method = doc.object().value(QStringLiteral("method")).toString();
+        if (method == QLatin1String("initialize")) {
+            hello = message;
+            client = doc.object().value(QStringLiteral("params")).toObject().value(QStringLiteral("clientInfo")).toObject()
+                         .value(QStringLiteral("name")).toString();
+        }
+        // The plugin already brings the guides as its own commands.
+        if (!prompts && method == QLatin1String("prompts/list")) {
+            writeStdioMessage(stdout, QJsonDocument(QJsonObject{{QStringLiteral("jsonrpc"), QStringLiteral("2.0")},
+                                                                {QStringLiteral("id"), id},
+                                                                {QStringLiteral("result"), QJsonObject{{QStringLiteral("prompts"), QJsonArray{}}}}})
+                                          .toJson(QJsonDocument::Compact));
             continue;
         }
 
-        QString postError;
-        int status = 0;
-        const QByteArray reply = postJson(port, token, message, &postError, &status);
-        if (!postError.isEmpty() && reply.isEmpty()) {
-            fprintf(stderr, "%s\n", qPrintable(postError));
-            writeRpcError(id, -32000, postError);
-            continue;
+        for (bool again = true; again;) {
+            again = false;
+            // Re-read per request rather than once at startup: the token rotates every time
+            // Agent access is toggled, and the old bridge died with HTTP 401 for the rest of
+            // its life the first time that happened.
+            quint16 port = 0;
+            QString token;
+            QString error;
+            int status = 0;
+            bool connected = false;
+            QByteArray reply;
+            if (readSessionFile(&port, &token, &error)) {
+                const QString session = QString::number(port) + token;
+                if (!hello.isEmpty() && greeted != session && method != QLatin1String("initialize"))
+                    postJson(port, token, hello, nullptr, nullptr);
+                reply = postJson(port, token, message, &error, &status, &connected);
+                if (connected)
+                    greeted = session;
+            }
+            if (!connected) {
+                // Nobody there. What the program knows by itself is answered here, so the assistant finds the tools
+                // even with Flip Studio closed; a tool call opens it.
+                if (method == QLatin1String("tools/call")) {
+                    const QString problem = bringEditor(client);
+                    if (problem.isEmpty()) {
+                        again = true;
+                        continue;
+                    }
+                    fprintf(stderr, "%s\n", qPrintable(problem));
+                    if (!id.isUndefined())
+                        writeStdioMessage(stdout, toolError(id, problem));
+                    break;
+                }
+                const QJsonValue own = handleJsonRpc(doc.isArray() ? QJsonValue(doc.array()) : QJsonValue(doc.object()), {}, {});
+                if (own.isObject())
+                    writeStdioMessage(stdout, QJsonDocument(own.toObject()).toJson(QJsonDocument::Compact));
+                else if (own.isArray())
+                    writeStdioMessage(stdout, QJsonDocument(own.toArray()).toJson(QJsonDocument::Compact));
+                break;
+            }
+            if (reply.isEmpty() && !error.isEmpty()) {
+                fprintf(stderr, "%s\n", qPrintable(error));
+                writeRpcError(id, -32000, error);
+                break;
+            }
+            if (status > 0 && (status < 200 || status >= 300)) {
+                const QString msg = QStringLiteral("Flip Studio MCP HTTP %1").arg(status);
+                fprintf(stderr, "%s\n", qPrintable(msg));
+                writeRpcError(id, -32000, msg);
+                break;
+            }
+            // JSON-RPC notifications (no id) must not get a response. The HTTP server
+            // answers those with 202 and an empty body — forwarding that would break
+            // stdio clients after `notifications/initialized`.
+            if (status == 202 || reply.trimmed().isEmpty())
+                break;
+            writeStdioMessage(stdout, reply);
         }
-        if (status > 0 && (status < 200 || status >= 300)) {
-            const QString msg = QStringLiteral("Flip Studio MCP HTTP %1").arg(status);
-            fprintf(stderr, "%s\n", qPrintable(msg));
-            writeRpcError(id, -32000, msg);
-            continue;
-        }
-        // JSON-RPC notifications (no id) must not get a response. The HTTP server
-        // answers those with 202 and an empty body — forwarding that would break
-        // stdio clients after `notifications/initialized`.
-        if (status == 202 || reply.trimmed().isEmpty())
-            continue;
-        writeStdioMessage(stdout, reply);
     }
 }
 

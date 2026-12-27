@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.38.0 LANGUAGES CXX C)
+project(Drift VERSION 0.39.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -992,6 +992,8 @@ qt_add_executable(drift
     src/models/SceneTemplates.cpp
     src/models/McpController.h
     src/models/McpController.cpp
+    src/models/ClaudeConnector.h
+    src/models/ClaudeConnector.cpp
     src/models/McpSpeech.cpp
     src/models/PreferencesController.h
     src/models/PreferencesController.cpp
@@ -1096,6 +1098,8 @@ target_sources(drift PRIVATE
     src/mcp/McpMarket.cpp
     src/mcp/McpLocalVoice.cpp
     src/mcp/McpScene.cpp
+    src/mcp/McpGuides.cpp
+    src/mcp/McpMusic.cpp
     src/mcp/McpSafeZones.cpp
     src/mcp/McpEditing.cpp
     src/mcp/McpReview.cpp
@@ -1565,6 +1569,9 @@ qt_add_qml_module(drift
         src/qml/components/LanguageChooserDialog.qml
         src/qml/components/AgentAccessControls.qml
         src/qml/components/AgentAccessDialog.qml
+        src/qml/components/AgentActivityStrip.qml
+        src/qml/components/AgentRequestDialog.qml
+        src/qml/components/CreateWithClaudeDialog.qml
         src/qml/components/VideoSizeDialog.qml
         src/qml/components/VideoSizeControls.qml
         src/qml/components/ProjectPropertiesDialog.qml
@@ -1615,6 +1622,30 @@ qt_add_qml_module(drift
         resources/fonts/InterUI-SemiBold.ttf
         resources/fonts/InterUI-Bold.ttf
         resources/fonts/InterUI-Italic.ttf
+        resources/claude/blocks.jpg
+        resources/claude/blocks.mp4
+        resources/claude/board.jpg
+        resources/claude/board.mp4
+        resources/claude/collage.jpg
+        resources/claude/collage.mp4
+        resources/claude/cutaway.jpg
+        resources/claude/cutaway.mp4
+        resources/claude/ink.jpg
+        resources/claude/ink.mp4
+        resources/claude/mannequin.jpg
+        resources/claude/mannequin.mp4
+        resources/claude/map.jpg
+        resources/claude/map.mp4
+        resources/claude/object.jpg
+        resources/claude/object.mp4
+        resources/claude/paper.jpg
+        resources/claude/paper.mp4
+        resources/claude/pixel.jpg
+        resources/claude/pixel.mp4
+        resources/claude/shadow.jpg
+        resources/claude/shadow.mp4
+        resources/claude/story.jpg
+        resources/claude/story.mp4
         ${DRIFT_LUCIDE_ICONS}
 )
 
@@ -1946,6 +1977,8 @@ if(NOT ANDROID)
     drift_copy_scene_templates(drift)
     # The page, Three.js and pieces render_scene draws with (0.38).
     drift_stage_packages(drift scene-kit)
+    # The assistant's guides, and the plugin «Connect with Claude» installs (0.39).
+    drift_stage_packages(drift plugin)
     drift_copy_transitions(drift)
     drift_copy_audio_effects(drift)
     drift_bundle_onnxruntime(drift)
@@ -1990,7 +2023,7 @@ else()
     # the app searches <appDir>/<subdir> (GpuPackageParse::defaultSearchPaths). Installing
     # them here (rather than via the DRIFT_*_DIR env vars) keeps installed addons able to
     # supersede the bundled copies.
-    foreach(_assetdir effects transitions effect-templates scene-templates audio-effects scene-kit)
+    foreach(_assetdir effects transitions effect-templates scene-templates audio-effects scene-kit plugin)
         install(DIRECTORY ${CMAKE_SOURCE_DIR}/${_assetdir}
                 DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT drift)
     endforeach()

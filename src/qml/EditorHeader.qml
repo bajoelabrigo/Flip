@@ -255,6 +255,10 @@ Rectangle {
         languageChooserDialogLoader.ensure().openFromHeader()
     }
 
+    function openCreateWithClaude() {
+        createWithClaudeLoader.ensure().openDialog()
+    }
+
     function openAgentAccess() {
         agentAccessDialog.openDialog()
     }
@@ -336,6 +340,12 @@ Rectangle {
 
     AgentAccessDialog {
         id: agentAccessDialog
+        onCreateRequested: root.openCreateWithClaude()
+    }
+
+    LazyLoader {
+        id: createWithClaudeLoader
+        sourceComponent: Component { CreateWithClaudeDialog { onConnectRequested: agentAccessDialog.openDialog() } }
     }
 
     LazyLoader {

@@ -30,7 +30,9 @@
 #include "mcp/McpCatalog.h"
 #include "mcp/McpDispatcher.h"
 #include "mcp/McpEditing.h"
+#include "mcp/McpGuides.h"
 #include "mcp/McpJson.h"
+#include "mcp/McpMusic.h"
 #include "mcp/McpProtocol.h"
 #include "mcp/McpSession.h"
 #include "mcp/McpStdio.h"
@@ -44,6 +46,8 @@
 #include "engine/ObjectDetector.h"
 #include "core/TimelineOps.h"
 #include "models/AppController.h"
+#include "models/ClaudeConnector.h"
+#include "models/McpController.h"
 #include "TestZip.h"
 #include "models/AssetLibrary.h"
 #include "models/MarketClient.h"
@@ -81,6 +85,11 @@ private slots:
     void protocolNotificationHasNoReply();
     void sessionFileRoundTrip();
     void sessionFileMissing();
+    void accessRequestRoundTrip();
+    void guidesShipAndRead();
+    void musicGraphIsWhole();
+    void agentStopAndRequest();
+    void claudeFolderNamesThisProgram();
     void stdioFramingIsNewlineDelimited();
     void stdioWriteEscapesEmbeddedNewlines();
     void stdioReadsNewlineDelimited();
@@ -983,7 +992,7 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 8);
+    QCOMPARE(styles.size(), 12);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
@@ -1832,7 +1841,7 @@ void McpTest::audioToolboxReturnsSchemas()
     const QJsonObject payload = drift::mcp::toolboxPayload(QStringLiteral("audio"));
     QVERIFY(payload.value(QStringLiteral("ok")).toBool());
     const QJsonArray tools = payload.value(QStringLiteral("tools")).toArray();
-    QCOMPARE(tools.size(), 16); // list_sounds (0.36)
+    QCOMPARE(tools.size(), 18); // music_status and music_generate (0.39)
 
     QStringList names;
     for (const QJsonValue &v : tools) {
@@ -1851,6 +1860,8 @@ void McpTest::audioToolboxReturnsSchemas()
     QVERIFY(names.contains(QStringLiteral("normalize_volume")));
     QVERIFY(names.contains(QStringLiteral("duck_under")));
     QVERIFY(names.contains(QStringLiteral("clear_beat_analysis")));
+    QVERIFY(names.contains(QStringLiteral("music_status")));
+    QVERIFY(names.contains(QStringLiteral("music_generate")));
 
     // detect_beats is on /mcp/audio, not the homepage.
     QCOMPARE(drift::mcp::toolboxForOp(QStringLiteral("detect_beats")), QStringLiteral("audio"));
@@ -7682,6 +7693,109 @@ void McpTest::lightsAndNullsThroughMcp()
     // A null is not a light: set_light says so rather than doing nothing.
     QCOMPARE(dispatcher.applyOne(QStringLiteral("set_light"), {{QStringLiteral("clip"), nullRow}, {QStringLiteral("intensity"), 10.0}})
                  .value(QStringLiteral("error")).toString(), QStringLiteral("type_mismatch"));
+}
+
+void McpTest::accessRequestRoundTrip()
+{
+    QString client;
+    drift::mcp::takeAccessRequest(&client);
+    drift::mcp::takeAccessAnswer();
+    QVERIFY(!drift::mcp::accessRequestPending());
+    QVERIFY(drift::mcp::writeAccessRequest(QStringLiteral("claude-code")));
+    QVERIFY(drift::mcp::accessRequestPending());
+    QVERIFY(drift::mcp::takeAccessRequest(&client));
+    QCOMPARE(client, QStringLiteral("claude-code"));
+    QVERIFY(!drift::mcp::accessRequestPending());
+    QVERIFY(!drift::mcp::takeAccessRequest(&client));
+    drift::mcp::writeAccessDenied();
+    QVERIFY(drift::mcp::takeAccessAnswer());
+    QVERIFY(!drift::mcp::takeAccessAnswer());
+    QVERIFY(!drift::mcp::editorIsOpen());
+    drift::mcp::holdEditorLock();
+    QVERIFY(drift::mcp::editorIsOpen());
+}
+
+void McpTest::guidesShipAndRead()
+{
+    qputenv("DRIFT_PLUGIN_DIR", DRIFT_TEST_PLUGIN_DIR);
+    const auto back = qScopeGuard([]() { qunsetenv("DRIFT_PLUGIN_DIR"); });
+    const QJsonObject topics = drift::mcp::howTo({}).value(QStringLiteral("topics")).toObject();
+    // The ones «What do you want to make?» asks for (CreateWithClaudeDialog.qml).
+    for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
+                              "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
+                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte"}) {
+        QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
+        const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
+        QVERIFY2(guide.size() > 200 && !guide.startsWith(QLatin1String("---")), topic);
+    }
+    QCOMPARE(drift::mcp::howTo(QStringLiteral("nada")).value(QStringLiteral("error")).toString(), QStringLiteral("not_found"));
+
+    const QJsonArray prompts = drift::mcp::handleJsonRpc(rpc(QStringLiteral("prompts/list")), {}, {}).toObject()
+                                   .value(QStringLiteral("result")).toObject().value(QStringLiteral("prompts")).toArray();
+    QCOMPARE(prompts.size(), topics.size());
+    const QJsonObject got = drift::mcp::handleJsonRpc(rpc(QStringLiteral("prompts/get"),
+                                {{QStringLiteral("name"), QStringLiteral("reel")},
+                                 {QStringLiteral("arguments"), QJsonObject{{QStringLiteral("idea"), QStringLiteral("tres panes rápidos")}}}}), {}, {}).toObject();
+    const QString text = got.value(QStringLiteral("result")).toObject().value(QStringLiteral("messages")).toArray().at(0).toObject()
+                             .value(QStringLiteral("content")).toObject().value(QStringLiteral("text")).toString();
+    QVERIFY(text.contains(QStringLiteral("tres panes rápidos")));
+    QVERIFY(!text.contains(QStringLiteral("$ARGUMENTS")));
+}
+
+void McpTest::musicGraphIsWhole()
+{
+    for (const bool lower : {true, false}) {
+        const QJsonObject graph = drift::mcp::musicGraph(QStringLiteral("m.safetensors"), QStringLiteral("calm piano"), {}, 20.0, 7, lower);
+        QCOMPARE(graph.contains(QStringLiteral("lower")), lower);
+        // Every wire goes to a node that is there.
+        for (const QJsonValue &node : graph) {
+            const QJsonObject inputs = node.toObject().value(QStringLiteral("inputs")).toObject();
+            for (const QJsonValue &input : inputs) {
+                if (input.isArray())
+                    QVERIFY2(graph.contains(input.toArray().at(0).toString()), qPrintable(input.toArray().at(0).toString()));
+            }
+        }
+    }
+}
+
+void McpTest::agentStopAndRequest()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    McpController *mcp = state.mcp();
+    QVERIFY(!mcp->agentBusy());
+    mcp->agentCallStarted(QStringLiteral("claude-code"), QStringLiteral("inspect"), {});
+    QVERIFY(mcp->agentBusy());
+    QCOMPARE(mcp->agentName(), QStringLiteral("Claude"));
+    QVERIFY(!mcp->agentAction().isEmpty());
+    mcp->agentCallEnded();
+    mcp->stopAgent();
+    QVERIFY(mcp->agentStopped());
+    mcp->resumeAgent();
+    QVERIFY(!mcp->agentStopped());
+    QVERIFY(!mcp->agentBusy());
+}
+
+void McpTest::claudeFolderNamesThisProgram()
+{
+    QTemporaryDir dir;
+    const QString target = dir.filePath(QStringLiteral("claude"));
+    const auto read = [&](const QString &name) {
+        QFile file(target + QLatin1Char('/') + name);
+        return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject();
+    };
+    QCOMPARE(ClaudeConnector::writeFolder(QStringLiteral(DRIFT_TEST_PLUGIN_DIR), target, QStringLiteral("C:/a b/flipstudio.exe")), QString());
+    QFile old(target + QStringLiteral("/plugin/flip-studio/commands/vieja.md"));
+    QVERIFY(old.open(QIODevice::WriteOnly));
+    old.close();
+    QCOMPARE(ClaudeConnector::writeFolder(QStringLiteral(DRIFT_TEST_PLUGIN_DIR), target, QStringLiteral("D:/otra/flipstudio.exe")), QString());
+    QVERIFY(!old.exists());
+    const QJsonObject server = read(QStringLiteral("plugin/flip-studio/.mcp.json")).value(QStringLiteral("mcpServers")).toObject()
+                                   .value(QStringLiteral("flip")).toObject();
+    QCOMPARE(server.value(QStringLiteral("command")).toString(), QStringLiteral("D:/otra/flipstudio.exe"));
+    QCOMPARE(read(QStringLiteral(".claude-plugin/marketplace.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flipstudio-plugins"));
+    QCOMPARE(read(QStringLiteral("plugin/flip-studio/.claude-plugin/plugin.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flip-studio"));
+    QVERIFY(QFile::exists(target + QStringLiteral("/plugin/flip-studio/skills/reel-flip/SKILL.md")));
 }
 
 QTEST_MAIN(McpTest)

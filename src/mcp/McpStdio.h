@@ -17,7 +17,9 @@ QByteArray readStdioMessage(std::FILE *in);
 void writeStdioMessage(std::FILE *out, const QByteArray &json);
 
 // Attach to a running Drift MCP server over stdio. Returns a process exit code.
-// Does not start the GUI. See runHeadless() for the no-editor case.
-int runStdioAttach();
+// With no editor listening it answers what it can by itself (initialize, the tool list, the guides), and the
+// first tool call opens Flip Studio, which asks the user (0.39). `prompts` false hides the guides from the
+// client's menu. See runHeadless() for the no-editor case.
+int runStdioAttach(bool prompts = true);
 
 } // namespace drift::mcp

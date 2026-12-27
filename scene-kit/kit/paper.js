@@ -1,0 +1,20 @@
+// Lit paper cut-out: sheets of card with fibres, a pale edge and real shadows, in layers.
+import * as THREE from 'three';
+import { makeCanvas, colorMap, dataMap, fbm, random } from 'flip/common.js';
+
+export const poly = pts => { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); return s; };
+// seaShape(level, length, height, phase): scallops with a curled crest, like cut with a knife.
+export const seaShape = (y, len, amp, phase, depth = 7) => { const s = new THREE.Shape(); s.moveTo(-9, -depth); s.lineTo(-9, y); for (let x = -9 + phase; x < 9; x += len) { s.bezierCurveTo(x + len * .32, y - amp * .15, x + len * .5, y + amp * .35, x + len * .62, y + amp); s.bezierCurveTo(x + len * .86, y + amp * 1.12, x + len * .93, y + amp * .62, x + len * .78, y + amp * .46); s.bezierCurveTo(x + len * .9, y + amp * .34, x + len * .95, y + amp * .05, x + len, y); } s.lineTo(9, y); s.lineTo(9, -depth); return s; };
+
+// Card: long soft fibres in the relief and a faint mottling in the colour.
+const relief = dataMap(makeCanvas(1024, 1024, (g, w, h) => { const d = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 128 + (fbm(x * .16, y * .16, 4) - .5) * 190; d.data.set([v, v, v, 255], (y * w + x) * 4); } g.putImageData(d, 0, 0); const r = random(3); for (let i = 0; i < 2600; i++) { g.strokeStyle = `rgba(${r() > .5 ? '255,255,255' : '20,20,20'},.16)`; g.lineWidth = .6 + r(); const x = r() * w, y = r() * h, a = r() * 7, l = 10 + r() * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + r() * 8, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } }), [.32, .32]);
+const mottle = colorMap(makeCanvas(512, 512, (g, w, h) => { const d = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 222 + fbm(x * .03, y * .03, 5) * 33; d.data.set([v, v, v, 255], (y * w + x) * 4); } g.putImageData(d, 0, 0); }), [.18, .18]);
+export const card = (color, lit = 0, warm = '#ffb45e') => new THREE.MeshStandardMaterial({ color, map: mottle, bumpMap: relief, bumpScale: 2.2, roughness: .93, side: THREE.DoubleSide, emissive: warm, emissiveMap: mottle, emissiveIntensity: lit });
+const edge = color => new THREE.MeshStandardMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#ffffff'), .42), roughness: .9 });
+// cut(shape, color, thickness, light): a sheet cut out of card, with a pale edge. `light` makes it glow from inside.
+export const cut = (shape, color, thick = .05, lit) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 1, curveSegments: 40 }), [card(color, lit), edge(color)]); m.castShadow = m.receiveShadow = true; return m; };
+export const starShape = r => { const p = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, q = i % 2 ? r * .42 : r; p.push([Math.cos(a) * q, Math.sin(a) * q]); } return poly(p); };
+export const cloudShape = w => { const s = new THREE.Shape(); s.moveTo(-w, 0); s.bezierCurveTo(-w * 1.25, w * .32, -w * .75, w * .5, -w * .6, w * .36); s.bezierCurveTo(-w * .5, w * .85, w * .1, w * .85, w * .16, w * .48); s.bezierCurveTo(w * .42, w * .72, w * .85, w * .5, w * .74, w * .26); s.bezierCurveTo(w * 1.2, w * .3, w * 1.15, 0, w, 0); s.closePath(); return s; };
+
+// A sheet with a wavy window: put one or two in front as the frame of the box.
+export const windowFrame = (wx, wy, color, seed = 1) => { const s = poly([[-9, -12], [9, -12], [9, 12], [-9, 12]]), h = new THREE.Path(), n = 90, q = random(seed), pts = []; for (let i = 0; i < n; i++) { const a = -i / n * Math.PI * 2, c = Math.cos(a), d = Math.sin(a), k = Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(Math.abs(d), 5), -1 / 5), wob = 1 + .035 * Math.sin(a * 7 + seed) + .02 * Math.sin(a * 13 + seed * 2); pts.push(new THREE.Vector2(c * k * wx * wob, d * k * wy * wob)); } h.setFromPoints(pts); h.closePath(); s.holes.push(h); return cut(s, color, .07); };

@@ -1,5 +1,6 @@
 #include "mcp/McpProtocol.h"
 #include "mcp/McpCatalog.h"
+#include "mcp/McpGuides.h"
 #include "mcp/McpJson.h"
 
 #ifndef DRIFT_VERSION
@@ -28,7 +29,7 @@ QJsonObject initializeResult()
 {
     return {
         {QStringLiteral("protocolVersion"), QStringLiteral("2025-03-26")},
-        {QStringLiteral("capabilities"), QJsonObject{{QStringLiteral("tools"), QJsonObject{}}}},
+        {QStringLiteral("capabilities"), QJsonObject{{QStringLiteral("tools"), QJsonObject{}}, {QStringLiteral("prompts"), QJsonObject{}}}},
         {QStringLiteral("serverInfo"),
          QJsonObject{{QStringLiteral("name"), QStringLiteral("drift")},
                      {QStringLiteral("version"), QStringLiteral(DRIFT_VERSION)}}},
@@ -48,7 +49,10 @@ QJsonObject initializeResult()
              "jobs report under inspect({detail:true}).jobs and inspect().export. Selection-based ops "
              "(separate_audio, merge_clips, copy_selection…) need select_clip first. Stock media: "
              "market_status → market_search → market_download (needs the user's consent in the app; "
-             "spends quota). Full guide: catalog({guide:true}).")},
+             "spends quota). Full guide: catalog({guide:true}). Before making a reel, a short, captions, a hook, a "
+             "before/after or a 3D/drawn video, read the method: how_to() lists them, how_to({topic}) gives one; "
+             "a wait on a job goes in get_job({id, wait}). The user sees your progress and can press "
+             "Stop there (error stopped_by_user): then end your turn. Answer in the user's language.")},
     };
 }
 
@@ -70,7 +74,12 @@ QJsonValue handleOne(const QJsonObject &req, const QString &toolbox, const ToolH
     if (method == QLatin1String("resources/list"))
         return jsonRpcOk(id, QJsonObject{{QStringLiteral("resources"), QJsonArray{}}});
     if (method == QLatin1String("prompts/list"))
-        return jsonRpcOk(id, QJsonObject{{QStringLiteral("prompts"), QJsonArray{}}});
+        return jsonRpcOk(id, QJsonObject{{QStringLiteral("prompts"), toolbox.isEmpty() ? guidePrompts() : QJsonArray{}}});
+    if (method == QLatin1String("prompts/get")) {
+        const QJsonObject prompt = guidePrompt(params.value(QStringLiteral("name")).toString(),
+                                               params.value(QStringLiteral("arguments")).toObject());
+        return prompt.isEmpty() ? jsonRpcError(id, -32602, QStringLiteral("Unknown prompt")) : jsonRpcOk(id, prompt);
+    }
 
     if (method == QLatin1String("tools/call")) {
         const QString name = params.value(QStringLiteral("name")).toString();

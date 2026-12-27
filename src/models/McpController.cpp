@@ -2,6 +2,8 @@
 
 #include "mcp/McpCatalog.h"
 #include "mcp/McpServer.h"
+#include "mcp/McpSession.h"
+#include "models/ClaudeConnector.h"
 #include "models/AppController.h"
 #include "McpDetail.h"
 #include "MarketClient.h"
@@ -40,6 +42,7 @@
 
 #include <QBuffer>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -96,6 +99,10 @@ McpController::McpController(AppController *app, QObject *parent)
     // later start() a no-op against the wrong port/token, and would start HTTP even
     // for a stdio-only headless run. applyStartOnLaunch() is the GUI-only opt-in,
     // called once from Main.qml's own startup sequence.
+    m_claude = new ClaudeConnector(this);
+    m_activityTimer = new QTimer(this);
+    m_activityTimer->setInterval(400);
+    connect(m_activityTimer, &QTimer::timeout, this, &McpController::refreshAgentActivity);
     m_mcpStartOnLaunch =
         QSettings().value(QStringLiteral("mcp/startOnLaunch"), false).toBool();
 }
@@ -144,11 +151,11 @@ QString McpController::claudeCommand() const
 QString McpController::stdioSnippet() const
 {
     const QJsonObject server{
-        {QStringLiteral("command"), QCoreApplication::applicationFilePath()},
+        {QStringLiteral("command"), ClaudeConnector::command()},
         {QStringLiteral("args"), QJsonArray{QStringLiteral("--mcp-stdio")}},
     };
     const QJsonObject root{
-        {QStringLiteral("mcpServers"), QJsonObject{{QStringLiteral("drift"), server}}},
+        {QStringLiteral("mcpServers"), QJsonObject{{QStringLiteral("flip"), server}}},
     };
     return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented));
 }
@@ -158,6 +165,7 @@ void McpController::setEnabled(bool enabled)
     if (!m_mcp)
         return;
     if (enabled) {
+        resumeAgent();
         m_mcp->start();
     } else {
         m_mcp->stop();
@@ -191,6 +199,167 @@ void McpController::applyStartOnLaunch()
 {
     if (m_mcpStartOnLaunch && m_mcp)
         m_mcp->start();
+    m_claude->refreshFolder();
+    checkAgentRequest();
+    if (!m_requestTimer) {
+        m_requestTimer = new QTimer(this);
+        m_requestTimer->setInterval(1000);
+        connect(m_requestTimer, &QTimer::timeout, this, &McpController::checkAgentRequest);
+        m_requestTimer->start();
+    }
+}
+
+// The request sits in the user's own folder: it only makes this window ask.
+void McpController::checkAgentRequest()
+{
+    QString client;
+    if (!drift::mcp::accessRequestPending() || !drift::mcp::takeAccessRequest(&client) || running())
+        return;
+    const bool claude = client.startsWith(QLatin1String("claude"), Qt::CaseInsensitive);
+    m_agentRequest = claude ? QStringLiteral("Claude") : client.isEmpty() ? tr("An assistant") : client;
+    emit agentRequestChanged();
+}
+
+void McpController::answerAgentRequest(bool allow, bool always)
+{
+    if (m_agentRequest.isEmpty())
+        return;
+    m_agentRequest.clear();
+    emit agentRequestChanged();
+    if (!allow) {
+        drift::mcp::writeAccessDenied();
+        return;
+    }
+    setEnabled(true);
+    if (always && running())
+        setStartOnLaunch(true);
+}
+
+namespace {
+
+// What a tool or a job is, in the user's words.
+QString agentActionText(const QString &tool)
+{
+    if (tool.isEmpty())
+        return McpController::tr("Thinking");
+    if (tool.startsWith(QLatin1String("export")))
+        return McpController::tr("Exporting the video");
+    if (tool.contains(QLatin1String("scene")) && !tool.contains(QLatin1String("scenes")))
+        return McpController::tr("Drawing the scene");
+    if (tool.contains(QLatin1String("tts")) || tool.contains(QLatin1String("voice")))
+        return McpController::tr("Recording the voice");
+    if (tool.startsWith(QLatin1String("music")))
+        return McpController::tr("Making the music");
+    if (tool.contains(QLatin1String("subtitle")) || tool.contains(QLatin1String("caption")) || tool.contains(QLatin1String("transcri")))
+        return McpController::tr("Working on the subtitles");
+    if (tool.startsWith(QLatin1String("segment")))
+        return McpController::tr("Cutting out the background");
+    if (tool.startsWith(QLatin1String("import")) || tool.startsWith(QLatin1String("market")))
+        return McpController::tr("Bringing in media");
+    static const QStringList looking{QStringLiteral("inspect"), QStringLiteral("frames"), QStringLiteral("capture"),
+                                     QStringLiteral("activity"), QStringLiteral("get_job")};
+    if (looking.contains(tool) || tool.startsWith(QLatin1String("review")) || tool.startsWith(QLatin1String("check"))
+        || tool.startsWith(QLatin1String("list")) || tool.startsWith(QLatin1String("get")))
+        return McpController::tr("Looking at the video");
+    const QString box = drift::mcp::toolboxForOp(tool);
+    if (box == QLatin1String("text"))
+        return McpController::tr("Writing the texts");
+    if (box == QLatin1String("audio"))
+        return McpController::tr("Working on the sound");
+    if (box == QLatin1String("effects") || box == QLatin1String("keyframes") || box == QLatin1String("motion"))
+        return McpController::tr("Animating");
+    return McpController::tr("Editing the timeline");
+}
+
+} // namespace
+
+void McpController::agentCallStarted(const QString &client, const QString &tool, const QJsonObject &args)
+{
+    if (m_agentCalls++ == 0) {
+        m_jobsBefore.clear();
+        const QJsonArray jobs = m_app->jobRegistry()->jobs();
+        for (const QJsonValue &v : jobs)
+            m_jobsBefore.insert(v.toObject().value(QStringLiteral("id")).toString());
+    }
+    m_agentLastMs = QDateTime::currentMSecsSinceEpoch();
+    m_agentName = client.startsWith(QLatin1String("claude"), Qt::CaseInsensitive) || client.isEmpty() ? QStringLiteral("Claude") : client;
+    const QJsonArray ops = args.value(QStringLiteral("ops")).toArray();
+    const QString what = tool == QLatin1String("apply") ? ops.last().toObject().value(QStringLiteral("tool")).toString() : tool;
+    m_agentAction = agentActionText(what.isEmpty() ? QStringLiteral("inspect") : what);
+    m_agentProgress = -1.0;
+    m_agentBusy = true;
+    m_activityTimer->start();
+    emit agentActivityChanged();
+}
+
+void McpController::agentCallEnded()
+{
+    m_agentCalls = qMax(0, m_agentCalls - 1);
+    const QJsonArray jobs = m_app->jobRegistry()->jobs();
+    for (const QJsonValue &v : jobs) {
+        const QString id = v.toObject().value(QStringLiteral("id")).toString();
+        if (!m_jobsBefore.contains(id))
+            m_agentJobs.insert(id);
+    }
+    m_agentLastMs = QDateTime::currentMSecsSinceEpoch();
+}
+
+void McpController::refreshAgentActivity()
+{
+    QString action = m_agentAction;
+    double progress = -1.0;
+    bool working = m_agentCalls > 0;
+    const QJsonArray jobs = m_app->jobRegistry()->jobs();
+    for (const QJsonValue &v : jobs) {
+        const QJsonObject job = v.toObject();
+        if (!job.value(QStringLiteral("active")).toBool()
+            || (m_agentCalls == 0 && !m_agentJobs.contains(job.value(QStringLiteral("id")).toString())))
+            continue;
+        if (m_jobsBefore.contains(job.value(QStringLiteral("id")).toString())
+            && !m_agentJobs.contains(job.value(QStringLiteral("id")).toString()))
+            continue;
+        working = true;
+        action = agentActionText(job.value(QStringLiteral("kind")).toString());
+        progress = job.value(QStringLiteral("progress")).toDouble();
+    }
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (working)
+        m_agentLastMs = now;
+    const qint64 quiet = now - m_agentLastMs;
+    if (!working && quiet > 4000)
+        action = agentActionText({});
+    // An assistant thinks between calls; after this long it has finished.
+    const bool busy = m_agentStopped || working || quiet < 45000;
+    if (!busy)
+        m_activityTimer->stop();
+    if (busy == m_agentBusy && action == m_agentAction && qFuzzyCompare(progress + 2.0, m_agentProgress + 2.0))
+        return;
+    m_agentBusy = busy;
+    m_agentAction = action;
+    m_agentProgress = progress;
+    emit agentActivityChanged();
+}
+
+void McpController::stopAgent()
+{
+    m_agentStopped = true;
+    const QJsonArray jobs = m_app->jobRegistry()->jobs();
+    for (const QJsonValue &v : jobs) {
+        const QString id = v.toObject().value(QStringLiteral("id")).toString();
+        const bool own = m_agentJobs.contains(id) || (m_agentCalls > 0 && !m_jobsBefore.contains(id));
+        if (own && v.toObject().value(QStringLiteral("active")).toBool())
+            m_app->jobRegistry()->cancel(id);
+    }
+    emit agentActivityChanged();
+}
+
+void McpController::resumeAgent()
+{
+    if (!m_agentStopped)
+        return;
+    m_agentStopped = false;
+    m_agentBusy = false;
+    emit agentActivityChanged();
 }
 
 namespace {
@@ -232,6 +401,11 @@ QString McpController::agentGuide() const
 #else
     return {};
 #endif
+}
+
+void McpController::copyText(const QString &text)
+{
+    copyToClipboard(text);
 }
 
 void McpController::copyAgentGuide()

@@ -1289,6 +1289,10 @@
         <translation>Escutando em %1</translation>
     </message>
     <message>
+        <source>Other assistants and more options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New key</source>
         <translation>Nova chave</translation>
     </message>
@@ -1345,12 +1349,16 @@
         <translation>Guia copiado</translation>
     </message>
     <message>
-        <source>More options</source>
-        <translation>Mais opções</translation>
+        <source>For a different assistant, copy a one-time setup: it opens Flip Studio by itself.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>For a different assistant, copy a one-time setup. The address and key are already in the Cursor and Claude copies above.</source>
-        <translation>Para um assistente diferente, copie a configuração única. O endereço e a chave já estão nas cópias do Cursor e Claude acima.</translation>
+        <source>Disconnect from Claude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Takes the plugin out of Claude Code and turns access off</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Copy one-time setup</source>
@@ -1369,23 +1377,109 @@
         <translation>Iniciar agente na inicialização</translation>
     </message>
     <message>
-        <source>Skip the manual toggle next time you open Flip Studio. Turning access off resets this.</source>
-        <translation>Pule a ativação manual da próxima vez que abrir o Flip Studio. Desativar o acesso redefine isso.</translation>
+        <source>Tell Claude what you want and it edits here, in this window: videos from an idea, captions, cuts, music. You watch, you can stop it at any moment, and everything can be undone.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Let Cursor or Claude edit this project for you — add clips, change the timeline, and check how it looks. Only programs on this device. Off by default each time you open Flip Studio, unless you turn on “Start agent on startup” below; turn it off here when you finish. The key stays the same between sessions, so a setup you pasted once keeps working.</source>
-        <translation>Permita que o Cursor ou o Claude editem este projeto para você — adicionar clipes, alterar a linha do tempo e ver como fica. Apenas programas neste dispositivo. Desativado por padrão sempre que você abre o Flip Studio, a menos que ative “Iniciar agente na inicialização” abaixo; desative aqui quando terminar. A chave continua a mesma entre as sessões, então uma configuração colada uma vez continua funcionando.</translation>
+        <source>One moment…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test the connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect with Claude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready. Open a new conversation in Claude Code and ask for your video. If Flip Studio is closed, it opens by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude Code is not on this computer yet. Install it, sign in once, come back and press Connect again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to install Claude Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What do you want to make?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip the manual toggle next time you open Flip Studio. Turning access off resets this.</source>
+        <translation>Pule a ativação manual da próxima vez que abrir o Flip Studio. Desativar o acesso redefine isso.</translation>
     </message>
 </context>
 <context>
     <name>AgentAccessDialog</name>
     <message>
-        <source>Agent access</source>
-        <translation>Acesso de agente</translation>
+        <source>Edit with Claude</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Close</source>
         <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>AgentActivityStrip</name>
+    <message>
+        <source>You stopped %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is working</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing more changes until you let it continue. What it did can be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let it continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then write to %1 to go on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop the assistant and what it is making</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentRequestDialog</name>
+    <message>
+        <source>%1 wants to edit with you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is a program on this computer. It will be able to change this project, use your files and export. You will see what it does, you can stop it at any moment, and everything can be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do not ask again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can change it in Advanced › Agent Access</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7731,6 +7825,10 @@
         <translation>Extras…</translation>
     </message>
     <message>
+        <source>Create with Claude…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Agent Access…</source>
         <translation>Acesso de agente…</translation>
     </message>
@@ -13825,6 +13923,61 @@ PRÓXIMA</translation>
     </message>
 </context>
 <context>
+    <name>ClaudeConnector</name>
+    <message>
+        <source>The plugin folder is missing from this installation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Agent access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Flip Studio plugin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is off: turn it on below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is not installed on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is switched off in Claude: press Connect again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude does not have it: press Connect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude and Flip Studio talk to each other</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It closed without answering.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It did not answer in time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Agent access is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ClipAnimPresetTile</name>
     <message>
         <source>None</source>
@@ -13939,6 +14092,285 @@ PRÓXIMA</translation>
     <message>
         <source>If no browser window opened, paste this link into your browser to sign in.</source>
         <translation>Se o navegador não abriu, cole este link no seu navegador para entrar.</translation>
+    </message>
+</context>
+<context>
+    <name>CreateWithClaudeDialog</name>
+    <message>
+        <source>Collage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Photos that become a film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The story of my town, with these photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An illustrated story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A girl who looks after a fallen star</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toy characters in 3D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Coffee or tea: which side are you on?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A drawn figure in a 3D place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your first night as a lighthouse keeper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pixel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How something works</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How does a key open a lock?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documentary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maps, photos and thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who reached Machu Picchu first?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mannequins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rebuild what happened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The day the Mona Lisa was stolen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The secret of a thing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why does a pen cap have a hole?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lit paper in layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jonah inside the great fish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puppets behind a cloth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The father who ran to meet his son</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Living map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A journey over the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paul&apos;s voyage to Rome</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutaway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A machine seen from inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How does a canal lock lift a boat?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Faceless reel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Three tricks to save time cooking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Big and yellow, one word at a time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The person in the first clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before and after</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The colour filter on this clip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hook</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A reel about sleeping better</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What do you want to make?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With Flip Studio, make this: %1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First read the Flip Studio guide “%1”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical, 1080×1920.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal, 1920×1080.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a voice-over from Flip Studio&apos;s own voice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a new song made on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show me the script first and wait for my OK.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your idea</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For example: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With voice-over</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With my own music</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new song made on this computer by your ComfyUI, with the ACE Music model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in Claude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opens Claude Code with your request written: press Enter there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect with Claude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude does it here, in this window, and you watch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The first time, connect Flip Studio with Claude: it is one button.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Claude Code opened with your request: press Enter there. If you do not see it, paste it: it is copied too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied. Paste it in Claude and press Enter.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -19267,6 +19699,65 @@ PRÓXIMA</translation>
     <message>
         <source>Apply to selected clip</source>
         <translation>Aplicar ao clipe selecionado</translation>
+    </message>
+</context>
+<context>
+    <name>McpController</name>
+    <message>
+        <source>An assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exporting the video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing the scene</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recording the voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Making the music</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working on the subtitles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutting out the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bringing in media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking at the video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writing the texts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working on the sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Editing the timeline</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -27551,6 +28042,14 @@ Se a reprodução travar, tente outra opção.</translation>
     <message>
         <source>Subtitles from the voice, on your computer, without internet</source>
         <translation>Legendas a partir da voz, no seu computador, sem internet</translation>
+    </message>
+    <message>
+        <source>Create with Claude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tell Claude your idea and it makes the video here</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>A simpler version in the browser: it doesn&apos;t have every tool of this app and gets no new ones. Everything new comes to this app.</source>

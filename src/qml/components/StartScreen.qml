@@ -28,6 +28,7 @@ Rectangle {
     }
     property bool samplesForced: false
     signal samplesHidden()
+    signal createWithClaudeRequested()
     readonly property bool showSamples: EditorState.projectFile.sampleExamples.length > 0
                                         && (root.samplesForced || (!root.sampleStore.hidden && root.items.length < 3))
     Component.onCompleted: EditorState.projectFile.refreshSampleExamples()
@@ -210,6 +211,12 @@ Rectangle {
                     glyph: Theme.icons.store
                     label: qsTr("Stock")
                     onActivated: root.newProjectWithSetupRequested(0, 0, "market")
+                }
+                NavItem {
+                    glyph: Theme.icons.sparkles
+                    label: qsTr("Create with Claude")
+                    tip: qsTr("Tell Claude your idea and it makes the video here")
+                    onActivated: root.createWithClaudeRequested()
                 }
                 NavItem {
                     glyph: Theme.icons.package
@@ -454,8 +461,8 @@ Rectangle {
 
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.top: slideArt.bottom
-                        anchors.topMargin: 6
+                        anchors.bottom: slideArt.bottom
+                        anchors.bottomMargin: 8
                         spacing: 4
                         Repeater {
                             model: root.slides.length
@@ -464,7 +471,7 @@ Rectangle {
                                 width: index === root.slideIndex ? 14 : 5
                                 height: 3
                                 radius: 1.5
-                                color: index === root.slideIndex ? Theme.primary : Theme.panelMuted
+                                color: index === root.slideIndex ? "#ffffff" : "#66ffffff"
                                 TapHandler { onTapped: root.slideIndex = parent.index }
                             }
                         }
