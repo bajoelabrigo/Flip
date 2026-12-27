@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QStandardPaths>
 
 namespace drift::mcp {
@@ -145,6 +146,27 @@ void writeAccessDenied()
 bool takeAccessAnswer()
 {
     return QFile::remove(accessDeniedPath());
+}
+
+static QString editorLockPath()
+{
+    return QFileInfo(sessionFilePath()).dir().filePath(QStringLiteral("mcp-editor.lock"));
+}
+
+void holdEditorLock()
+{
+    if (!QDir().mkpath(QFileInfo(editorLockPath()).absolutePath()))
+        return;
+    static QLockFile lock(editorLockPath());
+    lock.setStaleLockTime(0); // a dead process is still noticed; a long session is not «stale»
+    lock.tryLock(300);        // a second window goes without it: the first one answers
+}
+
+bool editorIsOpen()
+{
+    QLockFile lock(editorLockPath());
+    lock.setStaleLockTime(0);
+    return !lock.tryLock(0) && lock.error() == QLockFile::LockFailedError;
 }
 
 } // namespace drift::mcp

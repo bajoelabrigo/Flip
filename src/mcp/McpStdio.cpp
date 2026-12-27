@@ -163,8 +163,8 @@ QString bringEditor(const QString &client)
         }
         if (takeAccessAnswer())
             return QStringLiteral("The user answered No when Flip Studio asked to let you in. Do not try again unless they ask.");
-        // An open editor takes the request at once; one still there means that none is open.
-        if (!opened && clock.elapsed() > 3000 && accessRequestPending()) {
+        // One that is open takes the request as soon as it has loaded.
+        if (!opened && clock.elapsed() > 1500 && accessRequestPending() && !editorIsOpen()) {
             fprintf(stderr, "Opening Flip Studio\n");
             openEditor();
             opened = true;

@@ -7710,6 +7710,9 @@ void McpTest::accessRequestRoundTrip()
     drift::mcp::writeAccessDenied();
     QVERIFY(drift::mcp::takeAccessAnswer());
     QVERIFY(!drift::mcp::takeAccessAnswer());
+    QVERIFY(!drift::mcp::editorIsOpen());
+    drift::mcp::holdEditorLock();
+    QVERIFY(drift::mcp::editorIsOpen());
 }
 
 void McpTest::guidesShipAndRead()

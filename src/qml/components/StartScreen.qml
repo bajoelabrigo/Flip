@@ -461,8 +461,8 @@ Rectangle {
 
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.top: slideArt.bottom
-                        anchors.topMargin: 6
+                        anchors.bottom: slideArt.bottom
+                        anchors.bottomMargin: 8
                         spacing: 4
                         Repeater {
                             model: root.slides.length
@@ -471,7 +471,7 @@ Rectangle {
                                 width: index === root.slideIndex ? 14 : 5
                                 height: 3
                                 radius: 1.5
-                                color: index === root.slideIndex ? Theme.primary : Theme.panelMuted
+                                color: index === root.slideIndex ? "#ffffff" : "#66ffffff"
                                 TapHandler { onTapped: root.slideIndex = parent.index }
                             }
                         }

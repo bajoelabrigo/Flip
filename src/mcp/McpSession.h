@@ -21,5 +21,9 @@ bool takeAccessRequest(QString *client);
 // The user said no. The bridge waiting for them takes it (true once).
 void writeAccessDenied();
 bool takeAccessAnswer();
+// Held by the editor from its first instant until it closes, so the bridge never opens a second window while the
+// first one is still loading or busy.
+void holdEditorLock();
+bool editorIsOpen();
 
 } // namespace drift::mcp
