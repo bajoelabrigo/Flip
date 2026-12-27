@@ -14193,6 +14193,54 @@ LA PROSSIMA</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lit paper in layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jonah inside the great fish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Puppets behind a cloth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The father who ran to meet his son</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Living map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A journey over the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paul&apos;s voyage to Rome</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cutaway</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A machine seen from inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How does a canal lock lift a boat?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>

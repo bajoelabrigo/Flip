@@ -39,7 +39,7 @@ A 6 s test takes from seconds to a few minutes; `cinemaCamera` with many exposur
 - `finish(g, gl, w, h, t, {glow, vignette, grain})` copies the picture to a 2D canvas with film finish
 - `captionGroups(line, from, to)` or `captionGroups([{w,t}…], from, to)`; `caption(g,w,h,groups,t,{px,y,font,active})`
 
-`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`. `flip/collage.js`: `picture`, `layer`, `particles`, `paper`, `iris`, `onPicture`, `risingWords`. `flip/story.js`: `stage`, `hero`, `handAt`, `paintedSky`, `stars`, `hill`, `house`, `littleStar`, `tail`, `jar`, `glow`, `weather`, `fog`, `living`, `filmed`.
+`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`. `flip/collage.js`: `picture`, `layer`, `particles`, `paper`, `iris`, `onPicture`, `risingWords`. `flip/story.js`: `stage`, `hero`, `handAt`, `paintedSky`, `stars`, `hill`, `house`, `littleStar`, `tail`, `jar`, `glow`, `weather`, `fog`, `living`, `filmed`. `flip/paper.js`: `cut`, `poly`, `seaShape`, `cloudShape`, `starShape`, `windowFrame`. `flip/shadow.js`: `shadowStage`, `puppet`, `stride`, `limb`, `hole`. `flip/map.js`: `reliefMap`, `cargoShip`, `clouds`, `pin`. `flip/cutaway.js`: `cutaway`.
 
 Fonts: Poppins 800/900, Montserrat 700, Inter 600, Playfair Display 700, Special Elite, "Press Start 2P".
 

@@ -14193,6 +14193,54 @@ LA PRÓXIMA</translation>
         <translation>¿Por qué la tapa del lapicero tiene un hueco?</translation>
     </message>
     <message>
+        <source>Paper</source>
+        <translation>Papel</translation>
+    </message>
+    <message>
+        <source>Lit paper in layers</source>
+        <translation>Papel iluminado por capas</translation>
+    </message>
+    <message>
+        <source>Jonah inside the great fish</source>
+        <translation>Jonás dentro del gran pez</translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation>Sombras</translation>
+    </message>
+    <message>
+        <source>Puppets behind a cloth</source>
+        <translation>Marionetas tras una tela</translation>
+    </message>
+    <message>
+        <source>The father who ran to meet his son</source>
+        <translation>El padre que corrió al encuentro de su hijo</translation>
+    </message>
+    <message>
+        <source>Living map</source>
+        <translation>Mapa vivo</translation>
+    </message>
+    <message>
+        <source>A journey over the map</source>
+        <translation>Un viaje sobre el mapa</translation>
+    </message>
+    <message>
+        <source>Paul&apos;s voyage to Rome</source>
+        <translation>El viaje de Pablo a Roma</translation>
+    </message>
+    <message>
+        <source>Cutaway</source>
+        <translation>Corte técnico</translation>
+    </message>
+    <message>
+        <source>A machine seen from inside</source>
+        <translation>Una máquina por dentro</translation>
+    </message>
+    <message>
+        <source>How does a canal lock lift a boat?</source>
+        <translation>¿Cómo sube un barco en una esclusa?</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>

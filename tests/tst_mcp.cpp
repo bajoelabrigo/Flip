@@ -992,7 +992,7 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 8);
+    QCOMPARE(styles.size(), 12);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
@@ -7717,7 +7717,8 @@ void McpTest::guidesShipAndRead()
     const QJsonObject topics = drift::mcp::howTo({}).value(QStringLiteral("topics")).toObject();
     // The ones «What do you want to make?» asks for (CreateWithClaudeDialog.qml).
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
-                              "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento"}) {
+                              "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
+                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
         QVERIFY2(guide.size() > 200 && !guide.startsWith(QLatin1String("---")), topic);

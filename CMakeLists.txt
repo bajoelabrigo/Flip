@@ -1623,13 +1623,29 @@ qt_add_qml_module(drift
         resources/fonts/InterUI-Bold.ttf
         resources/fonts/InterUI-Italic.ttf
         resources/claude/blocks.jpg
+        resources/claude/blocks.mp4
         resources/claude/board.jpg
+        resources/claude/board.mp4
         resources/claude/collage.jpg
+        resources/claude/collage.mp4
+        resources/claude/cutaway.jpg
+        resources/claude/cutaway.mp4
         resources/claude/ink.jpg
+        resources/claude/ink.mp4
         resources/claude/mannequin.jpg
+        resources/claude/mannequin.mp4
+        resources/claude/map.jpg
+        resources/claude/map.mp4
         resources/claude/object.jpg
+        resources/claude/object.mp4
+        resources/claude/paper.jpg
+        resources/claude/paper.mp4
         resources/claude/pixel.jpg
+        resources/claude/pixel.mp4
+        resources/claude/shadow.jpg
+        resources/claude/shadow.mp4
         resources/claude/story.jpg
+        resources/claude/story.mp4
         ${DRIFT_LUCIDE_ICONS}
 )
 

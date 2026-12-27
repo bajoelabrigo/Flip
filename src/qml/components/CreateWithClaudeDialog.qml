@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtMultimedia
 import Drift
 
 // «What do you want to make?» (0.39): pick a look, write the idea, and the request is ready for Claude.
@@ -21,7 +22,11 @@ ThemedDialog {
         { id: "pixel", topic: "escena-pixel", name: qsTr("Pixel"), hint: qsTr("How something works"), example: qsTr("How does a key open a lock?") },
         { id: "board", topic: "escena-documental", name: qsTr("Documentary"), hint: qsTr("Maps, photos and thread"), example: qsTr("Who reached Machu Picchu first?") },
         { id: "mannequin", topic: "escena-maniqui", name: qsTr("Mannequins"), hint: qsTr("Rebuild what happened"), example: qsTr("The day the Mona Lisa was stolen") },
-        { id: "object", topic: "escena-objeto", name: qsTr("Object"), hint: qsTr("The secret of a thing"), example: qsTr("Why does a pen cap have a hole?") }
+        { id: "object", topic: "escena-objeto", name: qsTr("Object"), hint: qsTr("The secret of a thing"), example: qsTr("Why does a pen cap have a hole?") },
+        { id: "paper", topic: "escena-papel", name: qsTr("Paper"), hint: qsTr("Lit paper in layers"), example: qsTr("Jonah inside the great fish") },
+        { id: "shadow", topic: "escena-sombras", name: qsTr("Shadows"), hint: qsTr("Puppets behind a cloth"), example: qsTr("The father who ran to meet his son") },
+        { id: "map", topic: "escena-mapa", name: qsTr("Living map"), hint: qsTr("A journey over the map"), example: qsTr("Paul's voyage to Rome") },
+        { id: "cutaway", topic: "escena-corte", name: qsTr("Cutaway"), hint: qsTr("A machine seen from inside"), example: qsTr("How does a canal lock lift a boat?") }
     ]
     readonly property var tasks: [
         { id: "reel", topic: "reel-flip", name: qsTr("Faceless reel"), glyph: Theme.icons.smartphone, example: qsTr("Three tricks to save time cooking") },
@@ -118,6 +123,26 @@ ThemedDialog {
                                 fillMode: Image.PreserveAspectCrop
                                 verticalAlignment: Image.AlignTop
                                 asynchronous: true
+                            }
+                            // The sample moves while the pointer rests on the card, or when the card has the focus.
+                            Loader {
+                                anchors.fill: picture
+                                active: root.opened && (card.hovered || card.visualFocus)
+                                sourceComponent: Item {
+                                    VideoOutput {
+                                        id: screen
+                                        anchors.fill: parent
+                                        fillMode: VideoOutput.PreserveAspectCrop
+                                        visible: sample.position > 0
+                                    }
+                                    MediaPlayer {
+                                        id: sample
+                                        source: "qrc:/qt/qml/Drift/resources/claude/" + card.modelData.id + ".mp4"
+                                        videoOutput: screen
+                                        loops: MediaPlayer.Infinite
+                                        Component.onCompleted: play()
+                                    }
+                                }
                             }
                             Column {
                                 anchors { left: parent.left; right: parent.right; top: picture.bottom; leftMargin: Theme.spacingLg; rightMargin: Theme.spacingSm; topMargin: Theme.spacingSm }

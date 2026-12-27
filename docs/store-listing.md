@@ -115,7 +115,8 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > Novedades de la 0.39
 > - Edita con Claude con un botón: Avanzado › Acceso de agente › «Conectar con Claude». Flip instala su plugin en Claude Code y comprueba que todo responde, sin comandos.
 > - Flip Studio se abre solo cuando Claude lo necesita, y te pregunta si lo dejas entrar.
-> - «¿Qué quieres crear?»: elige un estilo (collage, cuento, bloques, tinta, píxel, documental, maniquíes u objeto) o una tarea, escribe tu idea y el pedido queda listo.
+> - «¿Qué quieres crear?»: elige un estilo (collage, cuento, bloques, tinta, píxel, documental, maniquíes, objeto…) o una tarea, escribe tu idea y el pedido queda listo.
+> - Cuatro estilos nuevos para videos dibujados por código: papel iluminado, teatro de sombras, mapa vivo y corte técnico.
 > - Mientras Claude trabaja, una tarjeta muestra qué está haciendo, con un botón Detener.
 > - «Probar la conexión» dice qué funciona y, si algo falla, el motivo.
 > - Las guías para hacer reels, ganchos y videos 3D van dentro de Flip: también las leen Cursor y otros asistentes.
@@ -126,7 +127,8 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > What's new in 0.39
 > - Edit with Claude in one button: Advanced › Agent Access › «Connect with Claude». Flip installs its plugin in Claude Code and checks that everything answers, with no commands.
 > - Flip Studio opens by itself when Claude needs it, and asks whether to let it in.
-> - «What do you want to make?»: pick a look (collage, tale, blocks, ink, pixel, documentary, mannequins or object) or a task, write your idea and the request is ready.
+> - «What do you want to make?»: pick a look (collage, tale, blocks, ink, pixel, documentary, mannequins, object…) or a task, write your idea and the request is ready.
+> - Four new styles for videos drawn by code: lit paper, shadow theatre, living map and technical cutaway.
 > - While Claude works, a card shows what it is doing, with a Stop button.
 > - «Test the connection» says what works and, if something fails, why.
 > - The guides for reels, hooks and 3D videos ship inside Flip: Cursor and other assistants read them too.
