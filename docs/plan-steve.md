@@ -27,11 +27,14 @@ para que siempre sea el mismo hombre: `steve\cara.png`). Hojas de los originales
 (`steve\ella.png`), donde calce mejor: cambios de ropa (paraguas, espejo, zapato), los amigos en la calle. El hombre de
 barba sigue siendo el presentador.
 
+**Música propia (Jorge, 2026-12-27):** cada reel lleva su canción, hecha en ComfyUI con ACE Music V1 Flash
+(`musica.py` → `musica_propia\NN-clave.wav`); no se usan canciones de otros ni se repiten entre reels.
+
 ## Lista
 
 | # | Original | Clave | Qué es | Estado |
 |---|---|---|---|---|
-| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | en curso (primero, de muestra) |
+| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | muestra Android es enviada a Jorge; las cuatro versiones grabadas, montándose |
 | 61 | 03 | dedos | dedos en círculo ante la cámara y sales hacia un lado | |
 | 62 | 04 | zoom4x | pose a 4x y se abre al gran angular al separar las manos | |
 | 63 | 11 | tarjeta | tarjeta que tapa la cámara y cambia de lugar | |
@@ -69,3 +72,12 @@ Orden: primero los de cortar y unir (60–69), luego los de capas, texto y másc
 - **Cerrar Flip en plena transcripción (0.37.1, 2026-12-27, sin confirmar):** los dos cierres de esa noche fueron de
   Jorge, que cerró la ventana por error; no es por transcribir muchos clips. Windows anotó un 0xc0000005
   (desplazamiento 0x16689c0) en al menos uno: puede haber un fallo menor al salir con una transcripción en marcha.
+
+## Cómo se hace cada reel de «dos clips, dos cortes» (kit `E:\FlipStudio\pruebas\virales`)
+
+1. Fijas (`klein.py`) y tomas (`gen.py flf`), unidas con `steve/arma.py`; `<reel>/une.json` con los cortes.
+2. `steve/voces.sh <reel>`; `steve/graba_pc.sh <reel>` (ventana, 0.38.0) y `cola_cel.sh "<reel>:es en"` (celular).
+3. `steve/arma_reel.sh <reel> <pc|android> "es en" <canción>`: sección gratis, montaje y sonido.
+4. Textos en `steve/textos.json` → `steve/textos_lote.py`; `entregar.py <reel>-<pc|android>`.
+
+En PC la app se ve en tres filas (vista previa, botones, pistas) para que se lea en un celular. El círculo rojo empieza 0,6 s antes del toque y se quita al tocar.
