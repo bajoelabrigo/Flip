@@ -34,20 +34,20 @@ barba sigue siendo el presentador.
 
 | # | Original | Clave | Qué es | Estado |
 |---|---|---|---|---|
-| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | muestra Android es enviada a Jorge; las cuatro versiones grabadas, montándose |
-| 61 | 03 | dedos | dedos en círculo ante la cámara y sales hacia un lado | |
-| 62 | 04 | zoom4x | pose a 4x y se abre al gran angular al separar las manos | |
-| 63 | 11 | tarjeta | tarjeta que tapa la cámara y cambia de lugar | |
-| 64 | 17 | circulo-dedos | marco con los dedos, otro lugar (con Edits) | |
-| 65 | 10 | paraguas | el paraguas te tapa y cambias de ropa | |
-| 66 | 21 | agacharse | te agachas y te levantas con otra ropa | |
-| 67 | 25 | espejo | el celular baja en el espejo y cambias de ropa | |
-| 68 | 18 | zapato | pateas el zapato y cambias de ropa, con curva de velocidad | |
+| 60 | 06 | palmas | juntas las palmas en el avión, las abres y estás en otra ciudad | ✅ PC y Android (PC se vuelve a montar: vista previa) |
+| 61 | 03 | dedos | dedos en círculo ante la cámara y sales hacia un lado | ✅ PC y Android (PC se vuelve a montar) |
+| 62 | 04 | zoom4x | pose a 4x y se abre al gran angular al separar las manos | ✅ Android; PC en montaje |
+| 63 | 11 | tarjeta | tarjeta que tapa la cámara y cambia de lugar | ✅ PC y Android |
+| 64 | 17 | circulo-dedos | marco con los dedos, otro lugar (con Edits) | grabado en las dos, en montaje |
+| 65 | 10 | paraguas | el paraguas te tapa y cambias de ropa | ✅ PC y Android (PC se vuelve a montar) |
+| 66 | 21 | agacharse | te agachas y te levantas con otra ropa | ✅ Android; PC en montaje |
+| 67 | 25 | espejo | el celular baja en el espejo y cambias de ropa | fotos en marcha, textos listos (falta «Invertir» en `une_pc.py`) |
+| 68 | 18 | zapato | pateas el zapato y cambias de ropa, con curva de velocidad | fotos en marcha, textos listos |
 | 69 | 14 | saltos-ropa | saltas y la ropa cambia por partes | |
-| 70 | 27 | calle | en la calle aparecen tus amigos, con curva de velocidad | |
-| 71 | 13 | penal | chutas y atajas tu propio penal | |
+| 70 | 27 | calle | en la calle aparecen tus amigos, con curva de velocidad | fotos en marcha, textos listos |
+| 71 | 13 | penal | chutas y atajas tu propio penal | textos listos |
 | 72 | 08 | moto | saltas y caes sobre la moto | |
-| 73 | 22 | cafe | sacas el café de la pantalla del celular | |
+| 73 | 22 | cafe | sacas el café de la pantalla del celular | tomas en marcha |
 | 74 | 30 | libros | los libros caen de la pantalla | |
 | 75 | 19 | zapato-vuela | el zapato vuela hacia ti | |
 | 76 | 05 | plato | el plato se arma solo | |
@@ -81,3 +81,7 @@ Orden: primero los de cortar y unir (60–69), luego los de capas, texto y másc
 4. Textos en `steve/textos.json` → `steve/textos_lote.py`; `entregar.py <reel>-<pc|android>`.
 
 En PC la app se ve en tres filas (vista previa, botones, pistas) para que se lea en un celular. El círculo rojo empieza 0,6 s antes del toque y se quita al tocar.
+
+**Empalme exacto (Jorge, 2026-12-27):** la foto del corte del lugar 2 se hace editando la del lugar 1; se mide con
+`steve/casa.py` (menos de 3 px a 1080p) y el resultado con `steve/junta_mide.py`. Sin caras ni ojos deformados.
+`une_montar.py` busca solo el instante en que la vista previa cruza el corte y salta el negro del segundo clip.
