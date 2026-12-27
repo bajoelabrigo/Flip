@@ -29,7 +29,7 @@ class McpServer;
 class McpController : public QObject
 {
     Q_OBJECT
-    Q_MOC_INCLUDE("ClaudeConnector.h")
+    Q_MOC_INCLUDE("models/ClaudeConnector.h")
 
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY runningChanged)
     Q_PROPERTY(bool running READ running NOTIFY runningChanged)
