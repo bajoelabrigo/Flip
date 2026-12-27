@@ -23,8 +23,9 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
    ver cómo lo arma, pedir cambios, voz, música, subtítulos y exportar.
 3. Español e inglés. Primero una muestra completa para que Jorge la vea; después el resto.
 
-## Por decidir (Jorge)
-- Qué significa «formato Android», porque la app de Android no se conecta con Claude.
+## Formatos (decidido por Jorge, 2026-12-27)
+- «Formato Android» = **vertical para celular** (1080×1920): se ve Flip en la PC. Además, la versión **horizontal** (1920×1080), con
+  las frases [H]. Las dos en español e inglés: 13 temas × 2 formatos × 2 idiomas = 52 videos.
 
 ## Datos del hilo «Videos virales 3D con antigravedad» (2026-12-27)
 - El tutorial usa **el mismo pedido que copia la página** (`estilos.py`, GRUPOS + FIN). Enlace directo: getflipstudio.com/claude/#papel.
@@ -38,3 +39,10 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
   usuario y Cuento sale más sencillo. «Con música propia» también lo usa.
 - Al publicar: pasarle a ese hilo la dirección de YouTube y el estilo; él actualiza la web. No desplegarla desde aquí.
 - **Flip de escritorio:** ese hilo lo usa para renovar capturas. Escribirle antes de abrirlo y esperar su aviso.
+
+## Estado (2026-12-27)
+- Trabajo en `E:\FlipStudio\pruebas\claude\<estilo>`; entrega en `E:\FlipStudio\Tutoriales-Claude\<estilo>`.
+- Muestra: **Papel**. `papel/guion.json` (es, en; «H» = solo horizontal; 152 palabras en vertical, 220 en horizontal).
+- `node pagina.mjs <estilo> <v|h> <salida>`: graba la página en vivo con cursor y marcas (`marcas.json`). Papel hecho en los dos formatos.
+- La página solo está en español: los tutoriales en inglés usan la galería «Create with Claude» de la app.
+- Falta en Papel: voces, grabar Flip y Claude (esperar a que el otro hilo suelte Flip de escritorio), montar, revisar.
