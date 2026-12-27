@@ -30,3 +30,12 @@ PR, tag, release, MSIX, notas de la Store. Después: tutoriales por estilo; al t
 
 **Compilación:** la del 27 de diciembre no encontró la caché de vcpkg (casi una hora). No lanzar otra en la misma rama hasta que
 termine: la cancela.
+
+## Probado en ventana (2026-12-27, portable del CI)
+- Conectar (plugin instalado en una carpeta de Claude aislada, tres comprobaciones en verde), galería con 12 estilos en español e inglés,
+  muestras en movimiento, copiar el pedido, pregunta al entrar (No / Permitir), Detener y continuar, los cuatro estilos nuevos con
+  `render_scene` (22–31 s a 720×1280) y una canción real de 15 s.
+- Corregido al probar: con Flip aún cargando se abría una segunda ventana (`mcp-editor.lock`), miniaturas antiguas recortadas, puntos del
+  carrusel sobre los títulos largos.
+- Para probar sin tocar lo de Jorge: `USERPROFILE`, `CLAUDE_CONFIG_DIR` y `DRIFT_MCP_SESSION_PATH` a una carpeta de prueba. El registro sigue
+  siendo el suyo, y la carpeta del plugin se escribe igual en su `~/.flip-studio`: borrarla al terminar.
