@@ -21,7 +21,7 @@ sección «100 % gratis en Flip Studio» (`promo.py`). El reel 60 es la muestra 
 
 Molde: `E:\FlipStudio\pruebas\virales\steve_comun.py`. Imágenes con FLUX 3 Klein: `klein.py` (con fotos de referencia
 para que siempre sea el mismo hombre: `steve\cara.png`). Hojas de los originales: `steve\hojas\NN.jpg`; lo que dicen:
-`steve\audio\NN.json` (se saca con `steve\transcribe.py`, Flip en `cpu`: compartiendo la tarjeta con ComfyUI se cerró).
+`steve\audio\NN.json` (se saca con `steve\transcribe.py`, Flip en `cpu` mientras ComfyUI usa la tarjeta).
 
 **Segundo personaje (Jorge, 2026-12-27):** la mujer asiática del reel 56 «gorra», siempre con la misma cara
 (`steve\ella.png`), donde calce mejor: cambios de ropa (paraguas, espejo, zapato), los amigos en la calle. El hombre de
@@ -63,3 +63,9 @@ barba sigue siendo el presentador.
 | 89 | 31 | giro | el cuadro gira alrededor de tu pecho (fotogramas clave) | |
 
 Orden: primero los de cortar y unir (60–69), luego los de capas, texto y máscaras.
+
+## Fallos de la app encontrados
+
+- **Cerrar Flip en plena transcripción (0.37.1, 2026-12-27, sin confirmar):** los dos cierres de esa noche fueron de
+  Jorge, que cerró la ventana por error; no es por transcribir muchos clips. Windows anotó un 0xc0000005
+  (desplazamiento 0x16689c0) en al menos uno: puede haber un fallo menor al salir con una transcripción en marcha.
