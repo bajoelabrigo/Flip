@@ -13,11 +13,19 @@ barba y suéter negro de «doble»), en PC y Android, en español e inglés, a `
    acercamientos a cada panel (como el 31, que es de escritorio). Cada botón que se toca lleva un **círculo rojo
    dibujado a mano** (0,34 s de trazo, queda 0,5 s); **flecha amarilla** para señalar un movimiento o un momento.
 4. **Exportar y resultado** (apaisado: tarjeta redondeada sobre negro; vertical: pantalla completa).
-5. **Sin subtítulos**, sin fondo gris, sin marco de celular, voz en off corta y directa.
+5. Todo sobre negro, sin marco de celular, voz en off corta y directa.
+
+**Combinado con lo nuestro (Jorge, 2026-12-27: «puedes combinar los 2 estilos, lo mejor del nuestro y lo del otro»):**
+subtítulos palabra por palabra, acercamiento lento a la zona donde se trabaja (sin entrar y salir en cada clic) y la
+sección «100 % gratis en Flip Studio» (`promo.py`). El reel 60 es la muestra de la mezcla.
 
 Molde: `E:\FlipStudio\pruebas\virales\steve_comun.py`. Imágenes con FLUX 3 Klein: `klein.py` (con fotos de referencia
 para que siempre sea el mismo hombre: `steve\cara.png`). Hojas de los originales: `steve\hojas\NN.jpg`; lo que dicen:
 `steve\audio\NN.json` (se saca con `steve\transcribe.py`, Flip en `cpu`: compartiendo la tarjeta con ComfyUI se cerró).
+
+**Segundo personaje (Jorge, 2026-12-27):** la mujer asiática del reel 56 «gorra», siempre con la misma cara
+(`steve\ella.png`), donde calce mejor: cambios de ropa (paraguas, espejo, zapato), los amigos en la calle. El hombre de
+barba sigue siendo el presentador.
 
 ## Lista
 
