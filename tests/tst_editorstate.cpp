@@ -12056,6 +12056,7 @@ void EditorStateTest::retimeKeepsEffectsPinnedAndTheirKeysInStep()
     appendTwoVideoClips(*state.project());
     drift::Project &project = *state.project();
     project.tracks()[0].clips.removeAt(1);
+    project.tracks()[0].clips[0].path = QStringLiteral("/tmp/does-not-need-to-exist.mp4");
     const QString id = project.tracks().at(0).clips.at(0).id;
     state.selectClip(0, 0);
     state.setClipKeyframe(0, 0, QStringLiteral("opacity"), 0.0, 1.0);
@@ -12089,7 +12090,14 @@ void EditorStateTest::retimeKeepsEffectsPinnedAndTheirKeysInStep()
     QCOMPARE(find(id)->opacity.keyframes().lastKey(), drift::secondsToUs(1.0));
     QCOMPARE(lastWidth(), drift::secondsToUs(0.5));
 
-    state.speedCurve()->begin(0, 0);
+    // Both start at 0, so the retime may have put the mask first: look the video up by id.
+    int videoIndex = -1;
+    for (int i = 0; i < project.tracks().at(0).clips.size(); ++i) {
+        if (project.tracks().at(0).clips.at(i).id == id)
+            videoIndex = i;
+    }
+    QVERIFY(videoIndex >= 0);
+    state.speedCurve()->begin(0, videoIndex);
     QVERIFY2(state.speedCurve()->active(), qPrintable(state.lastMessage()));
     state.speedCurve()->setPoints(QVariantList{
         QVariantMap{{QStringLiteral("pos"), 0.0}, {QStringLiteral("speed"), 0.5}},
