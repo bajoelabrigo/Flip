@@ -20,5 +20,12 @@ Las claves anteriores al inicio del clip (tras recortar, o un bucle, rebote o ex
 ## Pruebas locales del núcleo
 `python E:\FlipStudio\pruebas\anim-0391\nucleo.py [prueba…]` compila `src/core` y corre `tst_core` en menos de un minuto, sin GitHub.
 
+## Comprobado en ventana (2026-12-27, portable `run-0391a`)
+Midiendo la bola en la vista previa cada 0,1 s, con el botón Dividir y Ctrl+Z:
+- Arco con salida y llegada a la misma altura: sin pico, 58–61 px por paso; cortado y deshecho, 0,0 px de diferencia.
+- Curva suave con clave en pausa y dos cortes, bucle + temblor, rebote y elástico cortados en el aire: 0,0 px. El temblor de Posición va en X y en Y.
+- Video con giro, desenfoque y máscara con claves: a 2×, con Velocidad personalizada y al recortar y volver a estirar por la izquierda, la imagen es la misma en el mismo momento del video.
+
 ## Falta
-Compilar en GitHub, comprobar en ventana, PR, tag, release, MSIX y notas de la Store.
+Compilación 52208957528 en verde (la anterior falló solo por una prueba propia mal escrita). Con el «sí» de Jorge: PR, tag, release, MSIX y notas de la Store.
+Aparte: en Audio › Música las categorías salen en español con la app en inglés.
