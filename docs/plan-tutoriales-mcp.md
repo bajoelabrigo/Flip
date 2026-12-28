@@ -52,3 +52,12 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
 - Conectar y la galería se graban una sola vez por idioma y sirven para todos los estilos (la galería, con otra tarjeta elegida).
 - Trampas: cerrar el diálogo «Editar con Claude» antes de grabar la galería; no lanzar Flip con `| tail` (se queda esperando); la primera sesión de Claude Code
   enseña avisos propios, así que la toma de escribir el pedido se hace aparte (`term-pedido-<idioma>`).
+
+
+## Los otros 12 (desde el 2026-12-27, Jorge aprobó Papel: «Quedó bien»)
+
+- Textos de los 12 en `pruebas\claude\temas.py` (escribe `<estilo>/guion.json` y `virales/cl-<estilo>/guion.json`; copia las voces comunes de Papel).
+- Hecho: páginas (`paginas.sh`), galería de los 11 estilos en una toma por idioma (`graba_gals.py` → `comun/gals-{es,en}`), tomas del pedido (`pedidos.sh`), descripciones (`textos_mas.py`).
+- Voces: `voces.sh <es|en> <estilos…>`; la frase de la página une el comienzo aprobado de Papel (`cl-papel/cabeza-*.wav`) con «Elige X, y copia el pedido» (`corto.json`).
+- Falta por estilo e idioma: `conversa.sh` + `cierra.sh`, `cuadros.py`, `times.json` (lo lee `base.py`), `hazlo.sh`, `portada.py`, `hoja.sh`.
+- Collage usa fotos inventadas (`abuelo.sh`, necesita ComfyUI). La sesión «Claude Code local con Qwen» usa la tarjeta gráfica: avisar antes de grabar.
