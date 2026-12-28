@@ -8,10 +8,11 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLocale>
 #include <QRectF>
 
 #include <algorithm>
+
+using GpuPackageParse::localized;
 
 namespace {
 
@@ -22,23 +23,6 @@ struct Pack
     QList<QPair<QString, QString>> categories;
     QList<drift::TextPreset> presets;
 };
-
-// A pack is written in one language (the Stock packs in Spanish). Optional maps by language code next
-// to a string ("labels", "sampleTexts", "texts": {"en": …, "pt_BR": …}) give it in the UI language;
-// the plain string stays the fallback (0.36: with the app in English, Titles showed "Fe y versículos").
-QString localized(const QJsonObject &object, const QString &mapKey, const QString &fallback)
-{
-    const QJsonObject map = object.value(mapKey).toObject();
-    if (map.isEmpty())
-        return fallback;
-    const QString name = QLocale().name();
-    for (const QString &key : {name, name.section(QLatin1Char('_'), 0, 0)}) {
-        const QString text = map.value(key).toString();
-        if (!text.trimmed().isEmpty())
-            return text;
-    }
-    return fallback;
-}
 
 bool loadPack(const QString &dir, Pack *out)
 {

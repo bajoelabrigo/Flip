@@ -895,6 +895,10 @@ QVariantMap MarketClient::stockChips(const QString &type, const QVariantList &lo
         const QString label = map.value(QStringLiteral("label")).toString();
         if (!label.isEmpty() && !chipByName.contains(fold(label)))
             chipByName.insert(fold(label), id);
+        // The panel's names follow the UI language and Stock's do not: the id («del-mundo») still says «Del mundo».
+        const QString byId = fold(QString(id).replace(QLatin1Char('-'), QLatin1Char(' ')));
+        if (!chipByName.contains(byId))
+            chipByName.insert(byId, id);
     }
     static const QSet<QString> trendNames{QStringLiteral("tendencias"), QStringLiteral("trending"),
                                           QStringLiteral("tendencia")};

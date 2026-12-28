@@ -14,6 +14,7 @@ funciones de animación antes de armar la versión. Nada se publica sin verlo en
 | 7 | «Velocidad personalizada» soltaba efectos y máscaras, y no movía ancla, paneo ni máscaras | — | `SpeedCurveController::apply` conserva el id | corregido, prueba |
 | 8 | Temblor de Posición solo en diagonal (misma semilla en X e Y) | — | `PropertyBehaviorDialog.qml` | corregido, ver en ventana |
 | 9 | Recortar por la izquierda movía las claves con el borde | — | `slideKeyframesOf` (en `applyTrim` y `setClipTrim`) | como CapCut (Jorge, 2026-12-27), prueba |
+| 10 | Categorías de Audio › Música en español con la app en otro idioma | — | `SoundEffectCatalog` lee `labels`; paquete `musica.libre` 1.2.0 | prueba; ver en ventana |
 
 Las claves anteriores al inicio del clip (tras recortar, o un bucle, rebote o expresión cortados) se guardan con tiempo negativo y no se muestran.
 
@@ -27,6 +28,6 @@ Midiendo la bola en la vista previa cada 0,1 s, con el botón Dividir y Ctrl+Z:
 - Video con giro, desenfoque y máscara con claves: a 2×, con Velocidad personalizada y al recortar y volver a estirar por la izquierda, la imagen es la misma en el mismo momento del video.
 
 ## Falta
-**Jorge (2026-12-27): esperar a juntar más cambios; no publicar ni preparar el MSIX todavía.**
+**Jorge (2026-12-28): corregir las categorías de música, subir el paquete a Stock y publicar la 0.39.1.**
 Las compilaciones 52198772558 y 52208957528 fallaron solo en `retimeKeepsEffectsPinnedAndTheirKeysInStep` (15 de 16 grupos bien): la prueba buscaba el video en la pista 0 y la app pasa la máscara a su propia pista. Corregida, **sin compilar todavía**: se comprueba al compilar la próxima tanda, que tiene que salir en verde. Después, con su «sí»: PR, tag, release, MSIX y notas de la Store.
 Aparte: en Audio › Música las categorías salen en español con la app en inglés.

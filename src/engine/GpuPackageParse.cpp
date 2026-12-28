@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
@@ -515,6 +516,20 @@ QStringList defaultSearchPaths(const QString &envVar, const QString &subdir,
 
     roots.removeDuplicates();
     return roots;
+}
+
+QString localized(const QJsonObject &object, const QString &mapKey, const QString &fallback)
+{
+    const QJsonObject map = object.value(mapKey).toObject();
+    if (map.isEmpty())
+        return fallback;
+    const QString name = QLocale().name();
+    for (const QString &key : {name, name.section(QLatin1Char('_'), 0, 0)}) {
+        const QString text = map.value(key).toString();
+        if (!text.trimmed().isEmpty())
+            return text;
+    }
+    return fallback;
 }
 
 } // namespace GpuPackageParse

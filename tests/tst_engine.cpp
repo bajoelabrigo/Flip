@@ -45,6 +45,7 @@
 #include "core/Stabilize.h"
 #include "core/TimelineOps.h"
 #include "core/TextStyle.h"
+#include "engine/SoundEffectCatalog.h"
 #include "engine/TextStyleCatalog.h"
 #include "engine/AudioMixer.h"
 #include "engine/ClipReader.h"
@@ -147,6 +148,7 @@ class EngineTest : public QObject
 private slots:
     void initTestCase();
     void textStylePackFollowsUiLanguage();
+    void soundPackFollowsUiLanguage();
     void chatterboxTokenizerMatchesReference();
     void speechTailCutsAMurmur();
     void timeEchoShowsItsTrailOnOpaqueVideo();
@@ -17022,6 +17024,39 @@ void EngineTest::textStylePackFollowsUiLanguage()
 
     QLocale::setDefault(before);
     drift::setAddonTextPresets({}, {});
+}
+
+// The same for a sound pack: the music categories stayed in Spanish with the app in English (0.39.1).
+void EngineTest::soundPackFollowsUiLanguage()
+{
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QVERIFY(QDir(root.path()).mkpath(QStringLiteral("musica")));
+    QFile song(root.filePath(QStringLiteral("musica/a.m4a")));
+    QVERIFY(song.open(QIODevice::WriteOnly));
+    song.close();
+    QFile file(root.filePath(QStringLiteral("musica/pack.json")));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(R"({"id": "musica", "order": 1,
+        "categories": [{"id": "alegre", "label": "Alegre", "labels": {"en": "Happy", "zh": "欢快"}}],
+        "sounds": [{"id": "a", "label": "Advertime", "category": "alegre", "file": "a.m4a", "duration": 1}]})");
+    file.close();
+
+    const QLocale before;
+    const QList<QPair<QString, QString>> expected{{QStringLiteral("en_US"), QStringLiteral("Happy")},
+                                                  {QStringLiteral("zh_CN"), QStringLiteral("欢快")},
+                                                  {QStringLiteral("es_ES"), QStringLiteral("Alegre")}};
+    for (const auto &[locale, label] : expected) {
+        QLocale::setDefault(QLocale(locale));
+        reloadSoundEffectCatalog({root.path()});
+        QCOMPARE(soundEffectCategories().size(), 1);
+        QCOMPARE(soundEffectCategories().first().label, label);
+        QCOMPARE(soundEffects().first().label, QStringLiteral("Advertime"));
+        QCOMPARE(soundEffects().first().category, QStringLiteral("alegre"));
+    }
+
+    QLocale::setDefault(before);
+    reloadSoundEffectCatalog();
 }
 
 QTEST_MAIN(EngineTest)
