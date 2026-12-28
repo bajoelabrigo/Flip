@@ -70,6 +70,15 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
 - Al final de todo: `instalar` (`instalar/plan.py` + `graba_extra.py es|en`, que desconecta Claude de verdad).
 - Flip se cierra y se abre entre sesiones: tras «proyecto nuevo» deja archivos bloqueados y crece a 7 GB de memoria.
 
+### Terminado (2026-12-28): 52 videos en `E:\FlipStudio\Tutoriales-Claude`
+- Papel, los otros 11 estilos y **instalar** (la conexión completa), en español e inglés, vertical y horizontal, con portadas y `descripcion.txt`. Nada publicado: falta la revisión de Jorge.
+- Sesión en cadena: `cadena.sh <estilo> <idioma> "<cambio>" "<exporta>" [siguiente]` cierra, exporta y deja el siguiente guion en pantalla; `sigue.sh` lo aprueba; `acaba.sh` monta todo (`tiempos.py` busca los momentos solo). `reve.sh` regraba solo la reproducción.
+- Instalar: `extra.sh <idioma>` + `inst.sh <idioma> <v|h>` + `portada_inst.py`. «Con música propia» solo sale con **ComfyUI abierto**. «Desconectar» está en «Otros asistentes y más opciones» y apaga también el MCP: la grabación no se puede cerrar por MCP, así que se abre con `max_seconds` corto.
+- **Dos copias de Flip:** la última que se abre reescribe `~\.flip-studio\claude\plugin\flip-studio\.mcp.json` con su ruta, y Claude llama a esa. No abrir otra copia mientras se graba.
+- `mezcla.sh` limita a 192 kHz: antes un video pasaba de 0 dB.
+- Detalle conocido: en Cuento horizontal se ve una ilustración de ComfyUI mientras la voz dice «Sin él, el dibujo es más sencillo».
+
 ### Para corregir en Flip (encontrado al grabar)
 - `scene-kit/examples/cutaway.js`: las compuertas en V apuntan hacia el agua baja; deben apuntar hacia la alta. Cambiar el signo de `.3` en `p.rotation.y = p.userData.side * .3` (lowGate y el inicio del `mix` de highGate) y volver a hacer `resources/claude/cutaway.mp4` y `.jpg` si se ven.
 - Tras `new_project`, Flip deja abiertos los archivos del proyecto anterior y su memoria llega a 7 GB en una sesión larga.
+- Con dos copias de Flip (Store y otra), la última abierta se queda con el plugin de Claude (`.mcp.json`): conviene avisar o preferir la conectada.
