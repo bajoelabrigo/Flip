@@ -32,4 +32,4 @@ Vistas en ventana: en inglés salen las 18 categorías traducidas y sin repetir,
 Detalle conocido: al cambiar de idioma sin cerrar la app, las seis categorías que vienen del servidor de Stock (Energética y deportes, Triste y emotiva…) cambian al reabrirla (`m_panelTypes` se pide una vez).
 
 ## Publicación
-Jorge pidió publicar el 2026-12-28. Paquete `musica.libre` 1.2.0 en el release `packages`; después el índice de la web, PR, tag v0.39.1, release y MSIX. Quedan para Jorge: Partner Center y el TXT `version` = 0.39.1.
+Publicada el 2026-12-28: PR #82, tag v0.39.1, release y MSIX (`paquete-0.39.1`). Paquete `musica.libre` 1.2.0 en el release `packages` y en el índice de la web. Quedan para Jorge: Partner Center y el TXT `version` = 0.39.1.
