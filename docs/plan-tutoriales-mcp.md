@@ -43,6 +43,6 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
 ## Estado (2026-12-27)
 - Trabajo en `E:\FlipStudio\pruebas\claude\<estilo>`; entrega en `E:\FlipStudio\Tutoriales-Claude\<estilo>`.
 - Muestra: **Papel**. `papel/guion.json` (es, en; «H» = solo horizontal; 152 palabras en vertical, 220 en horizontal).
-- `node pagina.mjs <estilo> <v|h> <salida>`: graba la página en vivo con cursor y marcas (`marcas.json`). Papel hecho en los dos formatos.
-- La página solo está en español: los tutoriales en inglés usan la galería «Create with Claude» de la app.
+- `node pagina.mjs <estilo> <v|h> <salida> [en]`: graba la página en vivo con cursor y marcas (`marcas.json`). Papel hecho en los dos formatos e idiomas. Al publicar, pasar las dos direcciones (es, en) por estilo.
+- Página en inglés: getflipstudio.com/claude/en/ (#paper, #tale, #collage, #shadows, #blocks, #ink, #documentary, #mannequins, #pixel, #object, #cutaway, #map).
 - Falta en Papel: voces, grabar Flip y Claude (esperar a que el otro hilo suelte Flip de escritorio), montar, revisar.
