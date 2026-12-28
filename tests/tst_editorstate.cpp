@@ -12090,14 +12090,19 @@ void EditorStateTest::retimeKeepsEffectsPinnedAndTheirKeysInStep()
     QCOMPARE(find(id)->opacity.keyframes().lastKey(), drift::secondsToUs(1.0));
     QCOMPARE(lastWidth(), drift::secondsToUs(0.5));
 
-    // Both start at 0, so the retime may have put the mask first: look the video up by id.
+    // The edit lifted the mask onto a lane of its own, so the video's track number changed.
+    int videoTrack = -1;
     int videoIndex = -1;
-    for (int i = 0; i < project.tracks().at(0).clips.size(); ++i) {
-        if (project.tracks().at(0).clips.at(i).id == id)
-            videoIndex = i;
+    for (int t = 0; t < project.tracks().size(); ++t) {
+        for (int i = 0; i < project.tracks().at(t).clips.size(); ++i) {
+            if (project.tracks().at(t).clips.at(i).id == id) {
+                videoTrack = t;
+                videoIndex = i;
+            }
+        }
     }
     QVERIFY(videoIndex >= 0);
-    state.speedCurve()->begin(0, videoIndex);
+    state.speedCurve()->begin(videoTrack, videoIndex);
     QVERIFY2(state.speedCurve()->active(), qPrintable(state.lastMessage()));
     state.speedCurve()->setPoints(QVariantList{
         QVariantMap{{QStringLiteral("pos"), 0.0}, {QStringLiteral("speed"), 0.5}},
