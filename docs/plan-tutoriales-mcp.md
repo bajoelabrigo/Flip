@@ -61,3 +61,11 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
 - Voces: `voces.sh <es|en> <estilos…>`; la frase de la página une el comienzo aprobado de Papel (`cl-papel/cabeza-*.wav`) con «Elige X, y copia el pedido» (`corto.json`).
 - Falta por estilo e idioma: `conversa.sh` + `cierra.sh`, `cuadros.py`, `times.json` (lo lee `base.py`), `hazlo.sh`, `portada.py`, `hoja.sh`.
 - Collage usa fotos inventadas (`abuelo.sh`, necesita ComfyUI). La sesión «Claude Code local con Qwen» usa la tarjeta gráfica: avisar antes de grabar.
+
+### Avance (2026-12-28)
+- **Entregados en español** (vertical, horizontal, portadas, descripción): Papel, Sombras, Collage, Cuento, Bloques, Tinta. Papel también en inglés.
+- Orden de una sesión, por estilo e idioma: `relanza.sh <idioma>` → material en `Mis videos` (solo Collage y Cuento) → `pide.sh` → `sigue.sh … "<visto bueno>"` → mirar con `ultima.sh` → `cierra.sh … "<cambio>" "<exporta>"` → `nueva.sh` (guarda y reabre Flip) → `cuadros.py`, `eventos.py`, `times.json` → `monta1.sh` → mirar las dos hojas.
+- La galería de Cuento, Tinta, Documental, Objeto y Mapa está regrabada en `comun/gals2-es`; falta `gals2-en`.
+- Documental y Maniquíes son proyectos horizontales: Flip mueve la vista previa al centro y el botón de reproducir cambia de sitio (`cierra.sh`, `base.py` ya lo saben).
+- Al final de todo: `instalar` (`instalar/plan.py` + `graba_extra.py es|en`, que desconecta Claude de verdad).
+- Flip se cierra y se abre entre sesiones: tras «proyecto nuevo» deja archivos bloqueados y crece a 7 GB de memoria.
