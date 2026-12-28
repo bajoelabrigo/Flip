@@ -3569,6 +3569,8 @@ QVariantList keyframeListToVariant(const drift::KeyframeTrack<double> &track, dr
 {
     QVariantList out;
     for (auto it = track.keyframes().constBegin(); it != track.keyframes().constEnd(); ++it) {
+        if (it.key() < 0)
+            continue; // a looped track's keys from before the cut (KeyframeTrack::rebaseForTail)
         const drift::Keyframe<double> &key = it.value();
         // Handle dx reaches QML in seconds, matching `seconds`, so the curve editor can work
         // in one unit throughout instead of converting on every drag.
@@ -3906,51 +3908,15 @@ namespace drift::appdetail {
 // Keyframe times are clip-relative, so a clip that changes duration would leave its animation
 // sliding against the picture. Both clips cover the same source range, so each key is carried
 // across through the moment of source it was sitting on.
-template<typename T>
-void remapKeyframeTrack(drift::KeyframeTrack<T> &dst, const drift::KeyframeTrack<T> &src,
-                        const drift::Clip &from, const drift::Clip &to)
+void remapKeyframesForRetime(drift::Project &project, const drift::Clip &from, const drift::Clip &to)
 {
-    if (src.isEmpty())
-        return;
-
     const drift::TimeUs span = from.srcOut - from.srcIn;
-    drift::KeyframeTrack<T> out;
-    // A track switched off keeps its keys, and retiming must not switch it back on.
-    out.copySettingsFrom(src);
-    // Tangents travel inside each key, so remapping the times carries the shape with them.
-    for (auto it = src.keyframes().constBegin(); it != src.keyframes().constEnd(); ++it) {
-        const drift::TimeUs sourceOffset =
-            from.hasSpeedCurve() ? from.speedCurve.sourceOffsetForTimelineOffset(it.key(), span)
-                                 : from.sourceDeltaForTimelineDelta(it.key());
-        out.setKeyframe(to.speedCurve.timelineOffsetForSourceOffset(sourceOffset, span), it.value());
-    }
-    dst = out;
-}
-
-void remapKeyframesForRetime(drift::Clip &dst, const drift::Clip &src)
-{
-    remapKeyframeTrack(dst.opacity, src.opacity, src, dst);
-    remapKeyframeTrack(dst.transformX, src.transformX, src, dst);
-    remapKeyframeTrack(dst.transformY, src.transformY, src, dst);
-    remapKeyframeTrack(dst.transformW, src.transformW, src, dst);
-    remapKeyframeTrack(dst.transformH, src.transformH, src, dst);
-    remapKeyframeTrack(dst.rotation, src.rotation, src, dst);
-    remapKeyframeTrack(dst.rotationX, src.rotationX, src, dst);
-    remapKeyframeTrack(dst.rotationY, src.rotationY, src, dst);
-    remapKeyframeTrack(dst.positionZ, src.positionZ, src, dst);
-    remapKeyframeTrack(dst.perspective, src.perspective, src, dst);
-    remapKeyframeTrack(dst.volume, src.volume, src, dst);
-
-    for (int i = 0; i < dst.effects.size() && i < src.effects.size(); ++i) {
-        const QMap<QString, drift::KeyframeTrack<double>> &srcParams = src.effects.at(i).paramKeyframes;
-        for (auto it = srcParams.constBegin(); it != srcParams.constEnd(); ++it)
-            remapKeyframeTrack(dst.effects[i].paramKeyframes[it.key()], it.value(), src, dst);
-    }
-    for (int i = 0; i < dst.audioEffects.size() && i < src.audioEffects.size(); ++i) {
-        const QMap<QString, drift::KeyframeTrack<double>> &srcParams = src.audioEffects.at(i).paramKeyframes;
-        for (auto it = srcParams.constBegin(); it != srcParams.constEnd(); ++it)
-            remapKeyframeTrack(dst.audioEffects[i].paramKeyframes[it.key()], it.value(), src, dst);
-    }
+    drift::retimeKeyframesOf(project, {to.id}, from.timelineDuration, to.timelineDuration, [&](drift::TimeUs t) {
+        const drift::TimeUs source = from.hasSpeedCurve() ? from.speedCurve.sourceOffsetForTimelineOffset(t, span)
+                                                          : from.sourceDeltaForTimelineDelta(t);
+        return to.hasSpeedCurve() ? to.speedCurve.timelineOffsetForSourceOffset(source, span)
+                                  : drift::TimeUs(std::llround(double(source) / to.effectiveSpeed()));
+    });
 }
 
 } // namespace drift::appdetail
@@ -14450,6 +14416,9 @@ void AppController::setPropertyBehavior(int trackIndex, int clipIndex, const QSt
     b.wiggleSeed = behavior.value(QStringLiteral("wiggleSeed")).toInt();
     b.expression = behavior.value(QStringLiteral("expression")).toString().trimmed();
     b.expressionEnabled = behavior.value(QStringLiteral("expressionEnabled"), true).toBool();
+    if (const drift::KeyframeTrack<double> *current =
+            keyframeTrackForProp(m_project.tracks().at(trackIndex).clips.at(clipIndex), prop))
+        b.elapsedUs = current->behavior().elapsedUs; // a cut's tail goes on from where it was
     // After Effects' loopOut("cycle") / loopIn(...) alone is the behaviour's own loop, not code.
     static const QRegularExpression loopCall(
         QStringLiteral(R"(^loop(?:Out|In)\(\s*(?:["']?(cycle|pingpong|offset|continue)["']?)?\s*\)\s*;?$)"));
@@ -20887,12 +20856,25 @@ void retimeKeepingSource(drift::Project &project, int trackIndex, int clipIndex,
     drift::Track &track = project.tracks()[trackIndex];
     drift::Clip &clip = track.clips[clipIndex];
     const drift::TimeUs oldEnd = clip.timelineEnd();
+    const drift::TimeUs oldDuration = clip.timelineDuration;
     const drift::TimeUs span = qMax<drift::TimeUs>(1, clip.srcOut - clip.srcIn);
     clip.speed = qBound(0.1, speed, 4.0);   // 0.1 as CapCut and as the curves already allow
     clip.timelineDuration = qMax<drift::TimeUs>(1, llround(double(span) / clip.effectiveSpeed()));
     const drift::TimeUs delta = clip.timelineEnd() - oldEnd;
     const QString movedId = clip.id;
     syncLinkedPartnersFrom(project, clip);
+    // Its animation goes with the material (0.39.1, as CapCut): a fade out keyed at the end was left past the
+    // end of a sped-up clip, and an effect's keys against another moment of the picture.
+    QSet<QString> retimedIds{movedId};
+    if (!clip.linkLoose) {
+        for (const drift::ClipRef &ref : drift::linkedPartners(project, clip)) {
+            const drift::Clip &partner = project.tracks().at(ref.trackIndex).clips.at(ref.clipIndex);
+            if (!partner.linkLoose)
+                retimedIds.insert(partner.id);
+        }
+    }
+    if (clip.timeRemap.isEmpty() || !clip.timeRemap.enabled())
+        drift::retimeKeyframesOf(project, retimedIds, oldDuration, clip.timelineDuration);
     if (delta < 0) {
         // Faster: the clips that followed it on its track close up behind it (0.32.7, as CapCut), instead of a black
         // gap where the clip used to end. Only when one of them was right after it (a cut, or a transition's overlap).
@@ -25515,7 +25497,9 @@ QVariantList AppController::clipKeyframes(int trackIndex, int clipIndex, const Q
     out = keyframeListToVariant(*kt, clip.timelineStart);
     if (clip.positionJoined && (path || prop == QLatin1String("x") || prop == QLatin1String("y"))) {
         int i = 0;
-        for (auto it = kt->keyframes().constBegin(); it != kt->keyframes().constEnd(); ++it, ++i) {
+        for (auto it = kt->keyframes().constBegin(); it != kt->keyframes().constEnd(); ++it) {
+            if (it.key() < 0)
+                continue;
             QVariantMap m = out.at(i).toMap();
             if (path)
                 m.insert(QStringLiteral("value"), it->pathDistance);
@@ -25523,7 +25507,7 @@ QVariantList AppController::clipKeyframes(int trackIndex, int clipIndex, const Q
             m.insert(QStringLiteral("spIn"), it->spIn);
             m.insert(QStringLiteral("spOut"), it->spOut);
             m.insert(QStringLiteral("spatialAuto"), it->spatialAuto);
-            out[i] = m;
+            out[i++] = m;
         }
     }
     return out;

@@ -164,6 +164,10 @@ ThemedDialog {
                 own.expression = root.percentHead + b.expression.trim() + root.percentTail
             else if (several)
                 own.expression = root.wrapped(b.expression.trim(), i)
+            // Each value shakes on its own, as After Effects' wiggle: with one sequence for X and Y the layer
+            // only went back and forth along a diagonal. Scale keeps one, or the layer would squash.
+            if (!root.isScale())
+                own.wiggleSeed += i * 7919
             EditorState.setPropertyBehavior(root.trackIndex, root.clipIndex, root.props[i], own)
         }
     }

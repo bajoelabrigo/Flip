@@ -121,6 +121,7 @@ private slots:
     void compositeTabEditUndoesFromMain();
     void compositeSeparateAudioAndRemoval();
     void retimeKeepsDisabledKeyframeTrackDisabled();
+    void retimeKeepsEffectsPinnedAndTheirKeysInStep();
     void effectStackCopyPasteAppendsAndRescales();
     void chromaKeyHueIsFlaggedForTheColourSwatch();
     void pastedEffectsKeepTheKeyframeGraphSelection();
@@ -12022,6 +12023,64 @@ void EditorStateTest::splitWithTheEffectRowPickedCutsItsClip()
 // Retiming carries each key across through the moment of source it sat on, but it used to rebuild
 // the track from scratch and lose the enabled flag with it — silently switching an animation the
 // user had turned off back on.
+// 0.39.1: a custom speed left the clip's effects loose at the old length, and neither it nor the plain speed
+// moved their keys with the picture.
+void EditorStateTest::retimeKeepsEffectsPinnedAndTheirKeysInStep()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    drift::Project &project = *state.project();
+    project.tracks()[0].clips.removeAt(1);
+    const QString id = project.tracks().at(0).clips.at(0).id;
+    state.selectClip(0, 0);
+    state.setClipKeyframe(0, 0, QStringLiteral("opacity"), 0.0, 1.0);
+    state.setClipKeyframe(0, 0, QStringLiteral("opacity"), 2.0, 0.0);
+    drift::Clip pinned;
+    pinned.id = QStringLiteral("pinned");
+    pinned.type = drift::ClipType::Adjustment;
+    pinned.adjustmentKind = drift::AdjustmentKind::Mask;
+    pinned.mask.shape = drift::MaskShape::Rectangle;
+    pinned.linkedClipId = id;
+    pinned.timelineDuration = drift::secondsToUs(2.0);
+    pinned.srcOut = pinned.timelineDuration;
+    drift::KeyframeTrack<double> widths;
+    widths.setKeyframe(0, 1.0);
+    widths.setKeyframe(drift::secondsToUs(1.0), 0.5);
+    pinned.mask.keyframes.insert(QStringLiteral("w"), widths);
+    project.tracks()[0].clips.append(pinned);
+    const auto find = [&](const QString &clipId) -> const drift::Clip * {
+        for (const drift::Track &track : project.tracks()) {
+            for (const drift::Clip &clip : track.clips) {
+                if (clip.id == clipId)
+                    return &clip;
+            }
+        }
+        return nullptr;
+    };
+    const auto lastWidth = [&] { return find(pinned.id)->mask.keyframes.value(QStringLiteral("w")).keyframes().lastKey(); };
+
+    QVERIFY(state.setClipSpeed(0, 0, 2.0));
+    QVERIFY(find(id) && find(pinned.id));
+    QCOMPARE(find(id)->opacity.keyframes().lastKey(), drift::secondsToUs(1.0));
+    QCOMPARE(lastWidth(), drift::secondsToUs(0.5));
+
+    state.speedCurve()->begin(0, 0);
+    QVERIFY2(state.speedCurve()->active(), qPrintable(state.lastMessage()));
+    state.speedCurve()->setPoints(QVariantList{
+        QVariantMap{{QStringLiteral("pos"), 0.0}, {QStringLiteral("speed"), 0.5}},
+        QVariantMap{{QStringLiteral("pos"), 1.0}, {QStringLiteral("speed"), 0.5}},
+    });
+    state.speedCurve()->apply();
+    const drift::Clip *slow = find(id);
+    QVERIFY(slow && find(pinned.id));
+    QCOMPARE(find(pinned.id)->linkedClipId, id);
+    QVERIFY(qAbs(slow->timelineDuration - drift::secondsToUs(4.0)) < 50000);
+    QCOMPARE(find(pinned.id)->timelineDuration, slow->timelineDuration);
+    QVERIFY(qAbs(slow->opacity.keyframes().lastKey() - slow->timelineDuration) < 50000);
+    QVERIFY(qAbs(lastWidth() - slow->timelineDuration / 2) < 50000);
+}
+
 void EditorStateTest::retimeKeepsDisabledKeyframeTrackDisabled()
 {
     AssetLibrary library;

@@ -1840,10 +1840,12 @@ Item {
                                     // Also one switched off (0.30): After Effects takes it away the same.
                                     const b = EditorState.propertyBehavior(keyLines.trackIndex, keyLine.clip, keyLine.props[0]) || {}
                                     if ((b.expression || "").length > 0) {
-                                        b.expression = ""
-                                        b.expressionEnabled = true
-                                        for (const prop of keyLine.props)
-                                            EditorState.setPropertyBehavior(keyLines.trackIndex, keyLine.clip, prop, b)
+                                        for (const prop of keyLine.props) {
+                                            const own = EditorState.propertyBehavior(keyLines.trackIndex, keyLine.clip, prop) || {}
+                                            own.expression = ""
+                                            own.expressionEnabled = true
+                                            EditorState.setPropertyBehavior(keyLines.trackIndex, keyLine.clip, prop, own)
+                                        }
                                         return
                                     }
                                     behaviorDialog.openFor(keyLines.trackIndex, keyLine.clip, keyLine.props,

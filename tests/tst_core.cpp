@@ -252,6 +252,7 @@ private slots:
     void joinedPositionKeepsPathAndTimingApart();
     void joinedPositionArcIsSmoothAndEven();
     void cuttingAnAnimatedClipKeepsItsMotion();
+    void retimingAClipCarriesItsKeys();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
     void keyedTextScaleFollowsTheBox();
 };
@@ -8497,6 +8498,48 @@ void CoreTest::cuttingAnAnimatedClipKeepsItsMotion()
         }
         QVERIFY2(most < 1.0, qPrintable(QStringLiteral("cut at %1: %2 px").arg(cut).arg(most)));
     }
+}
+
+void CoreTest::retimingAClipCarriesItsKeys()
+{
+    using namespace drift;
+    Clip clip;
+    clip.id = QStringLiteral("host");
+    clip.timelineDuration = 4000000;
+    clip.opacity.setKeyframe(0, 0.0);
+    clip.opacity.setKeyframe(1000000, 1.0);
+    clip.opacity.setKeyframe(4000000, 0.0);
+    for (const TimeUs t : {TimeUs(0), TimeUs(1000000), TimeUs(4000000)})
+        clip.opacity.setEasing(t, Interpolation::Ease);
+    clip.rotation.setKeyframe(0, 15.0); // a fixed value, not an animation
+    clip.mask.pathKeys.insert(2000000, {QPointF(0, 0)});
+    Clip pinned = clip;
+    pinned.id = QStringLiteral("effect");
+    pinned.linkedClipId = clip.id;
+    Clip own = pinned;
+    own.id = QStringLiteral("own");
+    own.independentRange = true;
+    Project project;
+    project.tracks().clear();
+    Track track{.type = TrackType::Video};
+    track.clips = {clip, pinned, own};
+    project.tracks().append(track);
+    retimeKeyframesOf(project, {clip.id}, 4000000, 2000000);
+    const QList<Clip> &clips = project.tracks().constFirst().clips;
+    for (int i = 0; i < 2; ++i) {
+        const Clip &fast = clips.at(i);
+        for (TimeUs t = 0; t <= 2000000; t += 50000)
+            QVERIFY(qAbs(fast.opacity.evaluateAt(t) - clip.opacity.evaluateAt(t * 2)) < 1e-3);
+        QCOMPARE(fast.rotation.keyframes().keys(), QList<TimeUs>{0});
+        QCOMPARE(fast.mask.pathKeys.firstKey(), TimeUs(1000000));
+    }
+    QCOMPARE(clips.at(2).opacity.keyframes().lastKey(), TimeUs(4000000));
+
+    // A ramp: each key where its moment of material went, the ones past the end left past it.
+    Clip ramped = clip;
+    ramped.opacity.setKeyframe(5000000, 0.5);
+    retimeClipKeyframes(ramped, 4000000, 3000000, [](TimeUs t) { return t < 2000000 ? t / 2 : t - 1000000; });
+    QCOMPARE(ramped.opacity.keyframes().keys(), (QList<TimeUs>{0, 500000, 3000000, 3750000}));
 }
 
 void CoreTest::joinedPositionKeepsPathAndTimingApart()
