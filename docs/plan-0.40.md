@@ -14,6 +14,8 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 - `scene-kit/kit/noir.js`, `scene-kit/kit/dossier.js`, letra Anton (OFL) en `scene-kit/fonts`.
 - Ejemplo y guía de cada uno, `guides/index.md`, skills, README del plugin, catálogo del MCP, galería «¿Qué quieres crear?» (español traducido), prueba `guidesShipAndRead`.
 - Primer uso real: short de Enoc (`E:\FlipStudio\pruebas\enoc`, escena `escenas/corto.js`).
+- Versión larga (2:46, 2026-12-28, para que Jorge la revise): `arma_largo.py` + `nuevos.js` → `escenas/largo.js`; voz `voces.py`, tiempos `tiempos_largo.py`, mezcla `sonido_largo.py`.
+- Lo aprendido: las figuras que hacen algo (lanzar, caminar) no se arman girando un recorte: Wan sobre verde → RIFE a 30 cuadros → recorte (`anima.py`, `procesa.py`). La voz plana suena a IA: medir el recorrido del tono (el narrador de referencia da 5,8 semitonos; Santiago con `exaggeration` .8, 5–6) y comparar la transcripción, porque a veces mete palabras entre frases. «Enoc. La más…» se oye «a la más»: evitar vocal o «la» tras una consonante final.
 
 ## Falta
 - `tools/precheck.ps1`, compilar en GitHub y abrir la galería en ventana.
