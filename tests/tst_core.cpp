@@ -253,6 +253,7 @@ private slots:
     void joinedPositionArcIsSmoothAndEven();
     void cuttingAnAnimatedClipKeepsItsMotion();
     void retimingAClipCarriesItsKeys();
+    void trimmingTheLeftEdgeKeepsKeysOnThePicture();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
     void keyedTextScaleFollowsTheBox();
 };
@@ -8498,6 +8499,47 @@ void CoreTest::cuttingAnAnimatedClipKeepsItsMotion()
         }
         QVERIFY2(most < 1.0, qPrintable(QStringLiteral("cut at %1: %2 px").arg(cut).arg(most)));
     }
+}
+
+void CoreTest::trimmingTheLeftEdgeKeepsKeysOnThePicture()
+{
+    using namespace drift;
+    Clip clip;
+    clip.id = QStringLiteral("host");
+    clip.opacity.setKeyframe(500000, 0.0);
+    clip.opacity.setKeyframe(2000000, 1.0);
+    clip.opacity.setEasing(500000, Interpolation::Ease);
+    clip.opacity.setEasing(2000000, Interpolation::Ease);
+    clip.rotation.setKeyframe(0, 15.0); // a fixed value stays at the start
+    clip.mask.pathKeys.insert(300000, {QPointF(0, 0)});
+    TrackBehavior b;
+    b.wiggleFrequency = 2.0;
+    b.wiggleAmount = 9.0;
+    clip.rotation.setBehavior(b);
+    Clip pinned = clip;
+    pinned.id = QStringLiteral("effect");
+    pinned.linkedClipId = clip.id;
+    Project project;
+    project.tracks().clear();
+    Track track{.type = TrackType::Video};
+    track.clips = {clip, pinned};
+    project.tracks().append(track);
+    slideKeyframesOf(project, {clip.id}, -1000000);
+    // Saved in between: the keys before the start and the wiggle's clock are kept.
+    project = Project::fromJson(project.toJson());
+    for (const Clip &c : project.tracks().constFirst().clips) {
+        for (TimeUs t = 0; t <= 1500000; t += 50000) {
+            QVERIFY(qAbs(c.opacity.evaluateAt(t) - clip.opacity.evaluateAt(t + 1000000)) < 1e-6);
+            QVERIFY(qAbs(c.rotation.evaluateAt(t) - clip.rotation.evaluateAt(t + 1000000)) < 1e-6);
+        }
+        QCOMPARE(c.rotation.keyframes().firstKey(), TimeUs(0));
+    }
+    // Pulled back out: as it was.
+    slideKeyframesOf(project, {clip.id}, 1000000);
+    const Clip &back = project.tracks().constFirst().clips.constFirst();
+    QVERIFY(back.opacity.keyframes() == clip.opacity.keyframes());
+    QVERIFY(back.rotation.behavior() == clip.rotation.behavior());
+    QCOMPARE(back.mask.pathKeys.firstKey(), TimeUs(300000));
 }
 
 void CoreTest::retimingAClipCarriesItsKeys()

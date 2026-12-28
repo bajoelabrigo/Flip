@@ -122,6 +122,7 @@ private slots:
     void compositeSeparateAudioAndRemoval();
     void retimeKeepsDisabledKeyframeTrackDisabled();
     void retimeKeepsEffectsPinnedAndTheirKeysInStep();
+    void trimLeftKeepsKeysOnThePicture();
     void effectStackCopyPasteAppendsAndRescales();
     void chromaKeyHueIsFlaggedForTheColourSwatch();
     void pastedEffectsKeepTheKeyframeGraphSelection();
@@ -12023,6 +12024,29 @@ void EditorStateTest::splitWithTheEffectRowPickedCutsItsClip()
 // Retiming carries each key across through the moment of source it sat on, but it used to rebuild
 // the track from scratch and lose the enabled flag with it — silently switching an animation the
 // user had turned off back on.
+// 0.39.1 (Jorge, as CapCut): the left edge trims the picture under the keys, by dragging or in the inspector.
+void EditorStateTest::trimLeftKeepsKeysOnThePicture()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    appendTwoVideoClips(*state.project());
+    state.project()->tracks()[0].clips.removeAt(1);
+    state.selectClip(0, 0);
+    const auto clip = [&]() -> const drift::Clip & { return state.project()->tracks().at(0).clips.at(0); };
+    state.setClipKeyframe(0, 0, QStringLiteral("opacity"), 0.25, 0.0);
+    state.setClipKeyframe(0, 0, QStringLiteral("opacity"), 1.5, 1.0);
+    state.setSnapEnabled(false);
+    const double whole = clip().opacity.evaluateAt(drift::secondsToUs(1.0));
+    state.trimClipLeft(0, 0, 0.5);
+    QCOMPARE(clip().timelineDuration, drift::secondsToUs(1.5));
+    QCOMPARE(clip().opacity.keyframes().lastKey(), drift::secondsToUs(1.0));
+    QVERIFY(qAbs(clip().opacity.evaluateAt(drift::secondsToUs(0.5)) - whole) < 1e-6);
+    QCOMPARE(state.clipKeyframes(0, 0, QStringLiteral("opacity")).size(), 1); // the other is before the start
+    state.trimClipLeft(0, 0, 0.0);
+    QCOMPARE(state.clipKeyframes(0, 0, QStringLiteral("opacity")).size(), 2);
+    QCOMPARE(clip().opacity.keyframes().firstKey(), drift::secondsToUs(0.25));
+}
+
 // 0.39.1: a custom speed left the clip's effects loose at the old length, and neither it nor the plain speed
 // moved their keys with the picture.
 void EditorStateTest::retimeKeepsEffectsPinnedAndTheirKeysInStep()

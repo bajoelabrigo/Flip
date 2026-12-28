@@ -358,6 +358,10 @@ QList<MulticamInterval> multicamIntervals(const QList<MulticamCut> &cuts, TimeUs
 // with it. Keys pushed before the start are dropped.
 void shiftClipKeyframes(Clip &clip, TimeUs delta);
 
+// The left edge of the clips `ids` (and of the effects and masks pinned to them) moved over their material: the
+// keys move by `delta` against it and stay with the picture (0.39.1, as CapCut).
+void slideKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs delta);
+
 // The clip's keys follow its material when it is retimed from `from` to `to` long (0.39.1, as CapCut), with
 // their handles. `inside` maps a time within the old length (a ramp); without it the change is even.
 void retimeClipKeyframes(Clip &clip, TimeUs from, TimeUs to, const std::function<TimeUs(TimeUs)> &inside = {});

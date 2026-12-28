@@ -9348,6 +9348,18 @@ int AppController::applyTrim(int trackIndex, int clipIndex, const TrimComputatio
     drift::Clip &clip = track.clips[clipIndex];
     const drift::TimeUs durationDelta = computed.clip.timelineDuration - clip.timelineDuration;
     clip = computed.clip;
+    // The left edge moved over the material by what the length lost: the keys stay with the picture.
+    if (side < 0) {
+        QSet<QString> ids{clip.id};
+        if (!clip.linkLoose) {
+            for (const drift::ClipRef &ref : drift::linkedPartners(m_project, clip)) {
+                const drift::Clip &partner = m_project.tracks().at(ref.trackIndex).clips.at(ref.clipIndex);
+                if (!partner.linkLoose)
+                    ids.insert(partner.id);
+            }
+        }
+        drift::slideKeyframesOf(m_project, ids, durationDelta);
+    }
 
     // A loose partner has its own length, so it gets the same edge moved by the same amount
     // rather than a copy of this clip's timing. Ripple, when on, keeps every left edge put.
@@ -9362,7 +9374,10 @@ int AppController::applyTrim(int trackIndex, int clipIndex, const TrimComputatio
                                             drift::usToSeconds(partner.timelineEnd() + durationDelta), false);
             if (!c.changed)
                 continue;
+            const drift::TimeUs partnerDelta = c.clip.timelineDuration - partner.timelineDuration;
             m_project.tracks()[ref.trackIndex].clips[ref.clipIndex] = c.clip;
+            if (side < 0)
+                drift::slideKeyframesOf(m_project, {c.clip.id}, partnerDelta);
             loosePartners.append(qMakePair(ref.trackIndex, c));
         }
     }
@@ -9499,6 +9514,13 @@ void AppController::setClipTrim(int trackIndex, int clipIndex, double inPoint, d
     const drift::TimeUs newDuration = clampedOut - clampedIn;
     const double speed = clip.effectiveSpeed();
 
+    // How far the clip's first frame moves into the material, on its own clock: the keys stay with the picture.
+    const drift::TimeUs sourceSlide = clip.reverse ? clip.srcOut - clampedOut : clampedIn - clip.srcIn;
+    const drift::TimeUs slide =
+        clip.hasSpeedCurve() && sourceSlide > 0
+            ? clip.speedCurve.timelineOffsetForSourceOffset(sourceSlide, clip.srcOut - clip.srcIn)
+            : static_cast<drift::TimeUs>(llround(static_cast<double>(sourceSlide) / speed));
+
     const drift::Project before = m_project;
     clip.srcIn = clampedIn;
     clip.srcOut = clampedOut;
@@ -9506,6 +9528,7 @@ void AppController::setClipTrim(int trackIndex, int clipIndex, double inPoint, d
     clip.timelineDuration = qMax(clip.timelineDuration, drift::kMinClipDurationUs);
     // A ramp re-derives the duration from the range that survived the trim.
     clip.syncDurationFromSpeedCurve();
+    drift::slideKeyframesOf(m_project, {clip.id}, -slide);
     pushProjectEdit(before, tr("Trim updated"));
     finishEdit(tr("Trim updated"));
 }

@@ -264,6 +264,23 @@ public:
         setKeyframe(time, evaluateKeys(time));
     }
 
+    // The clip's start moved over its material (its left edge trimmed or pulled out): every key keeps its
+    // moment of the picture, also those now before the start, so pulling the edge back brings them again.
+    void slideBy(TimeUs delta)
+    {
+        if (delta == 0 || m_values.isEmpty())
+            return;
+        if (m_behavior.isActive())
+            m_behavior.elapsedUs -= delta;
+        // A lone key at the start is where a fixed value is kept.
+        if (m_values.size() == 1 && m_values.firstKey() == 0 && !m_stopwatch)
+            return;
+        QMap<TimeUs, Keyframe<T>> moved;
+        for (auto it = m_values.constBegin(); it != m_values.constEnd(); ++it)
+            moved.insert(it.key() + delta, it.value());
+        m_values = moved;
+    }
+
     // The second half of a cut at `offset`: the track plays there exactly what it played before.
     void rebaseForTail(TimeUs offset)
     {

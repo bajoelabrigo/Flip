@@ -13,12 +13,9 @@ funciones de animación antes de armar la versión. Nada se publica sin verlo en
 | 6 | Cambiar la velocidad no movía las claves | — | `retimeKeyframesOf` | corregido, prueba |
 | 7 | «Velocidad personalizada» soltaba efectos y máscaras, y no movía ancla, paneo ni máscaras | — | `SpeedCurveController::apply` conserva el id | corregido, prueba |
 | 8 | Temblor de Posición solo en diagonal (misma semilla en X e Y) | — | `PropertyBehaviorDialog.qml` | corregido, ver en ventana |
+| 9 | Recortar por la izquierda movía las claves con el borde | — | `slideKeyframesOf` (en `applyTrim` y `setClipTrim`) | como CapCut (Jorge, 2026-12-27), prueba |
 
-Las claves de un bucle, rebote o expresión anteriores al corte se guardan con tiempo negativo y no se muestran.
-
-## Por decidir (Jorge)
-- **Recortar arrastrando el borde izquierdo:** las claves se mueven con el borde; en CapCut se quedan con la imagen. «Eliminar a la izquierda»
-  sí las deja en su sitio. Es un cambio de comportamiento, no se tocó.
+Las claves anteriores al inicio del clip (tras recortar, o un bucle, rebote o expresión cortados) se guardan con tiempo negativo y no se muestran.
 
 ## Pruebas locales del núcleo
 `python E:\FlipStudio\pruebas\anim-0391\nucleo.py [prueba…]` compila `src/core` y corre `tst_core` en menos de un minuto, sin GitHub.

@@ -1798,6 +1798,28 @@ void retimeKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs from, 
     }
 }
 
+void slideKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs delta)
+{
+    if (delta == 0)
+        return;
+    const auto outline = [delta](Mask &mask) {
+        QMap<TimeUs, QVector<QPointF>> keys;
+        for (auto it = mask.pathKeys.constBegin(); it != mask.pathKeys.constEnd(); ++it)
+            keys.insert(it.key() + delta, it.value());
+        mask.pathKeys = keys;
+    };
+    for (Track &track : project.tracks()) {
+        for (Clip &clip : track.clips) {
+            if (!ids.contains(clip.id) && (!ids.contains(clip.linkedClipId) || clip.independentRange))
+                continue;
+            forEachKeyframeTrack(clip, [delta](KeyframeTrack<double> &keys) { keys.slideBy(delta); });
+            outline(clip.mask);
+            for (Mask &extra : clip.extraMasks)
+                outline(extra);
+        }
+    }
+}
+
 void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
 {
     if (offset <= 0)

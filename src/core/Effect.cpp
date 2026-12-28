@@ -92,7 +92,7 @@ QJsonObject keyframesToJson(const KeyframeTrack<double> &track)
             behavior.insert(QStringLiteral("expression"), b.expression);
         if (!b.expression.isEmpty() && !b.expressionEnabled)
             behavior.insert(QStringLiteral("expressionEnabled"), false);
-        if (b.elapsedUs > 0)
+        if (b.elapsedUs != 0)
             behavior.insert(QStringLiteral("elapsedUs"), double(b.elapsedUs));
         if (b.settle != TrackBehavior::Settle::None) {
             behavior.insert(QStringLiteral("settle"), b.settle == TrackBehavior::Settle::Elastic ? QStringLiteral("elastic")
@@ -143,7 +143,7 @@ KeyframeTrack<double> keyframesFromJson(const QJsonObject &object)
         behavior.bounceGravity = num("bounceGravity", 1.0, 0.01, 100.0);
         behavior.bounceMaxJumps = qBound(0, b.value(QStringLiteral("bounceMaxJumps")).toInt(5), 50);
         behavior.bounceJumpOut = b.value(QStringLiteral("bounceJumpOut")).toBool(false);
-        behavior.elapsedUs = TimeUs(num("elapsedUs", 0.0, 0.0, 1e13));
+        behavior.elapsedUs = TimeUs(num("elapsedUs", 0.0, -1e13, 1e13));
         behavior.expression = b.value(QStringLiteral("expression")).toString();
         behavior.expressionEnabled = b.value(QStringLiteral("expressionEnabled")).toBool(true);
         track.setBehavior(behavior);
