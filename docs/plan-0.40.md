@@ -1,0 +1,26 @@
+# Flip Studio 0.40: dos estilos de documental
+
+Rama `flip/v0.40-documentales` (worktree `codigo\Flip-040`). Sin publicar: sale con el siguiente grupo de cambios.
+
+## De dónde sale
+Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para ese tipo de video. Vistos cuadro a cuadro son dos, más uno que ya teníamos (Maniquí):
+
+| Estilo | `style` | Skill | Qué tiene |
+|---|---|---|---|
+| Cine oscuro | `noir` | `escena-cine-oscuro` | casi negro, siluetas con borde de luz, haces, niebla, cámara entre figuras, multitudes, cuerpo que pasa a chispas |
+| Expediente impreso | `dossier` | `escena-expediente` | recortes en trama, papel cuadriculado, cinta de un color, etiquetas negras, cifras que cuentan, latigazo entre planos |
+
+## Hecho
+- `scene-kit/kit/noir.js`, `scene-kit/kit/dossier.js`, letra Anton (OFL) en `scene-kit/fonts`.
+- Ejemplo y guía de cada uno, `guides/index.md`, skills, README del plugin, catálogo del MCP, galería «¿Qué quieres crear?» (español traducido), prueba `guidesShipAndRead`.
+- Primer uso real: short de Enoc (`E:\FlipStudio\pruebas\enoc`, escena `escenas/corto.js`).
+
+## Falta
+- `tools/precheck.ps1`, compilar en GitHub y abrir la galería en ventana.
+- Subir la versión en `CMakeLists.txt`, notas y ficha de la Store.
+- Muestras en la página `/claude/` (es y en) cuando Jorge lo apruebe.
+
+## Para después (vistos, sin hacer)
+- Dos copias de Flip abiertas pisan el `.mcp.json` del plugin de Claude.
+- `scene-kit/examples/cutaway.js`: las compuertas apuntan hacia el agua baja.
+- Las categorías de Stock que vienen del servidor cambian de idioma solo al reabrir.

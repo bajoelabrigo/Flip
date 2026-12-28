@@ -7723,7 +7723,8 @@ void McpTest::guidesShipAndRead()
     // The ones «What do you want to make?» asks for (CreateWithClaudeDialog.qml).
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
-                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte"}) {
+                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
+                              "escena-cine-oscuro", "escena-expediente"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
         QVERIFY2(guide.size() > 200 && !guide.startsWith(QLatin1String("---")), topic);

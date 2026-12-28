@@ -1630,6 +1630,10 @@ qt_add_qml_module(drift
         resources/claude/collage.mp4
         resources/claude/cutaway.jpg
         resources/claude/cutaway.mp4
+        resources/claude/noir.jpg
+        resources/claude/noir.mp4
+        resources/claude/dossier.jpg
+        resources/claude/dossier.mp4
         resources/claude/ink.jpg
         resources/claude/ink.mp4
         resources/claude/mannequin.jpg

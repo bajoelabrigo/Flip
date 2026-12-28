@@ -1960,7 +1960,7 @@
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map or cutaway"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir or dossier"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
