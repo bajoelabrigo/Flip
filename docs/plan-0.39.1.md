@@ -27,5 +27,6 @@ Midiendo la bola en la vista previa cada 0,1 s, con el botón Dividir y Ctrl+Z:
 - Video con giro, desenfoque y máscara con claves: a 2×, con Velocidad personalizada y al recortar y volver a estirar por la izquierda, la imagen es la misma en el mismo momento del video.
 
 ## Falta
-Compilación 52208957528 en verde (la anterior falló solo por una prueba propia mal escrita). Con el «sí» de Jorge: PR, tag, release, MSIX y notas de la Store.
+**Jorge (2026-12-27): esperar a juntar más cambios; no publicar ni preparar el MSIX todavía.**
+Compilación 52208957528 en verde (la anterior falló solo por una prueba propia mal escrita). Después, con su «sí»: PR, tag, release, MSIX y notas de la Store.
 Aparte: en Audio › Música las categorías salen en español con la app en inglés.
