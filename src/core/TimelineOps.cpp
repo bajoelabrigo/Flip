@@ -1,5 +1,7 @@
 #include "TimelineOps.h"
 
+#include "PositionPath.h"
+
 #include <QHash>
 #include <QSet>
 #include <QUuid>
@@ -1746,10 +1748,11 @@ void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
     // Pin the value the curve holds at the cut before moving it, or the tail would start from
     // whichever key survived the shift and hold it flat — the animation would visibly change shape
     // at a cut that is supposed to be invisible.
-    forEachKeyframeTrack(tail, [offset](KeyframeTrack<double> &track) {
-        track.pinValueAt(offset);
-        track.shiftBy(-offset);
-    });
+    forEachKeyframeTrack(tail, [offset](KeyframeTrack<double> &track) { track.rebaseForTail(offset); });
+    // Roving spreads the keys again over the whole run, which the cut ended: they stay where they were.
+    if (tail.positionRoving && tail.transformX.keyframes().size() >= 2)
+        tail.positionRoving = false;
+    syncJoinedPosition(tail);
     shiftMaskPathKeys(tail, -offset, true);
     // The time remap too: its keys are clip-relative and its values source seconds from srcIn,
     // which a remapped split leaves where it was. (Not in forEachKeyframeTrack: the silence cut

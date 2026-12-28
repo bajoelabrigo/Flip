@@ -250,6 +250,8 @@ private slots:
     void sliceClipToTimelineRangeKeepsSourceInSync();
     void animatedSizeGrowsAroundTheAnchor();
     void joinedPositionKeepsPathAndTimingApart();
+    void joinedPositionArcIsSmoothAndEven();
+    void cuttingAnAnimatedClipKeepsItsMotion();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
     void keyedTextScaleFollowsTheBox();
 };
@@ -8359,6 +8361,142 @@ void CoreTest::keyedTextScaleFollowsTheBox()
     }
     clip.transformH.setKeyframe(1000000, 290.0); // squashed: X and Y apart
     QCOMPARE(clip.keyedTextScale(1000000), 0.0);
+}
+
+void CoreTest::joinedPositionArcIsSmoothAndEven()
+{
+    using namespace drift;
+    const auto at = [](const Clip &c, double s) {
+        return QPointF(c.transformX.evaluateAt(TimeUs(s * 1e6)), c.transformY.evaluateAt(TimeUs(s * 1e6)));
+    };
+    const auto joined = [](const QList<QPointF> &points) {
+        Clip c;
+        for (int i = 0; i < points.size(); ++i) {
+            c.transformX.setKeyframe(TimeUs(i) * 1000000, points.at(i).x());
+            c.transformY.setKeyframe(TimeUs(i) * 1000000, points.at(i).y());
+        }
+        joinPosition(c);
+        return c;
+    };
+    const QList<QList<QPointF>> paths{
+        {{300, 800}, {900, 300}, {1500, 800}}, // out and in at the same height
+        {{300, 100}, {900, 500}, {300, 900}},  // the same X
+        {{300, 800}, {700, 200}, {1700, 700}},
+        {{300, 800}, {900, 800}, {1500, 800}},
+    };
+    for (const QList<QPointF> &points : paths) {
+        const Clip c = joined(points);
+        // It goes through the middle key without a corner.
+        double turn = QLineF(at(c, 0.998), at(c, 1.0)).angleTo(QLineF(at(c, 1.0), at(c, 1.002)));
+        turn = turn > 180 ? 360 - turn : turn;
+        QVERIFY2(turn < 3.0, qPrintable(QString::number(turn)));
+        // And at one speed within each stretch.
+        for (int stretch = 0; stretch < 2; ++stretch) {
+            double least = 1e9, most = 0.0;
+            for (int i = 0; i < 60; ++i) {
+                const double d = QLineF(at(c, stretch + i / 60.0), at(c, stretch + (i + 1) / 60.0)).length();
+                least = qMin(least, d);
+                most = qMax(most, d);
+            }
+            QVERIFY2(most / least < 1.03, qPrintable(QStringLiteral("%1 to %2").arg(least).arg(most)));
+        }
+    }
+}
+
+void CoreTest::cuttingAnAnimatedClipKeepsItsMotion()
+{
+    using namespace drift;
+    const auto worst = [](const KeyframeTrack<double> &whole, TimeUs cut) {
+        KeyframeTrack<double> tail = whole;
+        tail.rebaseForTail(cut);
+        double most = 0.0;
+        for (TimeUs t = cut; t <= 4000000; t += 7000)
+            most = qMax(most, qAbs(whole.evaluateAt(t) - tail.evaluateAt(t - cut)));
+        return most;
+    };
+    KeyframeTrack<double> eased;
+    eased.setKeyframe(0, 0.0);
+    eased.setKeyframe(1000000, 1000.0);
+    eased.setKeyframe(2000000, 400.0);
+    for (const TimeUs t : {TimeUs(0), TimeUs(1000000), TimeUs(2000000)})
+        eased.setEasing(t, Interpolation::Ease);
+    eased.keyframeRef(0)->outDx = 900000;
+    KeyframeTrack<double> held;
+    held.setKeyframe(0, 10.0);
+    held.setKeyframe(2000000, 90.0);
+    held.setEasing(0, Interpolation::Hold);
+    KeyframeTrack<double> wiggling;
+    wiggling.setKeyframe(0, 100.0);
+    TrackBehavior b;
+    b.wiggleFrequency = 2.0;
+    b.wiggleAmount = 50.0;
+    b.speed = 90.0;
+    wiggling.setBehavior(b);
+    QList<KeyframeTrack<double>> all{eased, held, wiggling};
+    for (const LoopMode loop : {LoopMode::Cycle, LoopMode::PingPong, LoopMode::Offset, LoopMode::Continue}) {
+        KeyframeTrack<double> t = eased;
+        TrackBehavior looped;
+        looped.loop = loop;
+        t.setBehavior(looped);
+        all.append(t);
+    }
+    for (const TrackBehavior::Settle settle : {TrackBehavior::Settle::Elastic, TrackBehavior::Settle::Bounce}) {
+        KeyframeTrack<double> t;
+        t.setKeyframe(0, 0.0);
+        t.setKeyframe(1000000, 500.0);
+        TrackBehavior settled;
+        settled.settle = settle;
+        t.setBehavior(settled);
+        all.append(t);
+    }
+    for (int i = 0; i < all.size(); ++i) {
+        for (const TimeUs cut : {TimeUs(300000), TimeUs(1000000), TimeUs(1400000), TimeUs(2300000)}) {
+            const double off = worst(all.at(i), cut);
+            QVERIFY2(off < 0.05, qPrintable(QStringLiteral("track %1 cut at %2: %3").arg(i).arg(cut).arg(off)));
+        }
+    }
+
+    // A cut of a cut, and saving in between.
+    KeyframeTrack<double> twice = keyframesFromJson(keyframesToJson(all.at(3)));
+    twice.rebaseForTail(700000);
+    twice = keyframesFromJson(keyframesToJson(twice));
+    twice.rebaseForTail(900000);
+    QVERIFY(qAbs(twice.evaluateAt(500000) - all.at(3).evaluateAt(2100000)) < 0.05);
+    KeyframeTrack<double> wiggled = keyframesFromJson(keyframesToJson(wiggling));
+    wiggled.rebaseForTail(700000);
+    wiggled = keyframesFromJson(keyframesToJson(wiggled));
+    QVERIFY(qAbs(wiggled.evaluateAt(500000) - wiggling.evaluateAt(1200000)) < 1e-6);
+
+    // A joined Position: path and timing, cut inside a stretch and right on a key.
+    Clip whole;
+    whole.type = ClipType::Text;
+    whole.timelineDuration = 4000000;
+    whole.srcOut = 4000000;
+    const QList<QPointF> points{{300, 800}, {900, 300}, {1500, 800}, {600, 900}};
+    for (int i = 0; i < points.size(); ++i) {
+        whole.transformX.setKeyframe(TimeUs(i) * 1000000, points.at(i).x());
+        whole.transformY.setKeyframe(TimeUs(i) * 1000000, points.at(i).y());
+    }
+    joinPosition(whole);
+    for (KeyframeTrack<double> *t : {&whole.transformX, &whole.transformY}) {
+        t->setEasing(0, Interpolation::Ease);
+        t->setEasing(1000000, Interpolation::Ease);
+    }
+    syncJoinedPosition(whole);
+    for (const TimeUs cut : {TimeUs(400000), TimeUs(1000000), TimeUs(1700000), TimeUs(2500000)}) {
+        Clip head = whole;
+        Clip tail;
+        QVERIFY(splitClipAtOffset(head, tail, cut));
+        double most = 0.0;
+        for (TimeUs t = 0; t < 4000000; t += 7000) {
+            const Clip &half = t < cut ? head : tail;
+            const TimeUs local = t < cut ? t : t - cut;
+            most = qMax(most, QLineF(QPointF(whole.transformX.evaluateAt(t), whole.transformY.evaluateAt(t)),
+                                     QPointF(half.transformX.evaluateAt(local), half.transformY.evaluateAt(local)))
+                                  .length());
+        }
+        QVERIFY2(most < 1.0, qPrintable(QStringLiteral("cut at %1: %2 px").arg(cut).arg(most)));
+    }
 }
 
 void CoreTest::joinedPositionKeepsPathAndTimingApart()
