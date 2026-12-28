@@ -5,6 +5,7 @@
 
 #include <QSet>
 
+#include <functional>
 #include <vector>
 
 namespace drift {
@@ -356,6 +357,19 @@ QList<MulticamInterval> multicamIntervals(const QList<MulticamCut> &cuts, TimeUs
 // own start, so a clip that keeps its material but starts somewhere else has to carry its curves
 // with it. Keys pushed before the start are dropped.
 void shiftClipKeyframes(Clip &clip, TimeUs delta);
+
+// The left edge of the clips `ids` (and of the effects and masks pinned to them) moved over their material: the
+// keys move by `delta` against it and stay with the picture (0.39.1, as CapCut).
+void slideKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs delta);
+
+// The clip's keys follow its material when it is retimed from `from` to `to` long (0.39.1, as CapCut), with
+// their handles. `inside` maps a time within the old length (a ramp); without it the change is even.
+void retimeClipKeyframes(Clip &clip, TimeUs from, TimeUs to, const std::function<TimeUs(TimeUs)> &inside = {});
+
+// The same for a clip that has just been retimed (`ids`: it and its linked partners' ids) and for the
+// effects and masks pinned to them, unless they were given a range of their own.
+void retimeKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs from, TimeUs to,
+                       const std::function<TimeUs(TimeUs)> &inside = {});
 
 // Carry a split tail's curves back onto its own start, keeping the value they held at the cut so
 // the animation continues rather than restarting.

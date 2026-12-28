@@ -6,7 +6,6 @@
 #include "core/TimelineOps.h"
 
 #include <QSet>
-#include <QUuid>
 
 SpeedCurveController::SpeedCurveController(AppController *app, QObject *parent)
     : QObject(parent)
@@ -220,7 +219,8 @@ void SpeedCurveController::apply()
 
     const drift::Project before = m_app->m_project;
     drift::Clip retimed = source;
-    retimed.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    // It takes the source clip's place and its id with it: the effects, masks and layers tied to the clip
+    // stay tied (0.39.1: a new id left them loose on the timeline, at the old length).
     retimed.speedCurve = m_curve;
     retimed.syncDurationFromSpeedCurve();
     // The copy stands on its own: it carries its own retimed audio rather than staying paired
@@ -229,8 +229,6 @@ void SpeedCurveController::apply()
     retimed.suppressEmbeddedAudio = false;
     retimed.name = (source.name.isEmpty() ? QStringLiteral("Clip") : source.name)
                    + QStringLiteral(" (retimed)");
-    drift::appdetail::remapKeyframesForRetime(retimed, source);
-
     // The retimed copy replaces the clip it was made from rather than joining it. Left in place the
     // original keeps playing underneath at the original rate: its audio sums into the mix, and it
     // shows through wherever the retimed duration differs. A detached audio companion goes with it
@@ -272,6 +270,7 @@ void SpeedCurveController::apply()
     while (at < clips.size() && clips.at(at).timelineStart <= retimed.timelineStart)
         ++at;
     clips.insert(at, retimed);
+    drift::appdetail::remapKeyframesForRetime(m_app->m_project, source, retimed);
 
     m_app->pushProjectEdit(before, tr("Custom speed applied"));
     m_app->finishEdit(tr("Custom speed applied"));

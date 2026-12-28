@@ -1,5 +1,7 @@
 #include "TimelineOps.h"
 
+#include "PositionPath.h"
+
 #include <QHash>
 #include <QSet>
 #include <QUuid>
@@ -1739,6 +1741,85 @@ void shiftClipKeyframes(Clip &clip, TimeUs delta)
     shiftMaskPathKeys(clip, delta, false);
 }
 
+void retimeClipKeyframes(Clip &clip, TimeUs from, TimeUs to, const std::function<TimeUs(TimeUs)> &inside)
+{
+    if (from <= 0 || to <= 0 || (from == to && !inside))
+        return;
+    const double ratio = double(to) / double(from);
+    // Keys outside the clip keep their distance from its edge, at the average rate.
+    const auto moved = [&](TimeUs t) -> TimeUs {
+        if (!inside || t < 0)
+            return TimeUs(std::llround(double(t) * ratio));
+        return t > from ? to + TimeUs(std::llround(double(t - from) * ratio)) : inside(t);
+    };
+    forEachKeyframeTrack(clip, [&](KeyframeTrack<double> &track) {
+        // A lone key at the start is where a fixed value is kept.
+        if (track.isEmpty() || (track.keyframes().size() == 1 && track.keyframes().firstKey() == 0))
+            return;
+        KeyframeTrack<double> out;
+        out.copySettingsFrom(track);
+        const QMap<TimeUs, Keyframe<double>> &keys = track.keyframes();
+        for (auto it = keys.constBegin(); it != keys.constEnd(); ++it) {
+            Keyframe<double> key = it.value();
+            const TimeUs at = moved(it.key());
+            // Each handle by how much its own stretch grew or shrank.
+            if (it != keys.constBegin()) {
+                const TimeUs before = std::prev(it).key();
+                key.inDx *= double(at - moved(before)) / double(it.key() - before);
+            }
+            if (const auto next = std::next(it); next != keys.constEnd())
+                key.outDx *= double(moved(next.key()) - at) / double(next.key() - it.key());
+            out.setKeyframe(at, key);
+        }
+        track = out;
+    });
+    const auto outline = [&](Mask &mask) {
+        QMap<TimeUs, QVector<QPointF>> keys;
+        for (auto it = mask.pathKeys.constBegin(); it != mask.pathKeys.constEnd(); ++it)
+            keys.insert(moved(it.key()), it.value());
+        mask.pathKeys = keys;
+    };
+    outline(clip.mask);
+    for (Mask &extra : clip.extraMasks)
+        outline(extra);
+    syncJoinedPosition(clip);
+}
+
+void retimeKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs from, TimeUs to,
+                       const std::function<TimeUs(TimeUs)> &inside)
+{
+    if (from == to && !inside)
+        return;
+    for (Track &track : project.tracks()) {
+        for (Clip &clip : track.clips) {
+            if (ids.contains(clip.id) || (ids.contains(clip.linkedClipId) && !clip.independentRange))
+                retimeClipKeyframes(clip, from, to, inside);
+        }
+    }
+}
+
+void slideKeyframesOf(Project &project, const QSet<QString> &ids, TimeUs delta)
+{
+    if (delta == 0)
+        return;
+    const auto outline = [delta](Mask &mask) {
+        QMap<TimeUs, QVector<QPointF>> keys;
+        for (auto it = mask.pathKeys.constBegin(); it != mask.pathKeys.constEnd(); ++it)
+            keys.insert(it.key() + delta, it.value());
+        mask.pathKeys = keys;
+    };
+    for (Track &track : project.tracks()) {
+        for (Clip &clip : track.clips) {
+            if (!ids.contains(clip.id) && (!ids.contains(clip.linkedClipId) || clip.independentRange))
+                continue;
+            forEachKeyframeTrack(clip, [delta](KeyframeTrack<double> &keys) { keys.slideBy(delta); });
+            outline(clip.mask);
+            for (Mask &extra : clip.extraMasks)
+                outline(extra);
+        }
+    }
+}
+
 void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
 {
     if (offset <= 0)
@@ -1746,10 +1827,11 @@ void rebaseKeyframesForSplitTail(Clip &tail, TimeUs offset)
     // Pin the value the curve holds at the cut before moving it, or the tail would start from
     // whichever key survived the shift and hold it flat — the animation would visibly change shape
     // at a cut that is supposed to be invisible.
-    forEachKeyframeTrack(tail, [offset](KeyframeTrack<double> &track) {
-        track.pinValueAt(offset);
-        track.shiftBy(-offset);
-    });
+    forEachKeyframeTrack(tail, [offset](KeyframeTrack<double> &track) { track.rebaseForTail(offset); });
+    // Roving spreads the keys again over the whole run, which the cut ended: they stay where they were.
+    if (tail.positionRoving && tail.transformX.keyframes().size() >= 2)
+        tail.positionRoving = false;
+    syncJoinedPosition(tail);
     shiftMaskPathKeys(tail, -offset, true);
     // The time remap too: its keys are clip-relative and its values source seconds from srcIn,
     // which a remapped split leaves where it was. (Not in forEachKeyframeTrack: the silence cut

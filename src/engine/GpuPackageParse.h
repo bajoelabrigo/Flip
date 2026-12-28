@@ -49,4 +49,9 @@ QString resolvePackageAsset(const QString &packageDir, const QString &relOrAbs);
 QStringList defaultSearchPaths(const QString &envVar, const QString &subdir,
                                const QString &addonKind = {});
 
+// A pack is written in one language (the Stock packs in Spanish). Optional maps by language code next
+// to a string ("labels", "sampleTexts", "texts": {"en": ..., "pt_BR": ...}) give it in the UI language;
+// the plain string stays the fallback.
+QString localized(const QJsonObject &object, const QString &mapKey, const QString &fallback);
+
 } // namespace GpuPackageParse

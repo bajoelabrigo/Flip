@@ -62,14 +62,16 @@ struct Keyframe
     // handles (spIn / spOut: this axis' part, px from the key), and the timing is the distance
     // travelled along it: the tangents above are in px of path (dy) over µs (dx), so the speed
     // graph, Easy Ease and the velocity dialog work on it as on any value. `pathDistance` (where
-    // the key is along the path) and `pathArc` (the curve's parameter at each eighth of the
-    // outgoing segment's length, for an even speed) are derived by syncJoinedPosition and not saved.
+    // the key is along the path), `pathArc` (the share of the outgoing segment's length covered at each
+    // eighth of its curve) and `pathRate` (how fast that share grows there), for an even speed, are
+    // derived by syncJoinedPosition and not saved. All zero: the segment is a straight line.
     bool spatial = false;
     bool spatialAuto = true; // the handles follow the neighbours (Auto Bezier) until one is dragged
     double spIn = 0.0;
     double spOut = 0.0;
     double pathDistance = 0.0;
     std::array<float, 9> pathArc{};
+    std::array<float, 9> pathRate{};
 
     bool operator==(const Keyframe &other) const
     {
@@ -121,6 +123,9 @@ struct TrackBehavior
     QString expression;
     // After Effects' «Enable Expression» switch (0.30): off, the expression is kept but not run.
     bool expressionEnabled = true;
+    // The tail of a cut (0.39.1): how long the behaviour had been running at the clip's start, so a
+    // wiggle, a constant speed or an expression's `time` goes on through the cut.
+    TimeUs elapsedUs = 0;
 
     bool hasWiggle() const { return wiggleFrequency > 0.0 && wiggleAmount != 0.0; }
     bool isActive() const
@@ -136,7 +141,7 @@ struct TrackBehavior
                && settleDecay == o.settleDecay && bounceElasticity == o.bounceElasticity
                && bounceGravity == o.bounceGravity && bounceMaxJumps == o.bounceMaxJumps
                && bounceJumpOut == o.bounceJumpOut && expression == o.expression
-               && expressionEnabled == o.expressionEnabled;
+               && expressionEnabled == o.expressionEnabled && elapsedUs == o.elapsedUs;
     }
 };
 
@@ -252,7 +257,59 @@ public:
     {
         if (m_values.isEmpty() || m_values.contains(time))
             return;
+        if constexpr (std::is_same_v<T, double>) {
+            if (m_enabled && splitSegmentAt(time))
+                return;
+        }
         setKeyframe(time, evaluateKeys(time));
+    }
+
+    // The clip's start moved over its material (its left edge trimmed or pulled out): every key keeps its
+    // moment of the picture, also those now before the start, so pulling the edge back brings them again.
+    void slideBy(TimeUs delta)
+    {
+        if (delta == 0 || m_values.isEmpty())
+            return;
+        if (m_behavior.isActive())
+            m_behavior.elapsedUs -= delta;
+        // A lone key at the start is where a fixed value is kept.
+        if (m_values.size() == 1 && m_values.firstKey() == 0 && !m_stopwatch)
+            return;
+        QMap<TimeUs, Keyframe<T>> moved;
+        for (auto it = m_values.constBegin(); it != m_values.constEnd(); ++it)
+            moved.insert(it.key() + delta, it.value());
+        m_values = moved;
+    }
+
+    // The second half of a cut at `offset`: the track plays there exactly what it played before.
+    void rebaseForTail(TimeUs offset)
+    {
+        if (offset <= 0 || m_values.isEmpty())
+            return;
+        if constexpr (std::is_same_v<T, double>) {
+            if (m_behavior.isActive())
+                m_behavior.elapsedUs += offset;
+            // A loop repeats every key, a bounce comes from the fall before it, and an expression may ask
+            // for any moment: the keys before the cut stay, before the clip's start, where After Effects
+            // keeps them too. They are not shown.
+            const bool readsPast = m_behavior.loop != LoopMode::None
+                                   || m_behavior.settle != TrackBehavior::Settle::None
+                                   || (!m_behavior.expression.isEmpty() && m_behavior.expressionEnabled);
+            if (m_enabled && readsPast && m_values.size() >= 2) {
+                QMap<TimeUs, Keyframe<T>> moved;
+                for (auto it = m_values.constBegin(); it != m_values.constEnd(); ++it)
+                    moved.insert(it.key() - offset, it.value());
+                m_values = moved;
+                return;
+            }
+        }
+        pinValueAt(offset);
+        if constexpr (std::is_same_v<T, double>) {
+            // Cut right on a key of a joined Position: it is an end now, and Auto Bezier gives ends no handles.
+            if (Keyframe<T> *key = keyframeRef(offset); key && key->spatial)
+                key->spatialAuto = false;
+        }
+        shiftBy(-offset);
     }
 
     // Move every key along the clip's own timeline. Key times are clip-relative, so a clip that
@@ -442,21 +499,103 @@ public:
         // Standing still (two keys in one place): the time alone moves along whatever loop the
         // handles make.
         const double f = qBound(0.0, length > 1e-9 ? (d - d0) / length : u, 1.0);
-        double s = f;
-        if (a.pathArc[8] > 0.0f) {
-            const double at = f * 8.0;
-            const int i = qMin(7, int(at));
-            s = a.pathArc[i] + (a.pathArc[i + 1] - a.pathArc[i]) * (at - i);
-        }
-        // An axis with no path handles on this stretch goes straight and even along it (0.30.2: the
-        // handles sitting on the keys made it ease in and out, and the eighths could not even that out,
-        // so a straight Position sped up and slowed down by up to 47 px on its own).
-        if (qFuzzyIsNull(a.spOut) && qFuzzyIsNull(b.spIn))
-            return a.value + (b.value - a.value) * s;
-        return cubicBezier(a.value, a.value + a.spOut, b.value + b.spIn, b.value, s);
+        // A straight stretch goes even along its line. Whether it is one is for both axes to say
+        // (0.39.1: an axis without handles went straight while the other curved, and an arc between two
+        // keys at the same height came to a peak at its top).
+        if (a.pathArc[8] <= 0.0f)
+            return a.value + (b.value - a.value) * f;
+        return cubicBezier(a.value, a.value + a.spOut, b.value + b.spIn, b.value, pathParameter(a, f));
+    }
+
+    // The spatial curve's parameter where the share `f` of the segment's length has been covered: the
+    // length between two eighths of the curve follows a cubic with the known lengths and speeds.
+    static double pathParameter(const Keyframe<double> &a, double f)
+    {
+        if (f <= 0.0)
+            return 0.0;
+        if (f >= 1.0)
+            return 1.0;
+        int i = 0;
+        while (i < 7 && a.pathArc[i + 1] < f)
+            ++i;
+        const double y0 = a.pathArc[i];
+        const double y1 = a.pathArc[i + 1];
+        // Kept within three times the chord, which is what keeps the cubic from turning back.
+        const double most = 3.0 * (y1 - y0);
+        const double m0 = qBound(0.0, double(a.pathRate[i]) / 8.0, most);
+        const double m1 = qBound(0.0, double(a.pathRate[i + 1]) / 8.0, most);
+        return (i + bezierParameterForX(y0, y0 + m0 / 3.0, y1 - m1 / 3.0, y1, f)) / 8.0;
     }
 
 private:
+    // A key inside a segment that leaves what plays untouched: the curve is divided there (de Casteljau),
+    // the timing and, for a joined Position, the path. False when `time` is not inside a segment.
+    bool splitSegmentAt(TimeUs time)
+    {
+        auto next = m_values.lowerBound(time);
+        if (next == m_values.end() || next == m_values.begin() || next.key() == time)
+            return false;
+        auto prev = std::prev(next);
+        Keyframe<double> a = prev.value();
+        Keyframe<double> b = next.value();
+        const TimeUs from = prev.key();
+        const TimeUs to = next.key();
+        Keyframe<double> key;
+        key.value = double(evaluateKeys(time));
+        const bool path = a.spatial && b.spatial;
+        key.spatial = path;
+        if (a.hold) {
+            key.hold = true;
+            if (path) {
+                key.spatialAuto = b.spatialAuto = false;
+                key.pathDistance = a.pathDistance;
+                m_values.insert(to, b);
+            }
+            m_values.insert(time, key);
+            return true;
+        }
+        const double t0 = double(from);
+        const double t1 = double(to);
+        const double t = double(time);
+        const double v0 = path ? a.pathDistance : a.value;
+        const double v1 = path ? b.pathDistance : b.value;
+        double at = v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+        if (!qFuzzyIsNull(a.outDx) || !qFuzzyIsNull(a.outDy) || !qFuzzyIsNull(b.inDx) || !qFuzzyIsNull(b.inDy)) {
+            const double x1 = qBound(t0, t0 + a.outDx, t1);
+            const double x2 = qBound(t0, t1 + b.inDx, t1);
+            const double s = bezierParameterForX(t0, x1, x2, t1, t);
+            const BezierCut x = cutBezier(t0, x1, x2, t1, s);
+            const BezierCut y = cutBezier(v0, v0 + a.outDy, v1 + b.inDy, v1, s);
+            at = y.at;
+            a.outDx = x.firstOut - t0;
+            a.outDy = y.firstOut - v0;
+            key.inDx = x.firstIn - x.at;
+            key.inDy = y.firstIn - y.at;
+            key.outDx = x.secondOut - x.at;
+            key.outDy = y.secondOut - y.at;
+            b.inDx = x.secondIn - t1;
+            b.inDy = y.secondIn - v1;
+        }
+        if (path) {
+            // Frozen: Auto Bezier would work the handles out again from the new neighbours.
+            a.spatialAuto = b.spatialAuto = key.spatialAuto = false;
+            key.pathDistance = at;
+            const double length = v1 - v0;
+            const double f = qBound(0.0, length > 1e-9 ? (at - v0) / length : (t - t0) / (t1 - t0), 1.0);
+            if (a.pathArc[8] > 0.0f) {
+                const BezierCut p = cutBezier(a.value, a.value + a.spOut, b.value + b.spIn, b.value, pathParameter(a, f));
+                a.spOut = p.firstOut - a.value;
+                key.spIn = p.firstIn - p.at;
+                key.spOut = p.secondOut - p.at;
+                b.spIn = p.secondIn - b.value;
+            }
+        }
+        m_values.insert(from, a);
+        m_values.insert(time, key);
+        m_values.insert(to, b);
+        return true;
+    }
+
     // Elastic / Bounce: the swing after the key the curve last came to rest on.
     double settleOffset(TimeUs time) const
     {
@@ -537,7 +676,7 @@ private:
         }
         if (m_behavior.settle != TrackBehavior::Settle::None && m_values.size() >= 2)
             value += settleOffset(time);
-        const double seconds = double(time) / 1e6;
+        const double seconds = double(time + m_behavior.elapsedUs) / 1e6;
         value += m_behavior.speed * seconds;
         if (m_behavior.hasWiggle())
             value += m_behavior.wiggleAmount * behaviorNoise(seconds * m_behavior.wiggleFrequency, m_behavior.wiggleSeed);
@@ -547,7 +686,8 @@ private:
                 const ExpressionSelf outer = self;
                 self.track = this;
                 self.keysAt = [](const void *track, double s) {
-                    return double(static_cast<const KeyframeTrack *>(track)->evaluateKeys(secondsToUs(s)));
+                    const auto *keys = static_cast<const KeyframeTrack *>(track);
+                    return double(keys->evaluateKeys(secondsToUs(s) - keys->m_behavior.elapsedUs));
                 };
                 value = evaluator(m_behavior.expression, value, seconds);
                 self = outer;

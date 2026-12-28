@@ -25,4 +25,27 @@ inline double bezierParameterForX(double x0, double x1, double x2, double x3, do
     return 0.5 * (lo + hi);
 }
 
+// The two curves one makes when cut at `t`: the cut's own value and the handles either side of it.
+struct BezierCut
+{
+    double firstOut = 0.0;  // the first control point of the first half
+    double firstIn = 0.0;   // its second one, into the cut
+    double at = 0.0;
+    double secondOut = 0.0; // out of the cut
+    double secondIn = 0.0;
+};
+
+inline BezierCut cutBezier(double a, double b, double c, double d, double t)
+{
+    const auto mix = [t](double p, double q) { return p + (q - p) * t; };
+    const double bc = mix(b, c);
+    BezierCut out;
+    out.firstOut = mix(a, b);
+    out.secondIn = mix(c, d);
+    out.firstIn = mix(out.firstOut, bc);
+    out.secondOut = mix(bc, out.secondIn);
+    out.at = mix(out.firstIn, out.secondOut);
+    return out;
+}
+
 } // namespace drift

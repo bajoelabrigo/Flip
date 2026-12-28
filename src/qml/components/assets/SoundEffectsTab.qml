@@ -107,6 +107,15 @@ Item {
         }
     }
 
+    // The packs carry their names per language.
+    Connections {
+        target: EditorState.preferences
+        function onUiLanguageChanged() {
+            root.allSounds = root.ownSounds()
+            root.localCategories = root.ownCategories(root.allSounds)
+        }
+    }
+
     onVisibleChanged: {
         if (!visible)
             player.stop()

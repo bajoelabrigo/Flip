@@ -110,6 +110,28 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.39.1)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.39.1: animación más fina
+> - Los movimientos en arco pasan redondos por sus fotogramas clave, sin picos.
+> - Velocidad pareja en los recorridos curvos: tú decides dónde suavizar.
+> - Cortar un clip animado ya no cambia su movimiento: curvas, pausas, bucles, rebote, elástico y temblor siguen donde iban.
+> - Al cambiar la velocidad, la animación, los efectos y las máscaras van con el video.
+> - Al recortar por la izquierda, los fotogramas clave se quedan con la imagen. Si vuelves a estirar el clip, reaparecen.
+> - Velocidad personalizada ya no suelta los efectos ni las máscaras.
+> - El temblor de Posición se mueve en todas direcciones.
+> - Las categorías de Música salen en el idioma de la app (actualiza el extra «Música libre»).
+
+> What's new in 0.39.1: finer animation
+> - Arc movements pass smoothly through their keyframes, with no spikes.
+> - Even speed along curved paths: you decide where to ease.
+> - Splitting an animated clip no longer changes its motion: curves, holds, loops, bounce, elastic and wiggle stay where they were.
+> - When you change the speed, the animation, effects and masks follow the video.
+> - Trimming from the left keeps keyframes with the picture. Stretch the clip back and they return.
+> - Custom speed no longer drops effects or masks.
+> - Position wiggle moves in every direction.
+> - Music categories follow the app's language (update the «Música libre» extra).
+
 **Notas para la Store (0.39.0)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.39

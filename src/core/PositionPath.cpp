@@ -59,6 +59,7 @@ void syncJoinedPosition(Clip &clip)
                 key->spatial = false;
                 key->spIn = key->spOut = key->pathDistance = 0.0;
                 key->pathArc.fill(0.0f);
+                key->pathRate.fill(0.0f);
             }
         }
         return;
@@ -130,8 +131,8 @@ void syncJoinedPosition(Clip &clip)
         ky->spOut = unit.y() * outLen;
     }
 
-    // The distance along the path to each key, and the curve's parameter at each eighth of every
-    // segment's length, so the clip covers equal stretches in equal times.
+    // The distance along the path to each key, and how much of its length each segment has covered at
+    // each eighth of its curve, so the clip covers equal stretches in equal times.
     double along = 0.0;
     for (int i = 0; i < n; ++i) {
         Keyframe<double> *kx = xs.keyframeRef(times.at(i));
@@ -139,37 +140,42 @@ void syncJoinedPosition(Clip &clip)
         kx->pathDistance = ky->pathDistance = along;
         kx->pathArc.fill(0.0f);
         ky->pathArc.fill(0.0f);
+        kx->pathRate.fill(0.0f);
+        ky->pathRate.fill(0.0f);
         if (i == n - 1)
             break;
         const Keyframe<double> &nx = xs.keyframes()[times.at(i + 1)];
         const Keyframe<double> &ny = ys.keyframes()[times.at(i + 1)];
         const QPointF a = points.at(i);
         const QPointF d = points.at(i + 1);
-        // An axis with no handles on the stretch runs straight (thirds), as evaluateAlongPath reads it.
-        const bool xLine = qFuzzyIsNull(kx->spOut) && qFuzzyIsNull(nx.spIn);
-        const bool yLine = qFuzzyIsNull(ky->spOut) && qFuzzyIsNull(ny.spIn);
-        const QPointF third = (d - a) / 3.0;
-        const QPointF b(xLine ? a.x() + third.x() : a.x() + kx->spOut, yLine ? a.y() + third.y() : a.y() + ky->spOut);
-        const QPointF c(xLine ? d.x() - third.x() : d.x() + nx.spIn, yLine ? d.y() - third.y() : d.y() + ny.spIn);
-        constexpr int kSteps = 96;
-        std::array<double, kSteps + 1> cumulative{};
+        // A stretch without handles on either axis is a line, left with no table (evaluateAlongPath).
+        if (qFuzzyIsNull(kx->spOut) && qFuzzyIsNull(nx.spIn) && qFuzzyIsNull(ky->spOut) && qFuzzyIsNull(ny.spIn)) {
+            along += std::hypot(d.x() - a.x(), d.y() - a.y());
+            continue;
+        }
+        const QPointF b(a.x() + kx->spOut, a.y() + ky->spOut);
+        const QPointF c(d.x() + nx.spIn, d.y() + ny.spIn);
+        const auto speedAt = [&](double s) {
+            const double u = 1.0 - s;
+            const QPointF v = 3.0 * (u * u * (b - a) + 2.0 * u * s * (c - b) + s * s * (d - c));
+            return std::hypot(v.x(), v.y());
+        };
+        constexpr int kPerEighth = 16;
+        std::array<double, 9> covered{};
         QPointF last = a;
-        for (int k = 1; k <= kSteps; ++k) {
-            const QPointF p = bezier2(a, b, c, d, double(k) / kSteps);
-            cumulative[k] = cumulative[k - 1] + std::hypot(p.x() - last.x(), p.y() - last.y());
+        for (int k = 1; k <= 8 * kPerEighth; ++k) {
+            const QPointF p = bezier2(a, b, c, d, double(k) / (8 * kPerEighth));
+            const int e = (k - 1) / kPerEighth + 1;
+            if ((k - 1) % kPerEighth == 0)
+                covered[e] = covered[e - 1];
+            covered[e] += std::hypot(p.x() - last.x(), p.y() - last.y());
             last = p;
         }
-        const double length = cumulative[kSteps];
+        const double length = covered[8];
         if (length > 1e-9) {
-            int k = 0;
             for (int e = 0; e <= 8; ++e) {
-                const double want = length * e / 8.0;
-                while (k < kSteps && cumulative[k + 1] < want)
-                    ++k;
-                const double span = cumulative[qMin(k + 1, kSteps)] - cumulative[k];
-                const double frac = span > 1e-12 ? (want - cumulative[k]) / span : 0.0;
-                const float s = float(qBound(0.0, (k + frac) / kSteps, 1.0));
-                kx->pathArc[e] = ky->pathArc[e] = s;
+                kx->pathArc[e] = ky->pathArc[e] = float(covered[e] / length);
+                kx->pathRate[e] = ky->pathRate[e] = float(speedAt(e / 8.0) / length);
             }
             kx->pathArc[8] = ky->pathArc[8] = 1.0f;
         }
@@ -218,7 +224,7 @@ void separatePosition(Clip &clip)
         bx.append(clip.transformX.keyframes().value(t));
         by.append(clip.transformY.keyframes().value(t));
     }
-    constexpr int kSamples = 16;
+    constexpr int kSamples = 31; // odd: the middle, where an arc has its top, is one of them
     // What each axis played joined, kSamples inside every segment, before the keys stop being spatial.
     QList<std::array<double, kSamples>> playedX(qMax(0, n - 1)), playedY(qMax(0, n - 1));
     for (int i = 0; i + 1 < n; ++i) {
@@ -241,6 +247,7 @@ void separatePosition(Clip &clip)
             key->spatial = false;
             key->pathDistance = 0.0;
             key->pathArc.fill(0.0f);
+            key->pathRate.fill(0.0f);
         }
         for (int i = 0; i + 1 < n; ++i) {
             const Keyframe<double> &a = before.at(i);
@@ -274,9 +281,9 @@ void separatePosition(Clip &clip)
             };
             QList<double> outReach{a.outDx > 0 ? a.outDx / span : 1.0 / 3.0};
             QList<double> inReach{b.inDx < 0 ? -b.inDx / span : 1.0 / 3.0};
-            for (int r = 1; r <= 9; ++r) {
-                outReach.append(r / 10.0);
-                inReach.append(r / 10.0);
+            for (int r = 1; r <= 18; ++r) {
+                outReach.append(r / 20.0);
+                inReach.append(r / 20.0);
             }
             double bestErr = -1.0, bestX1 = 0, bestX2 = 0, bestY1 = 0, bestY2 = 0;
             for (const double ro : outReach) {

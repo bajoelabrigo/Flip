@@ -9,6 +9,8 @@
 //
 //   {"id", "name", "order", "categories": [{"id", "label"}],
 //    "sounds": [{"id", "label", "category", "file", "duration"}]}
+//
+// A category or sound may add "labels", its name by language code ({"en": "Happy", ...}); "label" is the fallback.
 
 struct SoundEffectEntry
 {

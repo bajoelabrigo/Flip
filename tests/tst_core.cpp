@@ -250,6 +250,10 @@ private slots:
     void sliceClipToTimelineRangeKeepsSourceInSync();
     void animatedSizeGrowsAroundTheAnchor();
     void joinedPositionKeepsPathAndTimingApart();
+    void joinedPositionArcIsSmoothAndEven();
+    void cuttingAnAnimatedClipKeepsItsMotion();
+    void retimingAClipCarriesItsKeys();
+    void trimmingTheLeftEdgeKeepsKeysOnThePicture();
     void keyedSizeGrowsAroundAnchorFromItsPivot();
     void keyedTextScaleFollowsTheBox();
 };
@@ -8359,6 +8363,225 @@ void CoreTest::keyedTextScaleFollowsTheBox()
     }
     clip.transformH.setKeyframe(1000000, 290.0); // squashed: X and Y apart
     QCOMPARE(clip.keyedTextScale(1000000), 0.0);
+}
+
+void CoreTest::joinedPositionArcIsSmoothAndEven()
+{
+    using namespace drift;
+    const auto at = [](const Clip &c, double s) {
+        return QPointF(c.transformX.evaluateAt(TimeUs(s * 1e6)), c.transformY.evaluateAt(TimeUs(s * 1e6)));
+    };
+    const auto joined = [](const QList<QPointF> &points) {
+        Clip c;
+        for (int i = 0; i < points.size(); ++i) {
+            c.transformX.setKeyframe(TimeUs(i) * 1000000, points.at(i).x());
+            c.transformY.setKeyframe(TimeUs(i) * 1000000, points.at(i).y());
+        }
+        joinPosition(c);
+        return c;
+    };
+    const QList<QList<QPointF>> paths{
+        {{300, 800}, {900, 300}, {1500, 800}}, // out and in at the same height
+        {{300, 100}, {900, 500}, {300, 900}},  // the same X
+        {{300, 800}, {700, 200}, {1700, 700}},
+        {{300, 800}, {900, 800}, {1500, 800}},
+    };
+    for (const QList<QPointF> &points : paths) {
+        const Clip c = joined(points);
+        // It goes through the middle key without a corner.
+        double turn = QLineF(at(c, 0.998), at(c, 1.0)).angleTo(QLineF(at(c, 1.0), at(c, 1.002)));
+        turn = turn > 180 ? 360 - turn : turn;
+        QVERIFY2(turn < 3.0, qPrintable(QString::number(turn)));
+        // And at one speed within each stretch.
+        for (int stretch = 0; stretch < 2; ++stretch) {
+            double least = 1e9, most = 0.0;
+            for (int i = 0; i < 60; ++i) {
+                const double d = QLineF(at(c, stretch + i / 60.0), at(c, stretch + (i + 1) / 60.0)).length();
+                least = qMin(least, d);
+                most = qMax(most, d);
+            }
+            QVERIFY2(most / least < 1.03, qPrintable(QStringLiteral("%1 to %2").arg(least).arg(most)));
+        }
+    }
+}
+
+void CoreTest::cuttingAnAnimatedClipKeepsItsMotion()
+{
+    using namespace drift;
+    const auto worst = [](const KeyframeTrack<double> &whole, TimeUs cut) {
+        KeyframeTrack<double> tail = whole;
+        tail.rebaseForTail(cut);
+        double most = 0.0;
+        for (TimeUs t = cut; t <= 4000000; t += 7000)
+            most = qMax(most, qAbs(whole.evaluateAt(t) - tail.evaluateAt(t - cut)));
+        return most;
+    };
+    KeyframeTrack<double> eased;
+    eased.setKeyframe(0, 0.0);
+    eased.setKeyframe(1000000, 1000.0);
+    eased.setKeyframe(2000000, 400.0);
+    for (const TimeUs t : {TimeUs(0), TimeUs(1000000), TimeUs(2000000)})
+        eased.setEasing(t, Interpolation::Ease);
+    eased.keyframeRef(0)->outDx = 900000;
+    KeyframeTrack<double> held;
+    held.setKeyframe(0, 10.0);
+    held.setKeyframe(2000000, 90.0);
+    held.setEasing(0, Interpolation::Hold);
+    KeyframeTrack<double> wiggling;
+    wiggling.setKeyframe(0, 100.0);
+    TrackBehavior b;
+    b.wiggleFrequency = 2.0;
+    b.wiggleAmount = 50.0;
+    b.speed = 90.0;
+    wiggling.setBehavior(b);
+    QList<KeyframeTrack<double>> all{eased, held, wiggling};
+    for (const LoopMode loop : {LoopMode::Cycle, LoopMode::PingPong, LoopMode::Offset, LoopMode::Continue}) {
+        KeyframeTrack<double> t = eased;
+        TrackBehavior looped;
+        looped.loop = loop;
+        t.setBehavior(looped);
+        all.append(t);
+    }
+    for (const TrackBehavior::Settle settle : {TrackBehavior::Settle::Elastic, TrackBehavior::Settle::Bounce}) {
+        KeyframeTrack<double> t;
+        t.setKeyframe(0, 0.0);
+        t.setKeyframe(1000000, 500.0);
+        TrackBehavior settled;
+        settled.settle = settle;
+        t.setBehavior(settled);
+        all.append(t);
+    }
+    for (int i = 0; i < all.size(); ++i) {
+        for (const TimeUs cut : {TimeUs(300000), TimeUs(1000000), TimeUs(1400000), TimeUs(2300000)}) {
+            const double off = worst(all.at(i), cut);
+            QVERIFY2(off < 0.05, qPrintable(QStringLiteral("track %1 cut at %2: %3").arg(i).arg(cut).arg(off)));
+        }
+    }
+
+    // A cut of a cut, and saving in between.
+    KeyframeTrack<double> twice = keyframesFromJson(keyframesToJson(all.at(3)));
+    twice.rebaseForTail(700000);
+    twice = keyframesFromJson(keyframesToJson(twice));
+    twice.rebaseForTail(900000);
+    QVERIFY(qAbs(twice.evaluateAt(500000) - all.at(3).evaluateAt(2100000)) < 0.05);
+    KeyframeTrack<double> wiggled = keyframesFromJson(keyframesToJson(wiggling));
+    wiggled.rebaseForTail(700000);
+    wiggled = keyframesFromJson(keyframesToJson(wiggled));
+    QVERIFY(qAbs(wiggled.evaluateAt(500000) - wiggling.evaluateAt(1200000)) < 1e-6);
+
+    // A joined Position: path and timing, cut inside a stretch and right on a key.
+    Clip whole;
+    whole.type = ClipType::Text;
+    whole.timelineDuration = 4000000;
+    whole.srcOut = 4000000;
+    const QList<QPointF> points{{300, 800}, {900, 300}, {1500, 800}, {600, 900}};
+    for (int i = 0; i < points.size(); ++i) {
+        whole.transformX.setKeyframe(TimeUs(i) * 1000000, points.at(i).x());
+        whole.transformY.setKeyframe(TimeUs(i) * 1000000, points.at(i).y());
+    }
+    joinPosition(whole);
+    for (KeyframeTrack<double> *t : {&whole.transformX, &whole.transformY}) {
+        t->setEasing(0, Interpolation::Ease);
+        t->setEasing(1000000, Interpolation::Ease);
+    }
+    syncJoinedPosition(whole);
+    for (const TimeUs cut : {TimeUs(400000), TimeUs(1000000), TimeUs(1700000), TimeUs(2500000)}) {
+        Clip head = whole;
+        Clip tail;
+        QVERIFY(splitClipAtOffset(head, tail, cut));
+        double most = 0.0;
+        for (TimeUs t = 0; t < 4000000; t += 7000) {
+            const Clip &half = t < cut ? head : tail;
+            const TimeUs local = t < cut ? t : t - cut;
+            most = qMax(most, QLineF(QPointF(whole.transformX.evaluateAt(t), whole.transformY.evaluateAt(t)),
+                                     QPointF(half.transformX.evaluateAt(local), half.transformY.evaluateAt(local)))
+                                  .length());
+        }
+        QVERIFY2(most < 1.0, qPrintable(QStringLiteral("cut at %1: %2 px").arg(cut).arg(most)));
+    }
+}
+
+void CoreTest::trimmingTheLeftEdgeKeepsKeysOnThePicture()
+{
+    using namespace drift;
+    Clip clip;
+    clip.id = QStringLiteral("host");
+    clip.opacity.setKeyframe(500000, 0.0);
+    clip.opacity.setKeyframe(2000000, 1.0);
+    clip.opacity.setEasing(500000, Interpolation::Ease);
+    clip.opacity.setEasing(2000000, Interpolation::Ease);
+    clip.rotation.setKeyframe(0, 15.0); // a fixed value stays at the start
+    clip.mask.pathKeys.insert(300000, {QPointF(0, 0)});
+    TrackBehavior b;
+    b.wiggleFrequency = 2.0;
+    b.wiggleAmount = 9.0;
+    clip.rotation.setBehavior(b);
+    Clip pinned = clip;
+    pinned.id = QStringLiteral("effect");
+    pinned.linkedClipId = clip.id;
+    Project project;
+    project.tracks().clear();
+    Track track{.type = TrackType::Video};
+    track.clips = {clip, pinned};
+    project.tracks().append(track);
+    slideKeyframesOf(project, {clip.id}, -1000000);
+    // Saved in between: the keys before the start and the wiggle's clock are kept.
+    project = Project::fromJson(project.toJson());
+    for (const Clip &c : project.tracks().constFirst().clips) {
+        for (TimeUs t = 0; t <= 1500000; t += 50000) {
+            QVERIFY(qAbs(c.opacity.evaluateAt(t) - clip.opacity.evaluateAt(t + 1000000)) < 1e-6);
+            QVERIFY(qAbs(c.rotation.evaluateAt(t) - clip.rotation.evaluateAt(t + 1000000)) < 1e-6);
+        }
+        QCOMPARE(c.rotation.keyframes().firstKey(), TimeUs(0));
+    }
+    // Pulled back out: as it was.
+    slideKeyframesOf(project, {clip.id}, 1000000);
+    const Clip &back = project.tracks().constFirst().clips.constFirst();
+    QVERIFY(back.opacity.keyframes() == clip.opacity.keyframes());
+    QVERIFY(back.rotation.behavior() == clip.rotation.behavior());
+    QCOMPARE(back.mask.pathKeys.firstKey(), TimeUs(300000));
+}
+
+void CoreTest::retimingAClipCarriesItsKeys()
+{
+    using namespace drift;
+    Clip clip;
+    clip.id = QStringLiteral("host");
+    clip.timelineDuration = 4000000;
+    clip.opacity.setKeyframe(0, 0.0);
+    clip.opacity.setKeyframe(1000000, 1.0);
+    clip.opacity.setKeyframe(4000000, 0.0);
+    for (const TimeUs t : {TimeUs(0), TimeUs(1000000), TimeUs(4000000)})
+        clip.opacity.setEasing(t, Interpolation::Ease);
+    clip.rotation.setKeyframe(0, 15.0); // a fixed value, not an animation
+    clip.mask.pathKeys.insert(2000000, {QPointF(0, 0)});
+    Clip pinned = clip;
+    pinned.id = QStringLiteral("effect");
+    pinned.linkedClipId = clip.id;
+    Clip own = pinned;
+    own.id = QStringLiteral("own");
+    own.independentRange = true;
+    Project project;
+    project.tracks().clear();
+    Track track{.type = TrackType::Video};
+    track.clips = {clip, pinned, own};
+    project.tracks().append(track);
+    retimeKeyframesOf(project, {clip.id}, 4000000, 2000000);
+    const QList<Clip> &clips = project.tracks().constFirst().clips;
+    for (int i = 0; i < 2; ++i) {
+        const Clip &fast = clips.at(i);
+        for (TimeUs t = 0; t <= 2000000; t += 50000)
+            QVERIFY(qAbs(fast.opacity.evaluateAt(t) - clip.opacity.evaluateAt(t * 2)) < 1e-3);
+        QCOMPARE(fast.rotation.keyframes().keys(), QList<TimeUs>{0});
+        QCOMPARE(fast.mask.pathKeys.firstKey(), TimeUs(1000000));
+    }
+    QCOMPARE(clips.at(2).opacity.keyframes().lastKey(), TimeUs(4000000));
+
+    // A ramp: each key where its moment of material went, the ones past the end left past it.
+    Clip ramped = clip;
+    ramped.opacity.setKeyframe(5000000, 0.5);
+    retimeClipKeyframes(ramped, 4000000, 3000000, [](TimeUs t) { return t < 2000000 ? t / 2 : t - 1000000; });
+    QCOMPARE(ramped.opacity.keyframes().keys(), (QList<TimeUs>{0, 500000, 3000000, 3750000}));
 }
 
 void CoreTest::joinedPositionKeepsPathAndTimingApart()

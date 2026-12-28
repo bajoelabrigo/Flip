@@ -42,7 +42,8 @@ bool loadPack(const QString &dir, Pack *out)
         const QJsonObject o = value.toObject();
         const QString id = o.value(QStringLiteral("id")).toString();
         if (!id.isEmpty())
-            pack.categories.append({id, o.value(QStringLiteral("label")).toString(id)});
+            pack.categories.append({id, GpuPackageParse::localized(o, QStringLiteral("labels"),
+                                                                   o.value(QStringLiteral("label")).toString(id))});
     }
     for (const QJsonValue &value : root.value(QStringLiteral("sounds")).toArray()) {
         const QJsonObject o = value.toObject();
@@ -52,7 +53,7 @@ bool loadPack(const QString &dir, Pack *out)
             continue;
         SoundEffectEntry entry;
         entry.id = pack.id + QLatin1Char('/') + id;
-        entry.label = o.value(QStringLiteral("label")).toString(id);
+        entry.label = GpuPackageParse::localized(o, QStringLiteral("labels"), o.value(QStringLiteral("label")).toString(id));
         entry.category = o.value(QStringLiteral("category")).toString();
         entry.path = path;
         entry.duration = o.value(QStringLiteral("duration")).toDouble();
