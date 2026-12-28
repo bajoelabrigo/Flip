@@ -45,4 +45,10 @@ con todas sus opciones»; cada video debe cubrir **cómo instalar el MCP desde F
 - Muestra: **Papel**. `papel/guion.json` (es, en; «H» = solo horizontal; 152 palabras en vertical, 220 en horizontal).
 - `node pagina.mjs <estilo> <v|h> <salida> [en]`: graba la página en vivo con cursor y marcas (`marcas.json`). Papel hecho en los dos formatos e idiomas. Al publicar, pasar las dos direcciones (es, en) por estilo.
 - Página en inglés: getflipstudio.com/claude/en/ (#paper, #tale, #collage, #shadows, #blocks, #ink, #documentary, #mannequins, #pixel, #object, #cutaway, #map).
-- Falta en Papel: voces, grabar Flip y Claude (esperar a que el otro hilo suelte Flip de escritorio), montar, revisar.
+- **Papel en español entregado** (vertical, horizontal, portadas, descripción); inglés: sesión grabándose. Jorge ve la muestra antes de seguir con los otros 12 temas.
+- Herramientas (en `pruebas\claude`): `graba_con.py` / `graba_gal.py` (Conectar, galería; `ingles.sh` arranca Flip en inglés), `conversa.sh <estilo> <idioma> "<respuesta al guion>"`
+  (graba Flip y la conversación real; `di.sh`, `espera.sh`), `cuadros.py` (dibuja la conversación desde el registro), `<estilo>/plan.py` (qué se ve en cada frase),
+  `hazlo.sh <estilo> <idioma> <música>` (monta los dos formatos), `portada.py`, `textos.py`, `hoja.sh`.
+- Conectar y la galería se graban una sola vez por idioma y sirven para todos los estilos (la galería, con otra tarjeta elegida).
+- Trampas: cerrar el diálogo «Editar con Claude» antes de grabar la galería; no lanzar Flip con `| tail` (se queda esperando); la primera sesión de Claude Code
+  enseña avisos propios, así que la toma de escribir el pedido se hace aparte (`term-pedido-<idioma>`).

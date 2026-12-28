@@ -15,7 +15,7 @@ Borrador en español (2026-12-27). El inglés se escribe cuando Jorge apruebe es
 8. (Avanzado › Crear con Claude.) También puedes elegirlo dentro de Flip Studio: Avanzado, Crear con Claude. Elige el estilo, escribe tu idea, y decide si es vertical u horizontal.
 9. (Casillas.) Marca si quieres voz en off. [H] La casilla de música propia crea una canción nueva, pero necesita ComfyUI, un programa aparte.
 10. (Abrir en Claude › Enter.) Pulsa Abrir en Claude, y ahí, Enter.
-11. (Diálogo › Permitir.) La primera vez, Flip Studio te pregunta si dejas entrar a Claude. Pulsa Permitir.
+11. No importa si Flip Studio está cerrado: se abre solo. (Quien se conecta con el botón no ve la pregunta «Permitir».)
 12. (El guion en Claude.) Claude te enseña primero el guion. Léelo, pide cambios, y cuando te guste, dile que siga.
 13. (La línea de tiempo se llena.) Mira cómo lo arma: la voz, las escenas, la música y los textos.
 14. (Tarjeta › Detener › Dejar que siga.) Puedes detenerlo cuando quieras, y todo se puede deshacer.
