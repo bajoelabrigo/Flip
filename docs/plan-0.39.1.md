@@ -33,3 +33,8 @@ Detalle conocido: al cambiar de idioma sin cerrar la app, las seis categorías q
 
 ## Publicación
 Publicada el 2026-12-28: PR #82, tag v0.39.1, release y MSIX (`paquete-0.39.1`). Paquete `musica.libre` 1.2.0 en el release `packages` y en el índice de la web; el mismo día, `sonidos.efectos` 1.1.0 (categorías y 37 nombres en 14 idiomas, audios idénticos), visto en ventana en inglés, bengalí y español. Quedan para Jorge: Partner Center y el TXT `version` = 0.39.1.
+
+## Para la próxima versión
+- **Dos copias de Flip (Store y portable):** al arrancar, cada una reescribe `~\.flip-studio\claude\plugin\flip-studio\.mcp.json` con su propia ruta. Claude pasa a lanzar la última que se abrió, y la otra, ya abierta, pide permiso como si fuera un asistente desconocido (visto el 2026-12-28 al grabar un tutorial; se arregla al reabrir la copia que se quiere usar).
+- Las categorías del servidor de Stock cambian de idioma solo al reabrir (`m_panelTypes`).
+- Un sonido agregado a la línea de tiempo lleva el nombre del archivo, no el traducido.
