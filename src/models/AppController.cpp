@@ -6111,6 +6111,8 @@ QVariantMap AppController::selectedClipData() const
         if (!sceneAsset.isEmpty())
             caps << QStringLiteral("sceneTemplate");
         data.insert(QStringLiteral("sceneTemplateAssetId"), sceneAsset);
+        if (!drawnSceneOf(trackIndex, clipIndex).isEmpty())
+            caps << QStringLiteral("drawnScene");
         data.insert(QStringLiteral("inLane"), track.isAdjustmentLane());
         data.insert(QStringLiteral("caps"), caps);
         data.insert(QStringLiteral("disabled"), clip.disabled);

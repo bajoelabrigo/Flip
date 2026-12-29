@@ -86,6 +86,8 @@ PanelFrame {
                 // Picking a scene template is picking its slots to fill.
                 if (root.tabVisible("template"))
                     root.activeTab = tabIndexOf("template")
+                else if (root.tabVisible("drawnScene"))
+                    root.activeTab = tabIndexOf("drawnScene")
             }
             root.syncActiveTab()
         }
@@ -136,6 +138,8 @@ PanelFrame {
     readonly property var tabs: [
         // A scene template's composition: fill its photo slots and texts (first, so it opens).
         { id: "template", label: qsTr("Template"), icon: Theme.icons.layers, group: 0, needs: ["sceneTemplate"] },
+        // A video drawn by code: its texts and colours (0.41).
+        { id: "drawnScene", label: qsTr("Scene"), icon: Theme.icons.sparkles, group: 0, needs: ["drawnScene"] },
         { id: "general", label: qsTr("General"), icon: Theme.icons.info, group: 0, needs: [] },
         // A standalone adjustment layer: name, on/off, strength and blend. First of its tabs, and
         // where selecting one lands.
@@ -863,6 +867,12 @@ PanelFrame {
                             revision: root.clipDataRevision
                         }
                     }
+                }
+
+                Loader {
+                    active: root.currentTabId === "drawnScene"
+                    visible: active
+                    sourceComponent: Component { DrawnScenePanel { width: tabColumn.width } }
                 }
 
                 Timer {

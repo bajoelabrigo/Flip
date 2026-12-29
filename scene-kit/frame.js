@@ -14,15 +14,21 @@ addEventListener('securitypolicyviolation', e => say('log', `blocked: ${e.violat
 const FONTS = { Anton: ['Anton-Regular', '400'], 'Press Start 2P': ['PressStart2P-Regular', '400'], 'Special Elite': ['SpecialElite-Regular', '400'], 'Playfair Display': ['PlayfairDisplay-Bold', '700'], Poppins: ['Poppins-ExtraBold', '800 900'], Montserrat: ['Montserrat-Bold', '700'], Inter: ['Inter-SemiBold', '600'], Caveat: ['Caveat-Bold', '700'] };
 try {
   await Promise.all(Object.entries(FONTS).map(async ([name, [file, weight]]) => document.fonts.add(await new FontFace(name, `url(fonts/${file}.ttf)`, { weight }).load())));
-  const request = (await import('./request.js')).default, build = (await import('./scene.js')).default;
+  const request = (await import('./request.js')).default, { mode, ...given } = request;
+  // Two things the kit needs to know wherever it draws: whether there is a background, and whether this is only a check.
+  globalThis.flip = { transparent: request.transparent, quick: mode === 'check' };
+  const check = mode === 'check' ? await import('./check.js') : null; check?.listen();
+  const build = (await import('./scene.js')).default;
   if (typeof build !== 'function') throw new Error('The scene must have a default export: async ({ width, height, fps, captions, data, asset }) => ({ canvas, duration, draw(t) })');
-  const scene = await build({ ...request, asset: name => new URL(`assets/${name}`, document.baseURI).href });
+  const scene = await build({ ...given, asset: name => new URL(`assets/${name}`, document.baseURI).href });
   if (!scene?.canvas?.getContext || typeof scene.draw !== 'function') throw new Error('The scene must return { canvas, duration, draw(t) }');
   const { canvas } = scene;
+  if (check && !(scene.duration > 0 && scene.duration <= 600)) throw new Error('The scene must return a duration in seconds, up to 600');
   let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
+  if (check) { await say('report', JSON.stringify(await check.check(scene, given))); job = { done: true }; }
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);
-    const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.96));
+    const blob = await new Promise(done => canvas.toBlob(done, request.transparent ? 'image/png' : 'image/jpeg', 0.96));
     if (!blob) throw new Error('The canvas could not be read');
     job = await say('frame', await blob.arrayBuffer(), `?i=${job.i}`);
   }

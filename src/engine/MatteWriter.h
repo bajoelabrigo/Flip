@@ -18,13 +18,14 @@ namespace drift {
 // or returns nothing, and an FFV1 file produced by ffmpeg itself behaves the same way. Do not
 // "restore" FFV1 here without fixing that first.
 //
-// Three modes. The two sidecars a cutout produces want different things, and a drawn video a third:
+// Four modes. The two sidecars a cutout produces want different things, and a drawn video two more:
 //
 //   Coverage  the alpha map, in the luma plane with flat chroma, lossless at qp=0 so the mask edge
 //             survives intact. Full-range: see the note on open().
 //   Colour    RVM's decontaminated foreground, ordinary picture content at crf 16. Lossless here
 //             would cost hundreds of megabytes a clip for nothing anyone can see.
 //   Video     a video of its own (render_scene): limited range, a keyframe every half second.
+//   Alpha     the same with a transparent background: VP9 yuva420p, which ClipReader reads with libvpx.
 class MatteWriter
 {
 public:
@@ -35,6 +36,7 @@ public:
         Coverage, // Grayscale8 alpha into luma, lossless
         Colour,   // RGB888 picture, visually lossless
         Video,    // RGB888 picture, an ordinary video file
+        Alpha,    // RGBA picture with its transparency: VP9 in WebM
     };
 
     // fps must match the source clip's frame rate: the matte is indexed by source time, so a

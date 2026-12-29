@@ -2093,11 +2093,22 @@ public:
     // Replaces the template's music with the file (cut to the template's length), then fits the
     // cuts to its beat when fitCuts.
     Q_INVOKABLE void replaceTemplateMusic(const QString &compositeAssetId, const QUrl &url, bool fitCuts);
-    // My brand: {logo (url), logoPath, colors ["#rrggbb"], font, autoApply, empty}, in QSettings
+    // My brand: {name, logo (url), logoPath, colors ["#rrggbb"], font, tone, autoApply, empty}, in QSettings
     // (the logo is copied to AppData/brand). Business templates and those with a logo slot or
     // brand roles take it when inserted (autoApply), any template from the Template panel.
     Q_INVOKABLE QVariantMap brandKit() const;
     Q_INVOKABLE bool setBrandKit(const QVariantMap &values);
+    // Several brands (0.41): setBrandKit also keeps the kit under its name; one of them is in use.
+    Q_INVOKABLE QStringList brandKitNames() const;
+    // A video drawn by code (0.41, SceneClips.cpp): {fields: [{path, label, colour, value}], events}, the
+    // texts and colours it was drawn with; and drawing it again with some of them changed ([{path, value}]).
+    QString drawnSceneOf(int trackIndex, int clipIndex) const;
+    Q_INVOKABLE QVariantMap drawnSceneInfo(int trackIndex, int clipIndex) const;
+    Q_INVOKABLE bool drawnSceneBusy() const;
+    Q_INVOKABLE bool updateDrawnScene(int trackIndex, int clipIndex, const QVariantList &changes);
+    Q_INVOKABLE bool addDrawnSceneSounds(int trackIndex, int clipIndex);
+    Q_INVOKABLE bool useBrandKit(const QString &name);
+    Q_INVOKABLE bool removeBrandKit(const QString &name);
     Q_INVOKABLE bool applyBrandKitToTemplate(const QString &compositeAssetId);
     // Colours (0.32, as CapCut): the template's colours, most used first, as [{hex "#rrggbb", uses}],
     // from every layer of the template and the compositions inside it; and one of them painted
@@ -2707,6 +2718,7 @@ signals:
     void templateFormatRequested(const QString &templateId, const QString &name);
     void templateBeatFitChanged();
     void brandKitChanged();
+    void drawnSceneChanged();
     void templatePickerRequested(const QString &mode, const QString &compositeAssetId, const QList<QUrl> &urls);
     void brandKitDialogRequested();
     void saveTemplateRequested(const QString &compositeAssetId, const QString &name);

@@ -36,6 +36,10 @@ struct SceneRequest
     double seconds = 0.0;           // 0: the scene's own duration
     QList<double> times;            // non-empty: just these moments, not the whole scene
     bool captions = true;           // handed to the scene as `captions`
+    bool transparent = false;       // frames keep their alpha (0.41); handed over as `transparent`
+    bool check = false;             // no frames: the page looks at its own scene and answers `report` (0.41)
+    QJsonObject brand;              // {name, colors, font, tone, logo}: the user's brand, or empty
+    QJsonObject voice;              // {duration, rate, levels, words}: what a character says, or empty
     int readyTimeoutMs = 60000;
     int frameTimeoutMs = 60000;
 };
@@ -48,7 +52,8 @@ struct SceneResult
     QStringList log; // what the scene wrote to the console, errors first
     double seconds = 0.0;
     int frames = 0;
-    QJsonArray events; // {t, what, until?}: moments the scene declares, so that sounds can be placed on them
+    QJsonArray events; // {t, what, until?, sound?, gain?, accent?}: moments the scene declares, for its sounds
+    QJsonObject report; // SceneRequest::check: {seconds, texts, problems}
 };
 
 // onFrame gets frames in order; false stops the render (write error). onProgress: 0..1, false cancels.

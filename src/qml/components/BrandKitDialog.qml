@@ -11,6 +11,9 @@ ThemedDialog {
     property string logo: ""
     property var colors: []
     property string fontFamily: ""
+    property string brandName: ""
+    property string tone: ""
+    property var brandNames: []
     property bool autoApply: true
     readonly property var roleLabels: [qsTr("Main colour"), qsTr("Second colour"), qsTr("Accent"), qsTr("Text colour")]
 
@@ -19,12 +22,21 @@ ThemedDialog {
     preferredWidth: Theme.dialogWidthMd
 
     function openKit() {
+        load()
+        open()
+    }
+
+    function load() {
         const kit = EditorState.brandKit()
+        brandNames = EditorState.brandKitNames()
+        brandName = kit.name || ""
+        tone = kit.tone || ""
         logo = kit.logo || ""
         colors = (kit.colors || []).slice()
         fontFamily = kit.font || ""
         autoApply = kit.autoApply !== false
-        open()
+        nameField.text = brandName
+        toneField.text = tone
     }
 
     function setColor(index, value) {
@@ -55,6 +67,55 @@ ThemedDialog {
                 width: parent.width
                 size: "sm"
                 text: qsTr("Your logo, colours and font. Business templates use them when you add one; any other template takes them with “Apply my brand” in its Template panel.")
+            }
+
+            // Several brands (0.41): the one shown is the one in use.
+            Row {
+                width: parent.width
+                spacing: Theme.spacingSm
+                visible: root.brandNames.length > 0
+                ThemedComboBox {
+                    width: parent.width - newBrand.width - dropBrand.width - 2 * Theme.spacingSm
+                    model: root.brandNames
+                    currentIndex: root.brandNames.indexOf(root.brandName)
+                    displayText: currentIndex >= 0 ? currentText : qsTr("New brand")
+                    onActivated: (index) => {
+                        EditorState.useBrandKit(root.brandNames[index])
+                        root.load()
+                    }
+                }
+                IconButton {
+                    id: newBrand
+                    anchors.verticalCenter: parent.verticalCenter
+                    glyph: Theme.icons.plus
+                    tooltip: qsTr("New brand")
+                    onClicked: {
+                        root.brandName = ""
+                        root.logo = ""
+                        root.colors = []
+                        root.fontFamily = ""
+                        nameField.text = ""
+                        toneField.text = ""
+                    }
+                }
+                IconButton {
+                    id: dropBrand
+                    anchors.verticalCenter: parent.verticalCenter
+                    enabled: root.brandNames.indexOf(root.brandName) >= 0
+                    glyph: Theme.icons.trash
+                    tooltip: qsTr("Delete this brand")
+                    onClicked: {
+                        EditorState.removeBrandKit(root.brandName)
+                        root.load()
+                    }
+                }
+            }
+
+            ThemedLabel { text: qsTr("Name of the brand") }
+            ThemedTextField {
+                id: nameField
+                width: parent.width
+                placeholderText: qsTr("For example: My church")
             }
 
             ThemedLabel { text: qsTr("Logo") }
@@ -151,6 +212,13 @@ ThemedDialog {
                 onFamilyPicked: (family) => root.fontFamily = family
             }
 
+            ThemedLabel { text: qsTr("How it speaks") }
+            ThemedTextField {
+                id: toneField
+                width: parent.width
+                placeholderText: qsTr("For example: warm and simple, never exaggerated")
+            }
+
             ThemedCheckBox {
                 width: parent.width
                 text: qsTr("Use it in Business templates when I add them")
@@ -161,5 +229,6 @@ ThemedDialog {
     }
 
     onAccepted: EditorState.setBrandKit({ logo: root.logo, colors: root.colors, font: root.fontFamily,
+                                          name: nameField.text, tone: toneField.text,
                                           autoApply: root.autoApply })
 }

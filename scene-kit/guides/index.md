@@ -17,7 +17,10 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 - No internet and no storage. A file is only readable when passed in `assets` ({"photo.jpg": "C:/…"}); load it with `asset('photo.jpg')`. Kinds: images, .hdr, .glb/.gltf/.bin, fonts. Do not fetch from any CDN.
 - Put texts, times and colours in `data` so the video can be changed without rewriting code.
 - Draw text only when `captions` is true: the same scene then also gives a clean version.
-- The video has no sound: add voice, music and effects on the timeline. Return also `events: [{t, what, until}…]` (`until` only for what lasts: wind, water, a pen), written from the same numbers that move the picture ("paper lands", "page crumples"): preview_scene and render_scene give the list back, and each sound goes on its event. Vary them: the same click ten times sounds like a machine.
+- `transparent` is true when it goes over a video (render_scene with `transparent`): paint no background, sky, grain or vignette, and leave the rest of the canvas empty.
+- `brand` is the user's saved brand, or null: `{name, colors: ['#…' main, second, accent, text], font, tone, logo}`. Use its colours and its logo (`brand.logo && asset(brand.logo)`), and write the texts in its tone. `voice` is what a character says (render_scene with `voice`): `{duration, rate, levels, words: [{t, end, w}]}`.
+- With several `formats` the same code draws each size: measure everything from `width` and `height`, and move things round when it is wide.
+- The video has no sound: add voice, music and effects on the timeline. Return also `events: [{t, what, until}…]` (`until` only for what lasts: wind, water, a pen), written from the same numbers that move the picture ("paper lands", "page crumples"): preview_scene and render_scene give the list back, and add_scene_sounds puts each sound on its event. It guesses from `what`; to choose, add `sound` (whoosh, swoosh, slide, pop, click, type, ding, success, error, hit, boom, rise, fall, magic, camera, glitch, boing, cash, applause, wind, heartbeat, none) and `gain`. Vary them: the same click ten times sounds like a machine.
 
 ## Way of working
 1. Script first. For a true story of about 50 seconds: 110 to 120 words. It opens with somebody doing something, in under 15 words, never "did you know". At most three numbers. The surprise waits for the end, and the last sentence is short enough to quote. Find a source for every fact and keep its nuance ("one of the first", "according to legend"). Show the user the script and the sources before drawing.
@@ -25,8 +28,9 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 2. Make the voice (local_tts_generate) and read its word times (transcribe, get_transcript). Write those times in `data`; the picture follows the voice.
 3. `scene_guide({style})`, start from its example.
 4. `preview_scene` at one moment per shot. Look: is anything cut, floating, crossing another object, hidden by a caption? Is the subject lit? Fix and look again. Show the user one finished frame before drawing the rest.
-5. `render_scene`, `get_job({id, wait})`, then sound on the timeline and `review_timeline`.
-6. Before delivering, look at one frame of every shot and answer for each: do you see what the voice says at that moment? is it understood without sound? is anything tiny, cut, floating, crossed or physically impossible? do two things that are compared share the scale? Fix every "no", then show it.
+5. `check_scene`: fix what it finds, and check again. It does not see bad taste: step 4 does.
+6. `render_scene`, `get_job({id, wait})`, `add_scene_sounds`, music, and `review_timeline`. To change a text or a colour later, `edit_scene`: do not write the scene again.
+7. Before delivering, look at one frame of every shot and answer for each: do you see what the voice says at that moment? is it understood without sound? is anything tiny, cut, floating, crossed or physically impossible? do two things that are compared share the scale? Fix every "no", then show it.
 
 ## Script for an explanation (board, mannequin, pixel, object, cutaway, map, dossier, crumple)
 Open with something that contradicts what one expects, then the question it raises, the cause step by step joined by "but" and "so", and end with the consequence or another question. A story about people (story, paper, shadow, collage, a Bible passage) does not open like that: it opens with someone doing something.

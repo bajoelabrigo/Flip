@@ -11,6 +11,7 @@ namespace drift::mcp {
 // shut in as SceneRenderer.h describes. Ops: scene_guide (how to write one, per style),
 // preview_scene (a few moments as one picture) and render_scene (the video, a background job).
 // `handled` is false for any other tool.
+QJsonObject brandOp(AppController *controller, const QString &tool, const QJsonObject &args, bool *handled);
 QJsonObject sceneOp(AppController *controller, const QString &tool, const QJsonObject &args, bool *handled);
 
 } // namespace drift::mcp

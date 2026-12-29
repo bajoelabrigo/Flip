@@ -24,7 +24,8 @@ export const stagger = (i, n, { step = .045, most = .5, from = 'start' } = {}) =
 // const film = motionBlur(W, H); film.paint(t, (g, tt) => {...draw everything...}); film.canvas
 export function motionBlur(W, H, { n = 12, shutter = .5, fps = 30, cuts = [] } = {}) {
   const canvas = makeCanvas(W, H), out = canvas.getContext('2d', { colorType: 'float16' }), one = makeCanvas(W, H), g = one.getContext('2d');
-  return { canvas, paint(t, draw, count = n) { for (let i = 0; i < count; i++) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.save(); const s = Math.max(0, t + ((i + .5) / count - .5) * shutter / fps); draw(g, cuts.some(c => (s < c) !== (t < c - 1e-4)) ? t + 1e-4 : s); g.restore(); out.globalAlpha = 1 / (i + 1); out.drawImage(one, 0, 0); } out.globalAlpha = 1; } };
+  const clear = globalThis.flip?.transparent, quick = globalThis.flip?.quick;
+  return { canvas, paint(t, draw, count = n) { if (quick) count = 1; if (clear) { out.clearRect(0, 0, W, H); out.globalCompositeOperation = 'lighter'; } for (let i = 0; i < count; i++) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (clear) g.clearRect(0, 0, W, H); g.save(); const s = Math.max(0, t + ((i + .5) / count - .5) * shutter / fps); draw(g, cuts.some(c => (s < c) !== (t < c - 1e-4)) ? t + 1e-4 : s); g.restore(); out.globalAlpha = clear ? 1 / count : 1 / (i + 1); out.drawImage(one, 0, 0); } out.globalAlpha = 1; } };
 }
 
 // Type. setType measures once (with kerning); drawType paints letter by letter, centred on x, y.

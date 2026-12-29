@@ -68,3 +68,15 @@ y diagrama que se dibuja solo (`diagram`). Entra la fuente Caveat Bold (OFL, la 
 Muestra «Quitar silencios» (17 s, dos formatos): `E:\FlipStudio\pruebas\motion`, escena `escenas/silencios.js`, sonido `sonido_sil.py`.
 **Regla de Jorge:** las pruebas de motion graphics son siempre sobre Flip Studio o Holy App.
 Falta probarlas dentro de la app con `render_scene`, como todo lo de la 0.41.
+
+## Sexto cambio: ocho herramientas y personajes que hablan (Jorge, 2026-12-29: «haz las 8… todo debe salir en esta versión»)
+Salen juntas con las siete técnicas de arriba. Estado de cada una: [ ] por hacer, [c] en código, [p] probada en ventana.
+- [ ] 1 Sonido automático: `add_scene_sounds` pone un sonido del paquete en cada `event`, con su golpe en el instante; varía y baja la música en los fuertes (`accent`).
+- [ ] 2 Fondo transparente: `render_scene({transparent:true})` → VP9 con alfa (.webm).
+- [ ] 3 Revisión: `check_scene` avisa de textos cortados, chicos, tapados o con poco contraste, partes quietas, final corto y cuadros vacíos.
+- [ ] 4 Marca: la de «Marca» de las plantillas (BrandKitDialog) llega a la escena como `brand`; `get_brand`/`set_brand` por MCP.
+- [ ] 5 Figuras propias: `kit/figures.js` (iconos, reacciones, personas).
+- [ ] 6 Varios formatos: `render_scene({formats:["9:16","1:1","16:9"]})`.
+- [ ] 7 Cambiar textos sin código: ficha `.scene.json` junto al video, `edit_scene` y panel «Escena» en Propiedades.
+- [ ] 8 Pantallas de la app: `kit/screen.js` sobre una captura real.
+- [ ] 9 Personajes que hablan: `render_scene({voice})` da a la escena palabras y volumen; `kit/speech.js` los vuelve bocas; ejemplo `host`.

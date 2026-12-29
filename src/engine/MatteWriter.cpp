@@ -119,13 +119,15 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
         QFile::remove(d->tmpPath);
 
     const QByteArray tmpUtf8 = d->tmpPath.toUtf8();
-    avformat_alloc_output_context2(&d->fmt, nullptr, "mp4", tmpUtf8.constData());
+    avformat_alloc_output_context2(&d->fmt, nullptr, mode == Mode::Alpha ? "webm" : "mp4", tmpUtf8.constData());
     if (!d->fmt)
         return fail(QStringLiteral("Could not create the matte container"));
 
-    const AVCodec *codec = avcodec_find_encoder(AV_CODEC_ID_H264);
+    const bool alpha = mode == Mode::Alpha;
+    const bool video = mode == Mode::Video || alpha;
+    const AVCodec *codec = alpha ? avcodec_find_encoder_by_name("libvpx-vp9") : avcodec_find_encoder(AV_CODEC_ID_H264);
     if (!codec)
-        return fail(QStringLiteral("H.264 encoder not available"));
+        return fail(alpha ? QStringLiteral("VP9 encoder not available") : QStringLiteral("H.264 encoder not available"));
 
     d->stream = avformat_new_stream(d->fmt, nullptr);
     if (!d->stream)
@@ -137,16 +139,16 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
 
     d->ctx->width = d->size.width();
     d->ctx->height = d->size.height();
-    d->ctx->pix_fmt = AV_PIX_FMT_YUV420P;
+    d->ctx->pix_fmt = alpha ? AV_PIX_FMT_YUVA420P : AV_PIX_FMT_YUV420P;
     d->ctx->time_base = AVRational{fpsDen, fpsNum};
     d->ctx->framerate = AVRational{fpsNum, fpsDen};
     // Full range, and not optional. Left unset the stream is tagged limited-range and ClipReader
     // expands 16..235 back out to 0..255 on the way in, which shifts every midtone by about 7% and
     // crushes both ends. A binary SAM2 mask survives that because 0 and 255 clamp back to
     // themselves; a soft RVM alpha does not, and neither does a colour foreground.
-    const AVColorRange range = mode == Mode::Video ? AVCOL_RANGE_MPEG : AVCOL_RANGE_JPEG;
+    const AVColorRange range = video ? AVCOL_RANGE_MPEG : AVCOL_RANGE_JPEG;
     d->ctx->color_range = range;
-    if (mode == Mode::Video) {
+    if (video) {
         d->ctx->colorspace = AVCOL_SPC_BT709;
         d->ctx->color_primaries = AVCOL_PRI_BT709;
         d->ctx->color_trc = AVCOL_TRC_BT709;
@@ -154,7 +156,7 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
     // Every frame a keyframe: the compositor seeks to arbitrary times, and a matte that has to
     // decode a GOP to answer costs far more than the size it saves.
     // (A video is played, not sampled at random: with every frame a key, 7 s took 107 MB.)
-    d->ctx->gop_size = mode == Mode::Video ? std::max(1, fpsNum / (fpsDen * 2)) : 1;
+    d->ctx->gop_size = video ? std::max(1, fpsNum / (fpsDen * 2)) : 1;
     d->ctx->max_b_frames = 0;
     if (d->fmt->oformat->flags & AVFMT_GLOBALHEADER)
         d->ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
@@ -162,13 +164,25 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
         av_opt_set(d->ctx->priv_data, "qp", "0", 0); // lossless luma: the mask edge is the payload
     } else if (mode == Mode::Video) {
         av_opt_set(d->ctx->priv_data, "crf", "21", 0);
+    } else if (alpha) {
+        d->ctx->bit_rate = 0;
+        d->ctx->thread_count = 0;
+        av_opt_set(d->ctx->priv_data, "crf", "20", 0);
+        av_opt_set(d->ctx->priv_data, "deadline", "good", 0);
+        av_opt_set(d->ctx->priv_data, "cpu-used", "5", 0);
+        av_opt_set(d->ctx->priv_data, "row-mt", "1", 0);
+        // VP9 with an alpha plane cannot use alternate-reference frames.
+        av_opt_set(d->ctx->priv_data, "auto-alt-ref", "0", 0);
+        av_opt_set(d->ctx->priv_data, "lag-in-frames", "0", 0);
     } else {
         // Ordinary picture content. Lossless would run to hundreds of megabytes for a clip and buy
         // nothing: this is only ever sampled where the alpha is already non-zero.
         av_opt_set(d->ctx->priv_data, "crf", "16", 0);
     }
-    av_opt_set(d->ctx->priv_data, "preset", "veryfast", 0);
-    av_opt_set(d->ctx->priv_data, "tune", "fastdecode", 0);
+    if (!alpha) {
+        av_opt_set(d->ctx->priv_data, "preset", "veryfast", 0);
+        av_opt_set(d->ctx->priv_data, "tune", "fastdecode", 0);
+    }
 
     if (avcodec_open2(d->ctx, codec, nullptr) < 0)
         return fail(QStringLiteral("Could not open the matte encoder"));
@@ -179,6 +193,9 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
     // 30 fps matte, which slides the mask off the subject further into the clip.
     d->stream->avg_frame_rate = AVRational{fpsNum, fpsDen};
     d->stream->r_frame_rate = AVRational{fpsNum, fpsDen};
+    // How a reader learns, before decoding anything, that there is transparency inside.
+    if (alpha)
+        av_dict_set(&d->stream->metadata, "alpha_mode", "1", 0);
 
     if (!(d->fmt->oformat->flags & AVFMT_NOFILE)) {
         const int rc = avio_open(&d->fmt->pb, tmpUtf8.constData(), AVIO_FLAG_WRITE);
@@ -203,7 +220,7 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
     if (!d->pkt || !d->frame)
         return fail(QStringLiteral("Could not allocate matte frame buffers"));
 
-    d->frame->format = AV_PIX_FMT_YUV420P;
+    d->frame->format = d->ctx->pix_fmt;
     d->frame->width = d->size.width();
     d->frame->height = d->size.height();
     d->frame->color_range = range;
@@ -211,19 +228,43 @@ bool MatteWriter::open(const QString &path, const QSize &size, int fpsNum, int f
         return fail(QStringLiteral("Could not allocate the matte frame"));
 
     if (mode != Mode::Coverage) {
-        d->sws = sws_getContext(d->size.width(), d->size.height(), AV_PIX_FMT_RGB24, d->size.width(),
-                                d->size.height(), AV_PIX_FMT_YUV420P, SWS_BILINEAR, nullptr, nullptr,
+        d->sws = sws_getContext(d->size.width(), d->size.height(), alpha ? AV_PIX_FMT_RGBA : AV_PIX_FMT_RGB24, d->size.width(),
+                                d->size.height(), d->ctx->pix_fmt, SWS_BILINEAR, nullptr, nullptr,
                                 nullptr);
         if (!d->sws)
             return fail(QStringLiteral("Could not create the matte colour converter"));
         // Match the range tagged above, or swscale writes limited-range luma into a stream
         // that says otherwise.
         const int *coeff = sws_getCoefficients(SWS_CS_ITU709);
-        sws_setColorspaceDetails(d->sws, coeff, 1, coeff, mode == Mode::Video ? 0 : 1, 0, 1 << 16, 1 << 16);
+        sws_setColorspaceDetails(d->sws, coeff, 1, coeff, video ? 0 : 1, 0, 1 << 16, 1 << 16);
     }
 
     return true;
 }
+
+namespace {
+// Where nothing was drawn a picture is black under its transparency, and 4:2:0 mixes that black into the
+// edges: a dark thread around every letter. The colour of the nearest drawn pixels goes there instead.
+void bleedColour(QImage &image)
+{
+    const QSize small(std::max(1, image.width() / 8), std::max(1, image.height() / 8));
+    const QImage near = image.convertToFormat(QImage::Format_RGBA8888_Premultiplied)
+                            .scaled(small, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                            .convertToFormat(QImage::Format_RGBA8888);
+    for (int y = 0; y < image.height(); ++y) {
+        uchar *line = image.scanLine(y);
+        const uchar *from = near.constScanLine(std::min(y / 8, small.height() - 1));
+        for (int x = 0; x < image.width(); ++x, line += 4) {
+            if (line[3] > 0)
+                continue;
+            const uchar *c = from + 4 * std::min(x / 8, small.width() - 1);
+            line[0] = c[0];
+            line[1] = c[1];
+            line[2] = c[2];
+        }
+    }
+}
+} // namespace
 
 bool MatteWriter::writeFrame(const QImage &image, QString *errorOut)
 {
@@ -234,7 +275,9 @@ bool MatteWriter::writeFrame(const QImage &image, QString *errorOut)
     }
 
     const QImage::Format want =
-        d->mode == Mode::Coverage ? QImage::Format_Grayscale8 : QImage::Format_RGB888;
+        d->mode == Mode::Coverage ? QImage::Format_Grayscale8
+        : d->mode == Mode::Alpha  ? QImage::Format_RGBA8888
+                                  : QImage::Format_RGB888;
     QImage src = image.format() == want ? image : image.convertToFormat(want);
     if (src.size() != d->size)
         src = src.scaled(d->size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
@@ -257,6 +300,8 @@ bool MatteWriter::writeFrame(const QImage &image, QString *errorOut)
                        size_t((d->size.width() + 1) / 2));
         }
     } else {
+        if (d->mode == Mode::Alpha)
+            bleedColour(src);
         const uint8_t *planes[1] = {src.constBits()};
         const int strides[1] = {int(src.bytesPerLine())};
         sws_scale(d->sws, planes, strides, 0, d->size.height(), d->frame->data,

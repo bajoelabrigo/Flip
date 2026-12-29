@@ -990,6 +990,7 @@ qt_add_executable(drift
     src/models/AppController.h
     src/models/AppController.cpp
     src/models/SceneTemplates.cpp
+    src/models/SceneClips.cpp
     src/models/McpController.h
     src/models/McpController.cpp
     src/models/ClaudeConnector.h
@@ -1512,6 +1513,7 @@ qt_add_qml_module(drift
         src/qml/components/SceneTemplatePickerDialog.qml
         src/qml/components/BrandKitDialog.qml
         src/qml/components/properties/TemplateFillPanel.qml
+        src/qml/components/properties/DrawnScenePanel.qml
         src/qml/components/ThemedSlider.qml
         src/qml/components/ThemedTextField.qml
         src/qml/components/ScrubArea.qml
