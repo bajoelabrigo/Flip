@@ -71,12 +71,15 @@ Falta probarlas dentro de la app con `render_scene`, como todo lo de la 0.41.
 
 ## Sexto cambio: ocho herramientas y personajes que hablan (Jorge, 2026-12-29: «haz las 8… todo debe salir en esta versión»)
 Salen juntas con las siete técnicas de arriba. Estado de cada una: [ ] por hacer, [c] en código, [p] probada en ventana.
-- [ ] 1 Sonido automático: `add_scene_sounds` pone un sonido del paquete en cada `event`, con su golpe en el instante; varía y baja la música en los fuertes (`accent`).
-- [ ] 2 Fondo transparente: `render_scene({transparent:true})` → VP9 con alfa (.webm).
-- [ ] 3 Revisión: `check_scene` avisa de textos cortados, chicos, tapados o con poco contraste, partes quietas, final corto y cuadros vacíos.
-- [ ] 4 Marca: la de «Marca» de las plantillas (BrandKitDialog) llega a la escena como `brand`; `get_brand`/`set_brand` por MCP.
-- [ ] 5 Figuras propias: `kit/figures.js` (iconos, reacciones, personas).
-- [ ] 6 Varios formatos: `render_scene({formats:["9:16","1:1","16:9"]})`.
-- [ ] 7 Cambiar textos sin código: ficha `.scene.json` junto al video, `edit_scene` y panel «Escena» en Propiedades.
-- [ ] 8 Pantallas de la app: `kit/screen.js` sobre una captura real.
-- [ ] 9 Personajes que hablan: `render_scene({voice})` da a la escena palabras y volumen; `kit/speech.js` los vuelve bocas; ejemplo `host`.
+- [c] 1 Sonido automático: `add_scene_sounds` pone un sonido del paquete en cada `event`, con su golpe en el instante y varía (`McpScene.cpp`).
+- [c] 2 Fondo transparente: `render_scene({transparent:true})` → VP9 con alfa (.webm).
+- [c] 3 Revisión: `check_scene` avisa de textos cortados, chicos, tapados o con poco contraste, partes quietas, final corto y cuadros vacíos.
+- [c] 4 Marca: la de «Marca» de las plantillas (BrandKitDialog) llega a la escena como `brand`; `get_brand`/`set_brand` por MCP.
+- [c] 5 Figuras propias: `kit/figures.js` (iconos y reacciones).
+- [c] 6 Varios formatos: `render_scene({formats:["9:16","1:1","16:9"]})`.
+- [c] 7 Cambiar textos sin código: ficha `.scene.json` junto al video, `edit_scene` y panel «Escena» en Propiedades.
+- [c] 8 Pantallas de la app: `kit/screen.js` sobre una captura real.
+- [c] 9 Personajes que hablan: `render_scene({voice})` da a la escena palabras y volumen; `kit/speech.js` los vuelve bocas; ejemplo `host`.
+  Aspecto: Jorge rechazó dos veces las personas dibujadas con código. Ahora son **pinturas** (FLUX 3 local, estilo de sus tres imágenes, personas
+  nuevas) y `kit/puppet.js` las mueve: bocas pintadas sobre la cara ampliada, parpadeo, cabeza, respiración. `kit/host.js` y `kit/tall.js` se quitan
+  cuando apruebe la muestra. Trabajo en `E:\FlipStudio\pruebas\personajes` (`pinta2/3.py`, `bocas2.py`, `pega.py`, `corta.py`, escena `habla.js`).
