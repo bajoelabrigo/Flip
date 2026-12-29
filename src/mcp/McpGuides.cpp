@@ -55,8 +55,16 @@ QList<Guide> guides()
         out.append(readGuide(file.filePath(), file.completeBaseName()));
     for (const QFileInfo &skill : QDir(dir + QStringLiteral("/skills")).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
         const QString path = skill.filePath() + QStringLiteral("/SKILL.md");
-        if (QFileInfo(path).isFile())
-            out.append(readGuide(path, skill.fileName()));
+        if (!QFileInfo(path).isFile())
+            continue;
+        const Guide whole = readGuide(path, skill.fileName());
+        out.append(whole);
+        // The styles of a skill are topics too, each with the steps they share: «What do you want to make?» asks for one.
+        for (const QFileInfo &file : QDir(skill.filePath() + QStringLiteral("/references")).entryInfoList({QStringLiteral("escena-*.md")}, QDir::Files, QDir::Name)) {
+            Guide style = readGuide(file.filePath(), file.completeBaseName());
+            style.text += QStringLiteral("\n\n---\n\n") + whole.text;
+            out.append(style);
+        }
     }
     return out;
 }

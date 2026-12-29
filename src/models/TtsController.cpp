@@ -288,13 +288,31 @@ namespace {
 // A sentence ends in a short breath; a blank line, a longer one (seconds, at normal speed).
 constexpr double kSentenceGap = 0.12;
 constexpr double kParagraphGap = 0.45;
+
+// [pausa 1s], [pause 0.5], [pausa]: a silence there (half a second when no length is given).
+QRegularExpression pauseMark()
+{
+    return QRegularExpression(QStringLiteral("\\[(?:pausa|pause)\\s*([0-9]+(?:[.,][0-9]+)?)?\\s*s?\\]"),
+                              QRegularExpression::CaseInsensitiveOption);
+}
+
+double pauseLength(const QRegularExpressionMatch &mark)
+{
+    QString length = mark.captured(1);
+    length.replace(QLatin1Char(','), QLatin1Char('.'));
+    return qBound(0.0, length.isEmpty() ? 0.5 : length.toDouble(), 10.0);
+}
 } // namespace
+
+double TtsController::leadingPause(const QString &text)
+{
+    const QRegularExpressionMatch mark = pauseMark().match(text);
+    return mark.hasMatch() && text.left(mark.capturedStart()).trimmed().isEmpty() ? pauseLength(mark) : 0.0;
+}
 
 QList<QPair<QString, double>> TtsController::splitScript(const QString &text)
 {
-    // [pausa 1s], [pause 0.5], [pausa]: a silence there (half a second when no length is given).
-    static const QRegularExpression pauseRe(QStringLiteral("\\[(?:pausa|pause)\\s*([0-9]+(?:[.,][0-9]+)?)?\\s*s?\\]"),
-                                            QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpression pauseRe = pauseMark();
     static const QRegularExpression paragraphRe(QStringLiteral("\\n\\s*\\n"));
     static const QRegularExpression sentenceEndRe(QStringLiteral("(?<=[.!?…。！？])\\s+"));
     QList<QPair<QString, double>> out;
@@ -316,11 +334,8 @@ QList<QPair<QString, double>> TtsController::splitScript(const QString &text)
     for (auto it = pauseRe.globalMatch(text); it.hasNext();) {
         const QRegularExpressionMatch m = it.next();
         addChunk(text.mid(at, m.capturedStart() - at));
-        QString length = m.captured(1);
-        length.replace(QLatin1Char(','), QLatin1Char('.'));
-        const double seconds = length.isEmpty() ? 0.5 : length.toDouble();
         if (!out.isEmpty())
-            out.last().second = qBound(0.0, seconds, 10.0);
+            out.last().second = pauseLength(m);
         at = m.capturedEnd();
     }
     addChunk(text.mid(at));
@@ -407,7 +422,7 @@ QList<drift::SubtitleCue> TtsController::takeCues(const QList<Line> &lines, doub
     // «Hoy vamos» as «Toy vamos»). A long sentence is split at words into lines of about
     // lineWidth letters, each timed by its share of the letters.
     QList<drift::SubtitleCue> cues;
-    double at = 0.0;
+    double at = lines.isEmpty() ? 0.0 : lines.first().pauseBefore;
     for (int i = 0; i < lines.size(); ++i) {
         const Line &line = lines.at(i);
         const QString text = line.text.simplified();
@@ -511,6 +526,8 @@ TtsController::TakeFiles TtsController::writeTake(const QList<Line> &lines, doub
             return files;
         files.linePaths.append(spoken.empty() ? QString() : path);
         files.lineSeconds.append(double(spoken.size()) / rate);
+        if (i == 0 && !spoken.empty())
+            whole.insert(whole.end(), static_cast<size_t>(line.pauseBefore * rate), 0.0f);
         whole.insert(whole.end(), spoken.begin(), spoken.end());
         const double gap = gapAfter(line, speed);
         if (i + 1 < lines.size())
@@ -628,6 +645,7 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
     if (lines->isEmpty())
         return;
     lines->last().pauseAfter = 0.0;
+    lines->first().pauseBefore = leadingPause(script);
     // «Generate again» with the same script is another reading (the first one stays the usual).
     m_scriptTries = script == m_lastTriedScript ? m_scriptTries + 1 : 0;
     m_lastTriedScript = script;

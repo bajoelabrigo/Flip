@@ -110,6 +110,34 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.41.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.41: videos que hablan, se mueven y se corrigen solos
+> - Tres estilos nuevos en «¿Qué quieres crear?», y ya son 18: Motion graphics, Película pequeña y Personaje que habla, con la boca siguiendo la voz, gestos y manos.
+> - Los muñecos de bloques son nuevos: cejas, boca, manos que llegan y pies que no resbalan.
+> - Pestaña «Escena»: cambia un texto o un color de un video dibujado y pulsa Actualizar.
+> - Sonidos con un botón: cada golpe, paso o aviso cae en su momento.
+> - Marca: guarda varias, con logo, colores, letra y forma de hablar, y Claude las usa.
+> - Fondo transparente, para poner la animación encima de tu video.
+> - El mismo video en vertical, cuadrado y horizontal en un solo pedido.
+> - Las pantallas de tu app se animan a partir de una captura real.
+> - Claude revisa antes de entregar: textos cortados, pequeños, tapados o con poco contraste.
+>
+> Claude Code es de Anthropic, se instala aparte y puede necesitar un plan de pago.
+
+> What's new in 0.41: videos that talk, move and check themselves
+> - Three new styles in «What do you want to make?», 18 in all: Motion graphics, Little film, and Talking character, whose mouth follows the voice, with gestures and hands.
+> - The block characters are new: brows, a mouth, hands that reach and feet that do not slide.
+> - «Scene» tab: change a text or a colour of a drawn video and press Update.
+> - Sounds with one button: each hit, step or notice lands on its moment.
+> - Brand: keep several, with logo, colours, font and tone of voice, and Claude uses them.
+> - Transparent background, to put the animation over your own video.
+> - The same video tall, square and wide in a single request.
+> - Screens of your app come alive from a real capture.
+> - Claude checks before delivering: texts cut off, too small, covered or with little contrast.
+>
+> Claude Code is made by Anthropic, is installed separately and may need a paid plan.
+
 **Notas para la Store (0.40.0)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.40: documentales con Claude

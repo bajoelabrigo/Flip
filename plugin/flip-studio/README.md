@@ -32,12 +32,11 @@ este plugin van también dentro de Flip: el asistente las lee con `how_to`.
 | `/flip-studio:zonas-seguras [plataforma]` | Revisa que nada quede bajo los botones de TikTok, Reels o Shorts |
 | `/flip-studio:grabar-demo <tarea>` | Graba la ventana de Flip haciendo una tarea |
 
-Skills: `reel-flip` (el método completo) y `guia-de-estilo` (la identidad visual de tus videos).
+Skills: `reel-flip` (el método completo de un reel), `guia-de-estilo` (la identidad visual de tus videos) y `videos-animados`.
 
-Videos 3D dibujados por código (Flip Studio 0.38, con Edge o Chrome instalado): `escena-bloques`, `escena-tinta`,
-`escena-pixel`, `escena-documental`, `escena-maniqui`, `escena-objeto`, `escena-collage` (tus fotos convertidas
-en película) y `escena-cuento` (cuento en 2D; también con tus ilustraciones o tu ComfyUI). Desde la 0.39: `escena-papel`, `escena-sombras`,
-`escena-mapa` y `escena-corte`. Desde la 0.40: `escena-cine-oscuro`, `escena-expediente` y `escena-papel-arrugado`, tres estilos de documental.
+`videos-animados` hace videos dibujados por código (con Edge o Chrome instalado) en 18 estilos: personaje que habla, muñecos de cubos, película en una toma,
+motion graphics, cuento, collage con tus fotos, tinta, papel, sombras, mapa, corte de una máquina, pixel art, objeto realista, maniquíes y cuatro
+documentales. No hay que recordar nombres: pide lo que quieres contar y propone el estilo.
 
 **Música propia** (opcional): si tienes ComfyUI abierto con el modelo ACE Music V1 Flash, `music_generate` compone una canción
 nueva en tu equipo y la pone en el video.

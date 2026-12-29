@@ -7495,6 +7495,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>“%1”需要更新版本的 Flip Studio。</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>无法绘制场景：%1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>正在重新绘制场景…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>场景已更新</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>无法绘制场景</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>已添加声音：%1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>请先在 Stock 中安装音效</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>没有适合此场景的声音</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9015,6 +9043,22 @@
         <translation>你的徽标、颜色和字体。商业模板在添加时会使用它们；其他模板可在其模板面板中点击“应用我的品牌”来使用。</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>新品牌</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>删除此品牌</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>品牌名称</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>例如：我的教会</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>徽标</translation>
     </message>
@@ -9053,6 +9097,14 @@
     <message>
         <source>Font</source>
         <translation>字体</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>说话风格</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>例如：亲切简单，不夸张</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14220,6 +14272,42 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Little film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talking character</source>
+        <translation>会说话的角色</translation>
+    </message>
+    <message>
+        <source>A person who tells it</source>
+        <translation>向观众讲述的人物</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>15 秒讲解“移除静音”</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15081,6 +15169,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>更改文字或颜色后点击“更新”：视频会在原位置重新绘制。</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>此视频没有可在此更改的文字或颜色。请让 Claude 来更改。</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>正在绘制…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>为场景添加声音</translation>
     </message>
 </context>
 <context>
@@ -22879,6 +22990,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation>模板</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>场景</translation>
     </message>
     <message>
         <source>General</source>

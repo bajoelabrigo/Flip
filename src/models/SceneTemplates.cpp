@@ -4063,7 +4063,13 @@ QVariantMap AppController::brandKit() const
     QStringList colors;
     for (const QColor &color : kit.colors)
         colors.append(color.name(QColor::HexRgb));
+    QSettings settings;
+    settings.beginGroup(kBrandGroup);
+    const QString name = settings.value(QStringLiteral("name")).toString();
+    const QString tone = settings.value(QStringLiteral("tone")).toString();
     return QVariantMap{
+        {QStringLiteral("name"), name},
+        {QStringLiteral("tone"), tone},
         {QStringLiteral("logo"), kit.logoPath.isEmpty() ? QString() : QUrl::fromLocalFile(kit.logoPath).toString()},
         {QStringLiteral("logoPath"), kit.logoPath},
         {QStringLiteral("colors"), colors},
@@ -4073,10 +4079,87 @@ QVariantMap AppController::brandKit() const
     };
 }
 
+namespace {
+// The brands kept by name, as one JSON object: {"Name": {logo, colors, font, tone, autoApply}}.
+QJsonObject savedBrands()
+{
+    return QJsonDocument::fromJson(QSettings().value(QStringLiteral("brandKit/saved")).toString().toUtf8()).object();
+}
+
+void saveBrands(const QJsonObject &brands)
+{
+    QSettings().setValue(QStringLiteral("brandKit/saved"),
+                         QString::fromUtf8(QJsonDocument(brands).toJson(QJsonDocument::Compact)));
+}
+
+// Our copy of a logo goes only when no kept brand still shows it.
+void dropBrandLogo(const QString &path, const QString &dir)
+{
+    if (path.isEmpty() || QDir::cleanPath(QFileInfo(path).absolutePath()) != QDir::cleanPath(dir))
+        return;
+    const QJsonObject brands = savedBrands();
+    for (const QJsonValue &brand : brands) {
+        if (brand.toObject().value(QStringLiteral("logo")).toString() == path)
+            return;
+    }
+    QFile::remove(path);
+}
+
+QString brandDir()
+{
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("brand"));
+}
+} // namespace
+
+QStringList AppController::brandKitNames() const
+{
+    return savedBrands().keys();
+}
+
+bool AppController::useBrandKit(const QString &name)
+{
+    const QJsonObject brands = savedBrands();
+    if (!brands.contains(name))
+        return false;
+    const QJsonObject brand = brands.value(name).toObject();
+    QSettings settings;
+    settings.beginGroup(kBrandGroup);
+    settings.setValue(QStringLiteral("name"), name);
+    settings.setValue(QStringLiteral("logo"), brand.value(QStringLiteral("logo")).toString());
+    settings.setValue(QStringLiteral("colors"), brand.value(QStringLiteral("colors")).toVariant().toStringList());
+    settings.setValue(QStringLiteral("font"), brand.value(QStringLiteral("font")).toString());
+    settings.setValue(QStringLiteral("tone"), brand.value(QStringLiteral("tone")).toString());
+    settings.setValue(QStringLiteral("autoApply"), brand.value(QStringLiteral("autoApply")).toBool(true));
+    settings.endGroup();
+    emit brandKitChanged();
+    return true;
+}
+
+bool AppController::removeBrandKit(const QString &name)
+{
+    QJsonObject brands = savedBrands();
+    if (!brands.contains(name))
+        return false;
+    const QString logo = brands.take(name).toObject().value(QStringLiteral("logo")).toString();
+    saveBrands(brands);
+    QSettings settings;
+    settings.beginGroup(kBrandGroup);
+    if (settings.value(QStringLiteral("name")).toString() == name) {
+        for (const char *key : {"name", "logo", "colors", "font", "tone"})
+            settings.remove(QLatin1String(key));
+    }
+    settings.endGroup();
+    dropBrandLogo(logo, brandDir());
+    emit brandKitChanged();
+    return true;
+}
+
 bool AppController::setBrandKit(const QVariantMap &values)
 {
     QSettings settings;
     settings.beginGroup(kBrandGroup);
+    const QString name = values.value(QStringLiteral("name")).toString().trimmed().left(60);
+    const QString previous = settings.value(QStringLiteral("logo")).toString();
     // The logo is copied in, so the kit survives the original being moved or deleted.
     const QString logoUrl = values.value(QStringLiteral("logo")).toString();
     QString logo = logoUrl.startsWith(QLatin1String("file:")) ? QUrl(logoUrl).toLocalFile() : logoUrl;
@@ -4093,14 +4176,7 @@ bool AppController::setBrandKit(const QVariantMap &values)
             setLastMessage(tr("Could not copy the logo"), QStringLiteral("error"));
             return false;
         }
-        const QString old = settings.value(QStringLiteral("logo")).toString();
-        if (!old.isEmpty() && QDir::cleanPath(QFileInfo(old).absolutePath()) == QDir::cleanPath(dir))
-            QFile::remove(old);
         logo = target;
-    } else if (logo.isEmpty()) {
-        const QString old = settings.value(QStringLiteral("logo")).toString();
-        if (!old.isEmpty() && QDir::cleanPath(QFileInfo(old).absolutePath()) == QDir::cleanPath(dir))
-            QFile::remove(old);
     }
     QStringList colors;
     for (const QVariant &value : values.value(QStringLiteral("colors")).toList()) {
@@ -4110,9 +4186,29 @@ bool AppController::setBrandKit(const QVariantMap &values)
     }
     settings.setValue(QStringLiteral("logo"), logo);
     settings.setValue(QStringLiteral("colors"), colors);
-    settings.setValue(QStringLiteral("font"), values.value(QStringLiteral("font")).toString().trimmed());
-    settings.setValue(QStringLiteral("autoApply"), values.value(QStringLiteral("autoApply"), true).toBool());
+    const QString font = values.value(QStringLiteral("font")).toString().trimmed();
+    const QString tone = values.value(QStringLiteral("tone")).toString().trimmed().left(500);
+    const bool autoApply = values.value(QStringLiteral("autoApply"), true).toBool();
+    settings.setValue(QStringLiteral("font"), font);
+    settings.setValue(QStringLiteral("name"), name);
+    settings.setValue(QStringLiteral("tone"), tone);
+    settings.setValue(QStringLiteral("autoApply"), autoApply);
     settings.endGroup();
+    QStringList dropped{previous};
+    if (!name.isEmpty()) {
+        QJsonObject brands = savedBrands();
+        dropped.append(brands.value(name).toObject().value(QStringLiteral("logo")).toString());
+        brands.insert(name, QJsonObject{{QStringLiteral("logo"), logo},
+                                        {QStringLiteral("colors"), QJsonArray::fromStringList(colors)},
+                                        {QStringLiteral("font"), font},
+                                        {QStringLiteral("tone"), tone},
+                                        {QStringLiteral("autoApply"), autoApply}});
+        saveBrands(brands);
+    }
+    for (const QString &old : std::as_const(dropped)) {
+        if (old != logo)
+            dropBrandLogo(old, dir);
+    }
     emit brandKitChanged();
     setLastMessage(tr("My brand saved"), QStringLiteral("info"));
     return true;

@@ -241,6 +241,10 @@ Reply SceneSession::fileReply(const QString &path)
                                   {QStringLiteral("height"), m_request.size.height()},
                                   {QStringLiteral("fps"), m_request.fps},
                                   {QStringLiteral("captions"), m_request.captions},
+                                  {QStringLiteral("transparent"), m_request.transparent},
+                                  {QStringLiteral("mode"), m_request.check ? QStringLiteral("check") : QStringLiteral("draw")},
+                                  {QStringLiteral("brand"), m_request.brand.isEmpty() ? QJsonValue() : QJsonValue(m_request.brand)},
+                                  {QStringLiteral("voice"), m_request.voice.isEmpty() ? QJsonValue() : QJsonValue(m_request.voice)},
                                   {QStringLiteral("data"), m_request.data}};
         return {200, mimeTypes().value(QStringLiteral("js")),
                 "export default " + QJsonDocument(request).toJson(QJsonDocument::Compact) + ";"};
@@ -300,6 +304,13 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
                 QJsonObject kept{{QStringLiteral("t"), std::round(t * 1000.0) / 1000.0}, {QStringLiteral("what"), what}};
                 if (until > t)
                     kept.insert(QStringLiteral("until"), std::round(until * 1000.0) / 1000.0);
+                const QString sound = event.value(QStringLiteral("sound")).toString().left(60);
+                if (!sound.isEmpty())
+                    kept.insert(QStringLiteral("sound"), sound);
+                if (event.value(QStringLiteral("gain")).isDouble())
+                    kept.insert(QStringLiteral("gain"), std::clamp(event.value(QStringLiteral("gain")).toDouble(), 0.0, 2.0));
+                if (event.value(QStringLiteral("accent")).toBool())
+                    kept.insert(QStringLiteral("accent"), true);
                 m_result.events.append(kept);
             }
             m_total = m_request.times.isEmpty() ? std::max(1, int(std::lround(m_result.seconds * m_request.fps)))
@@ -308,11 +319,22 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
         }
         return nextFrame();
     }
+    if (call == QLatin1String("report") && m_request.check) {
+        m_result.report = QJsonDocument::fromJson(body).object();
+        if (m_result.report.isEmpty()) {
+            fail("internal", QStringLiteral("The check came back empty"));
+        } else if (!m_over) {
+            m_over = true;
+            m_result.ok = true;
+            m_loop.quit();
+        }
+        return {200, "application/json", "{}"};
+    }
     if (call == QLatin1String("frame")) {
         const int i = query.queryItemValue(QStringLiteral("i")).toInt();
         if (m_over || !m_ready || i < m_written || i >= m_next || m_waiting.contains(i))
             return {200, "application/json", "{\"done\":true}"};
-        const QImage image = QImage::fromData(body, "JPEG");
+        const QImage image = QImage::fromData(body, m_request.transparent ? "PNG" : "JPEG");
         if (image.isNull()) {
             fail("scene_error", QStringLiteral("Frame %1 came back empty").arg(i));
             return {200, "application/json", "{\"done\":true}"};
@@ -422,7 +444,13 @@ SceneResult SceneSession::run()
         QStringLiteral("--window-size=640,480"),
     };
 #ifdef Q_OS_WIN
-    args << QStringLiteral("--use-angle=d3d11");
+    // A world made of formulas (kit/film.js) takes minutes to compile in Direct3D and a second in Vulkan.
+    // There the browser must not draw its own (never seen) window with the card: Edge and Chrome lose the
+    // scene's context a second after they open, most of the times.
+    if (m_request.code.contains("flip/film.js"))
+        args << QStringLiteral("--use-angle=vulkan") << QStringLiteral("--disable-gpu-compositing");
+    else
+        args << QStringLiteral("--use-angle=d3d11");
 #endif
     // One page only: a headless browser given two addresses quits at once.
     args << QStringLiteral("http://%1/%2/frame.html").arg(origin, m_token);

@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>«%1» necesita un Flip Studio más nuevo.</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>No se pudo dibujar la escena: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>Dibujando la escena otra vez…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>La escena está actualizada</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>No se pudo dibujar la escena</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>Sonidos agregados: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>Instala primero los efectos de sonido, en Stock</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>Ningún sonido va con esta escena</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation>Tu logo, tus colores y tu tipografía. Las plantillas de Negocios los usan al agregarlas; cualquier otra los toma con «Aplicar mi marca» en su panel Plantilla.</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>Marca nueva</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>Borrar esta marca</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>Nombre de la marca</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>Por ejemplo: Mi iglesia</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>Logo</translation>
     </message>
@@ -9110,6 +9154,14 @@
     <message>
         <source>Font</source>
         <translation>Tipografía</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>Cómo habla</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>Por ejemplo: cercana y sencilla, sin exagerar</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14277,6 +14329,42 @@ LA PRÓXIMA</translation>
         <translation>Por qué se hunde el mar Muerto</translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation>Motion graphics</translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation>Formas que siguen la música</translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation>Un minuto de video son 1800 fotos</translation>
+    </message>
+    <message>
+        <source>Little film</source>
+        <translation>Película pequeña</translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation>Una toma, una lámpara, una historia</translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation>Dos robots y una sola luz</translation>
+    </message>
+    <message>
+        <source>Talking character</source>
+        <translation>Personaje que habla</translation>
+    </message>
+    <message>
+        <source>A person who tells it</source>
+        <translation>Una persona que lo cuenta</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>Quitar silencios, explicado en 15 segundos</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>
@@ -15143,6 +15231,29 @@ LA PRÓXIMA</translation>
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>Cambia un texto o un color y pulsa Actualizar: el video se dibuja de nuevo en su lugar.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>Este video no tiene textos ni colores que se puedan cambiar aquí. Pídele el cambio a Claude.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>Dibujando…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Actualizar</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>Agregar sonidos a la escena</translation>
     </message>
 </context>
 <context>
@@ -22972,6 +23083,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Template</source>
         <translation>Plantilla</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>Escena</translation>
     </message>
     <message>
         <source>General</source>

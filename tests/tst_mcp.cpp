@@ -141,6 +141,7 @@ private slots:
     void applyResolvesBatchRefs();
     void localVoiceWithoutTheModel();
     void sceneOpsCheckBeforeDrawing();
+    void sceneToolsCheckWhatTheyAreGiven();
     void sceneIsDrawnAndShutIn();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
@@ -992,14 +993,14 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 15);
+    QCOMPARE(styles.size(), 18);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
         QVERIFY2(one.value(QStringLiteral("example")).toString().contains(QStringLiteral("export default")), qPrintable(style.toString()));
     }
 
-    const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("blocks")}};
+    const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("cubes")}};
     if (drift::sceneBrowserPath().isEmpty()) {
         QCOMPARE(error(QStringLiteral("render_scene"), blocks), QStringLiteral("no_browser"));
         return;
@@ -1017,6 +1018,66 @@ void McpTest::sceneOpsCheckBeforeDrawing()
         {{QStringLiteral("ops"), QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("preview_scene")},
                                                         {QStringLiteral("args"), blocks}}}}});
     QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+}
+
+// What 0.41 adds around a scene: formats, voice and transparency are checked first; brands are kept by name; and a clip
+// is only edited or given sounds when it is a scene.
+void McpTest::sceneToolsCheckWhatTheyAreGiven()
+{
+    // Windows keeps no settings for an application without an organization.
+    const QString org = QCoreApplication::organizationName(), app = QCoreApplication::applicationName();
+    QCoreApplication::setOrganizationName(QStringLiteral("DriftTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("DriftTestMcp"));
+    const auto restore = qScopeGuard([&] {
+        QCoreApplication::setOrganizationName(org);
+        QCoreApplication::setApplicationName(app);
+    });
+    qputenv("DRIFT_SCENE_KIT_DIR", DRIFT_TEST_SCENE_KIT);
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const auto error = [&](const QString &tool, const QJsonObject &args) {
+        return dispatcher.applyOne(tool, args).value(QStringLiteral("error")).toString();
+    };
+    QCOMPARE(error(QStringLiteral("edit_scene"), {{QStringLiteral("clip"), QStringLiteral("nope")}}), QStringLiteral("not_found"));
+    QCOMPARE(error(QStringLiteral("add_scene_sounds"), {{QStringLiteral("clip"), QStringLiteral("nope")}}), QStringLiteral("not_found"));
+
+    QSettings().remove(QStringLiteral("brandKit"));
+    QCOMPARE(error(QStringLiteral("set_brand"), {}), QStringLiteral("bad_args"));
+    QCOMPARE(error(QStringLiteral("set_brand"), {{QStringLiteral("name"), QStringLiteral("One")}}), QStringLiteral("not_found"));
+    const auto save = [&](const QString &name, const QString &colour, const QString &tone) {
+        return dispatcher.applyOne(QStringLiteral("set_brand"), {{QStringLiteral("name"), name},
+                                                                 {QStringLiteral("colors"), QJsonArray{colour}},
+                                                                 {QStringLiteral("tone"), tone}});
+    };
+    QVERIFY(save(QStringLiteral("One"), QStringLiteral("#112233"), QStringLiteral("warm")).value(QStringLiteral("ok")).toBool());
+    QVERIFY(save(QStringLiteral("Two"), QStringLiteral("#445566"), QStringLiteral("calm")).value(QStringLiteral("ok")).toBool());
+    QJsonObject brand = dispatcher.applyOne(QStringLiteral("get_brand"), {});
+    QCOMPARE(brand.value(QStringLiteral("name")).toString(), QStringLiteral("Two"));
+    QCOMPARE(brand.value(QStringLiteral("saved")).toArray().size(), 2);
+    brand = dispatcher.applyOne(QStringLiteral("set_brand"), {{QStringLiteral("name"), QStringLiteral("One")}});
+    QCOMPARE(brand.value(QStringLiteral("colors")).toArray().at(0).toString(), QStringLiteral("#112233"));
+    QCOMPARE(brand.value(QStringLiteral("tone")).toString(), QStringLiteral("warm"));
+    // Changing one thing keeps the rest.
+    brand = dispatcher.applyOne(QStringLiteral("set_brand"), {{QStringLiteral("name"), QStringLiteral("One")}, {QStringLiteral("tone"), QStringLiteral("short")}});
+    QCOMPARE(brand.value(QStringLiteral("colors")).toArray().at(0).toString(), QStringLiteral("#112233"));
+    QVERIFY(state.removeBrandKit(QStringLiteral("One")));
+    QCOMPARE(state.brandKitNames(), QStringList{QStringLiteral("Two")});
+    QVERIFY(state.brandKit().value(QStringLiteral("empty")).toBool());
+    QSettings().remove(QStringLiteral("brandKit"));
+
+    if (drift::sceneBrowserPath().isEmpty())
+        return;
+    QJsonObject scene{{QStringLiteral("example"), QStringLiteral("motion")}};
+    scene.insert(QStringLiteral("voice"), QStringLiteral("nope"));
+    QCOMPARE(error(QStringLiteral("render_scene"), scene), QStringLiteral("not_found"));
+    scene.remove(QStringLiteral("voice"));
+    scene.insert(QStringLiteral("formats"), QJsonArray{QStringLiteral("3:2")});
+    QCOMPARE(error(QStringLiteral("render_scene"), scene), QStringLiteral("bad_args"));
+    scene.remove(QStringLiteral("formats"));
+    scene.insert(QStringLiteral("transparent"), true);
+    scene.insert(QStringLiteral("path"), QDir::tempPath() + QStringLiteral("/flip-scene-test.mp4"));
+    QCOMPARE(error(QStringLiteral("render_scene"), scene), QStringLiteral("bad_args"));
 }
 
 // Needs a browser: a plain canvas scene, so it works on a machine without a GPU.
@@ -7727,7 +7788,8 @@ void McpTest::guidesShipAndRead()
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
                               "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
-                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado"}) {
+                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-personaje",
+                              "videos-animados"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
         QVERIFY2(guide.size() > 200 && !guide.startsWith(QLatin1String("---")), topic);

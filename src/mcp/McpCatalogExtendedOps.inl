@@ -1960,7 +1960,7 @@
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier or crumple"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("cubes, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier, crumple, motion, film or host"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
@@ -1973,13 +1973,62 @@
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
                         {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
+                        {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
+                        {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments"))},
                         {QStringLiteral("cols"), integerProp(QStringLiteral("Columns of the sheet"), 1, 6)}}),
           true, false, true },
+        { "get_brand", "scene", "The user's saved brand",
+          "Colours, font, logo and tone of the brand in use, and the names of the others saved. Scenes get it as `brand`; "
+          "write their texts in its tone.",
+          objectSchema({}), true, false, true },
+        { "set_brand", "scene", "Save a brand, or use another one",
+          "With only name: that saved brand is the one in use from now on. With more: saved under that name and used. "
+          "What is not given stays as it was.",
+          objectSchema({{QStringLiteral("name"), stringProp(QStringLiteral("Of the brand"))},
+                        {QStringLiteral("colors"), arrayProp(stringProp(QStringLiteral("#rrggbb")), QStringLiteral("2 to 4: main, second, accent, text"))},
+                        {QStringLiteral("font"), stringProp(QStringLiteral("Font family"))},
+                        {QStringLiteral("tone"), stringProp(QStringLiteral("How it speaks, in a sentence"))},
+                        {QStringLiteral("logo"), stringProp(QStringLiteral("Absolute path of a picture; it is copied"))}},
+                       {QStringLiteral("name")}) },
+        { "check_scene", "scene", "Find mistakes in a scene before rendering",
+          "The scene looks at itself from start to end and returns {seconds, texts, problems:[{kind, t, detail, text?}]}: texts "
+          "cut, at the edge, too small, under the buttons of the phone apps, too short to read, hidden, without contrast or "
+          "over each other; nothing moving, an empty start or end, a short ending. Fix them and check again; then look at "
+          "preview_scene, which this does not replace. BLOCKS up to a minute; not inside apply.",
+          objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
+                        {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
+                        {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
+                        {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
+                        {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
+                        {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
+                        {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)}}),
+          true, false, true },
+        { "edit_scene", "scene", "Change the texts or colours of a scene already on the timeline",
+          "For a clip drawn with render_scene. With only clip: its data, to see what can be changed. With data: those values are "
+          "merged into it (lists are replaced whole), it is drawn again and takes the place of the old one, with its effects. "
+          "Async: {job_id} for get_job. `before` is the previous file.",
+          objectSchema({{QStringLiteral("clip"), stringProp(QStringLiteral("Clip id"))},
+                        {QStringLiteral("data"), objectProp(QStringLiteral("Only what changes"))},
+                        {QStringLiteral("voice"), stringProp(QStringLiteral("Another clip, asset or path for the mouth to follow"))}},
+                       {QStringLiteral("clip")}) },
+        { "add_scene_sounds", "scene", "Put a sound on every moment of a scene",
+          "Reads the moments a scene declares (its events) and lays a sound of the app's pack on each, its loudest instant on "
+          "the moment, in new audio tracks. One undo step. Music goes apart, with add_music_bed. Needs the pack sonidos.efectos "
+          "(not_installed says how). `without_sound` lists the moments nothing went with: give them in sounds.",
+          objectSchema({{QStringLiteral("clip"), stringProp(QStringLiteral("Clip id of the scene"))},
+                        {QStringLiteral("volume"), propWithDefault(numberProp(QStringLiteral("Of the sounds"), 0, 2), 0.55)},
+                        {QStringLiteral("sounds"), objectProp(QStringLiteral("Other sounds: the event's what, to an id of list_sounds, an absolute path or \"none\""))}},
+                       {QStringLiteral("clip")}) },
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
-          "Renders a scene you wrote to an MP4 without sound and puts it on the timeline. Call "
-          "scene_guide first and preview_scene before this. The code runs shut in: no internet, no files "
-          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds}. "
+          "Renders a scene you wrote to an MP4 without sound (a WebM when transparent) and puts it on the timeline. Call "
+          "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. A transparent one goes on a track of its own over the video. The code runs shut in: no internet, no files "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
@@ -1989,9 +2038,13 @@
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
                         {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
+                        {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
+                        {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("fps"), integerProp(QStringLiteral("Default: the project"), 10, 60)},
                         {QStringLiteral("seconds"), numberProp(QStringLiteral("Length (default: the scene's own duration)"), 0, 600)},
-                        {QStringLiteral("path"), stringProp(QStringLiteral("New .mp4 to write (default under AppData/scenes)"))},
+                        {QStringLiteral("formats"), arrayProp(stringProp(QStringLiteral("9:16, 1:1, 4:5 or 16:9")), QStringLiteral("Draw it in several shapes; the one like the project is placed"))},
+                        {QStringLiteral("path"), stringProp(QStringLiteral("New .mp4 to write, .webm when transparent (default under AppData/scenes)"))},
                         {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put it on the timeline when ready")), true)},
                         {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds (default: the playhead)"))}}) },
         { "cloud_provider_status", "voice", "Which cloud services are ready",

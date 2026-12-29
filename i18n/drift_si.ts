@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>දර්ශනය ඇඳිය නොහැකි විය: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>දර්ශනය නැවත අඳිමින්…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>දර්ශනය යාවත්කාලීනයි</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>දර්ශනය ඇඳිය නොහැකි විය</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>එක් කළ ශබ්ද: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>පළමුව Stock හි ශබ්ද ප්‍රයෝග ස්ථාපනය කරන්න</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>මෙම දර්ශනයට ගැළපෙන ශබ්දයක් නැත</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>නව සන්නාමය</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>මෙම සන්නාමය මකන්න</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>සන්නාමයේ නම</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>උදා: මගේ පල්ලිය</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9110,6 +9154,14 @@
     <message>
         <source>Font</source>
         <translation type="unfinished">ෆොන්ට් (අකුරු)</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>කතා කරන ආකාරය</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>උදා: සුහද හා සරල, අතිශයෝක්තියෙන් තොරව</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14273,6 +14325,42 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Little film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talking character</source>
+        <translation>කතා කරන චරිතය</translation>
+    </message>
+    <message>
+        <source>A person who tells it</source>
+        <translation>එය පවසන පුද්ගලයෙක්</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>නිහඬතා ඉවත් කිරීම, තත්පර 15කින්</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15139,6 +15227,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>අවලංගු කරන්න</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>පෙළක් හෝ වර්ණයක් වෙනස් කර යාවත්කාලීන කරන්න ඔබන්න: වීඩියෝව එම ස්ථානයේම නැවත ඇඳේ.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>මෙම වීඩියෝවේ මෙහි වෙනස් කළ හැකි පෙළ හෝ වර්ණ නැත. වෙනස් කරන ලෙස Claude ගෙන් ඉල්ලන්න.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>අඳිමින්…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>යාවත්කාලීන කරන්න</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>දර්ශනයට ශබ්ද එක් කරන්න</translation>
     </message>
 </context>
 <context>
@@ -22968,6 +23079,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation type="unfinished">ආකෘතිය</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>දර්ශනය</translation>
     </message>
     <message>
         <source>General</source>

@@ -24,6 +24,7 @@ qt_add_executable(tst_editorstate
     ../src/MulticamImageProvider.cpp
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
+    ../src/models/SceneClips.cpp
     ../src/models/McpController.cpp
     ../src/models/ClaudeConnector.cpp
     ../src/models/McpSpeech.cpp
@@ -231,6 +232,7 @@ qt_add_executable(tst_mcp
     ../src/MulticamImageStore.cpp
     ../src/models/AppController.cpp
     ../src/models/SceneTemplates.cpp
+    ../src/models/SceneClips.cpp
     ../src/models/McpController.cpp
     ../src/models/ClaudeConnector.cpp
     ../src/models/McpSpeech.cpp

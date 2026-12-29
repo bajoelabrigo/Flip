@@ -1250,6 +1250,7 @@ QStringList undoExemptOps()
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),
         QStringLiteral("sfx_generate"),        QStringLiteral("local_tts_generate"),
         QStringLiteral("local_tts_discard"),   QStringLiteral("render_scene"),
+        QStringLiteral("edit_scene"),          QStringLiteral("set_brand"),
         QStringLiteral("music_generate"),
         // Preset stores live on disk, outside the project and its history.
         QStringLiteral("rename_user_text_preset"),      QStringLiteral("delete_user_text_preset"),
@@ -1433,7 +1434,7 @@ QJsonObject catalogPayload(const QJsonObject &args)
         {"multicam", "Multi-camera session: set up angles, switch at the playhead, save separate or combined."},
         {"market", "Stock media from the marketplace: search or resolve a link, download into the bin. Needs the user's one-time consent in the app; downloads spend a per-machine quota."},
         {"transcript", "Transcript-first editing: transcribe once, read phrases/words with times, cut by words or by source ranges, assemble takes, label speakers."},
-        {"voice", "Cloud voices: ElevenLabs / Fish Audio text-to-speech, ElevenLabs sound effects, voice lists, provider status. Billable; needs the user's API key."},
+        {"voice", "Voiceover. Free and offline: local_tts_generate, list_local_voices (start here). Cloud: ElevenLabs / Fish Audio speech and sound effects; billable, need the user's API key."},
     };
 
     const bool brief = args.value(QStringLiteral("brief")).toBool();
@@ -1806,6 +1807,12 @@ QJsonObject searchOps(const QString &q, int limit, bool schema)
         {QStringLiteral("threejs"), {QStringLiteral("render_scene")}},
         {QStringLiteral("3d_scene"), {QStringLiteral("render_scene")}},
         {QStringLiteral("3d_video"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("motion_graphics"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("lip_sync"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("talking_character"), {QStringLiteral("render_scene")}},
+        {QStringLiteral("review_scene"), {QStringLiteral("check_scene")}},
+        {QStringLiteral("update_scene"), {QStringLiteral("edit_scene")}},
+        {QStringLiteral("scene_sounds"), {QStringLiteral("add_scene_sounds")}},
     };
 
     QList<QPair<int, const Op *>> scored;

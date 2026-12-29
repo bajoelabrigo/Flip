@@ -7495,6 +7495,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>“%1”에는 더 새로운 Flip Studio가 필요합니다.</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>장면을 그릴 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>장면을 다시 그리는 중…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>장면이 업데이트되었습니다</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>장면을 그릴 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>추가된 소리: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>먼저 Stock에서 효과음을 설치하세요</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>이 장면에 어울리는 소리가 없습니다</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9015,6 +9043,22 @@
         <translation>로고, 색상, 글꼴을 설정합니다. 비즈니스 템플릿은 추가할 때 이를 사용하며, 다른 템플릿은 템플릿 패널의 “내 브랜드 적용”으로 적용할 수 있습니다.</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>새 브랜드</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>이 브랜드 삭제</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>브랜드 이름</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>예: 우리 교회</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>로고</translation>
     </message>
@@ -9053,6 +9097,14 @@
     <message>
         <source>Font</source>
         <translation>글꼴</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>말투</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>예: 따뜻하고 간결하게, 과장 없이</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14220,6 +14272,42 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Little film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talking character</source>
+        <translation>말하는 캐릭터</translation>
+    </message>
+    <message>
+        <source>A person who tells it</source>
+        <translation>시청자에게 이야기해 주는 사람</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>무음 제거, 15초 설명</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15081,6 +15169,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>취소</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>텍스트나 색을 바꾸고 업데이트를 누르면 같은 자리에 동영상이 다시 그려집니다.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>이 동영상에는 여기서 바꿀 수 있는 텍스트나 색이 없습니다. Claude에게 변경을 요청하세요.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>그리는 중…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>업데이트</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>장면에 소리 추가</translation>
     </message>
 </context>
 <context>
@@ -22879,6 +22990,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation>템플릿</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>장면</translation>
     </message>
     <message>
         <source>General</source>

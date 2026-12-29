@@ -111,6 +111,8 @@ public:
 
     // The script in sentences, each with the silence after it (seconds).
     static QList<QPair<QString, double>> splitScript(const QString &text);
+    // The silence the script starts with, in seconds: [pausa 1s] before the first word.
+    static double leadingPause(const QString &text);
     // Speed (tempo, the pitch kept) and pitch on 24 kHz mono speech.
     static std::vector<float> retuned(const std::vector<float> &pcm, double speed, double pitch);
 
@@ -157,6 +159,7 @@ private:
         QString path;
         double seconds = 0.0;
         int redo = 0; // times this sentence was said again (each is another reading)
+        double pauseBefore = 0.0; // only of the first one: a script that starts with [pausa 1s]
     };
     static double gapAfter(const Line &line, double speed);
     static QList<drift::SubtitleCue> takeCues(const QList<Line> &lines, double speed, int lineWidth);

@@ -1,0 +1,10 @@
+People and rooms made of small real cubes, with faces that act: comedy, anecdotes told by somebody who was there, a photo that turns into cubes.
+- Story: a small problem, a remedy that makes it worse twice, an absurd excess, a turn, a last short line that flips it all. Another story, people and place than the example's, always. No characters, logos or worlds of any game.
+- `person({ skin, hair, cut, beard, moustache, glasses, hat, wear, top, trousers, scale })` is about 3.4 tall and faces +z. Tell them apart by outline: cap, bun, beard, glasses. Audition first: front, side, happy, angry, eyes shut.
+- Face: `userData.face({ open, smile, lids, brows, raise, look })`; `blink(t, seed)` for the lids, `talk(words, t)` for the mouth. Whoever speaks moves, the other reacts.
+- Body: `pose(p, { at, y, turn, dip, lean, twist, nod, look, tilt, sway, feet })`, then the arms: `reach(p, side, point)` puts a hand on a thing, `rest` lets it hang. `step(t, ...)` gives feet that do not slide. The hand touches before the thing moves.
+- Things: `carve(f => f(x, y, z, w, h, d, colour), { size, at })` builds from cubes and drops the hidden ones; a colour may be a function, `null` makes a hole. `heap(list)` is many loose cubes: `userData.move(i, x, y, z, size, turn)`. Thousands are fine; one mesh for each is not.
+- Photo into person: `pictureCubes(image)` and `cubesOf(person)` give lists, `pour(from, to)` sends each cube to a place of its colour. Hide the person until the cubes land, then swap.
+- Light: a warm lamp with shadow, a cold window, soft sky. A change of light tells the turn (the roof flies off, the moon comes in).
+- Camera: one shot a sentence, cut on the word; wide, close for the reaction, low for what grows, high for the disaster. `cinemaCamera` gives depth of field. A tall picture stands further back and shows a garden, a floor or a ceiling where there would be nothing.
+- Comedy needs silence: half a second before the last line. Captions of 1 to 3 words, the spoken one in yellow. `events` carry every knock, drop and sneeze.

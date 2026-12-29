@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.40.0 LANGUAGES CXX C)
+project(Drift VERSION 0.41.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -990,6 +990,7 @@ qt_add_executable(drift
     src/models/AppController.h
     src/models/AppController.cpp
     src/models/SceneTemplates.cpp
+    src/models/SceneClips.cpp
     src/models/McpController.h
     src/models/McpController.cpp
     src/models/ClaudeConnector.h
@@ -1512,6 +1513,7 @@ qt_add_qml_module(drift
         src/qml/components/SceneTemplatePickerDialog.qml
         src/qml/components/BrandKitDialog.qml
         src/qml/components/properties/TemplateFillPanel.qml
+        src/qml/components/properties/DrawnScenePanel.qml
         src/qml/components/ThemedSlider.qml
         src/qml/components/ThemedTextField.qml
         src/qml/components/ScrubArea.qml
@@ -1636,6 +1638,12 @@ qt_add_qml_module(drift
         resources/claude/dossier.mp4
         resources/claude/crumple.jpg
         resources/claude/crumple.mp4
+        resources/claude/motion.jpg
+        resources/claude/motion.mp4
+        resources/claude/film.jpg
+        resources/claude/film.mp4
+        resources/claude/host.jpg
+        resources/claude/host.mp4
         resources/claude/ink.jpg
         resources/claude/ink.mp4
         resources/claude/mannequin.jpg

@@ -28,7 +28,7 @@ export function timeline(shots, duration) {
 }
 
 export function makeRenderer(W, H) {
-  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: !!globalThis.flip?.transparent });
   gl.setPixelRatio(1); gl.setSize(W, H); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
   gl.toneMapping = THREE.ACESFilmicToneMapping;
   return gl;

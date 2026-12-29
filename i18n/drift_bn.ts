@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>দৃশ্যটি আঁকা যায়নি: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>দৃশ্যটি আবার আঁকা হচ্ছে…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>দৃশ্যটি হালনাগাদ হয়েছে</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>দৃশ্যটি আঁকা যায়নি</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>যোগ করা শব্দ: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>আগে Stock থেকে সাউন্ড ইফেক্ট ইনস্টল করুন</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>এই দৃশ্যের সঙ্গে কোনো শব্দ মেলে না</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>নতুন ব্র্যান্ড</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>এই ব্র্যান্ড মুছুন</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>ব্র্যান্ডের নাম</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>যেমন: আমার গির্জা</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9110,6 +9154,14 @@
     <message>
         <source>Font</source>
         <translation type="unfinished">ফন্ট</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>কীভাবে কথা বলে</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>যেমন: আন্তরিক ও সহজ, বাড়াবাড়ি নয়</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14273,6 +14325,42 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Little film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talking character</source>
+        <translation>কথা বলা চরিত্র</translation>
+    </message>
+    <message>
+        <source>A person who tells it</source>
+        <translation>একজন মানুষ যিনি বলেন</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>নীরবতা সরানো, ১৫ সেকেন্ডে</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15139,6 +15227,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>বাতিল করুন</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>লেখা বা রং বদলে হালনাগাদ চাপুন: ভিডিওটি একই জায়গায় আবার আঁকা হবে।</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>এই ভিডিওতে এখানে বদলানোর মতো লেখা বা রং নেই। Claude-কে বদলাতে বলুন।</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>আঁকা হচ্ছে…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>হালনাগাদ</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>দৃশ্যে শব্দ যোগ করুন</translation>
     </message>
 </context>
 <context>
@@ -22968,6 +23079,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation type="unfinished">টেমপ্লেট</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>দৃশ্য</translation>
     </message>
     <message>
         <source>General</source>

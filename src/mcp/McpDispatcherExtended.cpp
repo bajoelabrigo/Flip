@@ -637,9 +637,11 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
         const int index = resolveAsset(args.value(QStringLiteral("asset")));
         if (index < 0)
             return err("not_found", QStringLiteral("Unknown asset"));
+        const QString name = m_controller->assetLibrary()->assetAt(index).value(QStringLiteral("name")).toString();
         if (!m_controller->removeAsset(index))
             return err("bad_args", QStringLiteral("Remove refused"));
-        return ok({{QStringLiteral("removed"), index}});
+        // The name too: «removed: 0», the first row, read as «nothing was removed».
+        return ok({{QStringLiteral("removed"), index}, {QStringLiteral("name"), name}});
     }
 
     if (tool == QLatin1String("replace_asset")) {
