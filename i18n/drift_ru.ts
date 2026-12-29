@@ -7595,6 +7595,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>Для «%1» нужна более новая версия Flip Studio.</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>Не удалось нарисовать сцену: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>Сцена рисуется заново…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>Сцена обновлена</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>Не удалось нарисовать сцену</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>Добавлено звуков: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>Сначала установите звуковые эффекты в разделе Stock</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>К этой сцене не подходит ни один звук</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9129,6 +9157,22 @@
         <translation>Ваш логотип, цвета и шрифт. Шаблоны из раздела «Бизнес» используют их при добавлении; любой другой шаблон получает их через «Применить мой бренд» на своей панели «Шаблон».</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>Новый бренд</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>Удалить этот бренд</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>Название бренда</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>Например: Моя церковь</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>Логотип</translation>
     </message>
@@ -9167,6 +9211,14 @@
     <message>
         <source>Font</source>
         <translation>Шрифт</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>Как он говорит</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>Например: тепло и просто, без преувеличений</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14358,6 +14410,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation>Говорящий персонаж</translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation>Человек, который рассказывает это зрителю</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>Удаление пауз за 15 секунд</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15229,6 +15293,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>Отмена</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>Измените текст или цвет и нажмите «Обновить»: видео будет нарисовано заново на том же месте.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>В этом видео нет текстов или цветов, которые можно изменить здесь. Попросите Claude.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>Рисование…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>Добавить звуки к сцене</translation>
     </message>
 </context>
 <context>
@@ -23089,6 +23176,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation>Шаблон</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>Сцена</translation>
     </message>
     <message>
         <source>General</source>

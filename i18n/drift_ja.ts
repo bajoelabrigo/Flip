@@ -7495,6 +7495,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>「%1」には新しい Flip Studio が必要です。</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>シーンを描画できませんでした: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>シーンを描き直しています…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>シーンを更新しました</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>シーンを描画できませんでした</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>追加した効果音: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>先に Stock で効果音をインストールしてください</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>このシーンに合う音がありません</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9015,6 +9043,22 @@
         <translation>ロゴ、カラー、フォントを設定します。ビジネステンプレートは追加時にこれらを使用し、その他のテンプレートはテンプレートパネルの「マイブランドを適用」で反映できます。</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>新しいブランド</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>このブランドを削除</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>ブランド名</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>例: 私の教会</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>ロゴ</translation>
     </message>
@@ -9053,6 +9097,14 @@
     <message>
         <source>Font</source>
         <translation>フォント</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>話し方</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>例: 温かくシンプルに、大げさにしない</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14244,6 +14296,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation>話すキャラクター</translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation>視聴者に語りかける人物</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>無音部分の削除を15秒で解説</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15105,6 +15169,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>テキストや色を変えて「更新」を押すと、同じ場所で動画が描き直されます。</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>この動画には、ここで変更できるテキストや色がありません。Claude に変更を頼んでください。</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>描画中…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>シーンに音を追加</translation>
     </message>
 </context>
 <context>
@@ -22903,6 +22990,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation>テンプレート</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>シーン</translation>
     </message>
     <message>
         <source>General</source>

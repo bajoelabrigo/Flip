@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>Hindi maiguhit ang eksena: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>Iginuguhit muli ang eksena…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>Na-update ang eksena</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>Hindi maiguhit ang eksena</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>Mga tunog na idinagdag: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>I-install muna ang mga sound effect, sa Stock</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>Walang tunog na bagay sa eksenang ito</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>Bagong brand</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>Burahin ang brand na ito</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>Pangalan ng brand</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>Halimbawa: Ang simbahan ko</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9110,6 +9154,14 @@
     <message>
         <source>Font</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>Paano ito magsalita</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>Halimbawa: malapit at simple, hindi pinalalabis</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14297,6 +14349,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation>Karakter na nagsasalita</translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation>Isang taong nagkukuwento sa manonood</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>Pag-alis ng katahimikan, ipinaliwanag sa 15 segundo</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15163,6 +15227,29 @@ NEXT TIME</source>
     <message>
         <source>Cancel</source>
         <translation>Kanselahin</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>Baguhin ang teksto o kulay at pindutin ang I-update: iguguhit muli ang video sa puwesto nito.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>Walang teksto o kulay sa video na ito na mababago rito. Hilingin kay Claude na baguhin ito.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>Iginuguhit…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>I-update</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>Magdagdag ng mga tunog sa eksena</translation>
     </message>
 </context>
 <context>
@@ -22986,6 +23073,10 @@ If playback stutters, try another.</source>
     <message>
         <source>Template</source>
         <translation type="unfinished">Template</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>Eksena</translation>
     </message>
     <message>
         <source>General</source>

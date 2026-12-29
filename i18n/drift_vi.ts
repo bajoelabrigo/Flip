@@ -7495,6 +7495,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>“%1” cần phiên bản Flip Studio mới hơn.</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>Không vẽ được cảnh: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>Đang vẽ lại cảnh…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>Cảnh đã được cập nhật</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>Không vẽ được cảnh</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>Đã thêm âm thanh: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>Hãy cài hiệu ứng âm thanh trước, trong Stock</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>Không có âm thanh nào hợp với cảnh này</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9015,6 +9043,22 @@
         <translation>Logo, màu sắc và phông chữ của bạn. Các mẫu Kinh doanh sẽ dùng chúng khi bạn thêm vào; mọi mẫu khác nhận chúng qua “Áp dụng thương hiệu của tôi” trong bảng Mẫu.</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>Thương hiệu mới</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>Xóa thương hiệu này</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>Tên thương hiệu</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>Ví dụ: Nhà thờ của tôi</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>Logo</translation>
     </message>
@@ -9053,6 +9097,14 @@
     <message>
         <source>Font</source>
         <translation>Phông chữ</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>Cách nói chuyện</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>Ví dụ: ấm áp và đơn giản, không phóng đại</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14244,6 +14296,18 @@ LẦN SAU</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation>Nhân vật biết nói</translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation>Một người kể cho khán giả</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>Xóa khoảng lặng, giải thích trong 15 giây</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15105,6 +15169,29 @@ LẦN SAU</translation>
     <message>
         <source>Cancel</source>
         <translation>Hủy bỏ</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>Đổi chữ hoặc màu rồi nhấn Cập nhật: video được vẽ lại ngay tại chỗ.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>Video này không có chữ hoặc màu nào đổi được ở đây. Hãy nhờ Claude đổi.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>Đang vẽ…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Cập nhật</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>Thêm âm thanh vào cảnh</translation>
     </message>
 </context>
 <context>
@@ -22903,6 +22990,10 @@ Nếu phát lại bị giật, hãy thử lựa chọn khác.</translation>
     <message>
         <source>Template</source>
         <translation>Mẫu</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>Cảnh</translation>
     </message>
     <message>
         <source>General</source>

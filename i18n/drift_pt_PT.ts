@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation>«%1» precisa de um Flip Studio mais recente.</translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation>Não foi possível desenhar a cena: %1</translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation>A desenhar a cena novamente…</translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation>A cena foi atualizada</translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation>Não foi possível desenhar a cena</translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation>Sons adicionados: %1</translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation>Instale primeiro os efeitos sonoros, no Stock</translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation>Nenhum som combina com esta cena</translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation>O seu logótipo, as suas cores e o seu tipo de letra. Os modelos de Negócios usam-nos quando os adiciona; qualquer outro modelo recebe-os com “Aplicar a minha marca” no painel Modelo.</translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation>Nova marca</translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation>Eliminar esta marca</translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation>Nome da marca</translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation>Por exemplo: A minha igreja</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>Logótipo</translation>
     </message>
@@ -9110,6 +9154,14 @@
     <message>
         <source>Font</source>
         <translation>Tipo de letra</translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation>Como fala</translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
+        <translation>Por exemplo: próxima e simples, sem exageros</translation>
     </message>
     <message>
         <source>Use it in Business templates when I add them</source>
@@ -14301,6 +14353,18 @@ PRÓXIMA</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation>Personagem que fala</translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation>Uma pessoa que conta ao público</translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation>Remover silêncios, explicado em 15 segundos</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15167,6 +15231,29 @@ PRÓXIMA</translation>
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation>Altere um texto ou uma cor e prima Atualizar: o vídeo é desenhado de novo no mesmo lugar.</translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation>Este vídeo não tem textos nem cores que possam ser alterados aqui. Peça a alteração ao Claude.</translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation>A desenhar…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
+        <translation>Adicionar sons à cena</translation>
     </message>
 </context>
 <context>
@@ -22996,6 +23083,10 @@ Se a reprodução falhar, experimente outra opção.</translation>
     <message>
         <source>Template</source>
         <translation>Modelo</translation>
+    </message>
+    <message>
+        <source>Scene</source>
+        <translation>Cena</translation>
     </message>
     <message>
         <source>General</source>

@@ -7545,6 +7545,34 @@
         <source>“%1” needs a newer Flip Studio.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The scene could not be drawn: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing the scene again…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene is updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scene could not be drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sounds added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install the sound effects first, in Stock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sound goes with this scene</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AppMenuBar</name>
@@ -9072,6 +9100,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New brand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this brand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the brand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For example: My church</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9109,6 +9153,14 @@
     </message>
     <message>
         <source>Font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How it speaks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For example: warm and simple, never exaggerated</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14297,6 +14349,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Talking character</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A person who tells it to the viewer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove silences, explained in 15 seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -15162,6 +15226,29 @@ NEXT TIME</source>
     </message>
     <message>
         <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DrawnScenePanel</name>
+    <message>
+        <source>Change a text or a colour and press Update: the video is drawn again in its place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This video has no texts or colours that can be changed here. Ask Claude to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add sounds to the scene</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -22985,6 +23072,10 @@ If playback stutters, try another.</source>
     <name>PropertiesPanel</name>
     <message>
         <source>Template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scene</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
