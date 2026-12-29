@@ -34,6 +34,7 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
 
 ## 2. Pasos comunes
 
+0. **Marca**: `get_brand`. Si hay una guardada, la escena recibe sus colores, su letra y su logo: úsalos, y escribe con su tono. Si el usuario nombra otra, `set_brand({name})`; si te da sus colores o su logo, guárdalos ahí para la próxima.
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
    - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
    - Si explica algo: abre con lo que contradice lo que uno espera, sigue con la pregunta que deja, la causa paso a paso («pero», «entonces») y cierra con la consecuencia u otra pregunta.
@@ -42,10 +43,14 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
    - Cada video, otra historia: nunca la del ejemplo con otras palabras.
 2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`. Compara la transcripción con el guion: si sobra o falta una palabra, repite esa frase. Un nombre mal dicho se escribe como suena («Lisárraga») solo para la voz.
 3. **Escena**: `scene_guide()` (reglas) y `scene_guide({style})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
-4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.
+4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar. Después `check_scene`: encuentra textos cortados, chicos, pálidos o que duran poco, y momentos en que nada se mueve. Corrige y repite hasta que no quede nada sin motivo.
 5. `render_scene({code_path, data, at:0})` y `get_job({id, wait:600})`: el video queda en la línea de tiempo.
-6. **Música y efectos**: `render_scene` devuelve `events`, los momentos en que pasa algo en la imagen (`t`, `what` y, si dura, `until`); pon cada sonido en el suyo, distinto cada vez y más bajo que la voz (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
+   - `transparent:true` para ponerla encima de un video (la escena no pinta su fondo).
+   - `formats:["9:16","1:1","16:9"]` la dibuja en varios tamaños de una vez.
+   - `voice:<clip>` si un personaje habla: su boca sigue esa voz. Transcríbela antes.
+6. **Música y efectos**: `add_scene_sounds({clip})` pone un sonido en cada momento en que pasa algo en la imagen; `without_sound` dice cuáles quedaron sin ninguno: dáselos en `sounds`. Después la música, más baja que la voz (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
 7. **Revisa antes de entregar**, un fotograma por plano: ¿se ve lo que dice la voz en ese momento? ¿se entiende sin sonido? ¿hay algo cortado, flotando, diminuto o imposible? ¿lo que se compara está a la misma escala? Corrige cada «no» y vuelve a mirar.
-8. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
+8. **Cambios**: para otro texto u otro color, `edit_scene({clip})` enseña sus datos y `edit_scene({clip, data})` la vuelve a dibujar en su sitio; no escribas la escena otra vez. El usuario también puede hacerlo en Propiedades › Escena.
+9. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
 
 El código corre aislado: sin internet y sin leer archivos, salvo los que pases en `assets`.
