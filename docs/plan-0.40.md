@@ -38,10 +38,9 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 ## Falta
 - Pedido de Jorge (2026-12-28): después de revisar los estilos nuevos, agregarlos a la app y a la página `/claude/` (es y en) y grabar sus tutoriales como los demás (es y en, vertical y horizontal).
 - Abrir en ventana la 0.40 compilada: galería, y `preview_scene` / `render_scene` con sus `events`.
-- Subir la versión en `CMakeLists.txt`, notas y ficha de la Store.
+- Versión 0.40.0, notas y ficha: hechas. Compuertas de `cutaway` corregidas (la alta se apoya en el escalón).
 - Muestras en la página `/claude/` (es y en) cuando Jorge lo apruebe.
 
 ## Para después (vistos, sin hacer)
 - Dos copias de Flip abiertas pisan el `.mcp.json` del plugin de Claude.
-- `scene-kit/examples/cutaway.js`: las compuertas apuntan hacia el agua baja.
 - Las categorías de Stock que vienen del servidor cambian de idioma solo al reabrir.

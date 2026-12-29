@@ -110,6 +110,32 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.40.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.40: documentales con Claude
+> - Tres estilos nuevos en «¿Qué quieres crear?», y ya son 15:
+> - Cine oscuro: siluetas con borde de luz, niebla y figuras que se deshacen en chispas. Para misterios e historias antiguas.
+> - Expediente impreso: recortes de periódico, etiquetas y cifras que cuentan. Para investigar «cómo pasó».
+> - Papel arrugado: papel rasgado, mapas en relieve y un resaltador que cruza la palabra cuando la voz la dice.
+> - El sonido cae en su momento: cada escena le dice a Claude cuándo pasa cada cosa (un paso, una puerta, el agua) y cuánto dura.
+> - Mejores guiones: abren con algo que sorprende y suenan contados, no leídos.
+> - Antes de entregar, Claude revisa plano por plano que se vea lo que dice la voz y que nada quede cortado.
+> - Documental estrena una tira de papel con la fecha resaltada, y Collage mueve sus notas como hechas a mano.
+>
+> Claude Code es de Anthropic, se instala aparte y puede necesitar un plan de pago.
+
+> What's new in 0.40: documentaries with Claude
+> - Three new styles in «What do you want to make?», 15 in all:
+> - Dark cinema: silhouettes edged with light, mist, and figures that turn to sparks. For mysteries and old stories.
+> - Printed file: newspaper cut-outs, labels and numbers that count up. For finding out how it happened.
+> - Crumpled paper: torn paper, relief maps, and a highlighter that crosses the word as the voice says it.
+> - Sound lands on its moment: each scene tells Claude when things happen (a step, a door, the water) and how long they last.
+> - Better scripts: they open with something surprising and sound told, not read.
+> - Before delivering, Claude checks shot by shot that you see what the voice says and nothing is cut off.
+> - Documentary gains a paper strip with its date highlighted, and Collage moves its notes as if by hand.
+>
+> Claude Code is made by Anthropic, is installed separately and may need a paid plan.
+
 **Notas para la Store (0.39.1)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.39.1: animación más fina
