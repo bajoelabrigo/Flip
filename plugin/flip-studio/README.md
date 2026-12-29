@@ -34,7 +34,7 @@ este plugin van también dentro de Flip: el asistente las lee con `how_to`.
 
 Skills: `reel-flip` (el método completo de un reel), `guia-de-estilo` (la identidad visual de tus videos) y `videos-animados`.
 
-`videos-animados` hace videos dibujados por código (con Edge o Chrome instalado) en 17 estilos: muñecos de cubos, película en una toma,
+`videos-animados` hace videos dibujados por código (con Edge o Chrome instalado) en 18 estilos: personaje que habla, muñecos de cubos, película en una toma,
 motion graphics, cuento, collage con tus fotos, tinta, papel, sombras, mapa, corte de una máquina, pixel art, objeto realista, maniquíes y cuatro
 documentales. No hay que recordar nombres: pide lo que quieres contar y propone el estilo.
 

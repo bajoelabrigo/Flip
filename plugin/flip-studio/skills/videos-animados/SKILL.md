@@ -1,11 +1,11 @@
 ---
 name: videos-animados
-description: Hace videos animados dibujados por código en Flip Studio, en 17 estilos - muñecos de cubos, película en una toma, motion graphics, cuento, collage con fotos, papel, sombras, mapa, documental, pixel art y más. Úsala cuando pidan un video animado, un corto, una historia con personajes, animar fotos, un título, una cifra o un logo, explicar cómo funciona algo o un mini documental, aunque no nombren el estilo.
+description: Hace videos animados dibujados por código en Flip Studio, en 18 estilos - muñecos de cubos, película en una toma, motion graphics, personaje que habla, cuento, collage con fotos, papel, sombras, mapa, documental, pixel art y más. Úsala cuando pidan un video animado, un corto, una historia con personajes, animar fotos, un título, una cifra o un logo, explicar cómo funciona algo o un mini documental, aunque no nombren el estilo.
 ---
 
 # videos-animados
 
-Un solo método y 17 estilos. Necesita Flip Studio al día y Microsoft Edge o Chrome instalado.
+Un solo método y 18 estilos. Necesita Flip Studio al día y Microsoft Edge o Chrome instalado.
 
 ## 1. Elige el estilo
 
@@ -17,6 +17,7 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
 | Dos personajes que discuten, una anécdota con humor, muñecos de cubos, una foto que se vuelve cubos | `escena-bloques` | `cubes` |
 | Una película pequeña y emotiva: un personaje, un lugar, una luz, una sola toma | `escena-pelicula` | `film` |
 | Títulos, cifras, un producto o una app, un logo, algo al ritmo de la música | `escena-motion` | `motion` |
+| Un personaje que habla al público, con la boca siguiendo la voz | `escena-personaje` | `host` |
 | Un cuento ilustrado en 2D | `escena-cuento` | `story` |
 | Fotos quietas que se vuelven película | `escena-collage` | `collage` |
 | Una anécdota con un monigote en un mundo 3D | `escena-tinta` | `ink` |

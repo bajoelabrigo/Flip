@@ -993,7 +993,7 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 17);
+    QCOMPARE(styles.size(), 18);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
@@ -7780,7 +7780,7 @@ void McpTest::guidesShipAndRead()
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
                               "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
-                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula",
+                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-personaje",
                               "videos-animados"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();

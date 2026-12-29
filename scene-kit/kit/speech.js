@@ -19,8 +19,10 @@ export function lay(text, levels, rate) {
   const list = String(text).split(/\s+/).filter(w => sounds(w)), parts = voiced(levels, rate), total = parts.reduce((s, [a, b]) => s + b - a, 0); if (!list.length || !total) return []; const size = list.map(w => sounds(w).length + 1.2), all = size.reduce((a, b) => a + b, 0);
   const at = s => { for (const [a, b] of parts) { if (s <= b - a) return a + s; s -= b - a; } return parts.at(-1)[1]; }; let run = 0; return list.map((w, i) => { const t = at(run / all * total + 1e-6); run += size[i]; return { t, end: Math.max(t + .05, at(run / all * total)), w }; });
 }
+// A text with no voice yet, at the pace of somebody who talks calmly: for a preview before the voice exists.
+export function spaced(text) { let t = .2; return String(text).split(/\s+/).filter(w => sounds(w)).map(w => { const from = t, end = t + .11 + .062 * sounds(w).length; t = end + (/[.!?…]["»”]?$/.test(w) ? .5 : /[,;:]$/.test(w) ? .22 : .03); return { t: from, end, w }; }); }
 export function speech(voice, { text = '', strength = 1, lead = .045 } = {}) {
-  const levels = voice?.levels ?? [], rate = voice?.rate ?? 60, words = voice?.words?.length ? voice.words : text ? lay(text, levels, rate) : [], keys = [];
+  const levels = voice?.levels ?? [], rate = voice?.rate ?? 60, words = voice?.words?.length ? voice.words : text ? levels.length ? lay(text, levels, rate) : spaced(text) : [], keys = [];
   const level = t => { if (!levels.length) return words.some(q => t >= q.t && t < (q.end ?? q.t + .3)) ? .7 : 0; const x = clamp(t * rate, 0, levels.length - 1), i = Math.floor(x); return mix(levels[i], levels[Math.min(levels.length - 1, i + 1)], x - i); };
   words.forEach((q, i) => { const s = sounds(q.w), end = Math.min(q.end ?? q.t + .09 * s.length + .08, words[i + 1]?.t ?? Infinity), size = [...s].map(c => 'aeiou'.includes(c) ? 1.7 : 1), all = size.reduce((a, b) => a + b, 0) || 1; let run = 0; [...s].forEach((c, j) => { keys.push({ t: q.t + (run + size[j] * .35) / all * (end - q.t), s: SHAPE[c] }); run += size[j]; }); keys.push({ t: end, s: words[i + 1] && words[i + 1].t - end < .12 ? V(.2, .5) : SHUT }); });
   const smooth = (a, f = .03) => (level(a - f) + 2 * level(a) + level(a + f)) / 4;
