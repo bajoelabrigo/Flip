@@ -47,7 +47,7 @@ export function drawType(g, type, x, y, color, how) {
 // Entrances for drawType: (seconds since its start) -> how. Give each title a different one.
 export const enter = {
   drop: s => q => { const k = damped(s - q.i * .03, .62, 3.2); return { y: (k - 1) * 320, alpha: s > q.i * .03 ? 1 : 0, turn: (1 - k) * (q.i % 2 ? .25 : -.25) }; },
-  slam: s => () => { const k = ease.in(clamp(s / .16)); return { size: s < .16 ? mix(1.9, 1, k) : 1 - .05 * recoil(s - .16, 6, 14), alpha: s > 0 ? clamp(s / .05) : 0 }; },
+  slam: s => q => { const k = ease.in(clamp(s / .16)), size = s < .16 ? mix(1.9, 1, k) : 1 - .05 * recoil(s - .16, 6, 14); return { size, x: (size - 1) * (q.x + q.w / 2), y: (size - 1) * q.y, alpha: s > 0 ? clamp(s / .05) : 0 }; },
   rise: (s, px = 150) => q => { const x = s - q.word * .09 - q.i * .008; return { y: (1 - ease.out(clamp(x / .5))) * px * 1.35, alpha: x > 0 ? 1 : 0 }; },
   open: s => q => { const k = ease.out(clamp(s / .7)); return { x: (k - 1) * (q.x + q.w / 2) * .55, alpha: clamp(s / .12) }; },
   wave: s => q => { const k = damped(s - q.i * .035, .5, 2.8); return { size: Math.max(0, k), y: (1 - k) * 60 }; },

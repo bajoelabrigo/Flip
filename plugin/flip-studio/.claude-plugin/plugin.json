@@ -1,6 +1,6 @@
 {
   "name": "flip-studio",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Edita en Flip Studio desde Claude: reels verticales sin cara, videos 3D dibujados por código, subtítulos, recortes, música propia y grabaciones de la app.",
   "author": { "name": "Flip Studio", "url": "https://getflipstudio.com" },
   "homepage": "https://getflipstudio.com",

@@ -14289,6 +14289,18 @@ LA PRÓXIMA</translation>
         <translation>Un minuto de video son 1800 fotos</translation>
     </message>
     <message>
+        <source>Little film</source>
+        <translation>Película pequeña</translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation>Una toma, una lámpara, una historia</translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation>Dos robots y una sola luz</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>

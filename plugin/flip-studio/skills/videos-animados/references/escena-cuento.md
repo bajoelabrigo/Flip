@@ -3,10 +3,10 @@ name: escena-cuento
 description: Crea un cuento corto en 2D con aspecto de película animada — un personaje, una luz que cuenta la historia, planos pintados a varias distancias y un giro al final. Úsala cuando pidan un cuento, una historia animada en 2D, «estilo Zelva», una fábula o animar ilustraciones propias.
 ---
 
-# escena-cuento
+# escena-cuento — `scene_guide({style:"story"})`
 
+Este estilo sigue sus propios pasos en lugar de los comunes.
 Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y Microsoft Edge o Chrome instalado.
-
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar. Cinco o seis frases: algo le pasa al personaje, actúa, alguien paga la consecuencia, lo entiende y lo arregla. La última frase, corta, cambia el sentido de lo anterior. Sin moraleja dicha en voz alta. Personajes y nombres propios, nunca los de una película o un canal.
 2. **Elige con el usuario cómo se hacen los dibujos:**
    - **A. Dibujado por Flip** (gratis, sin nada más): la escena pinta el personaje, las casas, el cielo y la luz.
@@ -19,11 +19,8 @@ Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.38 o posterior y
 7. **Música y efectos**: `render_scene` devuelve `events`, los momentos en que pasa algo en la imagen (`t`, `what` y, si dura, `until`); pon cada sonido en el suyo, distinto cada vez y más bajo que la voz (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
 8. **Revisa antes de entregar**, un fotograma por plano: ¿se ve lo que dice la voz en ese momento? ¿se entiende sin sonido? ¿hay algo cortado, flotando, diminuto o imposible? ¿lo que se compara está a la misma escala? Corrige cada «no» y vuelve a mirar.
 9. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
-
 ## Con ComfyUI (opcional)
-
 Solo si el usuario ya lo tiene abierto y puedes ejecutar comandos. No instales nada ni descargues modelos sin su permiso.
-
 - Pide que guarde su flujo con «Exportar (API)». `scripts/comfy.py` lo ejecuta cambiando textos, tamaño, semilla o foto:
   `python comfy.py flujo.json carpeta/plano1 --set 6.text=@plano1.txt --set 3.seed=7 --upload 10.image=plano1.png`
 - Aprueba primero una ilustración del personaje y úsala como imagen de referencia en todas las demás (FLUX y otros modelos la aceptan): así sale igual en todos los planos. Si la referencia arrastra su lugar, recórtala al personaje.

@@ -14346,6 +14346,18 @@ ZOBACZENIA</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Little film</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One take, one lamp, one story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Two robots and a single light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>

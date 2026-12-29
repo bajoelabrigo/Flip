@@ -422,7 +422,9 @@ SceneResult SceneSession::run()
         QStringLiteral("--window-size=640,480"),
     };
 #ifdef Q_OS_WIN
-    args << QStringLiteral("--use-angle=d3d11");
+    // A world made of formulas (kit/film.js) takes minutes to compile in Direct3D and a second in Vulkan.
+    args << (m_request.code.contains("flip/film.js") ? QStringLiteral("--use-angle=vulkan")
+                                                     : QStringLiteral("--use-angle=d3d11"));
 #endif
     // One page only: a headless browser given two addresses quits at once.
     args << QStringLiteral("http://%1/%2/frame.html").arg(origin, m_token);

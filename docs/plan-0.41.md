@@ -1,4 +1,4 @@
-# Flip Studio 0.41: motion graphics
+# Flip Studio 0.41: motion graphics y película pequeña
 
 Rama `flip/v0.41-motion` (worktree `codigo\Flip-041`). Sin publicar: espera el sí de Jorge y sale con un grupo de cambios.
 
@@ -29,4 +29,33 @@ No conviene instalarlos en Flip: casi todos piden Remotion (de pago para empresa
 - El visto bueno de Jorge a las muestras.
 - Compilar, `precheck`, abrir la galería en ventana y dibujar el ejemplo con `render_scene` dentro de la app.
 - Página `/claude/` (es y en) y tutorial del estilo, con otra historia.
-- Subir la versión del plugin y de la app.
+- Subir la versión de la app (el plugin ya está en 0.5.0).
+
+## Segundo estilo: película pequeña (`film`, skill `escena-pelicula`)
+Del video lVBzG0PYHow y su repositorio `nocodehack/film-director` (Apache-2.0, solo leído: método, no código). Un mundo de fórmulas con luz calculada
+por rayos, una sola toma, siete pasos revisados. Gana a lo nuestro en luz, niebla y toma única; es mucho más lento. Los otros estilos se quedan como están.
+
+Hecho: `kit/film.js`, `examples/film.js` («Dos luces», dos robots propios, sin palabras; Jorge pidió cambiar la oveja), `guides/film.md`, índice, skill, README, catálogo, galería, español, prueba `styles.size()` = 17.
+`SceneRenderer.cpp` usa **Vulkan** solo cuando la escena importa `flip/film.js`: con Direct3D el mundo no termina de compilar.
+Muestra y sonido en `E:\FlipStudio\pruebas\pelicula`. Skill personal `pelicula-3d-codigo`; tutorial en `pelicula\TUTORIAL.md`.
+
+Falta, además de lo de arriba:
+- Visto bueno de Jorge a la muestra.
+- Probar dentro de la app: que Vulkan arranque con Edge y con Chrome, y qué se ve en un equipo sin Vulkan (debe dar un error claro, no una espera).
+- `frameTimeoutMs` es 60 s: comprobar que un cuadro a 1080p con 28 exposiciones cabe en una tarjeta modesta.
+- Valorar `proof`, la hoja de guion y la audición en las guías de los demás estilos.
+
+## Tercer cambio: muñecos de cubos (`cubes`, guía `escena-bloques`)
+Jorge pidió un estilo propio igual o mejor que el del skill de bloques que compartió (ese paquete no trae licencia: solo se usa para sus videos y
+**ninguna línea entró en Flip**). `kit/cubes.js` es nuestro: personas de cubos pequeños con cejas, párpados y boca, manos que llegan, pies que no
+resbalan, y fotos que se deshacen en cubos y forman a la persona. Reemplaza al estilo `blocks` (se quitaron su guía y su ejemplo; `kit/blocks.js` se
+queda para las escenas que alguien ya guardó). En la galería sigue la tarjeta «Bloques», con foto y video nuevos.
+Muestra «La gotera» y su sonido en `E:\FlipStudio\pruebas\cubos`.
+
+## Cuarto cambio: un solo skill para todos los estilos
+Antes, 17 skills con los mismos pasos repetidos. Ahora `skills/videos-animados/SKILL.md` (tabla «lo que quiere → estilo» y pasos comunes) y una ficha por
+estilo en `references/escena-*.md`. `how_to` y los prompts siguen respondiendo a los nombres `escena-*` (ficha + pasos comunes): galería, página y
+tutoriales grabados no cambian. Al agregar un estilo: ficha nueva, fila en la tabla y nombre en `guidesShipAndRead`.
+
+Falta comprobar en ventana: que la galería abra, que Claude reciba la ficha con los pasos y que al actualizar se borren los 17 skills viejos de
+`~/.flip-studio/claude/plugin`.

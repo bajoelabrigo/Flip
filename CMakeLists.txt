@@ -1638,6 +1638,8 @@ qt_add_qml_module(drift
         resources/claude/crumple.mp4
         resources/claude/motion.jpg
         resources/claude/motion.mp4
+        resources/claude/film.jpg
+        resources/claude/film.mp4
         resources/claude/ink.jpg
         resources/claude/ink.mp4
         resources/claude/mannequin.jpg
