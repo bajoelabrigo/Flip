@@ -1960,7 +1960,7 @@
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir or dossier"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("blocks, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier or crumple"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
@@ -1979,7 +1979,7 @@
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
           "Renders a scene you wrote to an MP4 without sound and puts it on the timeline. Call "
           "scene_guide first and preview_scene before this. The code runs shut in: no internet, no files "
-          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip}. "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds}. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},

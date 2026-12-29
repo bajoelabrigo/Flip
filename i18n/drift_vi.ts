@@ -14208,6 +14208,18 @@ LẦN SAU</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Crumpled paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Torn paper, a relief map and a highlighter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why the Dead Sea is sinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>

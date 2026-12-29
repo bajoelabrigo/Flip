@@ -1634,6 +1634,8 @@ qt_add_qml_module(drift
         resources/claude/noir.mp4
         resources/claude/dossier.jpg
         resources/claude/dossier.mp4
+        resources/claude/crumple.jpg
+        resources/claude/crumple.mp4
         resources/claude/ink.jpg
         resources/claude/ink.mp4
         resources/claude/mannequin.jpg

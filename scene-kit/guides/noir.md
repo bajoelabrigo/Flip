@@ -9,3 +9,4 @@ Dark cinema: a true-crime or mystery documentary in near black. Best for disappe
 - Text: `lit()` for places and names, `plate()` for the subtitle, 1 to 3 words. `lens()` last of all.
 - `finish(…, {glow: .3, contrast: 1.6, vignette: .55, grain: .1})`. If the preview looks grey, lower `dark` and the mist, do not raise the vignette.
 - Generated pictures are a recreation: write it on screen when they could pass for a document.
+- No shot is a still picture with a zoom: something in it answers a word (a light goes out, dust rises, a hand moves). When a place matters, one second of `paperMap` or `reliefMap` in the same tint tells where it is.

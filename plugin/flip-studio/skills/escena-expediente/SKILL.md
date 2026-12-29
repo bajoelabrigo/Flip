@@ -15,6 +15,8 @@ Formato: vertical 1080×1920, 15–40 s. Necesita Flip Studio 0.40 o posterior y
    - Como mucho tres cifras; cada una es un plano propio, termina de contar cuando la voz la dice y lleva «casi» o «unos» si es aproximada.
    - Cada objeto cae sobre la mesa en la palabra que lo nombra.
    - De una persona real, usa solo fotos que el usuario pueda usar y no afirmes un delito sin sentencia y fuente.
+   - Antes de dibujar, una lista: lo que se dice → lo que se ve → lo que pasa en esa palabra. Se muestra la cosa nombrada, no un símbolo, y ningún plano es una foto quieta con zoom.
+   - Fotos del usuario o de archivos libres (NASA, Biblioteca del Congreso, Wikimedia Commons, archive.org): lee la licencia de cada una, guarda el crédito y pide permiso antes de descargar.
 2. **Proyecto**: `set_project_setup` con el formato. **Sonido primero**: voz con `local_tts_generate` (gratis; para que no suene plana, una voz nativa del idioma, `exaggeration` .7–.8 y dos tomas de las frases importantes), `transcribe` y `get_transcript({view:"words"})`; esos tiempos van en `data`. Compara la transcripción con el guion: si sobra o falta una palabra, repite esa frase. Un nombre mal dicho se escribe como suena («Lisárraga») solo para la voz.
 3. **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"dossier"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
 4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.

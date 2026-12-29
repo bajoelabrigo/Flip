@@ -14265,6 +14265,18 @@ LA PRÓXIMA</translation>
         <translation>El buque de guerra que se hundió en su primer viaje</translation>
     </message>
     <message>
+        <source>Crumpled paper</source>
+        <translation>Papel arrugado</translation>
+    </message>
+    <message>
+        <source>Torn paper, a relief map and a highlighter</source>
+        <translation>Papel rasgado, mapa en relieve y resaltador</translation>
+    </message>
+    <message>
+        <source>Why the Dead Sea is sinking</source>
+        <translation>Por qué se hunde el mar Muerto</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>

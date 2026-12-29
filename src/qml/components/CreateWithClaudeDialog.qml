@@ -28,7 +28,8 @@ ThemedDialog {
         { id: "map", topic: "escena-mapa", name: qsTr("Living map"), hint: qsTr("A journey over the map"), example: qsTr("Paul's voyage to Rome") },
         { id: "cutaway", topic: "escena-corte", name: qsTr("Cutaway"), hint: qsTr("A machine seen from inside"), example: qsTr("How does a canal lock lift a boat?") },
         { id: "noir", topic: "escena-cine-oscuro", name: qsTr("Dark cinema"), hint: qsTr("Silhouettes, mist and light"), example: qsTr("The shepherd who found the Dead Sea Scrolls") },
-        { id: "dossier", topic: "escena-expediente", name: qsTr("Printed file"), hint: qsTr("Cut-outs, tape and huge numbers"), example: qsTr("The warship that sank on its first voyage") }
+        { id: "dossier", topic: "escena-expediente", name: qsTr("Printed file"), hint: qsTr("Cut-outs, tape and huge numbers"), example: qsTr("The warship that sank on its first voyage") },
+        { id: "crumple", topic: "escena-papel-arrugado", name: qsTr("Crumpled paper"), hint: qsTr("Torn paper, a relief map and a highlighter"), example: qsTr("Why the Dead Sea is sinking") }
     ]
     readonly property var tasks: [
         { id: "reel", topic: "reel-flip", name: qsTr("Faceless reel"), glyph: Theme.icons.smartphone, example: qsTr("Three tricks to save time cooking") },

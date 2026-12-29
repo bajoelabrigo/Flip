@@ -8,3 +8,4 @@ Printed file: an investigation told with newspaper cut-outs, graph paper, colour
 - `scribble()` points at one thing, once or twice per video.
 - Keep labels above 74 % of the height: the subtitle (`plate` of `flip/noir.js`, y .77) lives below.
 - Facts carry this style: at most three numbers, each with its source, "about" when it is about.
+- For a page that is read, `headline` of `flip/crumple.js` crosses the key word with a highlighter when the voice says it. Cut-outs and labels may move by steps with `stepped(t)`; the camera, never.

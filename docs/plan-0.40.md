@@ -1,4 +1,4 @@
-# Flip Studio 0.40: dos estilos de documental
+# Flip Studio 0.40: tres estilos de documental
 
 Rama `flip/v0.40-documentales` (worktree `codigo\Flip-040`). Sin publicar: sale con el siguiente grupo de cambios.
 
@@ -9,15 +9,26 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 |---|---|---|---|
 | Cine oscuro | `noir` | `escena-cine-oscuro` | casi negro, siluetas con borde de luz, haces, niebla, cámara entre figuras, multitudes, cuerpo que pasa a chispas |
 | Expediente impreso | `dossier` | `escena-expediente` | recortes en trama, papel cuadriculado, cinta de un color, etiquetas negras, cifras que cuentan, latigazo entre planos |
+| Papel arrugado | `crumple` | `escena-papel-arrugado` | papel rasgado y arrugado, mapa en relieve, fotos recortadas a tijera, resaltador en la palabra, páginas que se hacen bola |
 
 ## Hecho
 - `scene-kit/kit/noir.js`, `scene-kit/kit/dossier.js`, letra Anton (OFL) en `scene-kit/fonts`.
 - Ejemplo y guía de cada uno, `guides/index.md`, skills, README del plugin, catálogo del MCP, galería «¿Qué quieres crear?» (español traducido), prueba `guidesShipAndRead`.
 - Primer uso real: short de Enoc (`E:\FlipStudio\pruebas\enoc`, escena `escenas/corto.js`).
-- Versión larga (2:46, aprobada por Jorge el 2026-12-28, sin publicar): `arma_largo.py` + `nuevos.js` → `escenas/largo.js`; voz `voces.py`, tiempos `tiempos_largo.py`, mezcla `sonido_largo.py`.
+- Versión larga (2:46, aprobada por Jorge el 2026-12-28, publicada ese día en YouTube, Instagram y TikTok): `arma_largo.py` + `nuevos.js` → `escenas/largo.js`; voz `voces.py`, tiempos `tiempos_largo.py`, mezcla `sonido_largo.py`.
 - Lo aprendido: las figuras que hacen algo (lanzar, caminar) no se arman girando un recorte: Wan sobre verde → RIFE a 30 cuadros → recorte (`anima.py`, `procesa.py`). La voz plana suena a IA: medir el recorrido del tono (el narrador de referencia da 5,8 semitonos; Santiago con `exaggeration` .8, 5–6) y comparar la transcripción, porque a veces mete palabras entre frases. «Enoc. La más…» se oye «a la más»: evitar vocal o «la» tras una consonante final.
 
+## Papel arrugado (2026-12-28, del video de LABS que pasó Jorge)
+- El video enseña un plugin gratuito (`edit-labs-ai`, sin licencia general) que hace collage documental. Regla de Jorge: si lo suyo queda mejor y más rápido, reemplaza a lo nuestro. Comparado:
+  - Dibujo: el suyo es Python en el procesador, plano, todo a 14 cuadros por segundo; el nuestro tiene cámara suave y profundidad. Se queda el nuestro, con sus pasos de 14 por segundo solo en las piezas de papel.
+  - Sonido: el suyo es mejor (los efectos salen de la escena, no de una lista a mano). Adoptado con código propio: la escena devuelve `events` y `preview_scene` / `render_scene` los entregan.
+  - Guion y control de calidad: adoptado en `guides/index.md` («Documentaries») y en los tres skills.
+  - Voz: usa edge-tts (voz de Microsoft por internet, no oficial) o Voicebox. Falta comparar con la nuestra; no instalar sin el sí de Jorge.
+- `scene-kit/kit/crumple.js`, `examples/crumple.js` (mar Muerto), guía, skill, galería, traducción.
+- Muestra con voz: `E:\FlipStudio\pruebas\mar-muerto` (`voces.py`, `tiempos.py`, `sonido.py`).
+
 ## Falta
+- Pedido de Jorge (2026-12-28): después de revisar los estilos nuevos, agregarlos a la app y a la página `/claude/` (es y en) y grabar sus tutoriales como los demás (es y en, vertical y horizontal).
 - `tools/precheck.ps1`, compilar en GitHub y abrir la galería en ventana.
 - Subir la versión en `CMakeLists.txt`, notas y ficha de la Store.
 - Muestras en la página `/claude/` (es y en) cuando Jorge lo apruebe.

@@ -17,7 +17,7 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 - No internet and no storage. A file is only readable when passed in `assets` ({"photo.jpg": "C:/…"}); load it with `asset('photo.jpg')`. Kinds: images, .hdr, .glb/.gltf/.bin, fonts. Do not fetch from any CDN.
 - Put texts, times and colours in `data` so the video can be changed without rewriting code.
 - Draw text only when `captions` is true: the same scene then also gives a clean version.
-- The video has no sound: add voice, music and effects on the timeline.
+- The video has no sound: add voice, music and effects on the timeline. Return also `events: [{t, what}…]`, written from the same numbers that move the picture ("paper lands", "page crumples"): preview_scene and render_scene give the list back, and each sound goes on its event. Vary them: the same click ten times sounds like a machine.
 
 ## Way of working
 1. Script first. For a true story of about 50 seconds: 110 to 120 words. It opens with somebody doing something, in under 15 words, never "did you know". At most three numbers. The surprise waits for the end, and the last sentence is short enough to quote. Find a source for every fact and keep its nuance ("one of the first", "according to legend"). Show the user the script and the sources before drawing.
@@ -26,6 +26,16 @@ export default async function ({ width, height, fps, captions, data, asset }) {
 3. `scene_guide({style})`, start from its example.
 4. `preview_scene` at one moment per shot. Look: is anything cut, floating, crossing another object, hidden by a caption? Is the subject lit? Fix and look again.
 5. `render_scene`, `get_job({id, wait})`, then sound on the timeline and `review_timeline`.
+## Documentaries (noir, dossier, crumple, board, map)
+- Script of 60 to 90 words for 25 to 40 seconds: something that contradicts what one expects, the question it raises, the cause step by step, and at the end another question or the consequence. Told to one person, sentences joined by "but", "so", "and that is why". Two sources for each figure and a comparison people know.
+- Write a list before drawing: words said → what is seen → what happens at that instant. Show the thing that is named, not a symbol of it: "it drops a metre a year" is the water going down a metre, not an arrow.
+- Three movements at once: the camera travels the whole shot (2 to 8 %), something happens on a word every half second or so, and small pieces stay alive. Nothing still for more than a second.
+- Each shot: background, one sharp subject at least half the width, something blurred in front. If the subject cannot be named in one second, it is too small or there is too much.
+- At most two texts at a time, three words each, on a support (strip, label, tape), after the picture and never instead of it. The first three seconds must work without sound.
+- Pictures: the user's own; NASA Earth Observatory, Library of Congress, Wikimedia Commons and archive.org have many free ones, but read the licence of each file, keep the credit in a text file, and ask before downloading. A generated picture is a recreation: say so when it could pass for a document. Real people only with a photo the user may use.
+- Sound: voice first; music about 18 dB under it and lower while it speaks; one effect per action, 12 to 18 dB under the voice.
+- Show the user one finished frame before drawing the rest. Then check each shot: does it read without sound? is anything tiny, cut, floating or impossible? do two things that are compared share the scale?
+
 A 6 s test takes from seconds to a few minutes; `cinemaCamera` with many exposures is the slow part (n: 8 while testing).
 
 ## Imports
@@ -39,7 +49,7 @@ A 6 s test takes from seconds to a few minutes; `cinemaCamera` with many exposur
 - `finish(g, gl, w, h, t, {glow, vignette, grain})` copies the picture to a 2D canvas with film finish
 - `captionGroups(line, from, to)` or `captionGroups([{w,t}…], from, to)`; `caption(g,w,h,groups,t,{px,y,font,active})`
 
-`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`. `flip/collage.js`: `picture`, `layer`, `particles`, `paper`, `iris`, `onPicture`, `risingWords`. `flip/story.js`: `stage`, `hero`, `handAt`, `paintedSky`, `stars`, `hill`, `house`, `littleStar`, `tail`, `jar`, `glow`, `weather`, `fog`, `living`, `filmed`. `flip/paper.js`: `cut`, `poly`, `seaShape`, `cloudShape`, `starShape`, `windowFrame`. `flip/shadow.js`: `shadowStage`, `puppet`, `stride`, `limb`, `hole`. `flip/map.js`: `reliefMap`, `cargoShip`, `clouds`, `pin`. `flip/cutaway.js`: `cutaway`. `flip/noir.js`: `noir`, `graded`, `shaft`, `mist`, `halo`, `embers`, `vanish`, `lens`, `plate`, `lit`. `flip/dossier.js`: `printed`, `sheet`, `tape`, `slab`, `badge`, `scribble`, `count`, `whip`.
+`flip/blocks.js`: `person`, `dog`, `tree`, `cloud`, `stand`, `billboard`, `box`, `mat`. `flip/ink.js`: `inkPerson`. `flip/pixel.js`: `pixelScreen`, `toon`, `outlined`. `flip/mannequin.js`: `mannequin`, `walk`, `stand`, `reach`. `flip/collage.js`: `picture`, `layer`, `particles`, `paper`, `iris`, `onPicture`, `risingWords`. `flip/story.js`: `stage`, `hero`, `handAt`, `paintedSky`, `stars`, `hill`, `house`, `littleStar`, `tail`, `jar`, `glow`, `weather`, `fog`, `living`, `filmed`. `flip/paper.js`: `cut`, `poly`, `seaShape`, `cloudShape`, `starShape`, `windowFrame`. `flip/shadow.js`: `shadowStage`, `puppet`, `stride`, `limb`, `hole`. `flip/map.js`: `reliefMap`, `cargoShip`, `clouds`, `pin`. `flip/cutaway.js`: `cutaway`. `flip/noir.js`: `noir`, `graded`, `shaft`, `mist`, `halo`, `embers`, `vanish`, `lens`, `plate`, `lit`. `flip/dossier.js`: `printed`, `sheet`, `tape`, `slab`, `badge`, `scribble`, `count`, `whip`. `flip/crumple.js`: `stepped`, `boil`, `swift`, `crumpled`, `torn`, `band`, `scissors`, `taped`, `headline`, `paperMap`, `pool`, `thread`, `curve`, `along`, `screwUp`.
 
 Fonts: Poppins 800/900, Montserrat 700, Inter 600, Playfair Display 700, Special Elite, "Press Start 2P", Anton 400 (condensed).
 

@@ -19,7 +19,7 @@ try {
   const scene = await build({ ...request, asset: name => new URL(`assets/${name}`, document.baseURI).href });
   if (!scene?.canvas?.getContext || typeof scene.draw !== 'function') throw new Error('The scene must return { canvas, duration, draw(t) }');
   const { canvas } = scene;
-  let job = await say('ready', JSON.stringify({ duration: scene.duration }));
+  let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);
     const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.96));
