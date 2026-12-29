@@ -38,7 +38,6 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 ## Falta
 - Pedido de Jorge (2026-12-28): después de revisar los estilos nuevos, agregarlos a la app y a la página `/claude/` (es y en) y grabar sus tutoriales como los demás (es y en, vertical y horizontal).
 - Abrir en ventana la 0.40 compilada: galería, y `preview_scene` / `render_scene` con sus `events`.
-- Volver a grabar los clips de la galería de documental, expediente y collage (los actuales son de antes del resaltador y los pasos).
 - Subir la versión en `CMakeLists.txt`, notas y ficha de la Store.
 - Muestras en la página `/claude/` (es y en) cuando Jorge lo apruebe.
 
