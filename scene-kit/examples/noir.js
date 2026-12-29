@@ -15,7 +15,9 @@ export default async function ({ width: W, height: H, captions, data, asset }) {
   scene.add(sun, ...beams, layer(noir(rock, { from: [0, 1], rim: '#cfe2f2', dark: .14, width: .02 }), { height: 2.6, y: -3.75, z: 1.4, shadow: 0 }), fog, dust);
   const place = t => { const k = t / D, out = smooth((t - GONE - .4) / 2.4); [fog, dust, ...beams].forEach(o => o.userData.at(t)); sun.userData.light(ramp(t, 0, .9) * (1 - .35 * out)); beams.forEach(o => o.userData.light(ramp(t, .2, 1.2))); men.forEach(m => { vanish(m.body, clamp((t - m.at) / 1.7), '#9fd0ff'); m.sparks.userData.at(clamp((t - m.at) / 2.8), t); }); cam.position.set(mix(-1, .8, smooth(k)), mix(-1.5, -.7, k), mix(13, 10.6, smooth(k))); cam.userData.target.set(0, mix(-1.1, -.6, k), -1); cam.userData.aperture = .07; };
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), said = (data.captions ?? [{ from: .4, to: 3.2, text: 'December 1900. Three men keep the light.' }, { from: 4.3, to: 6.6, text: 'A ship comes. Nobody answers.' }, { from: 6.9, to: 8.7, text: 'They were never found.' }]).map(l => captionGroups(l.words ?? l.text, l.from, l.to, { max: 3, chars: 17 }));
-  return { canvas, duration: D, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: D, what: 'wind and sea' }, { t: .2, what: 'light comes on' }, ...men.map(m => ({ t: m.at, until: m.at + 1.7, what: 'a man turns to sparks' }))];
+  return { canvas, duration: D, events, draw(t) {
     place(t); cinema(scene, cam, t, place, { n: data.exposures ?? 12 }); finish(g, gl, W, H, t, { glow: .3, contrast: 1.65, vignette: .55, grain: .1 });
     if (captions) { lit(g, data.title ?? 'FLANNAN ISLES', t, { x: W / 2, y: H * .15, px: 104 * u, at: .3, until: 3.6, font: 'Anton', weight: 400, glow: '#8fc4f2', color: '#f1f8ff' }); for (const q of said) if (t >= q[0][0].t && t < q.end + .12) plate(g, W, H, q, t, { px: 47 * u }); }
     lens(g, W, H, { split: .003, fade: Math.max(1 - ramp(t, 0, .4), ramp(t, D - .4, D)) });

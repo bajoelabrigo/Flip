@@ -48,7 +48,7 @@ struct SceneResult
     QStringList log; // what the scene wrote to the console, errors first
     double seconds = 0.0;
     int frames = 0;
-    QJsonArray events; // {t, what}: moments the scene declares, so that sounds can be placed on them
+    QJsonArray events; // {t, what, until?}: moments the scene declares, so that sounds can be placed on them
 };
 
 // onFrame gets frames in order; false stops the render (write error). onProgress: 0..1, false cancels.

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { makeRenderer, cinemaCamera, finish, makeCanvas, random, fbm, mix, smooth, timeline } from 'flip/common.js';
 import { picture, layer, particles, paper, iris, onPicture, risingWords } from 'flip/collage.js';
+import { stepped, boil } from 'flip/crumple.js';
 
 export default async function ({ width: W, height: H, captions, data, asset }) {
   const T = timeline([{ id: 'stick', start: 0 }, { id: 'earth', start: 3.4 }], 7), CUT = 3.4, gl = makeRenderer(W, H), cinema = cinemaCamera(gl, W, H), r = random(8), names = data.images ?? {};
@@ -25,10 +26,15 @@ export default async function ({ width: W, height: H, captions, data, asset }) {
   const two = new THREE.Scene(); two.background = new THREE.Color('#0f1a1c'); const globe = layer(earth, { height: 4.5, z: -2, y: -.5 }), note = layer(paper(900, 520, { seed: 5, draw: (g, w, h) => { g.fillStyle = '#2a1a10'; g.textAlign = 'center'; g.font = '150px "Special Elite"'; g.fillText(data.note ?? '7.2° × 50', w / 2, 240); g.font = '66px "Special Elite"'; g.fillText(data.small ?? '= 360°, the whole Earth', w / 2, 370); } }), { height: 2.1, x: .3, y: -2.9, z: 1 }), dust2 = particles(120, { color: '#bfe3e0', fall: .12, size: .045, opacity: .6, seed: 9 });
   two.add(layer(hills('#1d3638', 'rgba(5,10,12,.8)', 21, 40)(), { height: 16, z: -9, y: -1 }), globe, note, dust2);
 
+  let now = 0;
   const at = { stick(t) { const k = smooth(t / 3.2), dive = smooth((t - 2.5) / 1.3); dust.userData.at(t); cam.position.set(mix(-1.1, .5, k) + dive * 1.6, mix(-.6, .2, k) + dive * 4.4, mix(13.5, 10.5, k) - dive * 17); cam.userData.target.set(mix(0, SUN.x, dive), mix(.1, SUN.y, dive), dive ? mix(0, SUN.z, dive) : 0); cam.userData.focus = undefined; cam.userData.aperture = .09 * (1 - dive); },
-    earth(t) { const s = t - CUT + .5, k = smooth(s / 3.8), land = smooth((s - 1.3) / .45); dust2.userData.at(t); globe.userData.turn(-.25 + s * .07); note.visible = land > 0; note.position.z = 1 + (1 - land) * 5; note.rotation.set((1 - land) * .7, 0, mix(.3, -.06, land)); cam.position.set(mix(1.6, -.4, k), mix(.6, -.4, k), mix(10, 13, k)); cam.userData.target.set(0, -.35, -1); cam.userData.aperture = .07; } };
+    earth(t) { const s = t - CUT + .5, k = smooth(s / 3.8), step = stepped(now) - CUT + .5, land = smooth((step - 1.3) / .45), [bx, by, turn] = boil(step, 3); // the note moves by steps, like paper moved by hand; the camera does not
+      dust2.userData.at(t); globe.userData.turn(-.25 + s * .07); note.visible = land > 0; note.position.z = 1 + (1 - land) * 5; note.position.x = .3 + bx * .012; note.position.y = -2.9 + by * .012; note.rotation.set((1 - land) * .7, 0, mix(.3, -.06, land) + turn * .006); cam.position.set(mix(1.6, -.4, k), mix(.6, -.4, k), mix(10, 13, k)); cam.userData.target.set(0, -.35, -1); cam.userData.aperture = .07; } };
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), after = makeCanvas(W, H), a = after.getContext('2d'), look = { glow: .22, vignette: .5, grain: .07 }, u = W / 1080;
-  return { canvas, duration: T.duration, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: 3.2, what: 'desert wind' }, { t: 2.6, until: 3.6, what: 'dive into the sun' }, { t: CUT, what: 'hole opens on the next page' }, { t: CUT - .5 + 1.65, what: 'note lands on the desk' }];
+  return { canvas, duration: T.duration, events, draw(t) {
+    now = t;
     const open = (t - (CUT - .5)) / .75;
     if (open < 1) { at.stick(t); cinema(one, cam, t, at.stick, { n: 10 }); finish(g, gl, W, H, t, look); }
     if (open > 0) { let c = [W / 2, H / 2]; if (open < 1) { at.stick(t); cam.lookAt(cam.userData.target); cam.updateMatrixWorld(); c = onPicture(SUN, cam, W, H); } at.earth(t); cinema(two, cam, t, at.earth, { n: 10 }); finish(a, gl, W, H, t, look); if (open < 1) iris(g, after, W, H, ...c, open); else g.drawImage(after, 0, 0); }

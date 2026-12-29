@@ -1,5 +1,6 @@
 // Documentary board: map, pins, red string and a card, with the camera gliding over them. 6 s, wide.
 import * as THREE from 'three';
+import { headline } from 'flip/crumple.js';
 import { makeRenderer, cinemaCamera, finish, makeCanvas, colorMap, dataMap, ridge, fbm, random, clamp, mix, smooth } from 'flip/common.js';
 
 export default async function ({ width: W, height: H, captions, data }) {
@@ -17,5 +18,9 @@ export default async function ({ width: W, height: H, captions, data }) {
     const k = smooth((t - 1.8) / 1.8), x = mix(0, home.x - .6, k), y = mix(0, home.y + .6, k), z = mix(27, 14.5, k) - t * .15; cam.position.set(x + 1.2 * (1 - k), y - z * .13, z); cam.userData.target.set(x, y, .1); cam.userData.aperture = .1; lamp.position.set(x - 6, y + 7, 17); lamp.target.position.set(x, y, 0);
   }
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d');
-  return { canvas, duration: 6, draw(t) { place(t); cinema(world, cam, t, place, { n: 14, lights: [lamp] }); finish(g, gl, W, H, t, { glow: .2, vignette: .6, grain: .12 }); if (captions && t > 3.6) { const s = data.tag ?? 'THE CITY, 1902', px = H * .044, v = s.slice(0, Math.floor((t - 3.6) * 26)); g.font = `${px}px "Special Elite"`; g.textAlign = 'left'; g.textBaseline = 'middle'; const a = g.measureText(v + '_').width; g.fillStyle = 'rgba(6,12,13,.86)'; g.fillRect(W * .06 - 14, H * .88 - px * .85, a + 28, px * 1.7); g.fillStyle = '#f1ead6'; g.fillText(v + (t * 2 % 1 < .5 ? '_' : ''), W * .06, H * .88 + px * .1); } } };
+  // The strip that names the place; the highlighter crosses the part marked with *…* when it is said.
+  const tag = headline((data.tag ?? 'THE CITY, *1902*').split(' ').map((x, i) => ({ w: x.replaceAll('*', ''), mark: x.includes('*'), t: 3.62 + i * .22 })), { px: 120, font: 'Special Elite', spread: 0 });
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [...pins.map((_, i) => ({ t: .6 + i * 1.4 + .13, what: 'pin goes in' })), { t: .9, until: 2, what: 'string is pulled' }, { t: 1.8, until: 3.6, what: 'camera glides' }, { t: 3.35, what: 'card lands' }, { t: 4.15, until: 4.45, what: 'marker crosses the date' }];
+  return { canvas, duration: 6, events, draw(t) { place(t); cinema(world, cam, t, place, { n: 14, lights: [lamp] }); finish(g, gl, W, H, t, { glow: .2, vignette: .6, grain: .12 }); if (captions && t > 3.6) { tag.draw(t); const h = H * .09, w = h * tag.canvas.width / tag.canvas.height; g.save(); g.translate(W * .05, H * .86); g.rotate(-.012); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = H * .02; g.shadowOffsetY = H * .008; g.drawImage(tag.canvas, 0, 0, w, h); g.restore(); } } };
 }

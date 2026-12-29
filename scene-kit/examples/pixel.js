@@ -10,7 +10,9 @@ export default async function ({ width: W, height: H, captions, data }) {
   const gear = (teeth, r, color) => { const s = new THREE.Shape(), p = Math.PI * 2 / teeth; for (let i = 0; i < teeth; i++) for (const [a, q] of [[-.27, r - .22], [-.15, r + .22], [.15, r + .22], [.27, r - .22]]) { const an = (i + a) * p, x = Math.cos(an) * q, y = Math.sin(an) * q; i + a < -.2 ? s.moveTo(x, y) : s.lineTo(x, y); } s.closePath(); const hole = new THREE.Path(); hole.absarc(0, 0, .3, 0, 6.3); s.holes.push(hole); const o = outlined(new THREE.ExtrudeGeometry(s, { depth: .6, bevelEnabled: true, bevelSize: .04, bevelThickness: .06, bevelSegments: 1 }), toon(color)); const mark = new THREE.Mesh(new THREE.BoxGeometry(.24, .24, .1), toon('#fff')); mark.position.set(r * .62, 0, .68); o.add(mark); world.add(o); return o; };
   const big = gear(24, 2, '#f5b52e'), little = gear(12, 1, '#4fe0c0'); big.position.set(-.85, -.3, 0); little.position.set(2.15, -.3, 0);
   const titles = data.titles ?? [['TWO GEARS'], ['24 TEETH', 'AND 12 TEETH'], ['HALF THE TEETH', 'TWICE AS FAST!']];
-  return { canvas: screen.canvas, duration: 6, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [...titles.map((_, i) => ({ t: i * 3.3 * BEAT, what: 'title opens' })), { t: 1.2, until: 6, what: 'gears turn' }];
+  return { canvas: screen.canvas, duration: 6, events, draw(t) {
     const beat = t / BEAT, pulse = Math.exp(-(beat % 1) * 5), n = Math.min(titles.length - 1, Math.floor(beat / 3.3)), s = t - n * 3.3 * BEAT, turn = smooth((t - 1.2) / 1) * (t - 1.2) * .9;
     big.rotation.z = turn; little.rotation.z = Math.PI + Math.PI / 12 - turn * 2; cam.position.set(mix(-5, 2, smooth(t / 5)), 2.4, (W < H ? 20 : 13.6) - pulse * .2); cam.lookAt(.6, .3, 0);
     rect(0, 0, w, h, '#17163a'); for (let y = 0; y < h; y += 24) for (let x = (y / 24 % 2) * 24; x < w; x += 48) rect(x, y, 24, 24, '#1e1d4a');

@@ -64,5 +64,7 @@ export default async function ({ width: W, height: H, captions, data }) {
     bubbles.forEach(b => { const q = (t * b.userData.s * .42 + b.userData.p) % 1; b.position.x = fish.position.x + b.userData.x + Math.sin(q * 9 + b.userData.p * 6) * .12 + .2; b.position.y = fish.position.y + .1 + q * 3.1; b.scale.setScalar(Math.max(.001, smooth(q * 5) * smooth((1 - q) * 4))); });
   }
   const line = (txt, y, px, a) => { g.save(); g.globalAlpha = a; g.font = `700 ${px}px "Playfair Display"`; g.textAlign = 'center'; g.fillStyle = '#fff1d2'; g.shadowColor = 'rgba(3,10,30,.85)'; g.shadowBlur = 24; g.fillText(txt, W / 2, y); g.restore(); };
-  return { canvas, duration: 6, draw(t) { cinema(world, cam, t, place, { n: 44, lights: [key] }); finish(g, gl, W, H, t, { glow: .3, vignette: .34, grain: .035 }); if (captions) { line(texts[0], H * .905, W * .068, ramp(t, 3.3, 4.1)); line(texts[1], H * .939, W * .056, ramp(t, 3.8, 4.6)); } } };
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: 6, what: 'under the sea' }, { t: .1, until: 6, what: 'bubbles' }, { t: 1.7, until: 3.1, what: 'lamp comes on inside the fish' }, { t: 2.4, until: 6, what: 'slow heartbeat' }];
+  return { canvas, duration: 6, events, draw(t) { cinema(world, cam, t, place, { n: 44, lights: [key] }); finish(g, gl, W, H, t, { glow: .3, vignette: .34, grain: .035 }); if (captions) { line(texts[0], H * .905, W * .068, ramp(t, 3.3, 4.1)); line(texts[1], H * .939, W * .056, ramp(t, 3.8, 4.6)); } } };
 }

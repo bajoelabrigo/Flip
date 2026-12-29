@@ -27,9 +27,18 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 - `scene-kit/kit/crumple.js`, `examples/crumple.js` (mar Muerto), guía, skill, galería, traducción.
 - Muestra con voz: `E:\FlipStudio\pruebas\mar-muerto` (`voces.py`, `tiempos.py`, `sonido.py`).
 
+## Lo mejor de lo comparado, en todos los estilos (2026-12-28, aprobado por Jorge)
+- Los 15 ejemplos devuelven `events` (`{t, what, until}`; `until` solo en lo que dura). Los momentos salen de los números que mueven la imagen: un paso suena cuando el pie toca el suelo.
+- Revisión antes de entregar, en `guides/index.md` y en los 15 skills.
+- Guion «contradicción → pregunta → causa → consecuencia»: documental, maniquí, píxel, objeto, corte y mapa. Las historias siguen empezando con alguien haciendo algo.
+- Resaltador (`headline`): documental (tira con la fecha) y expediente (titular al final). Comparado: se queda.
+- Pasos de 14 por segundo: se quedan en la nota del collage (nítida al caer). En sombras se probó y se descartó: el paso se traba y los pies resbalan.
+- Comparaciones: `E:\FlipStudio\pruebas\mejora-estilos` (`antes/`, `salida/`).
+
 ## Falta
 - Pedido de Jorge (2026-12-28): después de revisar los estilos nuevos, agregarlos a la app y a la página `/claude/` (es y en) y grabar sus tutoriales como los demás (es y en, vertical y horizontal).
-- `tools/precheck.ps1`, compilar en GitHub y abrir la galería en ventana.
+- Abrir en ventana la 0.40 compilada: galería, y `preview_scene` / `render_scene` con sus `events`.
+- Volver a grabar los clips de la galería de documental, expediente y collage (los actuales son de antes del resaltador y los pasos).
 - Subir la versión en `CMakeLists.txt`, notas y ficha de la Store.
 - Muestras en la página `/claude/` (es y en) cuando Jorge lo apruebe.
 

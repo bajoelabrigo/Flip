@@ -16,7 +16,9 @@ export default async function ({ width: W, height: H, captions, data }) {
     return { son, father, base, pan, amp, meet };
   }
   const line = (txt, y, px, a, color) => { g.save(); g.globalAlpha = a; g.font = `700 ${px}px "Playfair Display"`; g.textAlign = 'center'; g.fillStyle = color; g.fillText(txt, W / 2, y); g.restore(); };
-  return { canvas, duration: 6, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [...Array.from({ length: 12 }, (_, i) => ({ t: i * Math.PI / 10.4, what: 'father runs' })), ...Array.from({ length: 5 }, (_, i) => ({ t: (i + .5) * Math.PI / 4.1, what: 'son walks' })), { t: 0, until: 6, what: 'evening air' }, { t: 3.2, what: 'staff falls' }, { t: 3.75, what: 'they embrace' }];
+  return { canvas, duration: 6, events, draw(t) {
     const f = figures(t), flame = stage.flame(t), warm = ramp(t, 3.5, 5); stage.lamp(t, W * mix(.62, .5, warm), H * .52, warm);
     // Far hills and the house, out of focus and pale; the road, the tree and the puppets, crisp.
     cast(9, .28, c => ground(c, f.pan * .25, H * .69, 330 * U, 9.1)); cast(5, .42, c => { const dx = f.pan * .5; ground(c, dx, H * .75, 210 * U, 5.7); home(c, W * .84 - dx * .5, heightAt(W * .84 - dx * .5, dx, H * .75, 210 * U, 5.7) + 6 * U, .78 * U, .55 + .45 * flame - .3); });

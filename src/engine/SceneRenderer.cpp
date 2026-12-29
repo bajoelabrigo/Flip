@@ -294,8 +294,13 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
                 const QJsonObject event = v.toObject();
                 const double t = event.value(QStringLiteral("t")).toDouble(-1.0);
                 const QString what = event.value(QStringLiteral("what")).toString().left(60);
-                if (t >= 0.0 && !what.isEmpty() && m_result.events.size() < 200)
-                    m_result.events.append(QJsonObject{{QStringLiteral("t"), std::round(t * 1000.0) / 1000.0}, {QStringLiteral("what"), what}});
+                const double until = event.value(QStringLiteral("until")).toDouble(-1.0);
+                if (t < 0.0 || what.isEmpty() || m_result.events.size() >= 200)
+                    continue;
+                QJsonObject kept{{QStringLiteral("t"), std::round(t * 1000.0) / 1000.0}, {QStringLiteral("what"), what}};
+                if (until > t)
+                    kept.insert(QStringLiteral("until"), std::round(until * 1000.0) / 1000.0);
+                m_result.events.append(kept);
             }
             m_total = m_request.times.isEmpty() ? std::max(1, int(std::lround(m_result.seconds * m_request.fps)))
                                                 : int(m_request.times.size());

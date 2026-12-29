@@ -9,6 +9,7 @@ Formato: panorámico 1920×816, 20–60 s. Necesita Flip Studio 0.38 o posterior
 
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
    - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
+   - Si explica algo: abre con lo que contradice lo que uno espera, sigue con la pregunta que deja, la causa paso a paso («pero», «entonces») y cierra con la consecuencia u otra pregunta.
    - Sin rostros: no se retrata a nadie. Hechos de dos fuentes; lo discutido se dice.
    - Una acción clara por plano y la mano sobre el objeto (`reach`).
    - Pasos cortos con abrigo largo: mira de cerca los cuadros en que camina.
@@ -16,7 +17,8 @@ Formato: panorámico 1920×816, 20–60 s. Necesita Flip Studio 0.38 o posterior
 3. **Escena**: `scene_guide()` (reglas) y `scene_guide({style:"mannequin"})` (receta y ejemplo completo). Parte del ejemplo y guarda el código en un `.js` del usuario para pasarlo con `code_path`.
 4. **Mira antes de dibujar todo**: `preview_scene` con un instante por plano. Corrige lo cortado, lo que flota, lo que se atraviesa y lo tapado por el texto; vuelve a mirar.
 5. `render_scene({code_path, data, at:0})` y `get_job({id, wait:600})`: el video queda en la línea de tiempo.
-6. **Música y efectos** (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
-7. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
+6. **Música y efectos**: `render_scene` devuelve `events`, los momentos en que pasa algo en la imagen (`t`, `what` y, si dura, `until`); pon cada sonido en el suyo, distinto cada vez y más bajo que la voz (`add_music_bed`, sin canciones marcadas «⚠ YouTube»; o una canción nueva con `music_generate` si `music_status` dice `ready`), `check_safe_zones` si es vertical, `review_timeline` y `frames`.
+7. **Revisa antes de entregar**, un fotograma por plano: ¿se ve lo que dice la voz en ese momento? ¿se entiende sin sonido? ¿hay algo cortado, flotando, diminuto o imposible? ¿lo que se compara está a la misma escala? Corrige cada «no» y vuelve a mirar.
+8. Exporta solo cuando el usuario lo apruebe. Nada se publica sin su confirmación.
 
 El código corre aislado: sin internet y sin leer archivos, salvo los que pases en `assets`.

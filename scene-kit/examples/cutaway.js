@@ -48,7 +48,9 @@ export default async function ({ width: W, height: H, captions, data }) {
   }
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), P = (x, y, z) => { const v = v3.set(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   const words = (txt, y, px, a) => { if (a <= .01) return; g.save(); g.globalAlpha = a; g.font = `700 ${px}px Montserrat`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(2,14,32,.8)'; g.shadowBlur = 18; g.fillText(txt, W / 2, y); g.restore(); };
-  return { canvas, duration: 6, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: .2, until: 2, what: 'pencil draws' }, { t: 1.9, until: 2.75, what: 'wall slides open' }, { t: 2.45, what: 'valve turns' }, { t: 2.6, until: 5, what: 'water rushes in' }, { t: 4.95, until: 5.7, what: 'gates open' }, { t: 5.15, until: 6, what: 'boat moves out' }];
+  return { canvas, duration: 6, events, draw(t) {
     place(t); cam.lookAt(cam.userData.target); cam.updateMatrixWorld(); const y = level(t), dim = ramp(t, 2.6, 3.0), a0 = P(2.75, LOW, .1), a1 = P(2.75, Math.max(LOW + .001, y), .1);
     cinema(world, cam, t, place, { n: 14, shutter: .3 / 30, lights: [key] }); finish(g, gl, W, H, t, { glow: .14, vignette: .42, grain: .03 });
     if (!captions) return;
