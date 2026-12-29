@@ -14334,6 +14334,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>

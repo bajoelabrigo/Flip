@@ -1,0 +1,11 @@
+Motion graphics: one thing that turns into the next, on the beat of the music. For titles, figures, logos, processes, launches. Flat shapes on a 2D canvas, with a 3D stage when depth means something.
+- One sentence first, with a subject: "a clip falls, is cut and ends up a video". The same object stays on screen from beginning to end. A row of cards that appear one after another is not an idea.
+- Write everything in beats: `beats(bpm, offset).at(8)`. Table before code: beat, what is seen, what causes it, how it passes to the next, what sounds. An empty "what causes it" is a beat to rethink.
+- `flip/motion.js`: `ease.out` to arrive, `ease.in` to leave (half the time), `ease.move` to go from one place to another; `damped` for weight, `recoil` for what a hit leaves, `arc` for throws, `stagger` for groups. `motionBlur` around the whole picture.
+- Text: `setType` + `drawType` with a different `enter` for each title; `behindEdge` for letters that rise from an edge. It lands and stays dead still for a second or more. Never breathing, never floating. Measure it and shrink it when it passes 84 % of the width.
+- Figures: `figure(n)` with `setType(…, { digits: true })`, and compute n once per frame (`Math.round(t * fps) / fps`) or the blur shows two numbers. Show the amount too: 1800 is 1800 squares.
+- Changes: `morph` between `outline`s, a colour that floods from what caused it, the flat world that turns and gains volume (`stage`, lens 4 to 34), and `pass` for a cut nobody feels: same direction and speed on both sides. Never a crossfade. At most three kinds.
+- Cards: `card` has a tight shadow and a wide one that grows with `lift`. Pile first, then fan, then the chosen one. Deal them faster and faster.
+- Start each action when the one before is half done. At most a third of the picture moves at once. Before the biggest hit, almost nothing for half a second.
+- One typeface, three sizes, four to six flat colours, margins of 8 %. Colour of a title follows the ground it lies on. Compose the vertical version apart.
+- Never: purple-to-cyan gradients, glass, glow, decorative particles or icons, everything rising and fading with the same curve, invented figures, a red block with a triangle (it is somebody's logo).

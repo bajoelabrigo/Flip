@@ -14277,6 +14277,18 @@ LA PRÓXIMA</translation>
         <translation>Por qué se hunde el mar Muerto</translation>
     </message>
     <message>
+        <source>Motion graphics</source>
+        <translation>Motion graphics</translation>
+    </message>
+    <message>
+        <source>Shapes that move to the beat</source>
+        <translation>Formas que siguen la música</translation>
+    </message>
+    <message>
+        <source>A minute of video is 1800 photos</source>
+        <translation>Un minuto de video son 1800 fotos</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>
