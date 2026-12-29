@@ -20,10 +20,11 @@ export const beats = (bpm, offset = 0) => ({ at: n => offset + n * 60 / bpm, cou
 export const stagger = (i, n, { step = .045, most = .5, from = 'start' } = {}) => { const m = (n - 1) / 2, k = from === 'end' ? n - 1 - i : from === 'center' ? Math.abs(i - m) : from === 'edges' ? m - Math.abs(i - m) : i, top = from === 'center' || from === 'edges' ? m : n - 1; return k * Math.min(step, most / Math.max(1, top)); };
 
 // Averages n moments of the frame: what moves fast smears, what is still stays sharp.
+// cuts: times of the hard cuts, so that no frame mixes both sides.
 // const film = motionBlur(W, H); film.paint(t, (g, tt) => {...draw everything...}); film.canvas
-export function motionBlur(W, H, { n = 12, shutter = .5, fps = 30 } = {}) {
+export function motionBlur(W, H, { n = 12, shutter = .5, fps = 30, cuts = [] } = {}) {
   const canvas = makeCanvas(W, H), out = canvas.getContext('2d', { colorType: 'float16' }), one = makeCanvas(W, H), g = one.getContext('2d');
-  return { canvas, paint(t, draw, count = n) { for (let i = 0; i < count; i++) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.save(); draw(g, Math.max(0, t + ((i + .5) / count - .5) * shutter / fps)); g.restore(); out.globalAlpha = 1 / (i + 1); out.drawImage(one, 0, 0); } out.globalAlpha = 1; } };
+  return { canvas, paint(t, draw, count = n) { for (let i = 0; i < count; i++) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.save(); const s = Math.max(0, t + ((i + .5) / count - .5) * shutter / fps); draw(g, cuts.some(c => (s < c) !== (t < c - 1e-4)) ? t + 1e-4 : s); g.restore(); out.globalAlpha = 1 / (i + 1); out.drawImage(one, 0, 0); } out.globalAlpha = 1; } };
 }
 
 // Type. setType measures once (with kerning); drawType paints letter by letter, centred on x, y.
@@ -47,7 +48,7 @@ export function drawType(g, type, x, y, color, how) {
 export const enter = {
   drop: s => q => { const k = damped(s - q.i * .03, .62, 3.2); return { y: (k - 1) * 320, alpha: s > q.i * .03 ? 1 : 0, turn: (1 - k) * (q.i % 2 ? .25 : -.25) }; },
   slam: s => () => { const k = ease.in(clamp(s / .16)); return { size: s < .16 ? mix(1.9, 1, k) : 1 - .05 * recoil(s - .16, 6, 14), alpha: s > 0 ? clamp(s / .05) : 0 }; },
-  rise: (s, px = 150) => q => ({ y: (1 - ease.out(clamp((s - q.word * .09 - q.i * .008) / .5))) * px * 1.15 }),
+  rise: (s, px = 150) => q => { const x = s - q.word * .09 - q.i * .008; return { y: (1 - ease.out(clamp(x / .5))) * px * 1.35, alpha: x > 0 ? 1 : 0 }; },
   open: s => q => { const k = ease.out(clamp(s / .7)); return { x: (k - 1) * (q.x + q.w / 2) * .55, alpha: clamp(s / .12) }; },
   wave: s => q => { const k = damped(s - q.i * .035, .5, 2.8); return { size: Math.max(0, k), y: (1 - k) * 60 }; },
 };
