@@ -86,7 +86,10 @@ Salen juntas con las siete técnicas de arriba. Estado de cada una: [ ] por hace
 
 **Personajes, segunda parte (2026-12-29).** Jorge pidió actuación «como animador de Disney» y pasó hojas de gestos: el gesto lo hacen cara y manos juntas.
 `acting()` decide cejas, mirada, párpados, cabeza y acentos a partir de lo que se dice; `cues` con `pose` trae un gesto pintado entero. Vera ya va con la
-app (`scene-kit/people/vera`, cinco gestos). Muestra en `E:\FlipStudio\pruebas\personajes\entrega`; falta que Jorge elija el estilo y los demás personajes.
+app (`scene-kit/people/vera`, cinco gestos). Muestra en `E:\FlipStudio\pruebas\personajes\entrega`; Jorge aprobó el estilo de Vera como base.
+**Los siete (2026-12-29):** Estrella, Nico, Vera, Bruno, Olga, Samuel y Lucía en `scene-kit/people` (3,6 MB), los cinco gestos cada uno. Video en
+`E:\FlipStudio\pruebas\personajes\entrega\los_siete.mp4`. Para hacer otro: `todo.py` (pintar), `elige.json`, `arma.py`, `ve.py`. Los guiños se repintan con
+`guino3.py`: a la primera salen con rayas alrededor del ojo (lo notó Jorge en Bruno).
 
 ## Tutoriales pendientes (Jorge, 2026-12-29), con la 0.41 ya publicada
 Para `/claude/`: el corto del robot (**aprobado**, `E:\FlipStudio\Peliculas\robot-nieve\entrega`), los personajes de cubos y motion graphics.

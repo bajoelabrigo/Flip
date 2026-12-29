@@ -68,7 +68,7 @@ export const people = async () => (await import(new URL('people.js', home).href)
 export async function person(name, how) { const all = await people(); if (!all[name]) throw new Error(`no person called ${name}: ${Object.keys(all).join(', ')}`); return puppet(file => new URL(file, home).href, name, all[name], how); }
 
 export async function puppet(asset, name, meta) {
-  const { w: W, h: H, parts, poses = {}, neck = [.5, .74], chin = .62, face = [.5, .45], ears = .17, brows = .33, brow = .08, eyes = [[.42, .48], [.58, .48]], iris = .028 } = meta, base = await load(asset(`${name}/base.webp`)), part = {}, look = {}, hand = {}, all = Object.keys(parts);
+  const { w: W, h: H, parts, poses = {}, neck = [.5, .74], chin = .62, face = [.5, .45], ears = .17, brows = .33, brow = .08, eyes = [[.42, .48], [.58, .48]], iris = .028, glasses = 0 } = meta, base = await load(asset(`${name}/base.webp`)), part = {}, look = {}, hand = {}, all = Object.keys(parts);
   await Promise.all([...all.map(async k => { part[k] = await load(asset(`${name}/${k}.webp`)); }), ...Object.keys(poses).flatMap(k => [["cara", look], ['mano', hand]].map(async ([f, to]) => { to[k] = await load(asset(`${name}/${f}-${k}.webp`)); }))]);
   const flat = makeCanvas(W, H), pen = flat.getContext('2d'), texture = new THREE.CanvasTexture(flat); texture.colorSpace = THREE.NoColorSpace; texture.premultiplyAlpha = true; texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.anisotropy = 4;
   const gl = new THREE.WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true }); gl.setPixelRatio(1); gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.setClearColor(0, 0);
@@ -96,7 +96,7 @@ export async function puppet(asset, name, meta) {
       texture.needsUpdate = true; }
     // The hair and the earrings arrive a few hundredths after the head.
     const past = play ? place(play.at(t - .075), t) : [0, 0, 0], now = place(o, t); u.lag.value.set((past[1] - now[1]) * 1.5 - (past[0] - now[0]) * .30, (past[2] - now[2]) * 1.6);
-    u.gaze.value.set(clamp(o.eyes[0], -1, 1) * iris * .68, clamp(o.eyes[1], -1, 1) * iris * .52); const up = .016 * o.brows - .010 * o.beat * .8; u.raise.value.set(up, up + .016 * o.one); u.bend.value = -.010 * o.worry + .010 * o.frown; u.cheek.value.set(.010 * Math.max(0, o.squint), .010 * Math.max(0, o.squint)); u.breath.value = .0042 * o.breath; u.shrug.value = .014 * o.shrug; u.stretch.value = -.014 * o.beat + .010 * Math.max(0, o.brows - .5) - .006 * o.blink; u.grow.value = .022 * o.lean;
+    u.gaze.value.set(clamp(o.eyes[0], -1, 1) * iris * .68, clamp(o.eyes[1], -1, 1) * iris * .52); const up = .016 * o.brows - .010 * o.beat * .8; u.raise.value.set(up, up + .016 * o.one); u.bend.value = -.010 * o.worry + .010 * o.frown; u.cheek.value.setScalar(glasses ? 0 : .010 * Math.max(0, o.squint)) /* the rims must stay round */; u.breath.value = .0042 * o.breath; u.shrug.value = .014 * o.shrug; u.stretch.value = -.014 * o.beat + .010 * Math.max(0, o.brows - .5) - .006 * o.blink; u.grow.value = .022 * o.lean;
     const ph = Math.max(2, Math.round(h * 1.16)), pw = Math.round(ph * W / H); if (gl.domElement.width !== pw || gl.domElement.height !== ph) gl.setSize(pw, ph, false); gl.render(scene, eye); g.drawImage(gl.domElement, x - pw / 2, y - h * 1.08);
   } };
 }
