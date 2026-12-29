@@ -14257,8 +14257,8 @@ LA PRÓXIMA</translation>
         <translation>Expediente impreso</translation>
     </message>
     <message>
-        <source>Cut-outs, tape and huge numbers</source>
-        <translation>Recortes, cinta y cifras enormes</translation>
+        <source>Cut-outs and huge numbers</source>
+        <translation>Recortes y cifras enormes</translation>
     </message>
     <message>
         <source>The warship that sank on its first voyage</source>
@@ -14269,8 +14269,8 @@ LA PRÓXIMA</translation>
         <translation>Papel arrugado</translation>
     </message>
     <message>
-        <source>Torn paper, a relief map and a highlighter</source>
-        <translation>Papel rasgado, mapa en relieve y resaltador</translation>
+        <source>Torn paper and relief maps</source>
+        <translation>Papel rasgado y mapas</translation>
     </message>
     <message>
         <source>Why the Dead Sea is sinking</source>

@@ -14200,7 +14200,7 @@ LẦN SAU</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cut-outs, tape and huge numbers</source>
+        <source>Cut-outs and huge numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -14212,7 +14212,7 @@ LẦN SAU</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Torn paper, a relief map and a highlighter</source>
+        <source>Torn paper and relief maps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
