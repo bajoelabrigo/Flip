@@ -59,3 +59,12 @@ tutoriales grabados no cambian. Al agregar un estilo: ficha nueva, fila en la ta
 
 Falta comprobar en ventana: que la galería abra, que Claude reciba la ficha con los pasos y que al actualizar se borren los 17 skills viejos de
 `~/.flip-studio/claude/plugin`.
+
+## Quinto cambio: siete técnicas más en `motion.js`
+Del video Dx6c5isxnN0 (diez repositorios para HyperFrames), **solo leídos**; Jorge pidió sumarlas (2026-12-29). Código propio:
+cámara con muelles y zoom proporcional (`chain`, `camera`), estirón por dos bordes (`stretch`), cambio de palabras (`swap`, `swapWidth`), cifras que
+ruedan (`odometer`), cursor (`pointer`), escritura a mano con cualquier letra (`handwriting`: saca la línea media de cada letra y ordena los trazos)
+y diagrama que se dibuja solo (`diagram`). Entra la fuente Caveat Bold (OFL, la misma del paquete de fuentes) en `scene-kit/fonts`.
+Muestra «Quitar silencios» (17 s, dos formatos): `E:\FlipStudio\pruebas\motion`, escena `escenas/silencios.js`, sonido `sonido_sil.py`.
+**Regla de Jorge:** las pruebas de motion graphics son siempre sobre Flip Studio o Holy App.
+Falta probarlas dentro de la app con `render_scene`, como todo lo de la 0.41.
