@@ -1024,6 +1024,14 @@ void McpTest::sceneOpsCheckBeforeDrawing()
 // is only edited or given sounds when it is a scene.
 void McpTest::sceneToolsCheckWhatTheyAreGiven()
 {
+    // Windows keeps no settings for an application without an organization.
+    const QString org = QCoreApplication::organizationName(), app = QCoreApplication::applicationName();
+    QCoreApplication::setOrganizationName(QStringLiteral("DriftTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("DriftTestMcp"));
+    const auto restore = qScopeGuard([&] {
+        QCoreApplication::setOrganizationName(org);
+        QCoreApplication::setApplicationName(app);
+    });
     qputenv("DRIFT_SCENE_KIT_DIR", DRIFT_TEST_SCENE_KIT);
     AssetLibrary library;
     AppController state(&library);
