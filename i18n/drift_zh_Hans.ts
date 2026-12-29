@@ -14300,7 +14300,7 @@ NEXT TIME</source>
         <translation>会说话的角色</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
+        <source>A person who tells it</source>
         <translation>向观众讲述的人物</translation>
     </message>
     <message>

@@ -14585,7 +14585,7 @@ NEXT TIME</source>
         <translation>شخصية تتكلم</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
+        <source>A person who tells it</source>
         <translation>شخص يروي للمشاهد</translation>
     </message>
     <message>

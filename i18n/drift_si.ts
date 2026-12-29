@@ -14353,8 +14353,8 @@ NEXT TIME</source>
         <translation>කතා කරන චරිතය</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>ප්‍රේක්ෂකයාට එය පවසන පුද්ගලයෙක්</translation>
+        <source>A person who tells it</source>
+        <translation>එය පවසන පුද්ගලයෙක්</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

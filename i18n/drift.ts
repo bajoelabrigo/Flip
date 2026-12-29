@@ -14353,7 +14353,7 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
+        <source>A person who tells it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

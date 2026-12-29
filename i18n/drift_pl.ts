@@ -14414,8 +14414,8 @@ ZOBACZENIA</translation>
         <translation>Mówiąca postać</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Osoba, która opowiada to widzom</translation>
+        <source>A person who tells it</source>
+        <translation>Osoba, która opowiada</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

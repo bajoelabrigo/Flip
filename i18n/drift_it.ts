@@ -14357,8 +14357,8 @@ LA PROSSIMA</translation>
         <translation>Personaggio che parla</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Una persona che lo racconta al pubblico</translation>
+        <source>A person who tells it</source>
+        <translation>Una persona lo racconta</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

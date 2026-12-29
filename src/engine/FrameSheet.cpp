@@ -151,8 +151,8 @@ QImage compose(const Layout &layout, const QList<Tile> &tiles, bool labels)
         }
         if (!labels || tile.label.isEmpty())
             continue;
-        const QRect text = metrics.boundingRect(tile.label);
-        const QRect box(cell.x(), cell.y(), text.width() + 2 * kPad, metrics.height() + 2 * kPad);
+        const int wide = metrics.horizontalAdvance(tile.label) + 2;
+        const QRect box(cell.x(), cell.y(), wide + 2 * kPad, metrics.height() + 2 * kPad);
         p.fillRect(box, Qt::black);
         p.setPen(Qt::white);
         p.drawText(box.adjusted(kPad, kPad, -kPad, -kPad), Qt::AlignLeft | Qt::AlignVCenter,

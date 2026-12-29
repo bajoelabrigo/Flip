@@ -14300,7 +14300,7 @@ LẦN SAU</translation>
         <translation>Nhân vật biết nói</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
+        <source>A person who tells it</source>
         <translation>Một người kể cho khán giả</translation>
     </message>
     <message>

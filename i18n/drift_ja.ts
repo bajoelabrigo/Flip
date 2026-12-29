@@ -14300,7 +14300,7 @@ NEXT TIME</source>
         <translation>話すキャラクター</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
+        <source>A person who tells it</source>
         <translation>視聴者に語りかける人物</translation>
     </message>
     <message>

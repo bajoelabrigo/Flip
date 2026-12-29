@@ -445,8 +445,12 @@ SceneResult SceneSession::run()
     };
 #ifdef Q_OS_WIN
     // A world made of formulas (kit/film.js) takes minutes to compile in Direct3D and a second in Vulkan.
-    args << (m_request.code.contains("flip/film.js") ? QStringLiteral("--use-angle=vulkan")
-                                                     : QStringLiteral("--use-angle=d3d11"));
+    // There the browser must not draw its own (never seen) window with the card: Edge and Chrome lose the
+    // scene's context a second after they open, most of the times.
+    if (m_request.code.contains("flip/film.js"))
+        args << QStringLiteral("--use-angle=vulkan") << QStringLiteral("--disable-gpu-compositing");
+    else
+        args << QStringLiteral("--use-angle=d3d11");
 #endif
     // One page only: a headless browser given two addresses quits at once.
     args << QStringLiteral("http://%1/%2/frame.html").arg(origin, m_token);

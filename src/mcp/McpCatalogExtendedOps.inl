@@ -2027,7 +2027,7 @@
                        {QStringLiteral("clip")}) },
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
           "Renders a scene you wrote to an MP4 without sound (a WebM when transparent) and puts it on the timeline. Call "
-          "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. The code runs shut in: no internet, no files "
+          "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. A transparent one goes on a track of its own over the video. The code runs shut in: no internet, no files "
           "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},

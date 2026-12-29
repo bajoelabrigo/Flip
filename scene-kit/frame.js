@@ -26,10 +26,12 @@ try {
   if (check && !(scene.duration > 0 && scene.duration <= 600)) throw new Error('The scene must return a duration in seconds, up to 600');
   let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
   if (check) { await say('report', JSON.stringify(await check.check(scene, given))); job = { done: true }; }
+  let told = false;
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);
     const blob = await new Promise(done => canvas.toBlob(done, request.transparent ? 'image/png' : 'image/jpeg', 0.96));
     if (!blob) throw new Error('The canvas could not be read');
+    if (request.transparent && !told) { told = true; const spot = new OffscreenCanvas(32, 32).getContext('2d'); spot.drawImage(canvas, 0, 0, 32, 32); const a = spot.getImageData(0, 0, 32, 32).data; if (a.every((v, i) => i % 4 !== 3 || v > 250)) console.warn('asked for a transparent background, but the scene paints all of it: it will cover the video under it'); }
     job = await say('frame', await blob.arrayBuffer(), `?i=${job.i}`);
   }
 } catch (x) { fail(x); }

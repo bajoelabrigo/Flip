@@ -14353,8 +14353,8 @@ NEXT TIME</source>
         <translation>Karakter na nagsasalita</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Isang taong nagkukuwento sa manonood</translation>
+        <source>A person who tells it</source>
+        <translation>Isang taong nagkukuwento</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

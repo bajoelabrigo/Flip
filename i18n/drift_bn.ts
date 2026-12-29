@@ -14353,8 +14353,8 @@ NEXT TIME</source>
         <translation>কথা বলা চরিত্র</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>একজন মানুষ যিনি দর্শককে বলেন</translation>
+        <source>A person who tells it</source>
+        <translation>একজন মানুষ যিনি বলেন</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

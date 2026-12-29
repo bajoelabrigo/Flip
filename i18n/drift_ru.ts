@@ -14414,8 +14414,8 @@ NEXT TIME</source>
         <translation>Говорящий персонаж</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Человек, который рассказывает это зрителю</translation>
+        <source>A person who tells it</source>
+        <translation>Человек рассказывает</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

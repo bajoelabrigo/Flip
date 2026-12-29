@@ -14353,8 +14353,8 @@ NEXT TIME</source>
         <translation>Personaje que habla</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Una persona que se lo cuenta al público</translation>
+        <source>A person who tells it</source>
+        <translation>Una persona que lo cuenta</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

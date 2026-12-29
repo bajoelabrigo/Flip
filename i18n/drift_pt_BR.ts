@@ -14357,8 +14357,8 @@ PRÓXIMA</translation>
         <translation>Personagem que fala</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Uma pessoa que conta ao público</translation>
+        <source>A person who tells it</source>
+        <translation>Uma pessoa que conta</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>

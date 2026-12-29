@@ -428,6 +428,24 @@ QSize sizeOfFormat(const QString &format, const QSize &like)
     return {even(shape.first * unit), even(shape.second * unit)};
 }
 
+// Whether something is seen on the timeline while this asset would be there.
+static bool pictureBetween(AppController *app, double at, const QString &assetId)
+{
+    const Project &project = *app->project();
+    const MediaAsset *asset = project.asset(assetId);
+    const TimeUs from = secondsToUs(at);
+    const TimeUs to = from + (asset ? asset->durationUs : 0);
+    for (const Track &track : project.tracks()) {
+        if (track.type == TrackType::Audio)
+            continue;
+        for (const Clip &clip : track.clips) {
+            if (clip.timelineStart < to && clip.timelineStart + clip.timelineDuration > from)
+                return true;
+        }
+    }
+    return false;
+}
+
 QJsonObject render(AppController *controller, const QJsonObject &args)
 {
     SceneRequest request;
@@ -501,7 +519,8 @@ QJsonObject render(AppController *controller, const QJsonObject &args)
     };
     const QPointer<AppController> app(controller);
     const QString placed = drawings.at(first).path;
-    const auto done = [app, paths, placed, place, at](const QJsonObject &job) -> QJsonObject {
+    const bool over = request.transparent;
+    const auto done = [app, paths, placed, place, at, over](const QJsonObject &job) -> QJsonObject {
         if (!app || !job.value(QStringLiteral("ok")).toBool())
             return {};
         McpDispatcher dispatcher(app);
@@ -518,8 +537,11 @@ QJsonObject render(AppController *controller, const QJsonObject &args)
         if (paths.size() > 1)
             out.insert(QStringLiteral("assets"), assets);
         if (place) {
-            const QJsonObject clip = dispatcher.applyOne(QStringLiteral("place_clip"),
-                                                         {{QStringLiteral("asset"), asset}, {QStringLiteral("at"), at}});
+            QJsonObject where{{QStringLiteral("asset"), asset}, {QStringLiteral("at"), at}};
+            // Without a background it is meant to go over the picture: on a track of its own on top, nothing pushed.
+            if (over && pictureBetween(app, at, asset))
+                where.insert(QStringLiteral("new_track"), true);
+            const QJsonObject clip = dispatcher.applyOne(QStringLiteral("place_clip"), where);
             if (clip.contains(QStringLiteral("id")))
                 out.insert(QStringLiteral("clip"), clip.value(QStringLiteral("id")));
             else

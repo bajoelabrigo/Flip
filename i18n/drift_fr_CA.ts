@@ -14358,8 +14358,8 @@ PROCHAINE</translation>
         <translation>Personnage qui parle</translation>
     </message>
     <message>
-        <source>A person who tells it to the viewer</source>
-        <translation>Une personne qui le raconte au public</translation>
+        <source>A person who tells it</source>
+        <translation>Une personne le raconte</translation>
     </message>
     <message>
         <source>Remove silences, explained in 15 seconds</source>
