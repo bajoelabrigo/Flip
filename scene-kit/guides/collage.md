@@ -7,3 +7,4 @@ Collage: still pictures become a film. Cut-outs stand at different distances and
 - `risingWords`: two to six words per shot, not the whole sentence of the voice; `*word*` is the one to remember. Upper third, never over a face.
 - Real people who gave no permission: show their hands, their back, their objects. Write "recreation" when a picture is not a real document.
 - Check in the preview: background edges inside the frame, feet on the ground, leftover green on the edges, letters showing before their time.
+- Loose papers (notes, labels, cut-outs that land) move by steps with `stepped(t)` and tremble with `boil` of `flip/crumple.js`, like paper moved by hand. Compute the step from the `t` of the frame, not from the `tt` of `cinema`, or the motion blur doubles the piece. The camera and the layers of the landscape stay smooth.

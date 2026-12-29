@@ -1,0 +1,12 @@
+Dark cinema: a true-crime or mystery documentary in near black. Best for disappearances, discoveries, sieges, prophets, last journeys.
+- Material: cut-outs of people and objects (PNG with transparency) and one or two wide backgrounds. `noir(pic, {from, rim, dark, color})` leaves the figure almost black with a lit edge on the side of the light; `from` must point at the light you can see. `graded(pic, {tint})` puts every background in the same tint. Cut-outs drawn or generated on flat green need a clean key: the lit edge shows any leftover.
+- One light per shot, visible or just out of frame: `halo` behind the subject, `shaft` from above, `mist` at the feet, `particles` everywhere. All have `userData.light(v)`; turn them on after the cut, never at once.
+- Layers from `flip/collage.js`: subject at z 0, background at -9 to -24, a dark rock or shoulder at z 1 to 3. The camera passes between the figures: move the near one aside (x) as it arrives instead of fading it.
+- A list of people (names, victims, suspects) is a corridor: each one stands where the camera is when the voice names him, his light goes out on the word, a red label lands. Set those times in `data`.
+- `embers(pic, {height})` with `vanish(layer, k, color)`: somebody who leaves, body to sparks. Once per video.
+- A crowd: clone the meshes of three cut-outs, 150 to 300, lit row by row.
+- One face in the whole video, large, at the turning point; before that show backs, hands and shadows.
+- Text: `lit()` for places and names, `plate()` for the subtitle, 1 to 3 words. `lens()` last of all.
+- `finish(…, {glow: .3, contrast: 1.6, vignette: .55, grain: .1})`. If the preview looks grey, lower `dark` and the mist, do not raise the vignette.
+- Generated pictures are a recreation: write it on screen when they could pass for a document.
+- No shot is a still picture with a zoom: something in it answers a word (a light goes out, dust rises, a hand moves). When a place matters, one second of `paperMap` or `reliefMap` in the same tint tells where it is.

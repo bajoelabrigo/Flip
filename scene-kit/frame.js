@@ -11,7 +11,7 @@ for (const kind of ['error', 'warn', 'log']) { const old = console[kind]; consol
 addEventListener('error', e => fail(e.error ?? e.message)); addEventListener('unhandledrejection', e => fail(e.reason));
 addEventListener('securitypolicyviolation', e => say('log', `blocked: ${e.violatedDirective} ${e.blockedURI}`).catch(() => {}));
 
-const FONTS = { 'Press Start 2P': ['PressStart2P-Regular', '400'], 'Special Elite': ['SpecialElite-Regular', '400'], 'Playfair Display': ['PlayfairDisplay-Bold', '700'], Poppins: ['Poppins-ExtraBold', '800 900'], Montserrat: ['Montserrat-Bold', '700'], Inter: ['Inter-SemiBold', '600'] };
+const FONTS = { Anton: ['Anton-Regular', '400'], 'Press Start 2P': ['PressStart2P-Regular', '400'], 'Special Elite': ['SpecialElite-Regular', '400'], 'Playfair Display': ['PlayfairDisplay-Bold', '700'], Poppins: ['Poppins-ExtraBold', '800 900'], Montserrat: ['Montserrat-Bold', '700'], Inter: ['Inter-SemiBold', '600'] };
 try {
   await Promise.all(Object.entries(FONTS).map(async ([name, [file, weight]]) => document.fonts.add(await new FontFace(name, `url(fonts/${file}.ttf)`, { weight }).load())));
   const request = (await import('./request.js')).default, build = (await import('./scene.js')).default;
@@ -19,7 +19,7 @@ try {
   const scene = await build({ ...request, asset: name => new URL(`assets/${name}`, document.baseURI).href });
   if (!scene?.canvas?.getContext || typeof scene.draw !== 'function') throw new Error('The scene must return { canvas, duration, draw(t) }');
   const { canvas } = scene;
-  let job = await say('ready', JSON.stringify({ duration: scene.duration }));
+  let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);
     const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.96));

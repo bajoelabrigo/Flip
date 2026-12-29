@@ -1,0 +1,25 @@
+// Dark cinema: the three lighthouse keepers of the Flannan Isles, December 1900. 9 s, vertical. The figures are
+// painted here; pass real cut-outs in assets and name them in data.images: { keepers: ['a.png', 'b.png', 'c.png'] }.
+import * as THREE from 'three';
+import { makeRenderer, cinemaCamera, finish, makeCanvas, random, fbm, clamp, mix, smooth, ramp, captionGroups } from 'flip/common.js';
+import { picture, layer, particles } from 'flip/collage.js';
+import { noir, shaft, mist, halo, embers, vanish, lens, plate, lit } from 'flip/noir.js';
+
+export default async function ({ width: W, height: H, captions, data, asset }) {
+  const D = 9, GONE = data.gone ?? 4.6, u = W / 1080, gl = makeRenderer(W, H), cinema = cinemaCamera(gl, W, H), cam = new THREE.PerspectiveCamera(35, W / H, .1, 200), scene = new THREE.Scene(); gl.toneMapping = THREE.NoToneMapping; cam.userData.target = new THREE.Vector3(); scene.background = new THREE.Color('#030304');
+  const keeper = seed => makeCanvas(420, 1100, g => { const r = random(seed); g.fillStyle = '#8d8a84'; g.beginPath(); g.ellipse(210, 122, 62, 80, 0, 0, 7); g.fill(); g.fillRect(128, 66, 164, 22); g.beginPath(); g.ellipse(210, 64, 78, 40, 0, Math.PI, 0); g.fill(); g.beginPath(); g.moveTo(168, 180); g.bezierCurveTo(70, 210, 62, 330, 52, 640); g.lineTo(104, 650); g.lineTo(96, 900); g.lineTo(326, 900); g.lineTo(316, 650); g.lineTo(370, 640); g.bezierCurveTo(358, 330, 350, 210, 252, 180); g.fill(); g.fillRect(126, 890, 66, 190); g.fillRect(226, 890, 66, 190); g.fillRect(108, 1062, 88, 30); g.fillRect(226, 1062, 88, 30); g.globalCompositeOperation = 'source-atop'; g.strokeStyle = 'rgba(20,18,16,.75)'; g.lineWidth = 7; for (let i = 0; i < 13; i++) { const x = 90 + r() * 240; g.beginPath(); g.moveTo(x, 230 + r() * 200); g.quadraticCurveTo(x + (r() - .5) * 40, 640, x + (r() - .5) * 60, 900); g.stroke(); } g.fillStyle = 'rgba(15,14,13,.55)'; g.fillRect(0, 86, 420, 26); });
+  const files = data.images?.keepers, people = await Promise.all([1, 2, 3].map((s, i) => files ? picture(asset(files[i % files.length])) : keeper(s)));
+  const rock = makeCanvas(1600, 300, (g, w, h) => { g.fillStyle = '#6d675f'; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 5) g.lineTo(x, 40 + fbm(x * .006, 4, 5) * 190); g.lineTo(w, h); g.fill(); });
+  const sun = halo({ y: .4, z: -9, size: 17, color: '#bcd2e6', opacity: .75 }), beams = [-.42, 0, .42].map((a, i) => shaft({ x: a * 3, y: 6.5, z: -6, length: 15, bottom: 4.6, angle: a * .7, color: '#cfe2f2', opacity: .3, seed: i + 2 })), fog = mist(6, { y: -3, near: 2.5, far: -8, color: '#9fb2c2', seed: 6 }), dust = particles(160, { color: '#dbe8f2', size: .035, opacity: .7, fall: .12, seed: 3 });
+  const men = people.map((p, i) => { const x = [-1.45, .05, 1.5][i], z = [.6, -1.4, -.2][i], y = -3.1, body = layer(noir(p, { from: [x < 0 ? .8 : -.8, .7], rim: '#dcecfa', dark: .2 }), { height: 4.3, x, y, z, foot: true, shadow: 0 }), sparks = embers(p, { height: 4.3, n: 1700, color: '#bfe0ff', seed: i + 5 }); sparks.position.set(x, y + 2.15, z); scene.add(body, sparks); return { body, sparks, at: GONE + i * .32 }; });
+  scene.add(sun, ...beams, layer(noir(rock, { from: [0, 1], rim: '#cfe2f2', dark: .14, width: .02 }), { height: 2.6, y: -3.75, z: 1.4, shadow: 0 }), fog, dust);
+  const place = t => { const k = t / D, out = smooth((t - GONE - .4) / 2.4); [fog, dust, ...beams].forEach(o => o.userData.at(t)); sun.userData.light(ramp(t, 0, .9) * (1 - .35 * out)); beams.forEach(o => o.userData.light(ramp(t, .2, 1.2))); men.forEach(m => { vanish(m.body, clamp((t - m.at) / 1.7), '#9fd0ff'); m.sparks.userData.at(clamp((t - m.at) / 2.8), t); }); cam.position.set(mix(-1, .8, smooth(k)), mix(-1.5, -.7, k), mix(13, 10.6, smooth(k))); cam.userData.target.set(0, mix(-1.1, -.6, k), -1); cam.userData.aperture = .07; };
+  const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), said = (data.captions ?? [{ from: .4, to: 3.2, text: 'December 1900. Three men keep the light.' }, { from: 4.3, to: 6.6, text: 'A ship comes. Nobody answers.' }, { from: 6.9, to: 8.7, text: 'They were never found.' }]).map(l => captionGroups(l.words ?? l.text, l.from, l.to, { max: 3, chars: 17 }));
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: D, what: 'wind and sea' }, { t: .2, what: 'light comes on' }, ...men.map(m => ({ t: m.at, until: m.at + 1.7, what: 'a man turns to sparks' }))];
+  return { canvas, duration: D, events, draw(t) {
+    place(t); cinema(scene, cam, t, place, { n: data.exposures ?? 12 }); finish(g, gl, W, H, t, { glow: .3, contrast: 1.65, vignette: .55, grain: .1 });
+    if (captions) { lit(g, data.title ?? 'FLANNAN ISLES', t, { x: W / 2, y: H * .15, px: 104 * u, at: .3, until: 3.6, font: 'Anton', weight: 400, glow: '#8fc4f2', color: '#f1f8ff' }); for (const q of said) if (t >= q[0][0].t && t < q.end + .12) plate(g, W, H, q, t, { px: 47 * u }); }
+    lens(g, W, H, { split: .003, fade: Math.max(1 - ramp(t, 0, .4), ramp(t, D - .4, D)) });
+  } };
+}

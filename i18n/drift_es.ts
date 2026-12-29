@@ -14241,6 +14241,42 @@ LA PRÓXIMA</translation>
         <translation>¿Cómo sube un barco en una esclusa?</translation>
     </message>
     <message>
+        <source>Dark cinema</source>
+        <translation>Cine oscuro</translation>
+    </message>
+    <message>
+        <source>Silhouettes, mist and light</source>
+        <translation>Siluetas, niebla y luz</translation>
+    </message>
+    <message>
+        <source>The shepherd who found the Dead Sea Scrolls</source>
+        <translation>El pastor que encontró los rollos del mar Muerto</translation>
+    </message>
+    <message>
+        <source>Printed file</source>
+        <translation>Expediente impreso</translation>
+    </message>
+    <message>
+        <source>Cut-outs and huge numbers</source>
+        <translation>Recortes y cifras enormes</translation>
+    </message>
+    <message>
+        <source>The warship that sank on its first voyage</source>
+        <translation>El buque de guerra que se hundió en su primer viaje</translation>
+    </message>
+    <message>
+        <source>Crumpled paper</source>
+        <translation>Papel arrugado</translation>
+    </message>
+    <message>
+        <source>Torn paper and relief maps</source>
+        <translation>Papel rasgado y mapas</translation>
+    </message>
+    <message>
+        <source>Why the Dead Sea is sinking</source>
+        <translation>Por qué se hunde el mar Muerto</translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation>Reel sin cara</translation>
     </message>

@@ -16,5 +16,7 @@ export default async function ({ width: W, height: H, captions, data, asset }) {
   const key = new THREE.SpotLight('#fff0d6', 380, 60, .5, .8, 1.7); key.position.set(-6, 11, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .01; key.userData.size = .9; world.add(key, key.target);
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d'), words = captionGroups(data.line1 ?? 'Look closely at this cup.', .3, 3.4);
   const far = W < H ? 1.5 : 1, place = t => { const k = smooth(t / 6), a = mix(-.5, .35, k); cam.position.set(Math.sin(a) * mix(9, 6.8, k) * far, mix(3.6, 4.4, k) * far, Math.cos(a) * mix(9, 6.8, k) * far); cam.userData.target.set(.3, 1.1, 0); cam.userData.aperture = .1; };
-  return { canvas, duration: 6, draw(t) { place(t); cinema(world, cam, t, place, { n: 20, lights: [key] }); finish(g, gl, W, H, t, { glow: .16, vignette: .36, grain: .05 }); if (captions) caption(g, W, H, words, t, { px: W * .068, y: .8, font: 'Montserrat', weight: 700, outline: 9, pop: false }); } };
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: 6, what: 'quiet room' }];
+  return { canvas, duration: 6, events, draw(t) { place(t); cinema(world, cam, t, place, { n: 20, lights: [key] }); finish(g, gl, W, H, t, { glow: .16, vignette: .36, grain: .05 }); if (captions) caption(g, W, H, words, t, { px: W * .068, y: .8, font: 'Montserrat', weight: 700, outline: 9, pop: false }); } };
 }

@@ -992,7 +992,7 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 12);
+    QCOMPARE(styles.size(), 15);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
@@ -1035,7 +1035,7 @@ export default async ({ width, height, data, asset }) => {
   const g = canvas.getContext('2d');
   for (const url of ['https://example.com/', 'http://127.0.0.1:8081/', 'file:///C:/Windows/win.ini'])
     try { await fetch(url, { mode: 'no-cors' }); console.log('REACHED', url); } catch { }
-  return { canvas, duration: 1, draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); g.drawImage(photo, 0, 100, 60, 60); } };
+  return { canvas, duration: 1, events: [{ t: .25, until: .75, what: 'bell' }, { t: -1, what: 'before' }, { t: .5 }], draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); g.drawImage(photo, 0, 100, 60, 60); } };
 })JS";
     request.data = {{QStringLiteral("color"), QStringLiteral("#00c800")}};
     // A picture handed over must be drawable: the page has no origin, so it would taint the canvas.
@@ -1054,6 +1054,9 @@ export default async ({ width, height, data, asset }) => {
     const QString log = result.log.join(QLatin1Char(' '));
     QVERIFY2(result.ok, qPrintable(result.code + QLatin1String(": ") + result.message + log));
     QCOMPARE(order, QList<int>({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}));
+    QCOMPARE(result.events.size(), 1); // one without a moment or a name is left out
+    QCOMPARE(result.events.at(0).toObject().value(QStringLiteral("what")).toString(), QStringLiteral("bell"));
+    QCOMPARE(result.events.at(0).toObject().value(QStringLiteral("until")).toDouble(), 0.75);
     QCOMPARE(last.size(), QSize(320, 240));
     const QColor ground = last.pixelColor(300, 200);
     QVERIFY(qAbs(ground.green() - 200) < 12 && ground.red() < 12);
@@ -7723,7 +7726,8 @@ void McpTest::guidesShipAndRead()
     // The ones «What do you want to make?» asks for (CreateWithClaudeDialog.qml).
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
-                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte"}) {
+                              "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
+                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
         QVERIFY2(guide.size() > 200 && !guide.startsWith(QLatin1String("---")), topic);

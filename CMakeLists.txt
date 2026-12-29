@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.39.1 LANGUAGES CXX C)
+project(Drift VERSION 0.40.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -1630,6 +1630,12 @@ qt_add_qml_module(drift
         resources/claude/collage.mp4
         resources/claude/cutaway.jpg
         resources/claude/cutaway.mp4
+        resources/claude/noir.jpg
+        resources/claude/noir.mp4
+        resources/claude/dossier.jpg
+        resources/claude/dossier.mp4
+        resources/claude/crumple.jpg
+        resources/claude/crumple.mp4
         resources/claude/ink.jpg
         resources/claude/ink.mp4
         resources/claude/mannequin.jpg

@@ -37,7 +37,7 @@ Skills: `reel-flip` (el método completo) y `guia-de-estilo` (la identidad visua
 Videos 3D dibujados por código (Flip Studio 0.38, con Edge o Chrome instalado): `escena-bloques`, `escena-tinta`,
 `escena-pixel`, `escena-documental`, `escena-maniqui`, `escena-objeto`, `escena-collage` (tus fotos convertidas
 en película) y `escena-cuento` (cuento en 2D; también con tus ilustraciones o tu ComfyUI). Desde la 0.39: `escena-papel`, `escena-sombras`,
-`escena-mapa` y `escena-corte`.
+`escena-mapa` y `escena-corte`. Desde la 0.40: `escena-cine-oscuro`, `escena-expediente` y `escena-papel-arrugado`, tres estilos de documental.
 
 **Música propia** (opcional): si tienes ComfyUI abierto con el modelo ACE Music V1 Flash, `music_generate` compone una canción
 nueva en tu equipo y la pone en el video.

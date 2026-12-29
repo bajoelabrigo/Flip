@@ -21,5 +21,7 @@ export default async function ({ width: W, height: H, captions, data }) {
     const on = id === 'awake' ? 1 : 1 - ramp(k, .35, .6) * .8; glow.intensity = 60 * on; lamp.material.emissiveIntensity = 2.4 * on; man.userData.light(mix(.75, 1.5, on), new THREE.Color('#aab6ff').lerp(new THREE.Color('#fff'), on));
     cam.position.set(mix(.9, .3, smooth(k)), 2.6, mix(10.6, 9.4, smooth(k))); cam.userData.target.set(.3, 2.35, 0); cam.userData.aperture = .07; cam.userData.focus = cam.position.z - 1;
   }
-  return { canvas, duration: T.duration, draw(t) { const q = T.at(t); place(t); cinema(world, cam, t, tt => place(Math.min(Math.max(tt, q.from), q.to)), { n: 12, lights: [glow] }); finish(g, gl, W, H, t, { glow: .3, vignette: .45, grain: .05 }); if (captions) caption(g, W, H, lines[q.id], t, { px: W * .085, y: .8, active: '#ffe04a' }); } };
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: 6, what: 'sea at night' }, { t: 2.9, until: 6, what: 'snoring' }, { t: 2.8 + 3.2 * .35, until: 2.8 + 3.2 * .6, what: 'lamp goes down' }];
+  return { canvas, duration: T.duration, events, draw(t) { const q = T.at(t); place(t); cinema(world, cam, t, tt => place(Math.min(Math.max(tt, q.from), q.to)), { n: 12, lights: [glow] }); finish(g, gl, W, H, t, { glow: .3, vignette: .45, grain: .05 }); if (captions) caption(g, W, H, lines[q.id], t, { px: W * .085, y: .8, active: '#ffe04a' }); } };
 }

@@ -6,3 +6,4 @@ Shadow theatre: jointed leather puppets behind a lit cloth. Best for parables, l
 - When two puppets meet, their arms must close around each other and nothing may stick out behind: look at that instant closely.
 - The feet follow the ground (`heightAt`) and stop when the walk stops. The lamp trembles a little all the time and gets warmer at the turning point.
 - Ground in the lowest fifth, sky with room for the text on top.
+- Puppets move smoothly. Do not move them by steps: the walk stutters and the feet slide on the ground.

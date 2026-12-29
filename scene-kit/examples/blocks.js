@@ -15,7 +15,9 @@ export default async function ({ width: W, height: H, captions, data }) {
   const far = W < H ? 1.4 : 1; // a tall picture is narrow: step back so nobody is cut
   const canvas = makeCanvas(W, H), g = canvas.getContext('2d');
   const lines = { stand: captionGroups(data.line1 ?? 'Tea is the best!', .2, 2.6), dog: captionGroups(data.line2 ?? 'Even the dog agrees!', 3.1, 5.6) };
-  return { canvas, duration: T.duration, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: .1, what: 'arm goes up' }, { t: .2, until: 2.6, what: 'argument' }, { t: 3, what: 'cut to the dog' }, { t: 3.1, what: 'dog barks' }, ...[1, 2, 3, 4, 5, 6].map(i => ({ t: 3 + i * Math.PI / 7, what: 'jump lands' })), { t: 0, until: 6, what: 'birds in a park' }];
+  return { canvas, duration: T.duration, events, draw(t) {
     const { id, s, k } = T.at(t), talk = Math.sin(t * 17) * .06, up = spring(s * 1.6);
     ana.userData.armR.rotation.set(-2.7 * up, 0, -.15 + talk); ana.userData.head.rotation.set(talk * .7, .35, 0); ana.rotation.y = .35; leo.rotation.y = -.35; leo.userData.head.rotation.y = -.3;
     if (id === 'dog') { leo.userData.mood('happy'); leo.userData.armL.rotation.x = leo.userData.armR.rotation.x = -2.9 * up; leo.position.y = Math.abs(Math.sin(s * 7)) * .5; } else { leo.userData.mood('smile'); leo.userData.armL.rotation.x = leo.userData.armR.rotation.x = 0; leo.position.y = 0; }

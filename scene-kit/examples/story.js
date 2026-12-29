@@ -30,7 +30,9 @@ export default async function ({ width: W, height: H, captions, data, asset }) {
       weather(g, W, H, s, 'dust', { n: 40 });
     }
   };
-  return { canvas, duration: T.duration, draw(t) {
+  // What happens and when, for the sounds. until: how long it lasts.
+  const events = [{ t: 0, until: .85, what: 'star falls' }, ...[0, 1, 2, 3].map(i => ({ t: .85 + i * Math.PI / 7, what: 'star bounces' })), { t: 1.1, until: 2, what: 'steps on grass' }, { t: 0, until: 7.5, what: 'crickets' }, { t: 3.6, what: 'page turns to light' }, { t: 4.4, what: 'jar opens' }, { t: 4.7, until: 7.2, what: 'star rises' }, { t: 5.8, what: 'windows light up' }];
+  return { canvas, duration: T.duration, events, draw(t) {
     const q = T.at(t); g.globalAlpha = 1; g.filter = 'none'; g.fillStyle = '#070b28'; g.fillRect(0, 0, W, H);
     if (still[q.id]) living(g, still[q.id], W, H, t, q.k); else shots[q.id](q);
     filmed(g, W, H, t); const cut = Math.max(0, 1 - Math.abs(t - 3.6) / .16); if (cut) { g.globalAlpha = cut; g.fillStyle = '#ffe6a8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }

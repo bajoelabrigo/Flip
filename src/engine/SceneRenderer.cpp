@@ -283,11 +283,24 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
     if (call == QLatin1String("ready")) {
         m_quiet.restart();
         if (!m_ready) {
-            const double own = QJsonDocument::fromJson(body).object().value(QStringLiteral("duration")).toDouble();
+            const QJsonObject scene = QJsonDocument::fromJson(body).object();
+            const double own = scene.value(QStringLiteral("duration")).toDouble();
             m_result.seconds = m_request.seconds > 0 ? m_request.seconds : own;
             if (m_request.times.isEmpty() && !(m_result.seconds > 0 && m_result.seconds <= 600)) {
                 fail("scene_error", QStringLiteral("The scene must return a duration in seconds, up to 600"));
                 return {200, "application/json", "{}"};
+            }
+            for (const QJsonValue &v : scene.value(QStringLiteral("events")).toArray()) {
+                const QJsonObject event = v.toObject();
+                const double t = event.value(QStringLiteral("t")).toDouble(-1.0);
+                const QString what = event.value(QStringLiteral("what")).toString().left(60);
+                const double until = event.value(QStringLiteral("until")).toDouble(-1.0);
+                if (t < 0.0 || what.isEmpty() || m_result.events.size() >= 200)
+                    continue;
+                QJsonObject kept{{QStringLiteral("t"), std::round(t * 1000.0) / 1000.0}, {QStringLiteral("what"), what}};
+                if (until > t)
+                    kept.insert(QStringLiteral("until"), std::round(until * 1000.0) / 1000.0);
+                m_result.events.append(kept);
             }
             m_total = m_request.times.isEmpty() ? std::max(1, int(std::lround(m_result.seconds * m_request.fps)))
                                                 : int(m_request.times.size());

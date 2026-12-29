@@ -171,6 +171,8 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
     if (!framesheet::compose(layout, tiles, true).save(&buffer, "JPEG", 85))
         return err("internal", QStringLiteral("Could not encode the picture"));
     QJsonObject meta{{QStringLiteral("ok"), true}, {QStringLiteral("seconds"), result.seconds}};
+    if (!result.events.isEmpty())
+        meta.insert(QStringLiteral("events"), result.events);
     if (!result.log.isEmpty())
         meta.insert(QStringLiteral("log"), QJsonArray::fromStringList(result.log));
     return {{QStringLiteral("content"),
@@ -237,6 +239,8 @@ QJsonObject render(AppController *controller, const QJsonObject &args)
         QJsonObject out{{QStringLiteral("path"), path}, {QStringLiteral("seconds"), result.seconds}, {QStringLiteral("frames"), result.frames}};
         if (!source.exists() && source.open(QIODevice::WriteOnly) && source.write(request.code) == request.code.size())
             out.insert(QStringLiteral("code_path"), source.fileName());
+        if (!result.events.isEmpty())
+            out.insert(QStringLiteral("events"), result.events);
         if (!result.log.isEmpty())
             out.insert(QStringLiteral("log"), QJsonArray::fromStringList(result.log));
         job.succeed(out);

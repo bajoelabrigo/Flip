@@ -14298,6 +14298,42 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Dark cinema</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Silhouettes, mist and light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The shepherd who found the Dead Sea Scrolls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printed file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut-outs and huge numbers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The warship that sank on its first voyage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Crumpled paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Torn paper and relief maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why the Dead Sea is sinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Faceless reel</source>
         <translation type="unfinished"></translation>
     </message>
