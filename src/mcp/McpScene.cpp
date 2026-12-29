@@ -125,7 +125,9 @@ QJsonObject readVoice(AppController *controller, const QString &what, QJsonObjec
         for (const TranscriptWord &word : transcript->words) {
             const double t = usToSeconds(word.startUs) - from;
             const double end = usToSeconds(word.endUs) - from;
-            if (word.type != TranscriptTokenType::Word || end <= 0.0 || t >= length)
+            // A loose full stop also comes as a word: nobody says it.
+            const bool said = std::any_of(word.text.cbegin(), word.text.cend(), [](QChar c) { return c.isLetterOrNumber(); });
+            if (word.type != TranscriptTokenType::Word || !said || end <= 0.0 || t >= length)
                 continue;
             words.append(QJsonObject{{QStringLiteral("t"), std::round(std::max(0.0, t) * 1000.0) / 1000.0},
                                      {QStringLiteral("end"), std::round(end * 1000.0) / 1000.0},

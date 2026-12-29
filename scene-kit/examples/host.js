@@ -1,5 +1,5 @@
 // A painted person tells it to the viewer: the mouth follows the voice and the face acts what is said.
-// data: { who, text, sky, cues, cards, captions }. text: only while there is no voice. cards land on a word of the voice.
+// data: { who, text, sky, cues, cards, captions, lead }. text: only while there is no voice. cards land on a word of the voice.
 import { clamp, makeCanvas, mix } from 'flip/common.js';
 import { blend, damped, drawType, ease, setType } from 'flip/motion.js';
 import { speech } from 'flip/speech.js';
@@ -8,6 +8,8 @@ import { acting, person, puppet } from 'flip/puppet.js';
 
 export default async function ({ width: W, height: H, data, voice, asset, brand, captions = true }) {
   const d = { who: 'vera', text: 'Hola, ¿tu video tiene muchas pausas? En Flip Studio, abre Quitar silencios. La aplicación encuentra las pausas y las corta por ti.', sky: ['#8fd3d1', '#d9f0ea'], cards: [{ word: 'pausas', title: 'Muchas pausas', icon: 'clock' }, { word: 'quitar', title: 'Quitar silencios', icon: 'scissors' }, { word: 'corta', title: 'Listo, sin pausas', icon: 'check' }], ...data }; if (voice) { d.text = data?.text ?? ''; d.cards = data?.cards ?? []; }
+  // The person greets first and speaks `lead` seconds later: put the voice at that second of the timeline.
+  if (voice && d.lead > 0) voice = { ...voice, duration: voice.duration + d.lead, levels: [...Array(Math.round(d.lead * voice.rate)).fill(0), ...voice.levels], words: voice.words.map(q => ({ ...q, t: q.t + d.lead, end: q.end + d.lead })) };
   // Without cues: a wave on the first word and a thumb up at the end.
   // Wide: the person on the left and the cards beside; tall: cards and captions above the head. Nothing ever covers the face or the hands.
   const wide = W > H, U = Math.min(W, H) / 1080, say = speech(voice, { text: d.text }), who = d.meta ? await puppet(asset, d.who, d.meta) : await person(d.who), last = say.words.at(-1), play = acting(say, d.cues ?? [{ t: (say.words[0]?.t ?? 0) + .02, pose: 'hola', to: (say.words[1]?.t ?? 1) + .4, wave: true }, { t: (last?.t ?? Math.max(1.6, say.duration - .6)) - .1, pose: 'bien', to: 1e9 }]), D = d.duration ?? say.duration + .8, canvas = makeCanvas(W, H), g = canvas.getContext('2d');

@@ -72,7 +72,7 @@ Falta probarlas dentro de la app con `render_scene`, como todo lo de la 0.41.
 ## Sexto cambio: ocho herramientas y personajes que hablan (Jorge, 2026-12-29: «haz las 8… todo debe salir en esta versión»)
 Salen juntas con las siete técnicas de arriba. Estado de cada una: [ ] por hacer, [c] en código, [p] probada en ventana.
 - [p] 1 Sonido automático: `add_scene_sounds` pone un sonido del paquete en cada `event`, con su golpe en el instante y varía (`McpScene.cpp`).
-- [c] 2 Fondo transparente: `render_scene({transparent:true})` → VP9 con alfa (.webm).
+- [p] 2 Fondo transparente: `render_scene({transparent:true})` → VP9 con alfa (.webm).
 - [p] 3 Revisión: `check_scene` avisa de textos cortados, chicos, tapados o con poco contraste, partes quietas, final corto y cuadros vacíos.
 - [p] 4 Marca: la de «Marca» de las plantillas (BrandKitDialog) llega a la escena como `brand`; `get_brand`/`set_brand` por MCP.
 - [p] 5 Figuras propias: `kit/figures.js` (iconos y reacciones).
@@ -101,4 +101,9 @@ Fallos encontrados y corregidos después de esa compilación (**mirarlos en vent
 - Una escena transparente empujaba el video en vez de ir encima: ahora va en su propia pista, arriba. Y avisa en `log` si la escena pinta todo el fondo.
 - El ejemplo `host` ponía los subtítulos de Vera con una voz sin transcribir.
 - Los segundos de la hoja de vista previa salían cortados; el texto de «Personaje que habla» no cabía en la galería.
-Sin probar: el botón «Conectar con Claude» de esta versión (cambia la configuración real de Jorge; lo cubre `tst_mcp`) y un equipo sin Vulkan.
+Vistos en la compilación 52597451630: película 8 de 8, transparente en su pista, textos completos.
+
+### «Conectar con Claude» (2026-12-29)
+Se prueba sin tocar la configuración de Jorge: abrir la portable con `CLAUDE_CONFIG_DIR` en una carpeta vacía y copiar antes `~/.flip-studio`. Tres avisos en verde; se quitan las guías viejas.
+Un asistente nuevo, solo con las guías, hizo un video con Lucía. De sus tropiezos salió: `[pausa]` al inicio, un punto suelto como palabra, aviso falso de `check_scene`, `remove_asset` dice el nombre, `voice` anuncia las voces gratis, `data.lead`, lista de íconos y voz sugerida por personaje.
+Falta ver en ventana: `[pausa 1s]` al inicio. Sin probar: un equipo sin Vulkan.

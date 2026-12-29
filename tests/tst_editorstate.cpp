@@ -16818,6 +16818,9 @@ void EditorStateTest::speechScriptSplitsIntoSentencesAndPauses()
     QCOMPARE(parts.at(3).second, 0.5);
     QCOMPARE(parts.at(4).first, QStringLiteral("ya"));
     QCOMPARE(parts.at(4).second, 0.0);
+    // One before the first word is not lost.
+    QCOMPARE(TtsController::leadingPause(QStringLiteral(" [pausa 0,7s] Hola.")), 0.7);
+    QCOMPARE(TtsController::leadingPause(QStringLiteral("Hola [pausa 2s] ya")), 0.0);
 }
 
 QTEST_MAIN(EditorStateTest)

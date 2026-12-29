@@ -27,6 +27,7 @@ export async function check(scene, { width: W, height: H, fps, transparent, voic
   }
   // What stays in its place in two samples in a row can be judged; what is arriving or leaving, not.
   const still = []; for (const at of shown.values()) { let run = []; const close = () => { if (run.length >= 2) still.push(run); run = []; }; for (const q of at) { const p = run.at(-1); if (p && (q.i > p.i + 1 || q.i !== p.i && Math.hypot(q.x0 - p.x0, q.y0 - p.y0) > W * .012)) close(); if (!run.length || q.i !== run.at(-1).i) run.push(q); } close(); }
+  const all = new Map(); for (const at of shown.values()) for (const q of at) (all.get(q.s) ?? all.set(q.s, []).get(q.s)).push(q.i);
   const side = Math.min(W, H), told = new Set(), once = (k, f) => { if (!told.has(k)) { told.add(k); f(); } };
   for (const run of still) {
     const q = run[run.length >> 1], from = run[0].t, to = run.at(-1).t, words = q.s.split(/\s+/).length, key = q.s;
@@ -36,7 +37,9 @@ export async function check(scene, { width: W, height: H, fps, transparent, voic
     if (H > W && q.y0 > H * .82) once('app' + key, () => tell('text_under_app_buttons', q.t, 'in the bottom 18 %, where TikTok, Reels and Shorts put theirs', q.s));
     // Captions last what the voice takes to say them.
     const plain = x => x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim(), said = voice?.words?.length && plain(voice.words.map(w => w.w).join(' ')).includes(plain(q.s));
-    const seconds = to - from + step; if (!said && words > 1 && seconds < .25 + words * .16 && to < D - step * 2) once('fast' + key, () => tell('text_too_short', from, `still for ${seconds.toFixed(1)} s, ${words} words`, q.s));
+    const at = (all.get(q.s) ?? []); let a = q.i, b = q.i; while (at.includes(a - 1)) a--; while (at.includes(b + 1)) b++;
+    // One that settles with a small bounce is read while it moves: all the time it is seen counts, less its coming and going.
+    const seconds = Math.max(to - from + step, (b - a + 1) * step - .5); if (!said && words > 1 && seconds < .25 + words * .16 && to < D - step * 2) once('fast' + key, () => tell('text_too_short', from, `still for ${seconds.toFixed(1)} s, ${words} words`, q.s));
   }
   // Colours and what lies on top, looked at in the finished picture.
   const looks = still.map(r => r[r.length >> 1]).filter(q => q.x1 - q.x0 > 4 && q.px >= 8).slice(0, 80).sort((a, b) => a.t - b.t); let now = -1;
