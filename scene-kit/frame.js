@@ -25,7 +25,7 @@ try {
   const { canvas } = scene;
   if (check && !(scene.duration > 0 && scene.duration <= 600)) throw new Error('The scene must return a duration in seconds, up to 600');
   let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
-  if (check) { await say('report', JSON.stringify(await check.check(scene, given))); job = { done: true }; }
+  if (check) { await say('report', JSON.stringify(await check.check(scene, given, () => say('ready', JSON.stringify({ duration: scene.duration }))))); job = { done: true }; }
   let told = false;
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);

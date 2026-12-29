@@ -17,10 +17,11 @@ function lines(list) {
   for (const l of out) l.color = Object.entries(l.inks).sort((a, b) => b[1] - a[1])[0][0];
   return out.filter(l => l.alpha > .5 && l.x1 > l.x0);
 }
-export async function check(scene, { width: W, height: H, fps, transparent, voice }) {
+export async function check(scene, { width: W, height: H, fps, transparent, voice }, alive = async () => {}) {
   size = [W, H]; const D = scene.duration, n = Math.min(300, Math.max(8, Math.round(D * 8))), step = D / n, small = new OffscreenCanvas(96, Math.round(96 * H / W)), g = small.getContext('2d', { willReadFrequently: true }), full = new OffscreenCanvas(W, H), f = full.getContext('2d', { willReadFrequently: true }), problems = [], tell = (kind, t, detail, text) => problems.push({ kind, t: Math.round(t * 100) / 100, detail, ...(text ? { text: text.slice(0, 80) } : {}) });
-  const moments = [], shown = new Map(); let last = null;
+  const moments = [], shown = new Map(); let last = null, told_at = performance.now();
   for (let i = 0; i <= n; i++) {
+    if (performance.now() - told_at > 8000) { told_at = performance.now(); await alive(); }   // a slow scene is not a stuck one
     const t = Math.min(D - .5 / fps, i * step); seen = []; await scene.draw(t); const ls = lines(seen); seen = null; g.clearRect(0, 0, 96, small.height); g.drawImage(scene.canvas, 0, 0, 96, small.height); const d = g.getImageData(0, 0, 96, small.height).data; let sum = 0, sq = 0, diff = 0, clear = 0;
     for (let j = 0; j < d.length; j += 4) { const v = (d[j] + d[j + 1] * 2 + d[j + 2]) / 4; sum += v; sq += v * v; if (last) diff += (Math.abs(d[j] - last[j]) + Math.abs(d[j + 1] - last[j + 1]) + Math.abs(d[j + 2] - last[j + 2]) + Math.abs(d[j + 3] - last[j + 3])) / 3; if (d[j + 3] < 8) clear++; } const m = d.length / 4; last = d; moments.push({ t, flat: Math.sqrt(Math.max(0, sq / m - (sum / m) ** 2)), diff: diff / m, clear: clear / m });
     for (const l of ls) { const key = l.s + '|' + Math.round(l.px), at = shown.get(key) ?? shown.set(key, []).get(key); at.push({ i, t, ...l }); }
