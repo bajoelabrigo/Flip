@@ -44,3 +44,10 @@ Jorge pasó cinco documentales de YouTube (2026-12-28) y pidió un estilo para e
 ## Para después (vistos, sin hacer)
 - Dos copias de Flip abiertas pisan el `.mcp.json` del plugin de Claude.
 - Las categorías de Stock que vienen del servidor cambian de idioma solo al reabrir.
+
+## Estado al 2026-12-28 (noche)
+
+- Compilación definitiva de Windows: run 52418850963 (24fb5). Después: portable a `E:\FlipStudio\pruebas\run-040`, prueba en ventana, PR, tag, MSIX.
+- Página: worktree `codigo\flipstudio-web-040`, rama local `web/v0.40` (es, en, novedades, portada). Se despliega con la publicación; falta la muestra de Expediente impreso (`dossier.webp`, `dossier-muestra.mp4`, `dossier.mp4`).
+- Muestra de Expediente: `E:\FlipStudio\pruebas\vasa`. Escena, tiempos y mezcla escritos; imágenes en la cola de ComfyUI. Orden: `recorta.py`, copiar `capas\` a `escenas\`, `voces.py`, `tiempos.py`, `eventos.py`, `render-vasa.mjs`, `sonido.py`.
+- Después de publicar: los tutoriales de los tres estilos (es y en, vertical y horizontal).
