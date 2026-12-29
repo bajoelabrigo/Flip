@@ -83,3 +83,10 @@ Salen juntas con las siete técnicas de arriba. Estado de cada una: [ ] por hace
   Aspecto: Jorge rechazó dos veces las personas dibujadas con código. Ahora son **pinturas** (FLUX 3 local, estilo de sus tres imágenes, personas
   nuevas) y `kit/puppet.js` las mueve: bocas pintadas sobre la cara ampliada, parpadeo, cabeza, respiración. `kit/host.js` y `kit/tall.js` se quitan
   cuando apruebe la muestra. Trabajo en `E:\FlipStudio\pruebas\personajes` (`pinta2/3.py`, `bocas2.py`, `pega.py`, `corta.py`, escena `habla.js`).
+
+**Personajes, segunda parte (2026-12-29).** Jorge pidió actuación «como animador de Disney» y pasó hojas de gestos: el gesto lo hacen cara y manos juntas.
+`acting()` decide cejas, mirada, párpados, cabeza y acentos a partir de lo que se dice; `cues` con `pose` trae un gesto pintado entero. Vera ya va con la
+app (`scene-kit/people/vera`, cinco gestos). Muestra en `E:\FlipStudio\pruebas\personajes\entrega`; falta que Jorge elija el estilo y los demás personajes.
+
+## Tutoriales pendientes (Jorge, 2026-12-29), con la 0.41 ya publicada
+Para `/claude/`: el corto del robot (**aprobado**, `E:\FlipStudio\Peliculas\robot-nieve\entrega`), los personajes de cubos y motion graphics.
