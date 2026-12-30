@@ -258,8 +258,13 @@ QJsonObject McpServer::runTool(const QString &name, const QJsonObject &args)
     }
     if (name == QLatin1String("inspect"))
         return textResult(m_dispatcher->inspect(args));
-    if (name == QLatin1String("apply"))
+    if (name == QLatin1String("apply")) {
+        QString alone;
+        QJsonObject aloneArgs;
+        if (McpDispatcher::aloneInApply(args, &alone, &aloneArgs))
+            return runTool(alone, aloneArgs);
         return textResult(m_dispatcher->apply(args));
+    }
     if (name == QLatin1String("capture"))
         return m_dispatcher->capture(args);
     if (name == QLatin1String("frames"))

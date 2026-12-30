@@ -1041,6 +1041,20 @@ void McpTest::sceneOpsCheckBeforeDrawing()
         {{QStringLiteral("ops"), QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("preview_scene")},
                                                         {QStringLiteral("args"), blocks}}}}});
     QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    // Alone in an apply, the server runs them as if called directly: some clients have no other way to reach them.
+    const auto op = [&](const char *tool, const QJsonObject &args) {
+        return QJsonObject{{QStringLiteral("tool"), QLatin1String(tool)}, {QStringLiteral("args"), args}};
+    };
+    QString name;
+    QJsonObject args;
+    using Dispatcher = drift::mcp::McpDispatcher;
+    QVERIFY(Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("check_scene", blocks)}}}, &name, &args));
+    QCOMPARE(name, QStringLiteral("check_scene"));
+    QCOMPARE(args, blocks);
+    QVERIFY(Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("preview_scene", blocks)}}}, &name, &args));
+    QVERIFY(!Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("render_scene", blocks)}}}, &name, &args));
+    QVERIFY(!Dispatcher::aloneInApply(
+        {{QStringLiteral("ops"), QJsonArray{op("check_scene", blocks), op("render_scene", blocks)}}}, &name, &args));
 }
 
 // What 0.41 adds around a scene: formats, voice and transparency are checked first; brands are kept by name; and a clip

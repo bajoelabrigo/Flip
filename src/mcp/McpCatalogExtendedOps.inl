@@ -1966,7 +1966,7 @@
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
-          "render. Errors carry the scene's console in log. BLOCKS a few seconds; not inside apply.",
+          "render. Errors carry the scene's console in log. BLOCKS a few seconds; in apply, alone.",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
                         {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
@@ -2008,7 +2008,7 @@
           "over each other, letters the font lacks; things that jump, tremble, flicker, pop in or go through each other; "
           "flashes that can cause seizures; numbers that are not numbers; a scene that remembers; nothing moving, an empty start or end. "
           "advice is yours to judge; watch lists the moments to look at with preview_scene, which this does not replace. "
-          "BLOCKS up to a minute; not inside apply.",
+          "BLOCKS up to a minute; in apply, alone.",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
                         {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},

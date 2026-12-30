@@ -48,6 +48,15 @@ export function sound(duration, { seed = 1, room = .5 } = {}) {
       for (let i = 0; i < n; i++) { const t = from + i / RATE; if (i % 64 === 0) { v += (clamp(speed(t)) - v) * .12; [l, r] = place(pan(t)); f1 = 2 * Math.sin(Math.PI * pitch * (.6 + .9 * v) / RATE); f2 = 2 * Math.sin(Math.PI * pitch * 5.2 * (.6 + .9 * v) / RATE); }
         phase += (5 + 26 * v) / RATE; if (phase > 1) { phase -= 1; bump = .5 + rnd(); } bump *= .9992; const x = (rnd() * 2 - 1) * (1 - rough + rough * bump); a1 += f1 * b1; b1 += f1 * (x - a1 - b1 / 2.4); a2 += f2 * b2; b2 += f2 * (x - a2 - b2 / 1.6); const y = (b1 * .5 + b2 * .16) * v ** 1.4 * gain * .5, k = at + i; if (k >= 0 && k < N) { L[k] += y * l; R[k] += y * r; send[k] += y * .15; } } return api;
     },
+    // A car: engine, exhaust and tyres. rpm(t) in turns a minute, load(t) 0 (coasting) to 1 (foot down), near(t) 1 beside us to 0 far away.
+    engine(from, to, { rpm = () => 4200, load = () => .7, near = () => 1, pan = () => 0, cylinders = 8, tyres = .5, gain = 1 } = {}) {
+      const n = Math.floor((to - from) * RATE), at = Math.round(from * RATE), uneven = Array.from({ length: cylinders }, () => 1 + (rnd() - .5) * .22); let turn = 0, w = 0, k = 1, q = 0, a1 = 0, b1 = 0, a2 = 0, b2 = 0, h1 = 0, h2 = 0, l = 1, r = 1, low = 0, dark = 0, road = 0, slow = 0;
+      for (let i = 0; i < n; i++) { const t = from + i / RATE; if (i % 64 === 0) { w = Math.max(300, rpm(t)) / 60 / 2 * (1 + slow * .012); slow += ((rnd() * 2 - 1) - slow) * .02; k = clamp(load(t)); q = clamp(near(t)); [l, r] = place(pan(t)); }
+        turn += w / RATE; if (turn >= 1) turn -= 1; const x = turn * cylinders, c = Math.floor(x) % cylinders, u = x - Math.floor(x), push = uneven[c] * Math.exp(-u * (5 + 5 * (1 - k))) * (1 - Math.exp(-u * 40)), hiss = (rnd() * 2 - 1);
+        const f1 = 2 * Math.sin(Math.PI * 185 / RATE), f2 = 2 * Math.sin(Math.PI * (620 + 500 * k) / RATE), src = push - .13 + hiss * push * .22; a1 += f1 * b1; b1 += f1 * (src - a1 - b1 / 2.2); a2 += f2 * b2; b2 += f2 * (src - a2 - b2 / 1.8);
+        const v = Math.tanh((a1 * .8 + b1 * .9 + b2 * (.35 + .55 * k)) * (1.3 + 1.4 * k)); low += ((rnd() * 2 - 1) - low) * .05; road += (low - road) * .25; const y = v * (.34 + .5 * k) + (low - road * .4) * tyres * 1.1; dark += (y - dark) * (.04 + .75 * q * q); h1 = dark - h2 + .996 * h1; h2 = dark;
+        const g = h1 * gain * .42 * (.04 + .96 * q ** 1.6) * Math.min(1, i / 900, (n - i) / 900), p = at + i; if (p >= 0 && p < N) { L[p] += g * l; R[p] += g * r; send[p] += g * .12; } } return api;
+    },
     // Air pushed by something fast. t is the instant it passes closest.
     whoosh(t, { length = .5, low = 300, high = 2400, pan = [-.5, .5], gain = 1, peak = .6 } = {}) { const n = 6; for (let j = 0; j < n; j++) band(t - length * peak, length, u => low + (high - low) * Math.exp(-(((u - peak) / .22) ** 2)), u => Math.exp(-(((u - peak) / .2) ** 2)) * clamp(Math.min(u, 1 - u) * 12) * Math.max(0, 1 - Math.abs(u * (n - 1) - j)), { q: 1.1, pan: pan[0] + (pan[1] - pan[0]) * j / (n - 1), gain: .35 * gain }); return api; },
     // Grows and stops dead at `until`, where the cut or the hit is.
