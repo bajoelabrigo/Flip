@@ -14346,7 +14346,7 @@ LA PRÓXIMA</translation>
     </message>
     <message>
         <source>One take, one lamp, one story</source>
-        <translation>Una toma, una lámpara, una historia</translation>
+        <translation>Una toma, una luz, una historia</translation>
     </message>
     <message>
         <source>Two robots and a single light</source>

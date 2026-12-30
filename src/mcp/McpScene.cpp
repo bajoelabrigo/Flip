@@ -99,7 +99,7 @@ QJsonObject guideSearch(const QString &query)
     // The word itself counts far more than one that only begins with it: "wind" is not "window".
     QList<QRegularExpression> whole;
     for (const QString &word : words)
-        whole.append(QRegularExpression(QStringLiteral("(?<![\\p{L}\\p{N}])%1(?:s|es|ing|ed)?(?![\\p{L}\\p{N}])").arg(QRegularExpression::escape(word)), QRegularExpression::UseUnicodePropertiesOption));
+        whole.append(QRegularExpression(QStringLiteral("(?<![\\p{L}\\p{N}])%1(?:s|ing|ed)?(?![\\p{L}\\p{N}])").arg(QRegularExpression::escape(word)), QRegularExpression::UseUnicodePropertiesOption));
     struct Found { int score; QString where; QString text; };
     QList<Found> found;
     const QDir kit(sceneKitDir());
