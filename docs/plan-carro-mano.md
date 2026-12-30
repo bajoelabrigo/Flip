@@ -38,3 +38,8 @@ Referencia: https://www.youtube.com/watch?v=oQdQn2f6JFY (desde 5:19; la animaci�
 
 ## Estado (2026-12-30)
 Carro, carretera, valle y nube: hechos en borrador. Mano, nieve y cordillera: borrador completo de 8 s. Mano sacada de MakeHuman (CC0, permiso de Jorge). Copias en `E:\FlipStudio\pruebas\mano\copia`. Faltan los finales en 1080p, el sonido y unir las dos tomas en la nube.
+
+### 2026-12-30, 16:10
+- `flip/hand.js`, `flip/car.js` (`car`, `rally`, `ride`), `flip/terrain.js` (`land`, `woods`, `bushes`, `road`) y `sound.engine` ya son piezas del motor. Escenas hechas con ellas en `E:\FlipStudio\pruebas\bloodshot\escenas`: `mano5.js`, `carro3.js`, `rally1.js` (las tres con su sonido).
+- Rally: 16 s, cuatro tomas (lejos, salto con vista de malla, nieve, curva con dos carros). Falta ver las últimas mejoras (suelo fino, cielo, carros más juntos) y el final en 1080p.
+- Arreglado: Claude Code no podía usar `check_scene` ni `preview_scene`; ahora van solas dentro de `apply`. Falta comprobarlo en la app compilada.
