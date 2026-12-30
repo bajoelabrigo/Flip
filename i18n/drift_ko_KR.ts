@@ -14296,6 +14296,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Real light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wood, glass and things that fall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A marble that switches on my sign</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Talking character</source>
         <translation>말하는 캐릭터</translation>
     </message>

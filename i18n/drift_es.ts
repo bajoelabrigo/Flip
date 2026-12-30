@@ -14353,6 +14353,18 @@ LA PRÓXIMA</translation>
         <translation>Dos robots y una sola luz</translation>
     </message>
     <message>
+        <source>Real light</source>
+        <translation>Luz real</translation>
+    </message>
+    <message>
+        <source>Wood, glass and things that fall</source>
+        <translation>Madera, vidrio y cosas que caen</translation>
+    </message>
+    <message>
+        <source>A marble that switches on my sign</source>
+        <translation>Una canica que enciende mi letrero</translation>
+    </message>
+    <message>
         <source>Talking character</source>
         <translation>Personaje que habla</translation>
     </message>
