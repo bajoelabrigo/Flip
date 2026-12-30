@@ -27,7 +27,7 @@ export default async function ({ width, height, fps, captions, data, asset }) {
    One idea per shot, a change every 2–4 seconds, and each thing is on screen when the voice names it. Dates and names go inside the world: a sign, a plaque, a page.
 2. Make the voice (local_tts_generate) and read its word times (transcribe, get_transcript). Write those times in `data`; the picture follows the voice.
 3. `scene_guide({style})`, start from its example.
-4. `preview_scene` at one moment per shot. Look: is anything cut, floating, crossing another object, hidden by a caption? Is the subject lit? Fix and look again. Show the user one finished frame before drawing the rest.
+4. `preview_scene` (without `times` it picks 8, on your events). `around: 2.4` shows the instant and the 4 pictures each side: use it on every hit and every join. `crop` looks close at a corner. `render_scene` with `draft: true` is a quick video to judge the movement; `from` and `seconds` draw only a stretch. Look: is anything cut, floating, crossing another object, hidden by a caption? Is the subject lit? Fix and look again. Show the user one finished frame before drawing the rest.
 5. `check_scene`: fix what it finds, and check again. It does not see bad taste: step 4 does.
 6. `render_scene`, `get_job({id, wait})`, `add_scene_sounds`, music, and `review_timeline`. To change a text or a colour later, `edit_scene`: do not write the scene again.
 7. Before delivering, look at one frame of every shot and answer for each: do you see what the voice says at that moment? is it understood without sound? is anything tiny, cut, floating, crossed or physically impossible? do two things that are compared share the scale? Fix every "no", then show it.

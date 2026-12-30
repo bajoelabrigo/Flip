@@ -14,6 +14,15 @@ const dust = puffs('dust', { events: hits }), sparks = emit('spark', { events: h
 ```
 Slow motion, freeze, reverse: `const slow = timeMap([[0,0],[1,1],[3,1.15],[4,2.15]])`, use `slow.at(tt)` inside `place`, and `slow.events(hits)` for the sounds.
 
+## Words, logos, coins, things of several pieces (physics.js)
+```js
+const w = physics(); w.box([0,-.5,0], [20,1,20], { fixed: true });
+const L = letters('Flip', { size: .3 }).map((l, i) => ({ mesh: new THREE.Mesh(l.geometry, paint), id: w.body([l.at[0], .6 + i*.16, 0], l.pieces, { awake: true, turn: [.1,0,.1] }) }));  // letters, piecesOf: shape.js
+const coin = w.drum([0,2,0], .09, .018, { density: 8000, awake: true }), table = w.body([0,1,0], [{ size: [1,.05,.8] }, { at: [-.4,-.35,0], size: [.05,.7,.7] }]);
+const run = w.run(4);  // draw: L.forEach(l => run.place(l.mesh, l.id, t))
+```
+A body sleeps until something touches it; `awake: true` lets it fall from the start. `piecesOf(picture, { size, deep })` with `relief(picture, { size, deep })` does it for a logo. `pin(a, b, at, { strong: 20 })` lets go under 20 times the weight (`run.broken`); `hinge(…, { from: 0, to: 1.6 })` is a door that stops. Very fast small things: `physics({ rate: 480 })`.
+
 ## Breaking (sim.js)
 ```js
 const b = shatter(block(.4,.4,.4), { pieces: 40, hit: [0,-.2,0], rough: .02 }).fall({ at: [0,1.2,0], turn: [.4,.2,0], holds: 1.5 });

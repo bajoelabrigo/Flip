@@ -1,5 +1,6 @@
 // Shapes made by melting, cutting and hollowing, a flat logo turned into a solid thing, ribbons, machine parts and exploded views.
 // Everything returns plain three.js geometry (with uv), so it works with trace.js, surface.js, physics.js and shatter().
+import { boxesOf } from './physics.js';
 import * as THREE from 'three';
 import { random, clamp } from './common.js';
 
@@ -76,6 +77,19 @@ export function relief(logo, { size = 1, deep = .18, puff = 0, bevel = .02, fine
   // The colours spread past the rim, so the sides are not black.
   const front = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 }), G = front.getContext('2d'); G.fillStyle = edge; G.fillRect(0, 0, 1024, 1024); const K = 1024 / w, V = 1024 / h; for (let s = 14; s >= 0; s -= 2) for (let q = 0; q < (s ? 12 : 1); q++) G.drawImage(logo, (4 + Math.cos(q * Math.PI / 6) * s * .4) * K, (4 + Math.sin(q * Math.PI / 6) * s * .4) * V, (w - 8) * K, (h - 8) * V);
   const map = Object.assign(new THREE.CanvasTexture(front), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }); return { geometry, solid: f, map, material: (o = {}) => new THREE.MeshPhysicalMaterial({ map, roughness: .35, clearcoat: .6, clearcoatRoughness: .1, ...o }) };
+}
+
+// Letters with volume, one by one, that can also fall and knock each other (physics.js): letters('Flip', { size: .3 }) → [{ c, at: [x, 0, 0], geometry, pieces }], in a row about 0.
+//   const w = physics(), L = letters('Flip').map(l => ({ ...l, id: w.body([l.at[0], .5, 0], l.pieces), mesh: new THREE.Mesh(l.geometry, material) }));  draw: L.forEach(l => run.place(l.mesh, l.id, t));
+// piecesOf(picture, { size, deep }) gives the same for a logo of `relief`.
+const inside = (picture, n) => { const w0 = picture.naturalWidth || picture.width, h0 = picture.naturalHeight || picture.height, k = n / Math.max(w0, h0), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k)), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(picture, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; return { w, h, on: (x, y) => d[(y * w + x) * 4 + 3] > 127 }; };
+export function piecesOf(picture, { size = 1, deep = .18, fine = 28, most = 32 } = {}) { const q = inside(picture, fine); return boxesOf(q.on, q.w, q.h, [size * q.w / q.h, size, deep], most); }
+export function letters(text, { font = 'Poppins', weight = 800, size = .3, deep = size * .3, gap = size * .04, puff = 0, bevel = size * .03, fine = 90, color = '#ffffff' } = {}) {
+  const px = 300, g = document.createElement('canvas').getContext('2d'), css = `${weight} ${px}px ${font}`; g.font = css; const all = [...text], tall = g.measureText('H').actualBoundingBoxAscent, unit = size / tall; let x = 0; const done = new Map(), out = [];
+  for (const c of all) { if (!c.trim()) { x += g.measureText(c).width * unit; continue; }
+    const m = g.measureText(c), w = Math.ceil(m.actualBoundingBoxLeft + m.actualBoundingBoxRight), h = Math.ceil(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent); if (!done.has(c)) { const o = Object.assign(document.createElement('canvas'), { width: w, height: h }), q = o.getContext('2d'); q.font = css; q.fillStyle = color; q.fillText(c, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent); const tallHere = h * unit; done.set(c, { geometry: relief(o, { size: tallHere, deep, puff, bevel, fine, edge: color }).geometry, pieces: piecesOf(o, { size: tallHere, deep }) }); }
+    const wide = w * unit; out.push({ c, wide, tall: h * unit, at: [x + wide / 2, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent - tall) / 2 * unit, 0], ...done.get(c) }); x += wide + gap; }
+  const mid = (x - gap) / 2; for (const l of out) l.at[0] -= mid; return out;
 }
 
 // ---------- paths and ribbons ----------
