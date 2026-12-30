@@ -157,7 +157,7 @@ LoudnessResult measureLoudness(qint64 totalFrames, int sampleRate,
     int sinceHop = 0;
     double offsetSum = 0.0;
     qint64 heard = 0;
-    const int edge = qMax(1, sampleRate / 50); // 20 ms
+    const int edge = qMax(1, sampleRate / 200); // 5 ms: a fade of a tenth of a second is still near silence there
     double startEnergy = 0.0;
     QVector<double> tail(edge, 0.0);
     // A click: one step between two samples far beyond what the sound around it does. A knock also starts in a
