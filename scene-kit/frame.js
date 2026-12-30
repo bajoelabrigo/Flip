@@ -16,7 +16,7 @@ try {
   await Promise.all(Object.entries(FONTS).map(async ([name, [file, weight]]) => document.fonts.add(await new FontFace(name, `url(fonts/${file}.ttf)`, { weight }).load())));
   const request = (await import('./request.js')).default, { mode, ...given } = request;
   // Two things the kit needs to know wherever it draws: whether there is a background, and whether this is only a check.
-  globalThis.flip = { transparent: request.transparent, quick: mode === 'check' };
+  globalThis.flip = { transparent: request.transparent, quick: mode === 'check', draft: !!request.draft };
   const check = mode === 'check' ? await import('./check.js') : null; check?.listen();
   const build = (await import('./scene.js')).default;
   if (typeof build !== 'function') throw new Error('The scene must have a default export: async ({ width, height, fps, captions, data, asset }) => ({ canvas, duration, draw(t) })');

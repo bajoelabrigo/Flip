@@ -45,6 +45,7 @@ export function cinemaCamera(gl, W, H) {
   const endPass = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 v;uniform sampler2D a;void main(){gl_FragColor=vec4(texture2D(a,v).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', uniforms: { a: { value: sum.texture } }, depthTest: false, depthWrite: false });
   const d = new THREE.Vector3(), u = new THREE.Vector3(), p0 = new THREE.Vector3();
   return (scene, cam, t, place, { n = 16, shutter = .5 / 30, lights = [] } = {}) => {
+    if (globalThis.flip?.draft) n = Math.min(n, 5);
     gl.setRenderTarget(sum); gl.setClearColor(0, 1); gl.clear();
     for (let i = 0; i < n; i++) {
       place(t + (i / n - .5) * shutter, i);

@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include <QtTest>
 #include "core/Transcript.h"
 #include "models/CloudProviders.h"
@@ -1129,6 +1131,23 @@ export default async ({ width, height, data, asset }) => {
     const QColor pasted = last.pixelColor(30, 130);
     QVERIFY(qAbs(pasted.red() - 220) < 16 && pasted.green() < 24);
     QVERIFY2(!log.contains(QStringLiteral("log: REACHED")), qPrintable(log));
+
+    // Only a stretch, and moments it picks by itself: the bell at .25 is one of them (0.42).
+    drift::SceneRequest part = request;
+    part.from = 0.5;
+    QList<double> when;
+    const auto note = [&when](int, double t, const QImage &) { when.append(t); return true; };
+    const drift::SceneResult stretch = drift::renderScene(part, note, {});
+    QVERIFY2(stretch.ok, qPrintable(stretch.message));
+    QCOMPARE(when.size(), 5);
+    QCOMPARE(when.first(), 0.5);
+    QVERIFY(stretch.sound.isEmpty());
+    when.clear();
+    part = request;
+    part.moments = 4;
+    QVERIFY(drift::renderScene(part, note, {}).ok);
+    QCOMPARE(when.size(), 4);
+    QVERIFY(std::is_sorted(when.cbegin(), when.cend()) && when.last() < 1.0);
 
     request.code = "export default async () => { nothing.here(); }";
     const drift::SceneResult broken = drift::renderScene(request, [](int, double, const QImage &) { return true; }, {});

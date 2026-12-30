@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include <QtTest>
 #include "engine/SileroVad.h"
 #include "engine/ChatterboxTokenizer.h"
@@ -308,6 +310,7 @@ private slots:
     void effectPresetStableIds();
     void effectParamTypesMatchShaderUniforms();
     void loudnessMatchesTheStandard();
+    void loudnessFindsClicksAndCuts();
     void truePeakSeesBetweenSamples();
     void effectPresetCatalogIncludesStylizePresets();
     void effectBrowserCategories();
@@ -8550,6 +8553,39 @@ void EngineTest::truePeakSeesBetweenSamples()
     QVERIFY(plain.ok);
     QVERIFY2(qAbs(plain.truePeakDb + 6.02) < 0.5,
              qPrintable(QStringLiteral("1 kHz -6 dBFS tone read %1 dBFS").arg(plain.truePeakDb)));
+}
+
+// Faults one hears: a click in the middle of a sound, and a sound that starts or ends all of a sudden (0.42).
+void EngineTest::loudnessFindsClicksAndCuts()
+{
+    const int rate = 48000;
+    const auto measure = [rate](const std::function<double(double)> &wave) {
+        return drift::measureLoudness(2 * rate, rate, [&](float *out, qint64 from, int count) {
+            for (int i = 0; i < count; ++i)
+                out[i * 2] = out[i * 2 + 1] = float(wave(double(from + i) / rate));
+            return count;
+        });
+    };
+    const auto tone = [](double t) { return 0.2 * std::sin(2.0 * M_PI * 220.0 * t); };
+    const auto faded = [&tone](double t) { return tone(t) * std::min({1.0, t / 0.2, (2.0 - t) / 0.2}); };
+
+    const drift::LoudnessResult clean = measure(faded);
+    QVERIFY(clean.clicks.isEmpty() && !clean.startsCut && !clean.endsCut);
+    QVERIFY(qAbs(clean.offset) < 0.002);
+
+    // The wave jumps at 1.0 s, as in a cut without a fade.
+    const drift::LoudnessResult jump = measure([&](double t) { return faded(t) + (t >= 1.0 && t < 1.5 ? 0.3 : 0.0) ; });
+    QVERIFY(!jump.clicks.isEmpty());
+    QVERIFY2(qAbs(jump.clicks.first() - 1.0) < 0.01, qPrintable(QString::number(jump.clicks.first())));
+
+    // A knock is not a click: it rings on.
+    const drift::LoudnessResult knock = measure([](double t) {
+        return t < 1.0 ? 0.0 : 0.6 * std::exp(-(t - 1.0) * 30.0) * std::sin(2.0 * M_PI * 1800.0 * (t - 1.0));
+    });
+    QVERIFY(knock.clicks.isEmpty());
+
+    const drift::LoudnessResult cut = measure([&](double t) { return tone(t) * std::min(1.0, t / 0.2); });
+    QVERIFY(cut.endsCut && !cut.startsCut);
 }
 
 void EngineTest::loudnessMatchesTheStandard()

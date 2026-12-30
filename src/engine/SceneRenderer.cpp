@@ -119,6 +119,34 @@ private:
 #endif
 };
 
+// The moments worth a look when nobody named them: just after each thing that happens, and between them the
+// middle of the longest gaps. Always near the start and the end.
+QList<double> chosenMoments(const QJsonArray &events, double seconds, int count)
+{
+    if (!(seconds > 0.0) || !std::isfinite(seconds))
+        seconds = 6.0;
+    const double first = std::min(0.4, seconds / 4.0);
+    const double last = seconds - std::min(0.15, seconds / 8.0);
+    QList<double> out{first, last};
+    const auto roomFor = [&out](double t, double apart) {
+        return std::none_of(out.cbegin(), out.cend(), [&](double o) { return std::abs(o - t) < apart; });
+    };
+    for (const QJsonValue &v : events) {
+        const double t = v.toObject().value(QStringLiteral("t")).toDouble() + 0.1;
+        if (out.size() < count && t > first && t < last && roomFor(t, seconds / (count * 2.0)))
+            out.append(t);
+    }
+    std::sort(out.begin(), out.end());
+    while (out.size() < count) {
+        int widest = 0;
+        for (int i = 1; i + 1 < out.size(); ++i)
+            if (out.at(i + 1) - out.at(i) > out.at(widest + 1) - out.at(widest))
+                widest = i;
+        out.insert(widest + 1, (out.at(widest) + out.at(widest + 1)) / 2.0);
+    }
+    return out;
+}
+
 class SceneSession
 {
 public:
@@ -126,6 +154,7 @@ public:
                  const std::function<bool(int, double, const QImage &)> &onFrame,
                  const std::function<bool(double)> &onProgress)
         : m_request(request)
+        , m_times(request.times)
         , m_onFrame(onFrame)
         , m_onProgress(onProgress)
     {
@@ -145,6 +174,7 @@ private:
     void flushFrames();
 
     const SceneRequest &m_request;
+    QList<double> m_times;
     const std::function<bool(int, double, const QImage &)> &m_onFrame;
     const std::function<bool(double)> &m_onProgress;
     QTcpServer m_server;
@@ -242,6 +272,7 @@ Reply SceneSession::fileReply(const QString &path)
                                   {QStringLiteral("fps"), m_request.fps},
                                   {QStringLiteral("captions"), m_request.captions},
                                   {QStringLiteral("transparent"), m_request.transparent},
+                                  {QStringLiteral("draft"), m_request.draft},
                                   {QStringLiteral("mode"), m_request.check ? QStringLiteral("check") : QStringLiteral("draw")},
                                   {QStringLiteral("brand"), m_request.brand.isEmpty() ? QJsonValue() : QJsonValue(m_request.brand)},
                                   {QStringLiteral("voice"), m_request.voice.isEmpty() ? QJsonValue() : QJsonValue(m_request.voice)},
@@ -268,7 +299,7 @@ Reply SceneSession::nextFrame()
     if (m_over || m_next >= m_total)
         return {200, "application/json", "{\"done\":true}"};
     const int i = m_next++;
-    const double t = m_request.times.isEmpty() ? i / m_request.fps : m_request.times.at(i);
+    const double t = m_times.isEmpty() ? m_request.from + i / m_request.fps : m_times.at(i);
     return {200, "application/json",
             QJsonDocument(QJsonObject{{QStringLiteral("i"), i}, {QStringLiteral("t"), t}}).toJson(QJsonDocument::Compact)};
 }
@@ -295,16 +326,16 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
         if (!m_ready) {
             const QJsonObject scene = QJsonDocument::fromJson(body).object();
             const double own = scene.value(QStringLiteral("duration")).toDouble();
-            m_result.seconds = m_request.seconds > 0 ? m_request.seconds : own;
-            if (m_request.times.isEmpty() && !(m_result.seconds > 0 && m_result.seconds <= 600)) {
+            m_result.seconds = m_request.seconds > 0 ? m_request.seconds : own - m_request.from;
+            if (m_request.times.isEmpty() && m_request.moments <= 0 && !(m_result.seconds > 0 && m_result.seconds <= 600)) {
                 fail("scene_error", QStringLiteral("The scene must return a duration in seconds, up to 600"));
                 return {200, "application/json", "{}"};
             }
             for (const QJsonValue &v : scene.value(QStringLiteral("events")).toArray()) {
                 const QJsonObject event = v.toObject();
-                const double t = event.value(QStringLiteral("t")).toDouble(-1.0);
+                const double t = event.value(QStringLiteral("t")).toDouble(-1.0) - m_request.from;
                 const QString what = event.value(QStringLiteral("what")).toString().left(60);
-                const double until = event.value(QStringLiteral("until")).toDouble(-1.0);
+                const double until = event.value(QStringLiteral("until")).toDouble(-1.0) - m_request.from;
                 if (t < 0.0 || what.isEmpty() || m_result.events.size() >= 200)
                     continue;
                 QJsonObject kept{{QStringLiteral("t"), std::round(t * 1000.0) / 1000.0}, {QStringLiteral("what"), what}};
@@ -319,8 +350,12 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
                     kept.insert(QStringLiteral("accent"), true);
                 m_result.events.append(kept);
             }
-            m_total = m_request.times.isEmpty() ? std::max(1, int(std::lround(m_result.seconds * m_request.fps)))
-                                                : int(m_request.times.size());
+            if (m_times.isEmpty() && m_request.moments > 0)
+                m_times = chosenMoments(m_result.events, own, m_request.moments);
+            // A stretch keeps no sound: the scene's own is for the whole of it.
+            if (m_request.from > 0.0 || (m_request.seconds > 0.0 && m_request.seconds < own - 0.05))
+                m_result.sound.clear();
+            m_total = m_times.isEmpty() ? std::max(1, int(std::lround(m_result.seconds * m_request.fps))) : int(m_times.size());
             m_ready = true;
         }
         return nextFrame();
@@ -359,7 +394,7 @@ void SceneSession::flushFrames()
 {
     while (!m_over && m_waiting.contains(m_written)) {
         const QImage image = m_waiting.take(m_written);
-        const double t = m_request.times.isEmpty() ? m_written / m_request.fps : m_request.times.at(m_written);
+        const double t = m_times.isEmpty() ? m_request.from + m_written / m_request.fps : m_times.at(m_written);
         if (m_onFrame && !m_onFrame(m_written, t, image)) {
             fail("internal", QStringLiteral("The frame could not be written"));
             return;

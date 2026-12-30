@@ -155,6 +155,21 @@ LoudnessResult measureLoudness(qint64 totalFrames, int sampleRate,
     double blockAcc[2] = {0.0, 0.0};
     int blockCount = 0;
     int sinceHop = 0;
+    double offsetSum = 0.0;
+    qint64 heard = 0;
+    const int edge = qMax(1, sampleRate / 50); // 20 ms
+    double startEnergy = 0.0;
+    QVector<double> tail(edge, 0.0);
+    // A click: one step between two samples far beyond what the sound around it does. A knock also starts in a
+    // step, but keeps ringing with others nearly as large; here the slope before and after must be small.
+    double slope = 0.0;
+    double before = 0.0;
+    double jump = 0.0;
+    double jumpSlope = 0.0;
+    double after = 0.0;
+    int since = -1;
+    double lastMid = 0.0;
+    const int settle = qMax(8, sampleRate / 500); // 2 ms
     TruePeakFollower peakL;
     TruePeakFollower peakR;
 
@@ -169,6 +184,31 @@ LoudnessResult measureLoudness(qint64 totalFrames, int sampleRate,
             const double r = chunk[i * 2 + 1];
             truePeak = qMax(truePeak, peakL.push(l));
             truePeak = qMax(truePeak, peakR.push(r));
+
+            const double mid = (l + r) / 2.0;
+            const double power = (l * l + r * r) / 2.0;
+            offsetSum += mid;
+            if (heard < edge)
+                startEnergy += power;
+            tail[int(heard % edge)] = power;
+            const double step = heard > 0 ? qAbs(mid - lastMid) : 0.0;
+            if (since >= 0) {
+                after = qMax(after, step);
+                if (++since >= settle) {
+                    if (after < jump * 0.12 && jumpSlope < jump * 0.07 && result.clicks.size() < 50)
+                        result.clicks.append(double(heard - since) / sampleRate);
+                    since = -1;
+                }
+            } else if (step > 0.12 && step > 14.0 * slope) {
+                jump = step;
+                jumpSlope = before;
+                after = 0.0;
+                since = 0;
+            }
+            before = qMax(before * 0.995, step);
+            slope += (step - slope) * 0.01;
+            lastMid = mid;
+            ++heard;
 
             const double kl = shL.process(hpL.process(l));
             const double kr = shR.process(hpR.process(r));
@@ -224,6 +264,15 @@ LoudnessResult measureLoudness(qint64 totalFrames, int sampleRate,
     result.ok = true;
     result.integratedLufs = lufsOf(gated);
     result.truePeakDb = 20.0 * std::log10(truePeak);
+    if (heard > 2 * edge) {
+        result.offset = offsetSum / double(heard);
+        const double loud = 3.16e-5; // -45 dB
+        result.startsCut = startEnergy / edge > loud;
+        double endEnergy = 0.0;
+        for (double e : std::as_const(tail))
+            endEnergy += e;
+        result.endsCut = endEnergy / edge > loud;
+    }
     return result;
 }
 

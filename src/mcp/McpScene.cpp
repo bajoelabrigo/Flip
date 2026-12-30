@@ -13,6 +13,7 @@
 #include "models/JobRegistry.h"
 #include "models/McpController.h"
 
+#include <QRectF>
 #include <QBuffer>
 #include <QDateTime>
 #include <QDir>
@@ -289,6 +290,25 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
     const QJsonObject problem = readRequest(controller, args, &request);
     if (!problem.isEmpty())
         return problem;
+    // One instant and what is round it: a hit, a join, a jump. The middle one is the instant itself.
+    if (args.contains(QStringLiteral("around"))) {
+        const double middle = args.value(QStringLiteral("around")).toDouble(-1.0);
+        const double step = args.value(QStringLiteral("step")).toDouble(1.0 / 30.0);
+        if (!std::isfinite(middle) || middle < 0.0 || middle > kMaxSeconds || !(step >= 0.001 && step <= 2.0))
+            return err("bad_args", QStringLiteral("around is a second of the scene, and step 0.001 to 2"));
+        for (int i = -4; i <= 4; ++i)
+            if (middle + i * step >= 0.0)
+                request.times.append(middle + i * step);
+    }
+    const QJsonArray cropArg = args.value(QStringLiteral("crop")).toArray();
+    QRectF crop(0, 0, 1, 1);
+    if (!cropArg.isEmpty()) {
+        crop = QRectF(cropArg.at(0).toDouble(-1), cropArg.at(1).toDouble(-1), cropArg.at(2).toDouble(), cropArg.at(3).toDouble());
+        if (cropArg.size() != 4 || crop.x() < 0 || crop.y() < 0 || crop.width() < 0.02 || crop.height() < 0.02
+            || crop.right() > 1.0001 || crop.bottom() > 1.0001)
+            return err("bad_args", QStringLiteral("crop is [x, y, width, height] as parts of the picture, 0 to 1"));
+    }
+    request.draft = args.value(QStringLiteral("draft")).toBool(false);
     for (const QJsonValue &v : args.value(QStringLiteral("times")).toArray()) {
         const double t = v.toDouble(-1.0);
         if (!std::isfinite(t) || t < 0.0 || t > kMaxSeconds)
@@ -298,20 +318,29 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
     if (request.times.size() > kMaxTimes)
         return err("bad_args", QStringLiteral("At most %1 times").arg(kMaxTimes));
     if (request.times.isEmpty())
-        request.times = {0.5, 1.5, 3.0, 4.5};
+        request.moments = 8;
 
     QList<framesheet::Tile> tiles;
     const framesheet::Layout layout =
-        framesheet::layoutFor(int(request.times.size()), double(request.size.width()) / request.size.height(),
+        framesheet::layoutFor(request.times.isEmpty() ? request.moments : int(request.times.size()),
+                              request.size.width() * crop.width() / (request.size.height() * crop.height()),
                               args.value(QStringLiteral("cols")).toInt(0),
                               std::min(request.size.width(), 640));
-    const SceneResult result = drawAndWait(request, [&tiles, &layout](int, double t, const QImage &frame) {
+    const SceneResult result = drawAndWait(request, [&tiles, &layout, &crop](int, double t, const QImage &whole) {
+        const QImage frame = crop.width() < 1.0 || crop.height() < 1.0
+                                 ? whole.copy(int(crop.x() * whole.width()), int(crop.y() * whole.height()),
+                                              std::max(1, int(crop.width() * whole.width())), std::max(1, int(crop.height() * whole.height())))
+                                 : whole;
         QImage tile = frame.scaled(layout.tile, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (tile.hasAlphaChannel()) {
-            // A mid grey under a transparent scene: both its dark and its light parts are seen.
+            // Dark and light squares under a transparent scene: an edge that only looks right on one of them shows.
             QImage over(tile.size(), QImage::Format_RGB32);
-            over.fill(QColor(0x6b, 0x70, 0x78));
+            over.fill(QColor(0x20, 0x22, 0x26));
             QPainter painter(&over);
+            const int side = std::max(8, std::min(tile.width(), tile.height()) / 4);
+            for (int y = 0; y * side < tile.height(); ++y)
+                for (int x = y % 2; x * side < tile.width(); x += 2)
+                    painter.fillRect(x * side, y * side, side, side, QColor(0xd6, 0xd9, 0xde));
             painter.drawImage(0, 0, tile);
             painter.end();
             tile = over;
@@ -482,6 +511,15 @@ QJsonObject render(AppController *controller, const QJsonObject &args)
     if (fps < 10 || fps > 60)
         return err("bad_args", QStringLiteral("fps must be 10 to 60"));
     request.fps = fps;
+    request.draft = args.value(QStringLiteral("draft")).toBool(false);
+    if (request.draft) {
+        // Half the size and few exposures: to watch the movement, not the picture.
+        const auto half = [](int v) { return std::max(64, v / 4 * 2); };
+        request.size = {half(request.size.width()), half(request.size.height())};
+    }
+    request.from = args.value(QStringLiteral("from")).toDouble(0.0);
+    if (!std::isfinite(request.from) || request.from < 0.0 || request.from > kMaxSeconds)
+        return err("bad_args", QStringLiteral("from must be up to %1").arg(kMaxSeconds));
     request.seconds = args.value(QStringLiteral("seconds")).toDouble(0.0);
     if (!std::isfinite(request.seconds) || request.seconds < 0.0 || request.seconds > kMaxSeconds)
         return err("bad_args", QStringLiteral("seconds must be up to %1").arg(kMaxSeconds));

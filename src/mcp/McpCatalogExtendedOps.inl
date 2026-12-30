@@ -1481,7 +1481,8 @@
         { "review_timeline", "project", "Find what is wrong before exporting",
           "What an editor checks last. issues:[{kind, at, end, clip, detail}] and counts by kind: no_picture "
           "(only the background is seen), media_missing, empty_slot, text_off_frame, texts_overlap, "
-          "caption_fast, caption_short, caption_long, sound_low, sound_clips; plus lufs and true_peak_db. "
+          "caption_fast, caption_short, caption_long, sound_low, sound_clips, sound_cut (it ends all of a sudden), sound_click, voice_buried (transcribed speech too near the "
+          "music); plus lufs and true_peak_db. "
           "Texts inside templates are not looked at: capture those. Read-only.",
           objectSchema({{QStringLiteral("start"), numberProp(QStringLiteral("Range start seconds (default 0)"))},
                         {QStringLiteral("end"), numberProp(QStringLiteral("Range end seconds (default: the end)"))},
@@ -1976,7 +1977,11 @@
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
-                        {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments"))},
+                        {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments (default: 8, on its events and between them)"))},
+                        {QStringLiteral("around"), numberProp(QStringLiteral("Or one second and the 4 pictures before and after it: a hit, a join, a jump"), 0, 600)},
+                        {QStringLiteral("step"), propWithDefault(numberProp(QStringLiteral("Seconds between those"), 0.001, 2), 0.033)},
+                        {QStringLiteral("crop"), arrayProp(numberProp(QStringLiteral("0 to 1")), QStringLiteral("[x, y, width, height], parts of the picture: look closely at a corner"))},
+                        {QStringLiteral("draft"), propWithDefault(boolProp(QStringLiteral("Few exposures: fast and grainy")), false)},
                         {QStringLiteral("cols"), integerProp(QStringLiteral("Columns of the sheet"), 1, 6)}}),
           true, false, true },
         { "get_brand", "scene", "The user's saved brand",
@@ -2044,6 +2049,8 @@
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("fps"), integerProp(QStringLiteral("Default: the project"), 10, 60)},
                         {QStringLiteral("seconds"), numberProp(QStringLiteral("Length (default: the scene's own duration)"), 0, 600)},
+                        {QStringLiteral("from"), propWithDefault(numberProp(QStringLiteral("Second of the scene to start from: draw only a stretch"), 0, 600), 0)},
+                        {QStringLiteral("draft"), propWithDefault(boolProp(QStringLiteral("Half the size and few exposures, to judge the movement before the real one")), false)},
                         {QStringLiteral("formats"), arrayProp(stringProp(QStringLiteral("9:16, 1:1, 4:5 or 16:9")), QStringLiteral("Draw it in several shapes; the one like the project is placed"))},
                         {QStringLiteral("path"), stringProp(QStringLiteral("New .mp4 to write, .webm when transparent (default under AppData/scenes)"))},
                         {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put it on the timeline when ready")), true)},
@@ -2092,7 +2099,8 @@
               clipRefProps())) },
         { "analyze_loudness", "audio", "Measure LUFS and true peak",
           "Integrated loudness (EBU R128 / BS.1770) plus a 4×-interpolated true-peak estimate. Pass "
-          "clip or start+duration. BLOCKS. Returns {lufs, true_peak_db, duration}.",
+          "clip or start+duration. BLOCKS. Returns {lufs, true_peak_db, duration, starts_cut, ends_cut, clicks:[seconds], offset}: "
+          "whether the sound begins or ends all of a sudden, clicks in it, and its centre off zero (over 0.005 is a fault).",
           objectSchema(mergeProps(
               {{QStringLiteral("start"), numberProp(QStringLiteral("Timeline start seconds (timeline mode)"))},
                {QStringLiteral("duration"), numberProp(QStringLiteral("Range length seconds (timeline mode)"))}},

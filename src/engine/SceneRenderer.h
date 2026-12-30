@@ -34,7 +34,10 @@ struct SceneRequest
     QSize size{1080, 1920};
     double fps = 30.0;
     double seconds = 0.0;           // 0: the scene's own duration
+    double from = 0.0;              // starts here instead of at 0 (0.42): a stretch of the scene
     QList<double> times;            // non-empty: just these moments, not the whole scene
+    int moments = 0;                // without times: this many, chosen from its events and its length (0.42)
+    bool draft = false;             // the kit draws with few exposures (0.42)
     bool captions = true;           // handed to the scene as `captions`
     bool transparent = false;       // frames keep their alpha (0.41); handed over as `transparent`
     bool check = false;             // no frames: the page looks at its own scene and answers `report` (0.41)
