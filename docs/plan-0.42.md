@@ -28,3 +28,8 @@ Cada módulo anota al final de este archivo qué filas cubre; lo que quede fuera
 - El video del dominó tiene tres finales (`ending`: `dark`, `letters`, `sparks`); el ejemplo `real` sale con `dark`.
 
 Pruebas: `E:\FlipStudio\pruebas\estilos-3d\render-42.mjs <escena>` con las escenas en `E:\FlipStudio\pruebas\bloodshot\escenas`.
+
+## Hallazgos del 2026-12-30 (tarde)
+- **AAC con chasquidos:** el codificador de FFmpeg, en su modo por defecto (`twoloop`), metió un pico de 0,98 en un sonido que no pasa de 0,75. Flip exporta ahora con `fast` (`src/engine/AacCoder.h`). Falta comprobarlo en la app compilada.
+- **`EditorState` puede cerrarse sola en GitHub** (0xc000041d, `DrvRealizeLayerPalette`, al destruir la superficie gráfica en una máquina sin tarjeta). Compilación 52840611890: cayó a la primera y pasó 16/16 a la segunda con el mismo código. Si vuelve, `gh run rerun <id> --failed` y anotarlo.
+- **Mancha verde sin explicar:** `capture` del segundo 18,5 de `scenes/scene-20261230-155546-897.mp4` salió dos veces con la mitad de abajo en verde; el archivo está bien. Pista: cuadro clave a los 18,133 decodificado a medias. Por reproducir.
