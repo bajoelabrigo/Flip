@@ -7,7 +7,7 @@ Own code; no Bloodshot code was copied. "Seen" = drawn and looked at. Sheets: `E
 | A1, A2 | sim `record` (`loop`) | loop checked by numbers only |
 | A3 | sim `timeMap` | traza (slow motion); reverse by numbers only |
 | A4 | sim `calm pulse shake reached`, `.events` of everything | traza |
-| A5, A6 | sim `swirl breeze vortex push together`, `noise3` | tela (`breeze`); vortex, push, swirl not seen. `emit` and `puffs` take a fixed wind only |
+| A5, A6 | sim `swirl breeze vortex push together`, `noise3` | tela (`breeze`); nunca (leaves in a whirl); `emit` takes any of them, `puffs` a fixed wind |
 | A7 | sim `solids`, `solidOf`; floor, ball, box, rod, bowl, cup | tela, roto, liquido |
 | A8 | only a "blew up" error in the solvers | |
 | B15, B16 | sim `dents`; water `stains` (wet, soot, print) | crece; liquido (only wet seen) |
@@ -16,7 +16,7 @@ Own code; no Bloodshot code was copied. "Seen" = drawn and looked at. Sheets: `E
 | C5 | sim `vase` | roto, traza |
 | C7, C8 | sim `pane` (`web dice shards`, `.lines`) | vidrio |
 | C9 | `.into(physics)` | orden (falling pile, not a turning box) |
-| C11 | sim `gem` | not seen |
+| C11 | sim `gem` | nunca |
 | D1-D5, D9 | sim `soft().cloth`, `FABRICS`, `pins`, `breeze`, `self`, `settle` | tela, tela2 |
 | D6 | `tear`, `weak`; no loose threads | tela2 |
 | D7 | partly: `hem`, `thick` | |
@@ -31,13 +31,13 @@ Own code; no Bloodshot code was copied. "Seen" = drawn and looked at. Sheets: `E
 | E9 | water `stains` | liquido |
 | E11 | partly: foam on the crests of `ocean` | mar |
 | E12 | water `LIQUIDS`, `liquidMaterial` | whiskey and milk seen |
-| F1 | smoke `fire` (fire, candle, torch) | fuego; torch not seen |
+| F1 | smoke `fire` (fire, candle, torch) | fuego; nunca (torch) |
 | F2, F3, F4, F5, F10 | smoke `puffs` + `smoke` | humo, orden |
 | F6 | smoke `blast` | fuego |
 | F7, G1, G2, G3 | sim `emit` | particulas, orden |
 | F8, F9 | smoke `bolt` (`stay` = arc) | fuego; the trunk is rather straight |
 | F11 | water `frost`; no ice with things inside | ventana |
-| G4 | water `sand` | liquido (heap); `holes` not seen |
+| G4 | water `sand` | liquido (heap); nunca (hole) |
 | G7, G8, G9 | sim `grow` (tree, vine, wind) | crece; filling a shape by `goals` not seen |
 | H2 | sim `bendy` | crece |
 | H4, H5 | sim `bvh` | read back by numbers with a two-frame file; no real recording tried |
