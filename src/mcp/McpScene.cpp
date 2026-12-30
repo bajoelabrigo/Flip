@@ -90,6 +90,46 @@ QJsonObject guide(const QString &style)
                {QStringLiteral("example"), readText(kit.filePath(QStringLiteral("examples/%1.js").arg(style)))}});
 }
 
+// Every line of the guides and of the kit's own notes that has the words asked for, the ones with most of them first.
+QJsonObject guideSearch(const QString &query)
+{
+    const QStringList words = query.toLower().split(QRegularExpression(QStringLiteral("[^\\p{L}\\p{N}]+")), Qt::SkipEmptyParts);
+    if (words.isEmpty())
+        return err("bad_args", QStringLiteral("search needs a word"));
+    struct Found { int score; QString where; QString text; };
+    QList<Found> found;
+    const QDir kit(sceneKitDir());
+    for (const auto &[folder, pattern] : {std::pair{QStringLiteral("guides"), QStringLiteral("*.md")}, std::pair{QStringLiteral("kit"), QStringLiteral("*.js")}}) {
+        const QDir dir(kit.filePath(folder));
+        for (const QFileInfo &file : dir.entryInfoList({pattern}, QDir::Files, QDir::Name)) {
+            const bool code = file.suffix() == QLatin1String("js");
+            const QStringList lines = readText(file.filePath()).split(QLatin1Char('\n'));
+            for (int i = 0; i < lines.size(); ++i) {
+                // Of the code, only its notes and the first line of what it offers.
+                const QString line = lines.at(i).trimmed();
+                if (line.isEmpty() || (code && !line.startsWith(QLatin1String("//")) && !line.startsWith(QLatin1String("export"))))
+                    continue;
+                const QString low = line.left(1200).toLower();
+                int score = 0;
+                for (const QString &word : words)
+                    score += low.contains(word) ? 1 : 0;
+                if (score == 0)
+                    continue;
+                QString text = line.left(code && line.startsWith(QLatin1String("export")) ? 260 : 700);
+                // A note says what the line under it does: its name comes along.
+                if (code && line.startsWith(QLatin1String("//")) && i + 1 < lines.size() && lines.at(i + 1).startsWith(QLatin1String("export")))
+                    text += QLatin1Char('\n') + lines.at(i + 1).left(200);
+                found.append({score * 10 + (code ? 0 : 1), code ? QStringLiteral("flip/%1").arg(file.fileName()) : file.completeBaseName(), text});
+            }
+        }
+    }
+    std::stable_sort(found.begin(), found.end(), [](const Found &a, const Found &b) { return a.score > b.score; });
+    QJsonArray hits;
+    for (const Found &one : found.mid(0, 14))
+        hits.append(QJsonObject{{QStringLiteral("in"), one.where}, {QStringLiteral("text"), one.text}});
+    return ok({{QStringLiteral("found"), hits}, {QStringLiteral("total"), int(found.size())}});
+}
+
 // What a character says, as the scene gets it: how loud it is 60 times a second, 0 to 1, and when each word is
 // said if the clip was transcribed. `what` is a clip, an asset of the bin or an absolute path.
 QJsonObject readVoice(AppController *controller, const QString &what, QJsonObject *voice)
@@ -158,6 +198,34 @@ QJsonObject readVoice(AppController *controller, const QString &what, QJsonObjec
               {QStringLiteral("rate"), kRate},
               {QStringLiteral("levels"), out},
               {QStringLiteral("words"), words}};
+    return {};
+}
+
+// Where a clip is at every moment, as parts of the picture and from its own start: what a scene over the video pins its
+// drawings to. A clip that follows something (motion tracking) has its place in its keys, so its own path is enough.
+QJsonObject readTrack(AppController *controller, const QString &what, QJsonObject *track)
+{
+    const Project &project = *controller->project();
+    const QPair<int, int> at = controller->mcp()->locateClip(what);
+    if (at.first < 0)
+        return err("not_found", QStringLiteral("track must be a clip id"));
+    const Clip &clip = project.tracks().at(at.first).clips.at(at.second);
+    const double w = std::max(1, project.width()), h = std::max(1, project.height());
+    const double length = std::min(usToSeconds(clip.timelineDuration), kMaxSeconds);
+    if (clip.transformX.isEmpty() || clip.transformY.isEmpty() || length <= 0.0)
+        return err("bad_args", QStringLiteral("The clip of track has no place of its own on the picture: track something with a text or a sticker first"));
+    constexpr int kRate = 60;
+    const auto part = [](double v) { return std::round(v * 1e5) / 1e5; };
+    QJsonArray points;
+    for (int i = 0; i <= int(std::ceil(length * kRate)); ++i) {
+        const TimeUs t = std::min(secondsToUs(double(i) / kRate), clip.timelineDuration);
+        const double cw = clip.transformW.isEmpty() ? w : clip.transformW.evaluateAt(t);
+        const double ch = clip.transformH.isEmpty() ? h : clip.transformH.evaluateAt(t);
+        points.append(QJsonArray{part((clip.transformX.evaluateAt(t) + cw / 2.0) / w), part((clip.transformY.evaluateAt(t) + ch / 2.0) / h),
+                                 part(cw / w), part(ch / h),
+                                 clip.rotation.isEmpty() ? 0.0 : part(clip.rotation.evaluateAt(t))});
+    }
+    *track = {{QStringLiteral("duration"), std::round(length * 1000.0) / 1000.0}, {QStringLiteral("rate"), kRate}, {QStringLiteral("points"), points}};
     return {};
 }
 
@@ -233,6 +301,12 @@ QJsonObject readRequest(AppController *controller, const QJsonObject &args, Scen
         if (!problem.isEmpty())
             return problem;
     }
+    const QString track = args.value(QStringLiteral("track")).toString();
+    if (!track.isEmpty()) {
+        const QJsonObject problem = readTrack(controller, track, &request->track);
+        if (!problem.isEmpty())
+            return problem;
+    }
     request->kitDir = sceneKitDir();
     return {};
 }
@@ -272,6 +346,12 @@ QJsonObject check(AppController *controller, const QJsonObject &args)
     if (!problem.isEmpty())
         return problem;
     request.check = true;
+    for (const QJsonValue &v : args.value(QStringLiteral("inspect")).toArray()) {
+        const double t = v.toDouble(-1.0);
+        if (!std::isfinite(t) || t < 0.0 || t > kMaxSeconds || request.inspect.size() >= kMaxTimes)
+            return err("bad_args", QStringLiteral("inspect is up to %1 seconds of the scene").arg(kMaxTimes));
+        request.inspect.append(t);
+    }
     const SceneResult result = drawAndWait(request, [](int, double, const QImage &) { return true; });
     if (!result.ok)
         return failure(result);
@@ -279,6 +359,17 @@ QJsonObject check(AppController *controller, const QJsonObject &args)
     if (!result.log.isEmpty())
         out.insert(QStringLiteral("log"), QJsonArray::fromStringList(result.log));
     return ok(out);
+}
+
+QJsonObject pictureReply(const QJsonObject &meta, const QString &jpeg)
+{
+    return {{QStringLiteral("content"),
+             QJsonArray{QJsonObject{{QStringLiteral("type"), QStringLiteral("text")},
+                                    {QStringLiteral("text"), QString::fromUtf8(QJsonDocument(meta).toJson(QJsonDocument::Compact))}},
+                        QJsonObject{{QStringLiteral("type"), QStringLiteral("image")},
+                                    {QStringLiteral("mimeType"), QStringLiteral("image/jpeg")},
+                                    {QStringLiteral("data"), jpeg}}}},
+            {QStringLiteral("isError"), false}};
 }
 
 QJsonObject preview(AppController *controller, const QJsonObject &args)
@@ -319,10 +410,35 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
         return err("bad_args", QStringLiteral("At most %1 times").arg(kMaxTimes));
     if (request.times.isEmpty())
         request.moments = 8;
+    // One line of the picture through all of the time: what moves well is a clean curve, what trembles has teeth.
+    if (args.contains(QStringLiteral("slice"))) {
+        request.slice = args.value(QStringLiteral("slice")).toDouble(-1.0);
+        request.sliceRow = args.value(QStringLiteral("row")).toBool(false);
+        if (!(request.slice >= 0.0 && request.slice <= 1.0))
+            return err("bad_args", QStringLiteral("slice is a part of the width, 0 to 1 (of the height with row)"));
+        request.times.clear();
+        request.check = true;
+        const SceneResult cut = drawAndWait(request, [](int, double, const QImage &) { return true; });
+        if (!cut.ok)
+            return failure(cut);
+        const QString picture = cut.report.value(QStringLiteral("slice")).toString();
+        const QString head = QStringLiteral("data:image/jpeg;base64,");
+        if (!picture.startsWith(head))
+            return err("internal", QStringLiteral("The slice came back empty"));
+        return pictureReply({{QStringLiteral("ok"), true}, {QStringLiteral("seconds"), cut.report.value(QStringLiteral("seconds"))},
+                             {QStringLiteral("across"), QStringLiteral("time, from left to right")}}, picture.mid(head.size()));
+    }
+    // A picture to compare with, beside the moments.
+    const QString besidePath = args.value(QStringLiteral("beside")).toString();
+    QImage beside;
+    if (!besidePath.isEmpty()) {
+        if (!QFileInfo(besidePath).isAbsolute() || !beside.load(besidePath))
+            return err("bad_args", QStringLiteral("beside must be the absolute path of a picture"));
+    }
 
     QList<framesheet::Tile> tiles;
     const framesheet::Layout layout =
-        framesheet::layoutFor(request.times.isEmpty() ? request.moments : int(request.times.size()),
+        framesheet::layoutFor((request.times.isEmpty() ? request.moments : int(request.times.size())) + (beside.isNull() ? 0 : 1),
                               request.size.width() * crop.width() / (request.size.height() * crop.height()),
                               args.value(QStringLiteral("cols")).toInt(0),
                               std::min(request.size.width(), 640));
@@ -350,6 +466,8 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
     });
     if (!result.ok)
         return failure(result);
+    if (!beside.isNull())
+        tiles.append({beside.scaled(layout.tile, Qt::KeepAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32), QStringLiteral("beside")});
 
     QByteArray jpeg;
     QBuffer buffer(&jpeg);
@@ -361,13 +479,7 @@ QJsonObject preview(AppController *controller, const QJsonObject &args)
         meta.insert(QStringLiteral("events"), result.events);
     if (!result.log.isEmpty())
         meta.insert(QStringLiteral("log"), QJsonArray::fromStringList(result.log));
-    return {{QStringLiteral("content"),
-             QJsonArray{QJsonObject{{QStringLiteral("type"), QStringLiteral("text")},
-                                    {QStringLiteral("text"), QString::fromUtf8(QJsonDocument(meta).toJson(QJsonDocument::Compact))}},
-                        QJsonObject{{QStringLiteral("type"), QStringLiteral("image")},
-                                    {QStringLiteral("mimeType"), QStringLiteral("image/jpeg")},
-                                    {QStringLiteral("data"), QString::fromLatin1(jpeg.toBase64())}}}},
-            {QStringLiteral("isError"), false}};
+    return pictureReply(meta, QString::fromLatin1(jpeg.toBase64()));
 }
 
 // A video to draw: the scene, its frame and its file.
@@ -406,6 +518,7 @@ QString keepSource(const Drawing &drawing, const SceneResult &result)
                            {QStringLiteral("transparent"), drawing.request.transparent},
                            {QStringLiteral("brand"), drawing.request.brand},
                            {QStringLiteral("voice"), drawing.request.voice},
+                           {QStringLiteral("track"), drawing.request.track},
                            {QStringLiteral("events"), result.events}};
     QFile sound(besideVideo(drawing.path, QStringLiteral(".wav")));
     if (!result.sound.isEmpty() && !sound.exists() && sound.open(QIODevice::WriteOnly))
@@ -682,6 +795,7 @@ QJsonObject editScene(AppController *controller, const QJsonObject &args)
     request.transparent = made.value(QStringLiteral("transparent")).toBool();
     request.brand = made.value(QStringLiteral("brand")).toObject();
     request.voice = made.value(QStringLiteral("voice")).toObject();
+    request.track = made.value(QStringLiteral("track")).toObject();
     if (args.contains(QStringLiteral("voice"))) {
         const QJsonObject wrong = readVoice(controller, args.value(QStringLiteral("voice")).toString(), &request.voice);
         if (!wrong.isEmpty())
@@ -999,7 +1113,8 @@ QJsonObject sceneOp(AppController *controller, const QString &tool, const QJsonO
     if (sceneKitDir().isEmpty())
         return err("not_installed", QStringLiteral("The scene-kit folder is missing from this installation"));
     if (tool == QLatin1String("scene_guide"))
-        return guide(args.value(QStringLiteral("style")).toString());
+        return args.contains(QStringLiteral("search")) ? guideSearch(args.value(QStringLiteral("search")).toString())
+                                                       : guide(args.value(QStringLiteral("style")).toString());
     if (sceneBrowserPath().isEmpty())
         return err("no_browser", QStringLiteral("Drawing scenes needs Microsoft Edge or Google Chrome installed"));
     if (tool == QLatin1String("preview_scene"))

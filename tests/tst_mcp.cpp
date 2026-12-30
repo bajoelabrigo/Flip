@@ -1004,6 +1004,13 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     for (const QJsonValue &topic : guide.value(QStringLiteral("topics")).toArray())
         QVERIFY2(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), topic}}).value(QStringLiteral("guide")).toString().size() > 200, qPrintable(topic.toString()));
 
+    // Looking for a word gives the function and its file; nonsense gives nothing.
+    const QJsonArray found = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("typewriter")}})
+                                 .value(QStringLiteral("found")).toArray();
+    QVERIFY(std::any_of(found.begin(), found.end(), [](const QJsonValue &hit) { return hit.toObject().value(QStringLiteral("in")).toString() == QLatin1String("flip/type.js"); }));
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("xqzwv")}}).value(QStringLiteral("total")).toInt(-1), 0);
+    QCOMPARE(error(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("  ")}}), QStringLiteral("bad_args"));
+
     const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("cubes")}};
     if (drift::sceneBrowserPath().isEmpty()) {
         QCOMPARE(error(QStringLiteral("render_scene"), blocks), QStringLiteral("no_browser"));
@@ -1014,6 +1021,12 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     QJsonObject odd = blocks;
     odd.insert(QStringLiteral("width"), 1081);
     QCOMPARE(error(QStringLiteral("render_scene"), odd), QStringLiteral("bad_args"));
+    QJsonObject lost = blocks;
+    lost.insert(QStringLiteral("track"), QStringLiteral("nope"));
+    QCOMPARE(error(QStringLiteral("render_scene"), lost), QStringLiteral("not_found"));
+    QJsonObject sliced = blocks;
+    sliced.insert(QStringLiteral("slice"), 2);
+    QCOMPARE(error(QStringLiteral("preview_scene"), sliced), QStringLiteral("bad_args"));
     // Only media may be handed to a scene, whatever it is called.
     QJsonObject leak = blocks;
     leak.insert(QStringLiteral("assets"), QJsonObject{{QStringLiteral("a.png"), QCoreApplication::applicationFilePath()}});

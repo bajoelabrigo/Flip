@@ -185,6 +185,7 @@ function sortBoxes(boxes, count, leaf, most) {
 function model(geometry, group) {
   const p = geometry.attributes.position, nAt = geometry.attributes.normal ?? (geometry.computeVertexNormals(), geometry.attributes.normal), uv = geometry.attributes.uv, ix = geometry.index, first = Math.max(group?.start ?? 0, geometry.drawRange.start), end = Math.min((group ? group.start + group.count : Infinity), ix ? ix.count : p.count, geometry.drawRange.start + geometry.drawRange.count), count = Math.max(0, Math.floor((end - first) / 3)), boxes = new Float32Array(count * 6), id = i => ix ? ix.getX(i) : i;
   for (let i = 0; i < count; i++) { for (let k = 0; k < 3; k++) { boxes[i * 6 + k] = 1e30; boxes[i * 6 + 3 + k] = -1e30; } for (let c = 0; c < 3; c++) { const q = id(first + i * 3 + c); [p.getX(q), p.getY(q), p.getZ(q)].forEach((v, k) => { boxes[i * 6 + k] = Math.min(boxes[i * 6 + k], v - 1e-6); boxes[i * 6 + 3 + k] = Math.max(boxes[i * 6 + 3 + k], v + 1e-6); }); } }
+  if (count && !boxes.every(Number.isFinite)) throw Error('tracer: a shape has a corner that is not a number');
   const { nodes, order } = sortBoxes(boxes, count, 3, 28), tris = new Float32Array(count * 24); for (let i = 0; i < count; i++) for (let c = 0; c < 3; c++) { const q = id(first + order[i] * 3 + c); tris.set([p.getX(q), p.getY(q), p.getZ(q), uv ? uv.getX(q) : 0], i * 24 + c * 4); tris.set([nAt.getX(q), nAt.getY(q), nAt.getZ(q), uv ? uv.getY(q) : 0], i * 24 + 12 + c * 4); }
   return { nodes, tris, count, box: nodes[0]?.slice(0, 6), version: p.version };
 }

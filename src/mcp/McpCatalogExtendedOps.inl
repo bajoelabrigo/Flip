@@ -1961,7 +1961,8 @@
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("cubes, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier, crumple, motion, film, real or host. Or a topic for any of them: light, physics or directing"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("cubes, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier, crumple, motion, film, real or host. Or a topic for any of them: light, physics or directing"))},
+                        {QStringLiteral("search"), stringProp(QStringLiteral("Instead: words to look for in all the guides and the kit (\"smoke wind\", \"typewriter\"). Gives the function and where it is"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
@@ -1972,16 +1973,20 @@
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments (default: 8, on its events and between them)"))},
                         {QStringLiteral("around"), numberProp(QStringLiteral("Or one second and the 4 pictures before and after it: a hit, a join, a jump"), 0, 600)},
                         {QStringLiteral("step"), propWithDefault(numberProp(QStringLiteral("Seconds between those"), 0.001, 2), 0.033)},
                         {QStringLiteral("crop"), arrayProp(numberProp(QStringLiteral("0 to 1")), QStringLiteral("[x, y, width, height], parts of the picture: look closely at a corner"))},
                         {QStringLiteral("draft"), propWithDefault(boolProp(QStringLiteral("Few exposures: fast and grainy")), false)},
+                        {QStringLiteral("beside"), stringProp(QStringLiteral("Absolute path of a picture to compare with: it goes last on the sheet"))},
+                        {QStringLiteral("slice"), numberProp(QStringLiteral("Instead of moments: this column of the picture (0 to 1 of its width) at every frame, side by side. A clean curve moves well; teeth are a tremble, a step is a jump"), 0, 1)},
+                        {QStringLiteral("row"), propWithDefault(boolProp(QStringLiteral("slice takes a row, 0 to 1 of the height")), false)},
                         {QStringLiteral("cols"), integerProp(QStringLiteral("Columns of the sheet"), 1, 6)}}),
           true, false, true },
         { "get_brand", "scene", "The user's saved brand",
@@ -1998,21 +2003,25 @@
                         {QStringLiteral("logo"), stringProp(QStringLiteral("Absolute path of a picture; it is copied"))}},
                        {QStringLiteral("name")}) },
         { "check_scene", "scene", "Find mistakes in a scene before rendering",
-          "The scene looks at itself from start to end and returns {seconds, texts, problems:[{kind, t, detail, text?}]}: texts "
-          "cut, at the edge, too small, under the buttons of the phone apps, too short to read, hidden, without contrast or "
-          "over each other; nothing moving, an empty start or end, a short ending. Fix them and check again; then look at "
-          "preview_scene, which this does not replace. BLOCKS up to a minute; not inside apply.",
+          "The scene looks at itself from start to end and returns {seconds, texts, problems:[{kind, t, detail, text?}], advice, "
+          "watch, every_frame}. problems, to be fixed: texts cut, too small, under the buttons of the phone apps, too short to read, hidden or "
+          "over each other, letters the font lacks; things that jump, tremble, flicker, pop in or go through each other; "
+          "flashes that can cause seizures; numbers that are not numbers; a scene that remembers; nothing moving, an empty start or end. "
+          "advice is yours to judge; watch lists the moments to look at with preview_scene, which this does not replace. "
+          "BLOCKS up to a minute; not inside apply.",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
                         {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
-                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)}}),
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
+                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
+                        {QStringLiteral("inspect"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments: adds `inspected`, every text and named thing there with its place, size and colour"))}}),
           true, false, true },
         { "edit_scene", "scene", "Change the texts or colours of a scene already on the timeline",
           "For a clip drawn with render_scene. With only clip: its data, to see what can be changed. With data: those values are "
@@ -2042,10 +2051,11 @@
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("fps"), integerProp(QStringLiteral("Default: the project"), 10, 60)},
                         {QStringLiteral("seconds"), numberProp(QStringLiteral("Length (default: the scene's own duration)"), 0, 600)},

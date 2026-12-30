@@ -43,6 +43,10 @@ struct SceneRequest
     bool check = false;             // no frames: the page looks at its own scene and answers `report` (0.41)
     QJsonObject brand;              // {name, colors, font, tone, logo}: the user's brand, or empty
     QJsonObject voice;              // {duration, rate, levels, words}: what a character says, or empty
+    QJsonObject track;              // {duration, rate, points: [[x, y, w, h, turn]...]}, parts of the picture: where a clip is (0.42)
+    QList<double> inspect;          // check: also every text and named thing at these moments (0.42)
+    double slice = -1.0;            // check: one column of the picture at every frame, side by side, instead (0.42)
+    bool sliceRow = false;          // ... a row instead of a column
     int readyTimeoutMs = 60000;
     int frameTimeoutMs = 60000;
 };
@@ -57,7 +61,7 @@ struct SceneResult
     int frames = 0;
     QJsonArray events; // {t, what, until?, sound?, gain?, accent?}: moments the scene declares, for its sounds
     QByteArray sound; // the WAV file the scene made for itself (`audio`), or empty
-    QJsonObject report; // SceneRequest::check: {seconds, texts, problems}
+    QJsonObject report; // SceneRequest::check: {seconds, texts, problems}, or {slice: a picture as a data address}
 };
 
 // onFrame gets frames in order; false stops the render (write error). onProgress: 0..1, false cancels.

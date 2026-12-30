@@ -56,6 +56,11 @@ const QHash<QString, QByteArray> &mimeTypes()
         {QStringLiteral("ttf"), "font/ttf"},
         {QStringLiteral("otf"), "font/otf"},
         {QStringLiteral("woff2"), "font/woff2"},
+        {QStringLiteral("mp3"), "audio/mpeg"},
+        {QStringLiteral("wav"), "audio/wav"},
+        {QStringLiteral("m4a"), "audio/mp4"},
+        {QStringLiteral("ogg"), "audio/ogg"},
+        {QStringLiteral("flac"), "audio/flac"},
     };
     return types;
 }
@@ -267,6 +272,9 @@ Reply SceneSession::fileReply(const QString &path)
     if (path == QLatin1String("scene.js"))
         return {200, mimeTypes().value(QStringLiteral("js")), m_request.code};
     if (path == QLatin1String("request.js")) {
+        QJsonArray inspect;
+        for (double t : m_request.inspect)
+            inspect.append(t);
         const QJsonObject request{{QStringLiteral("width"), m_request.size.width()},
                                   {QStringLiteral("height"), m_request.size.height()},
                                   {QStringLiteral("fps"), m_request.fps},
@@ -276,6 +284,10 @@ Reply SceneSession::fileReply(const QString &path)
                                   {QStringLiteral("mode"), m_request.check ? QStringLiteral("check") : QStringLiteral("draw")},
                                   {QStringLiteral("brand"), m_request.brand.isEmpty() ? QJsonValue() : QJsonValue(m_request.brand)},
                                   {QStringLiteral("voice"), m_request.voice.isEmpty() ? QJsonValue() : QJsonValue(m_request.voice)},
+                                  {QStringLiteral("track"), m_request.track.isEmpty() ? QJsonValue() : QJsonValue(m_request.track)},
+                                  {QStringLiteral("inspect"), inspect},
+                                  {QStringLiteral("slice"), m_request.slice >= 0.0 ? QJsonValue(m_request.slice) : QJsonValue()},
+                                  {QStringLiteral("sliceRow"), m_request.sliceRow},
                                   {QStringLiteral("data"), m_request.data}};
         return {200, mimeTypes().value(QStringLiteral("js")),
                 "export default " + QJsonDocument(request).toJson(QJsonDocument::Compact) + ";"};
@@ -551,7 +563,7 @@ QString sceneAssetProblem(const QString &name, const QString &path)
     if (!info.isAbsolute() || !info.isFile())
         return QStringLiteral("asset \"%1\" is not a file with an absolute path: %2").arg(name, path);
     if (!assetKindAllowed(info.suffix().toLower()) || !assetKindAllowed(QFileInfo(name).suffix().toLower()))
-        return QStringLiteral("asset \"%1\": only images, .hdr, .glb/.gltf/.bin models and fonts can be given to a "
+        return QStringLiteral("asset \"%1\": only images, .hdr, .glb/.gltf/.bin models, fonts and sounds can be given to a "
                               "scene; pass other values in data").arg(name);
     if (info.size() > kMaxAssetBytes)
         return QStringLiteral("asset \"%1\" is larger than 256 MB").arg(name);

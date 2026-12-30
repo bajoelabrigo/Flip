@@ -114,6 +114,21 @@ export function loudnessOf(L, R) {
 }
 // What is wrong or worth knowing about a finished sound: peak in dB, loudness, clicks, cut ends.
 export function listen(L, R) { let peak = 0, clicks = 0, slope = 0; for (let i = 1; i < L.length; i++) { const d = Math.abs(L[i] - L[i - 1]); if (d > .3 && d > 14 * slope && [-3, -2, 1, 2, 3, 4, 5, 6].every(k => Math.abs((L[i + k] ?? 0) - (L[i + k - 1] ?? 0)) < .1 * d)) clicks++; slope += (d - slope) * .002; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); } const rms = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += L[i] ** 2 + R[i] ** 2; return 10 * Math.log10(s / (2 * (b - a)) + 1e-12); }; return { peak: 20 * Math.log10(peak + 1e-9), loudness: loudnessOf(L, R), clicks, cutAtEnd: rms(L.length - 1440, L.length - 480) > -40 }; }
+// A sound given in assets, ready to be seen and to move things: await song(asset('song.mp3')).
+//   everything of music(), and: duration, samples, peaks (for waveform of draw.js), bands: { rate, rows } (for bandsAt and spectrum)
+export async function song(url, { bands = 32, low = 45, high = 14000 } = {}) {
+  const file = await fetch(url); if (!file.ok) throw Error('song: that sound was not given in assets'); const buf = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer()), n = buf.length, x = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / buf.numberOfChannels; }
+  const peaks = []; let top = 1e-6; for (let i = 0; i < n; i += RATE / 100) { let lo = 0, hi = 0; for (let j = i; j < Math.min(n, i + RATE / 100); j++) { lo = Math.min(lo, x[j]); hi = Math.max(hi, x[j]); } peaks.push([lo, hi]); top = Math.max(top, -lo, hi); } for (const p of peaks) { p[0] /= top; p[1] /= top; }
+  const N = 2048, rate = 30, win = Float32Array.from({ length: N }, (_, i) => .5 - .5 * Math.cos(TAU * i / N)), edge = Array.from({ length: bands + 1 }, (_, i) => low * (high / low) ** (i / bands) * N / RATE), re = new Float32Array(N), im = new Float32Array(N), rows = [];
+  for (let f = 0; f * RATE / rate < n; f++) {
+    const at = Math.round(f * RATE / rate) - N / 2; for (let i = 0, j = 0; i < N; i++) { re[j] = (x[at + i] ?? 0) * win[i]; im[j] = 0; let b = N >> 1; while (j & b) { j ^= b; b >>= 1; } j |= b; }
+    for (let s = 2; s <= N; s *= 2) for (let k = 0; k < s / 2; k++) { const c = Math.cos(TAU * k / s), d = -Math.sin(TAU * k / s); for (let i = k; i < N; i += s) { const j = i + s / 2, a = re[j] * c - im[j] * d, b = re[j] * d + im[j] * c; re[j] = re[i] - a; im[j] = im[i] - b; re[i] += a; im[i] += b; } }
+    rows.push(Array.from({ length: bands }, (_, b) => { const from = Math.max(1, Math.floor(edge[b])), to = Math.max(from + 1, Math.ceil(edge[b + 1])); let e = 0; for (let k = from; k < to; k++) e = Math.max(e, re[k] ** 2 + im[k] ** 2); return 10 * Math.log10(e + 1e-9) + b * .35; }));
+  }
+  // 0 to 1 over the 45 dB under the loudest; they rise at once and fall slowly, as an eye expects.
+  let max = -1e9; for (const r of rows) for (const v of r) max = Math.max(max, v); rows.forEach((r, f) => r.forEach((v, b) => { r[b] = Math.max(clamp((v - max + 45) / 45), f ? rows[f - 1][b] - .09 : 0); }));
+  return { ...music(x), duration: buf.duration, samples: x, peaks, bands: { rate, rows } };
+}
 // Beats and levels of a song or a voice, to move things with. samples: Float32Array of one channel.
 //   const m = music(samples, rate); m.level(t) and m.bass(t) go from 0 to 1; m.onsets = [t...]; m.bpm, m.beat(t) = beats passed
 export function music(samples, rate = RATE) {
