@@ -39,7 +39,7 @@ w.run(4); scene.add(c.mesh(fabric('silk', '#a3273a'))); w.place(t);
 `pins: [{ where: (u,v) => u === 0, move, until }]`, `tear`, `self: true` (thick folds, slower), `run(s, { settle: 3 })` to start already draped. Also `.rope .jelly .balloon .hair`. Start clear of the solids, never inside one.
 
 ## Particles, smoke, fire
-`emit(kind, { events } or { at, area, rate })`: spark ember debris confetti leaf dust snow rain drop.
+`emit(kind, { events } or { at, area, rate })`: spark ember debris confetti leaf dust snow rain drop (`wind`: `[x, y, z]`, or a field: `vortex breeze swirl push`, several with `together`).
 `smoke(W, H).draw(scene, cam, t, items, { from: towards the light })` is a picture to lay **over** the finished one. Items: `puffs('dust|smoke|soot|steam|jet|mist|fireball')`, `fire({ at, tall, wide, kind })` (add `.lamp`), `...blast({ t, at }).items`. It goes behind and in front of things, but casts no shadow and is not seen in mirrors. `bolt()` for lightning.
 
 ## Water
