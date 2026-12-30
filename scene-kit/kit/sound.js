@@ -73,6 +73,22 @@ export function sound(duration, { seed = 1, room = .5 } = {}) {
       if (voice === 'pluck') { const m = Math.max(2, Math.round(RATE / pitch)), ring = Float32Array.from({ length: m }, () => rnd() * 2 - 1); for (let j = 0; j < 3; j++) for (let i = 0; i < m; i++) ring[i] = (ring[i] + ring[(i + 1) % m]) / 2; const n = Math.floor(length * RATE); add(t, n, i => { const k = i % m, v = ring[k]; ring[k] = (v + ring[(k + 1) % m]) * .4985; return v * clamp((n - i) / 2000); }, { pan, gain: .5 * gain * force, wet: .3 }); return api; }
       return api.strike(t, { material: voice, pitch, force, pan, gain, length: voice === 'marimba' ? Math.min(1.2, 260 / pitch + .25) : undefined });
     },
+    // One drum: kick, snare, hat, clap, tom.
+    drum(t, what = 'kick', { force = .8, pan = 0, gain = 1 } = {}) {
+      const g = gain * force * force, fall = (from, to, slide, long, k) => { let w = 0; add(t, Math.floor(long * RATE), i => { const x = i / RATE; w += TAU * (to + (from - to) * Math.exp(-x / slide)) / RATE; return Math.sin(w) * Math.exp(-x * 6 / long) * Math.min(1, i / 60) * k; }, { pan, gain: g, wet: .08 }); };
+      if (what === 'kick') { fall(150, 46, .035, .42, .62); band(t, .008, () => 2600, u => 1 - u, { gain: g * .25, pan }); } else if (what === 'tom') fall(190, 96, .06, .5, .45);
+      else if (what === 'hat') band(t, .05, () => 9200, u => (1 - u) ** 4, { q: .7, gain: g * .35, pan, wet: .1 });
+      else if (what === 'clap') for (const d of [0, .011, .023]) band(t + d, d > .02 ? .16 : .012, () => 1500, u => (1 - u) ** 3, { q: .9, gain: g * .6, pan, wet: .35 });
+      else { fall(240, 170, .02, .16, .3); band(t, .17, () => 3600, u => (1 - u) ** 3, { q: .5, gain: g * .55, pan, wet: .25 }); } return api;
+    },
+    // A written line. Each word is one step: 'C4 E4 G4 - . C5+E5' ('-' holds the note before, '.' is silence, '+' a chord). For drums 'kick . hat snare'. step: seconds (or bpm: a quarter of a beat).
+    // It goes round until `until`. For a whole song a real one from the library sounds better: this is for a motif, a pulse, a cue that must fit the picture.
+    tune(t, line, { bpm = 120, step = 15 / bpm, until = 0, voice = 'marimba', up = 0, ...o } = {}) {
+      const words = line.trim().split(/\s+/), names = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = w => { const m = /^([A-G])([#b]?)(\d)$/.exec(w); if (!m) throw new Error(`tune: "${w}" is not a note (C4, F#3, Bb2), a drum, "-" or "."`); return 440 * 2 ** ((names[m[1]] + (m[2] === '#') - (m[2] === 'b') + up + (m[3] - 4) * 12 - 9) / 12); };
+      for (let i = 0; until ? t + i * step < until - .01 : i < words.length; i++) { const w = words[i % words.length]; if (w === '-' || w === '.') continue; let long = 1; while (long < words.length && words[(i + long) % words.length] === '-') long++;
+        for (const q of w.split('+')) /^(kick|snare|hat|clap|tom)$/.test(q) ? api.drum(t + i * step, q, o) : api.note(t + i * step, hz(q), { voice, length: long * step * (voice === 'pad' ? 1.15 : .96), ...o }); }
+      return api;
+    },
     // Quiet air of the room under everything, so that silence is never dead. level in dB.
     air(level = -58) { air = level; return api; },
     // The finished sound: room, loudness (LUFS) and a limiter that keeps every peak under -1 dB. Call it once, last.
@@ -97,7 +113,7 @@ export function loudnessOf(L, R) {
   const win = []; for (let i = 0; i + 4 <= sums.length; i++) win.push((sums[i] + sums[i + 1] + sums[i + 2] + sums[i + 3]) / 4); const lufs = x => -.691 + 10 * Math.log10(x), mean = a => a.reduce((p, q) => p + q, 0) / a.length; let g = win.filter(x => lufs(x) > -70); if (!g.length) return -Infinity; const gate = lufs(mean(g)) - 10; g = g.filter(x => lufs(x) > gate); return lufs(mean(g));
 }
 // What is wrong or worth knowing about a finished sound: peak in dB, loudness, clicks, cut ends.
-export function listen(L, R) { let peak = 0, clicks = 0, slope = 0; for (let i = 1; i < L.length; i++) { const d = Math.abs(L[i] - L[i - 1]); if (d > .3 && d > 14 * slope && Math.abs(L[i + 1] - L[i]) < .1 * d && Math.abs(L[i + 2] - L[i + 1]) < .1 * d) clicks++; slope += (d - slope) * .002; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); } const rms = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += L[i] ** 2 + R[i] ** 2; return 10 * Math.log10(s / (2 * (b - a)) + 1e-12); }; return { peak: 20 * Math.log10(peak + 1e-9), loudness: loudnessOf(L, R), clicks, cutAtEnd: rms(L.length - 1440, L.length - 480) > -40 }; }
+export function listen(L, R) { let peak = 0, clicks = 0, slope = 0; for (let i = 1; i < L.length; i++) { const d = Math.abs(L[i] - L[i - 1]); if (d > .3 && d > 14 * slope && [-3, -2, 1, 2, 3, 4, 5, 6].every(k => Math.abs((L[i + k] ?? 0) - (L[i + k - 1] ?? 0)) < .1 * d)) clicks++; slope += (d - slope) * .002; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); } const rms = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += L[i] ** 2 + R[i] ** 2; return 10 * Math.log10(s / (2 * (b - a)) + 1e-12); }; return { peak: 20 * Math.log10(peak + 1e-9), loudness: loudnessOf(L, R), clicks, cutAtEnd: rms(L.length - 1440, L.length - 480) > -40 }; }
 // Beats and levels of a song or a voice, to move things with. samples: Float32Array of one channel.
 //   const m = music(samples, rate); m.level(t) and m.bass(t) go from 0 to 1; m.onsets = [t...]; m.bpm, m.beat(t) = beats passed
 export function music(samples, rate = RATE) {
