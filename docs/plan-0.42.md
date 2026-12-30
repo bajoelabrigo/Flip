@@ -10,9 +10,16 @@ Cada módulo anota al final de este archivo qué filas cubre; lo que quede fuera
 |---|---|---|
 | `trace.js` | luz real sobre cualquier modelo de three.js: vidrio, metal, lacas, lámparas con tamaño, aire con haces, limpieza de grano | hecho |
 | `physics.js` | cuerpos rígidos: cajas, bolas, bisagras, golpes con hora y fuerza | hecho |
-| `sim.js` | roturas, telas, chispas, humo, fuego, agua, cámara lenta de lo grabado | en curso |
-| `lens.js`, `looks.js` | cámara de fotografía, movimientos, looks de película, efectos de capa | en curso |
-| `type.js`, `draw.js`, `check.js` | letras, SVG, gráficos y revisión cuadro a cuadro | en curso |
-| `sound.js` + app | sonido creado a partir de los golpes | en curso |
+| `sim.js` | roturas, telas, chispas, humo, fuego, agua, cámara lenta de lo grabado | hecho |
+| `lens.js`, `looks.js` | cámara de fotografía, movimientos, looks de película, efectos de capa | hecho |
+| `type.js`, `draw.js`, `check.js` | letras, SVG, gráficos y revisión cuadro a cuadro | hecho |
+| `sound.js` + app | sonido creado a partir de los golpes | hecho |
+
+## Estado (2026-12-30)
+- Las 590 filas tienen respuesta en `docs/bloodshot/cubre-*.md` (`python docs/bloodshot/falta.py` no encuentra ninguna sin contestar). Lo que se dejó fuera, con su motivo, dice OUT.
+- En la app: `preview_scene` con `around`, `crop`, `draft`, `beside`, `slice`; `check_scene` con `inspect`; `render_scene` con `from`, `draft`, `track`; `scene_guide` con `search`; sonidos en `assets` (`song()`); `analyze_loudness` y `review_timeline` avisan de cortes, chasquidos y voz tapada.
+- Fallos encontrados al mirar los cuadros y corregidos: objetos transparentes un cuadro cuando hay muchos juntos (la lista de cajas se llenaba), la luz del cielo un cuadro tarde, el mar con una malla que no fuera potencia de dos.
+- Los 18 estilos de la 0.41 dibujan igual que antes (comparados en cuatro momentos cada uno); los 19 pasan `check_scene`.
+- El video del dominó tiene tres finales (`ending`: `dark`, `letters`, `sparks`); el ejemplo `real` sale con `dark`.
 
 Pruebas: `E:\FlipStudio\pruebas\estilos-3d\render-42.mjs <escena>` con las escenas en `E:\FlipStudio\pruebas\bloodshot\escenas`.
