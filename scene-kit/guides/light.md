@@ -40,6 +40,14 @@ export default async function ({ width: W, height: H }) {
 - Nothing real is perfect: a little of scratches, prints, grime, dust, edges or wet (.2 to .5). Without them it looks like a computer. A new `seed` for each object.
 - `printOn(material, (g, S) => …, {rough, raise})` for logos and labels. Build materials once, never inside `draw`.
 
+- `trace.js` also has: wax, skin, milk (`material.userData.wax`), soap and oil (`iridescence`), brushed metal and satin (`anisotropy`), cut-out photos and leaves (a map with `transparent: true`), things without shadow or that only mirrors see (`mesh.userData.shadow`, `unseen`), lamps without reflection (`light.userData.matt`). Its first lines list everything.
+- Air with shape: `scene.userData.haze = {density: .4, height: .4, banks: .8, drift: [.06, 0, .02], sky: 1}` is morning mist that lies on the ground and drifts; with `box` it stays inside a room.
+
+## Shapes
+`flip/shape.js`, when no box or ball will do. Solids are melted and cut like clay: `solid(melt(.06, carve(drum(.32, .7), put(drum(.27, .7), {at: [0, .06, 0]})), handle))`; also `limb`, `hoop`, `hollow`, `crack`, `flakes`, `ring`, `rows`, `twist`. `sharp: true` for stone and metal.
+- `relief(logo, {deep, puff})`: a logo or a word drawn on an empty canvas becomes a thing with its own colours; `puff: 1` is a balloon. Best way to put a brand in a 3D scene.
+- `ribbon(points, {show, curl})` unrolls; `path(points).at(k)` moves anything at an even speed. `gear`, `meshes`, `nut`, `grille`. `explode(group, {axis: 'y'})(k)` opens a product layer by layer. `scatter` + `seat` put grass, stones or screws on a model.
+
 ## Look
 - `film(canvas, t, name, {stops, over, …})`: clean, film, warm print, cool print, seventies, home movie, blue night, silver, black and white, candy. One look per video. Turn off the grain and vignette of trace.js. Titles go in `over`, so they stay clean.
 - `measure(canvas).notes` says if it is too dark, burnt or flat. Middle between 25 and 55 for most scenes. Fix light first, `stops` second, look last.
