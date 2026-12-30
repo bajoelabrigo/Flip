@@ -14357,8 +14357,8 @@ LA PRÓXIMA</translation>
         <translation>Luz real</translation>
     </message>
     <message>
-        <source>Wood, glass and things that fall</source>
-        <translation>Madera, vidrio y cosas que caen</translation>
+        <source>Things that really fall</source>
+        <translation>Cosas que caen de verdad</translation>
     </message>
     <message>
         <source>A marble that switches on my sign</source>

@@ -16,6 +16,7 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSettings>
 #include <QStandardPaths>
@@ -1008,6 +1009,10 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonArray found = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("typewriter")}})
                                  .value(QStringLiteral("found")).toArray();
     QVERIFY(std::any_of(found.begin(), found.end(), [](const QJsonValue &hit) { return hit.toObject().value(QStringLiteral("in")).toString() == QLatin1String("flip/type.js"); }));
+    // The lines with the word itself go before those where it only begins another ("window").
+    const QString first = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("smoke wind")}})
+                              .value(QStringLiteral("found")).toArray().first().toObject().value(QStringLiteral("text")).toString();
+    QVERIFY2(first.contains(QRegularExpression(QStringLiteral("\\bwind\\b"), QRegularExpression::CaseInsensitiveOption)), qPrintable(first));
     QCOMPARE(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("xqzwv")}}).value(QStringLiteral("total")).toInt(-1), 0);
     QCOMPARE(error(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("  ")}}), QStringLiteral("bad_args"));
 

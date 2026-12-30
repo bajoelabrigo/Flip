@@ -96,6 +96,10 @@ QJsonObject guideSearch(const QString &query)
     const QStringList words = query.toLower().split(QRegularExpression(QStringLiteral("[^\\p{L}\\p{N}]+")), Qt::SkipEmptyParts);
     if (words.isEmpty())
         return err("bad_args", QStringLiteral("search needs a word"));
+    // The word itself counts far more than one that only begins with it: "wind" is not "window".
+    QList<QRegularExpression> whole;
+    for (const QString &word : words)
+        whole.append(QRegularExpression(QStringLiteral("(?<![\\p{L}\\p{N}])%1(?:s|es|ing|ed)?(?![\\p{L}\\p{N}])").arg(QRegularExpression::escape(word)), QRegularExpression::UseUnicodePropertiesOption));
     struct Found { int score; QString where; QString text; };
     QList<Found> found;
     const QDir kit(sceneKitDir());
@@ -107,12 +111,12 @@ QJsonObject guideSearch(const QString &query)
             for (int i = 0; i < lines.size(); ++i) {
                 // Of the code, only its notes and the first line of what it offers.
                 const QString line = lines.at(i).trimmed();
-                if (line.isEmpty() || (code && !line.startsWith(QLatin1String("//")) && !line.startsWith(QLatin1String("export"))))
+                if (line.isEmpty() || line.contains(QLatin1String("scene_guide({search")) || (code && !line.startsWith(QLatin1String("//")) && !line.startsWith(QLatin1String("export"))))
                     continue;
                 const QString low = line.left(1200).toLower();
                 int score = 0;
-                for (const QString &word : words)
-                    score += low.contains(word) ? 1 : 0;
+                for (int w = 0; w < words.size(); ++w)
+                    score += low.contains(whole.at(w)) ? 4 : low.contains(words.at(w)) ? 1 : 0;
                 if (score == 0)
                     continue;
                 QString text = line.left(code && line.startsWith(QLatin1String("export")) ? 260 : 700);

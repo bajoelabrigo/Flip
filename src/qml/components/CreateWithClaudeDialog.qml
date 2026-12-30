@@ -32,7 +32,7 @@ ThemedDialog {
         { id: "crumple", topic: "escena-papel-arrugado", name: qsTr("Crumpled paper"), hint: qsTr("Torn paper and relief maps"), example: qsTr("Why the Dead Sea is sinking") },
         { id: "motion", topic: "escena-motion", name: qsTr("Motion graphics"), hint: qsTr("Shapes that move to the beat"), example: qsTr("A minute of video is 1800 photos") },
         { id: "film", topic: "escena-pelicula", name: qsTr("Little film"), hint: qsTr("One take, one lamp, one story"), example: qsTr("Two robots and a single light") },
-        { id: "real", topic: "escena-real", name: qsTr("Real light"), hint: qsTr("Wood, glass and things that fall"), example: qsTr("A marble that switches on my sign") },
+        { id: "real", topic: "escena-real", name: qsTr("Real light"), hint: qsTr("Things that really fall"), example: qsTr("A marble that switches on my sign") },
         { id: "host", topic: "escena-personaje", name: qsTr("Talking character"), hint: qsTr("A person who tells it"), example: qsTr("Remove silences, explained in 15 seconds") }
     ]
     readonly property var tasks: [
