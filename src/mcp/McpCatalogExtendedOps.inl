@@ -2019,8 +2019,9 @@
                        {QStringLiteral("clip")}) },
         { "add_scene_sounds", "scene", "Put a sound on every moment of a scene",
           "Reads the moments a scene declares (its events) and lays a sound of the app's pack on each, its loudest instant on "
-          "the moment, in new audio tracks. One undo step. Music goes apart, with add_music_bed. Needs the pack sonidos.efectos "
-          "(not_installed says how). `without_sound` lists the moments nothing went with: give them in sounds.",
+          "the moment, in new audio tracks. A scene that makes its own sound (kit/sound.js, returned as audio) gets that one instead, "
+          "whole and in time, and the pack only where an event or `sounds` names one. One undo step. Music goes apart, with add_music_bed. Otherwise needs the pack "
+          "sonidos.efectos (not_installed says how). `without_sound` lists the moments nothing went with: give them in sounds.",
           objectSchema({{QStringLiteral("clip"), stringProp(QStringLiteral("Clip id of the scene"))},
                         {QStringLiteral("volume"), propWithDefault(numberProp(QStringLiteral("Of the sounds"), 0, 2), 0.55)},
                         {QStringLiteral("sounds"), objectProp(QStringLiteral("Other sounds: the event's what, to an id of list_sounds, an absolute path or \"none\""))}},
@@ -2028,7 +2029,7 @@
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
           "Renders a scene you wrote to an MP4 without sound (a WebM when transparent) and puts it on the timeline. Call "
           "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. A transparent one goes on a track of its own over the video. The code runs shut in: no internet, no files "
-          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, sound_path (what the scene made itself), asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},

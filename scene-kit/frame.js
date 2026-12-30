@@ -24,6 +24,8 @@ try {
   if (!scene?.canvas?.getContext || typeof scene.draw !== 'function') throw new Error('The scene must return { canvas, duration, draw(t) }');
   const { canvas } = scene;
   if (check && !(scene.duration > 0 && scene.duration <= 600)) throw new Error('The scene must return a duration in seconds, up to 600');
+  // Sound the scene made for itself (kit/sound.js): a WAV that goes beside the video.
+  if (!check && scene.audio) await say('sound', scene.audio);
   let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
   if (check) { await say('report', JSON.stringify(await check.check(scene, given, () => say('ready', JSON.stringify({ duration: scene.duration }))))); job = { done: true }; }
   let told = false;

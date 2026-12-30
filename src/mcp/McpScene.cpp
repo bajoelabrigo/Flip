@@ -336,7 +336,7 @@ QString besideVideo(const QString &video, const QString &suffix)
 }
 
 // What a video was made from goes beside it, so that it can be changed later without writing it again:
-// <video>.js, the code, and <video>.scene.json, everything else.
+// <video>.js, the code, <video>.scene.json, everything else, and <video>.wav, the sound the scene made for itself.
 QString keepSource(const Drawing &drawing, const SceneResult &result)
 {
     const QString code = besideVideo(drawing.path, QStringLiteral(".js"));
@@ -359,6 +359,9 @@ QString keepSource(const Drawing &drawing, const SceneResult &result)
                            {QStringLiteral("brand"), drawing.request.brand},
                            {QStringLiteral("voice"), drawing.request.voice},
                            {QStringLiteral("events"), result.events}};
+    QFile sound(besideVideo(drawing.path, QStringLiteral(".wav")));
+    if (!result.sound.isEmpty() && !sound.exists() && sound.open(QIODevice::WriteOnly))
+        sound.write(result.sound);
     QFile json(besideVideo(drawing.path, QStringLiteral(".scene.json")));
     if (json.open(QIODevice::WriteOnly))
         json.write(QJsonDocument(made).toJson(QJsonDocument::Compact));
@@ -394,6 +397,8 @@ QJsonObject drawVideo(JobContext &job, const Drawing &drawing, double from, doub
     const QString code = keepSource(drawing, result);
     if (!code.isEmpty())
         out.insert(QStringLiteral("code_path"), code);
+    if (!result.sound.isEmpty() && QFileInfo::exists(besideVideo(drawing.path, QStringLiteral(".wav"))))
+        out.insert(QStringLiteral("sound_path"), besideVideo(drawing.path, QStringLiteral(".wav")));
     if (!result.events.isEmpty())
         out.insert(QStringLiteral("events"), result.events);
     if (!result.log.isEmpty())
@@ -727,13 +732,15 @@ QJsonObject addSceneSounds(AppController *controller, const QJsonObject &args)
     if (!problem.isEmpty())
         return problem;
     const QJsonArray events = made.value(QStringLiteral("events")).toArray();
-    if (events.isEmpty())
+    // A scene that made its own sound gets that one, whole; the library then only adds what the scene or the caller names.
+    const QString own = QFileInfo::exists(besideVideo(video, QStringLiteral(".wav"))) ? besideVideo(video, QStringLiteral(".wav")) : QString();
+    if (events.isEmpty() && own.isEmpty())
         return err("no_events", QStringLiteral("This scene does not say when things happen: return events from it (see scene_guide)"));
     QHash<QString, SoundEffectEntry> pack;
     for (const SoundEffectEntry &entry : ::soundEffects())
         pack.insert(entry.id.section(QLatin1Char('/'), -1), entry);
     const QJsonObject chosen = args.value(QStringLiteral("sounds")).toObject();
-    if (pack.isEmpty() && chosen.isEmpty())
+    if (pack.isEmpty() && chosen.isEmpty() && own.isEmpty())
         return err("not_installed", QStringLiteral("Install the sound effects first: install_addon({id:\"sonidos.efectos\"})"));
 
     const QPair<int, int> at = controller->mcp()->locateClip(clipId);
@@ -760,6 +767,17 @@ QJsonObject addSceneSounds(AppController *controller, const QJsonObject &args)
     QHash<QString, double> peakAt;       // second of the loudest instant of each file
     QList<double> last;                  // when each new row is free again
     double before = -1.0;
+    if (!own.isEmpty()) {
+        const double left = MediaWaveform::densePeaks(own, 100).durationSeconds - in;
+        if (left > 0.05) {
+            Sound sound{own, QStringLiteral("own")};
+            sound.in = in;
+            sound.duration = std::min(left, length);
+            sound.gain = std::clamp(args.value(QStringLiteral("volume")).toDouble(1.0), 0.0, 2.0);
+            sounds.append(sound);
+            last.append(length);
+        }
+    }
     for (const QJsonValue &value : events) {
         const QJsonObject event = value.toObject();
         const QString what = event.value(QStringLiteral("what")).toString();
@@ -769,6 +787,8 @@ QJsonObject addSceneSounds(AppController *controller, const QJsonObject &args)
         QString path;
         double whole = 0.0;
         const QString picked = chosen.value(what).toString();
+        if (!own.isEmpty() && picked.isEmpty() && event.value(QStringLiteral("sound")).toString().isEmpty())
+            continue;
         if (picked == QLatin1String("none"))
             continue;
         if (!picked.isEmpty() && QFileInfo(picked).isAbsolute()) {

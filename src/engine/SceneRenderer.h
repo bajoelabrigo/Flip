@@ -53,6 +53,7 @@ struct SceneResult
     double seconds = 0.0;
     int frames = 0;
     QJsonArray events; // {t, what, until?, sound?, gain?, accent?}: moments the scene declares, for its sounds
+    QByteArray sound; // the WAV file the scene made for itself (`audio`), or empty
     QJsonObject report; // SceneRequest::check: {seconds, texts, problems}
 };
 

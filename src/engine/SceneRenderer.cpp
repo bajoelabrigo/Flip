@@ -284,6 +284,12 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
         fail("scene_error", QString::fromUtf8(body.left(3000)));
         return {200, "application/json", "{}"};
     }
+    if (call == QLatin1String("sound")) {
+        // Written to a file later, so nothing but a plain WAV gets in.
+        if (!m_ready && body.size() > 44 && body.startsWith("RIFF") && body.mid(8, 8) == "WAVEfmt ")
+            m_result.sound = body;
+        return {200, "application/json", "{}"};
+    }
     if (call == QLatin1String("ready")) {
         m_quiet.restart();
         if (!m_ready) {
@@ -444,10 +450,10 @@ SceneResult SceneSession::run()
         QStringLiteral("--window-size=640,480"),
     };
 #ifdef Q_OS_WIN
-    // A world made of formulas (kit/film.js) takes minutes to compile in Direct3D and a second in Vulkan.
+    // Light followed by formulas (kit/film.js, kit/trace.js) takes minutes to compile in Direct3D and a second in Vulkan.
     // There the browser must not draw its own (never seen) window with the card: Edge and Chrome lose the
     // scene's context a second after they open, most of the times.
-    if (m_request.code.contains("flip/film.js"))
+    if (m_request.code.contains("flip/film.js") || m_request.code.contains("flip/trace.js"))
         args << QStringLiteral("--use-angle=vulkan") << QStringLiteral("--disable-gpu-compositing");
     else
         args << QStringLiteral("--use-angle=d3d11");
