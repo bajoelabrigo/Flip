@@ -212,6 +212,10 @@ QJsonValue McpServer::handleRpc(const QString &toolbox, const QJsonValue &body)
         if (client != QLatin1String("flip-studio-check"))
             m_client = client;
     }
+    const QString sender = request.value(QStringLiteral("params")).toObject().value(QStringLiteral("_meta")).toObject()
+                               .value(QStringLiteral("flipstudio/client")).toString().left(60);
+    if (!sender.isEmpty())
+        m_client = sender;
     return handleJsonRpc(body, toolbox, [this](const QString &name, const QJsonObject &args) {
         return dispatchTool(name, args);
     });

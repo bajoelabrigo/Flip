@@ -37,6 +37,7 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMusic.h"
 #include "mcp/McpProtocol.h"
+#include "mcp/McpServer.h"
 #include "mcp/McpSession.h"
 #include "mcp/McpStdio.h"
 #include "engine/AddonPackage.h"
@@ -7881,6 +7882,14 @@ void McpTest::agentStopAndRequest()
     mcp->resumeAgent();
     QVERIFY(!mcp->agentStopped());
     QVERIFY(!mcp->agentBusy());
+
+    // Two assistants on one editor: the name shown is of the one that gives the order, not of the last to connect.
+    drift::mcp::McpServer server(&state);
+    server.handleRpc({}, rpc(QStringLiteral("initialize"), {{QStringLiteral("clientInfo"), QJsonObject{{QStringLiteral("name"), QStringLiteral("other")}}}}));
+    server.handleRpc({}, rpc(QStringLiteral("tools/call"),
+                             {{QStringLiteral("name"), QStringLiteral("inspect")}, {QStringLiteral("arguments"), QJsonObject{}},
+                              {QStringLiteral("_meta"), QJsonObject{{QStringLiteral("flipstudio/client"), QStringLiteral("claude-code")}}}}));
+    QCOMPARE(mcp->agentName(), QStringLiteral("Claude"));
 }
 
 void McpTest::claudeFolderNamesThisProgram()
