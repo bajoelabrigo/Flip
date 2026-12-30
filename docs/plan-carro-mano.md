@@ -25,3 +25,16 @@ con Flip Studio; 4) corregir los errores que salgan; 5) publicar la versión nue
 ## Lo que falta resolver
 - Una mano realista: por código (formas unidas) o un modelo 3D con licencia libre. Descargar un modelo necesita el permiso de Jorge.
 - Terreno de montaña, bosque y carretera por código; barrido fuerte; pintura de auto con reflejos; niebla por altura.
+
+## Después: el rally (pedido por Jorge el 2026-12-30)
+
+Referencia: https://www.youtube.com/watch?v=oQdQn2f6JFY (desde 5:19; la animación entera está en 0:00–0:34). Con su tutorial, es y en.
+- **0–3 s:** desierto con arbustos, cerros y rocas rojas delante; un carro de rally antiguo llega de lejos levantando una nube de polvo.
+- **3–9 s:** salta una loma visto de perfil, en el aire, con polvo detrás y piedras que caen; la imagen pasa de acabada a líneas de malla y otra vez a acabada.
+- **9–12 s:** el mismo salto en la nieve. **Resto:** dos carros (uno rojo, otro oscuro) corren juntos en una curva de tierra.
+- Nuestro: carros propios de los ochenta, cuadrados, con faros redondos delante; sin marcas ni números copiados (podemos poner el logo de Flip Studio).
+- Ya tenemos: carro por fórmulas (`carro-modelo.js`), terreno (`monte.js`), polvo y humo, física, piedras. Falta: suspensión y salto con física, arbustos secos, polvo que sigue las ruedas, vista de malla.
+- Dicen en el video que la diferencia entre 64 pasadas y muchas menos casi no se nota: en nuestro tutorial, solo tiempos medidos en este equipo.
+
+## Estado (2026-12-30)
+Carro, carretera, valle y nube: hechos en borrador. Mano, nieve y cordillera: borrador completo de 8 s. Mano sacada de MakeHuman (CC0, permiso de Jorge). Copias en `E:\FlipStudio\pruebas\mano\copia`. Faltan los finales en 1080p, el sonido y unir las dos tomas en la nube.
