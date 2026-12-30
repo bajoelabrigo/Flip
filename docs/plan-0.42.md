@@ -19,6 +19,7 @@ Cada módulo anota al final de este archivo qué filas cubre; lo que quede fuera
 - Lo que rueda ya no frena y vuelve a arrancar (`physics.js`, `12bf5`): el carrito del dominó aprieta el botón una sola vez. Los tres videos, rehechos en `E:\FlipStudio\pruebas\bloodshot\salida\v2`.
 - Prueba en ventana hecha con la portable de `e4420` y el kit al día: galería con la tarjeta 19, `scene_guide`, `preview_scene`, `check_scene`, borrador, render de `real` con su sonido, `review_timeline` y `track` (sigue los fotogramas clave).
 - Después de esa prueba (`9cb8f`): el buscador de la guía pone primero la palabra entera, la línea de la tarjeta es más corta y el letrero nombra al asistente que da la orden (decía «hermes-agent» porque Hermes se conectó último). Falta ver esto en ventana.
+- Jorge eligió el final «Chispas» (2026-12-30): es el video de muestra (`salida\v2\Muestra-0.42-Un-empujon.mp4`) y el final por defecto de `examples/real.js`; los otros dos quedan guardados y se piden con `data.ending`.
 - Sin comprobar: el sonido, de oído. Menor: `lone_frame` da un aviso falso en `motion` a 960×540.
 - Las 590 filas tienen respuesta en `docs/bloodshot/cubre-*.md` (`python docs/bloodshot/falta.py` no encuentra ninguna sin contestar). Lo que se dejó fuera, con su motivo, dice OUT.
 - En la app: `preview_scene` con `around`, `crop`, `draft`, `beside`, `slice`; `check_scene` con `inspect`; `render_scene` con `from`, `draft`, `track`; `scene_guide` con `search`; sonidos en `assets` (`song()`); `analyze_loudness` y `review_timeline` avisan de cortes, chasquidos y voz tapada.

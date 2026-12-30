@@ -1,6 +1,6 @@
 // "One push": a glass marble, a line of dominoes, a toy car and a sign that lights up. One take, no words.
 // physics.js works out every fall and every knock, trace.js the light, sound.js makes each knock heard when it is seen.
-// data: { title, logo: a name in assets, exposures: 10 to look, 48 to deliver, ending: 'dark' (the switch takes the light of the room), 'letters' (one by one, room lit) or 'sparks' (the blow shakes the sign) }
+// data: { title, logo: a name in assets, exposures: 10 to look, 48 to deliver, ending: 'sparks' (the blow shakes the sign; what you get if you say nothing), 'dark' (the switch takes the light of the room) or 'letters' (one by one, room lit) }
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -63,7 +63,7 @@ function foley({ run, B, T, F, real, film, ending = 'dark', when = [], logo = 0 
 
 export default async function ({ width: W, height: H, asset, data, brand, captions }) {
   // ending: 'letters' one by one with the room lit, 'dark' the switch takes the light of the room, 'sparks' the blow shakes the sign
-  const ending = data.ending ?? 'dark', { w, B, curve } = machine(), run = w.run(8), S = new THREE.Scene(), look = tracer(W, H), cam = new THREE.PerspectiveCamera(34, W / H, .05, 200), P = o => new THREE.MeshPhysicalMaterial(o), { T, F, real, film } = clock(run);
+  const ending = data.ending ?? 'sparks', { w, B, curve } = machine(), run = w.run(8), S = new THREE.Scene(), look = tracer(W, H), cam = new THREE.PerspectiveCamera(34, W / H, .05, 200), P = o => new THREE.MeshPhysicalMaterial(o), { T, F, real, film } = clock(run);
   const put = (g, m, p = [0, 0, 0], to = S) => { const o = new THREE.Mesh(g, m); o.position.set(...p); to.add(o); return o; }, rbox = (x, y, z, r = .02, n = 3) => new RoundedBoxGeometry(x, y, z, n, Math.min(r, x / 2.1, y / 2.1, z / 2.1));
   // ---------- the room ----------
   const oak = surface('oak', { color: '#cfa679', dark: '#94643a', planks: 6, unit: 10, across: 1.1, tones: .34, rough: .36, material: { clearcoat: .3, clearcoatRoughness: .22 } }), planks = surface('oak', { color: '#c8a27c', dark: '#855a3c', planks: 7, unit: 10, across: 1.25, up: true, alternate: .42, tones: .4, knots: .3, gap: .003, seed: 4 }), beam = [3, 8, 14].map(seed => surface('one board', { unit: 10, across: .52, seed, color: '#e2bd8a', dark: '#b98650', tones: .1, material: { clearcoat: .15, clearcoatRoughness: .3 } })), pale = beam[0]; let turn = 0;
