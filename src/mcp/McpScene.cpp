@@ -56,15 +56,34 @@ QStringList styles()
     return out;
 }
 
+// Guides that are not a style but serve several: light, physics, directing.
+QStringList guideTopics()
+{
+    QStringList out;
+    const QStringList known = styles();
+    const QDir guides(QDir(sceneKitDir()).filePath(QStringLiteral("guides")));
+    for (const QFileInfo &file : guides.entryInfoList({QStringLiteral("*.md")}, QDir::Files, QDir::Name)) {
+        const QString name = file.completeBaseName();
+        if (name != QLatin1String("index") && !known.contains(name))
+            out.append(name);
+    }
+    return out;
+}
+
 QJsonObject guide(const QString &style)
 {
     const QDir kit(sceneKitDir());
     const QStringList known = styles();
+    const QStringList topics = guideTopics();
     if (style.isEmpty())
         return ok({{QStringLiteral("guide"), readText(kit.filePath(QStringLiteral("guides/index.md")))},
-                   {QStringLiteral("styles"), QJsonArray::fromStringList(known)}});
+                   {QStringLiteral("styles"), QJsonArray::fromStringList(known)},
+                   {QStringLiteral("topics"), QJsonArray::fromStringList(topics)}});
+    if (topics.contains(style))
+        return ok({{QStringLiteral("topic"), style},
+                   {QStringLiteral("guide"), readText(kit.filePath(QStringLiteral("guides/%1.md").arg(style)))}});
     if (!known.contains(style))
-        return err("not_found", QStringLiteral("style must be one of %1").arg(known.join(QStringLiteral(", "))));
+        return err("not_found", QStringLiteral("style must be one of %1").arg((known + topics).join(QStringLiteral(", "))));
     return ok({{QStringLiteral("style"), style},
                {QStringLiteral("guide"), readText(kit.filePath(QStringLiteral("guides/%1.md").arg(style)))},
                {QStringLiteral("example"), readText(kit.filePath(QStringLiteral("examples/%1.js").arg(style)))}});

@@ -993,12 +993,14 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 18);
+    QCOMPARE(styles.size(), 19);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
         QVERIFY2(one.value(QStringLiteral("example")).toString().contains(QStringLiteral("export default")), qPrintable(style.toString()));
     }
+    for (const QJsonValue &topic : guide.value(QStringLiteral("topics")).toArray())
+        QVERIFY2(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), topic}}).value(QStringLiteral("guide")).toString().size() > 200, qPrintable(topic.toString()));
 
     const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("cubes")}};
     if (drift::sceneBrowserPath().isEmpty()) {
@@ -7790,7 +7792,7 @@ void McpTest::guidesShipAndRead()
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
                               "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
-                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-personaje",
+                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-real", "escena-personaje",
                               "videos-animados"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
