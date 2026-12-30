@@ -57,6 +57,7 @@
 #include "engine/DebugReport.h"
 #include "engine/DepthSidecar.h"
 #include "engine/VdaDepth.h"
+#include "engine/AacCoder.h"
 #include "engine/Exporter.h"
 #include "engine/PreviewProxyRenderer.h"
 #include "engine/ClipGizmo.h"
@@ -416,6 +417,7 @@ private slots:
     void expressionsRunOnProperties();
     void exporterProducesPlayableFileWithBackground();
     void exporterProducesAudioOnlyMp3();
+    void aacEncoderUsesTheSteadyCoder();
     void exporterTagsSdrBt709ColorMetadata();
     void gpuNv12MatchesSwsBt709();
     void exporterDefaultCrfIsNearLosslessForH264();
@@ -12773,6 +12775,27 @@ void EngineTest::exporterProducesPlayableFileWithBackground()
     const QRgb corner = frame.pixel(6, 6);
     QVERIFY(qBlue(corner) > 150);
     QVERIFY(qBlue(corner) > qRed(corner));
+}
+
+// The default search of FFmpeg's encoder puts full-scale clicks into quiet ringing sounds (0.42).
+void EngineTest::aacEncoderUsesTheSteadyCoder()
+{
+    const AVCodec *codec = avcodec_find_encoder_by_name("aac");
+    if (!codec)
+        QSKIP("No AAC encoder in this FFmpeg");
+    AVCodecContext *ctx = avcodec_alloc_context3(codec);
+    QVERIFY(ctx);
+    const auto done = qScopeGuard([&] { avcodec_free_context(&ctx); });
+    drift::useSteadyAac(ctx);
+    int64_t coder = -1;
+    QCOMPARE(av_opt_get_int(ctx->priv_data, "aac_coder", 0, &coder), 0);
+    const AVOption *fast = av_opt_find(ctx->priv_data, "fast", "coder", 0, 0);
+    if (!fast)
+        fast = av_opt_find(ctx->priv_data, "fast", "aac_coder", 0, 0);
+    if (fast)
+        QCOMPARE(coder, fast->default_val.i64);
+    else
+        QVERIFY(coder >= 0);
 }
 
 void EngineTest::exporterProducesAudioOnlyMp3()

@@ -693,6 +693,7 @@ add_library(driftengine STATIC
     src/engine/Exporter.cpp
     src/engine/PreviewVideoFrame.h
     src/engine/ClipReader.h
+    src/engine/AacCoder.h
     src/engine/ClipReader.cpp
     src/engine/DebugReport.h
     src/engine/DebugReport.cpp

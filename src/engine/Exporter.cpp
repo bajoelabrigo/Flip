@@ -1,4 +1,5 @@
 #include "Exporter.h"
+#include "AacCoder.h"
 
 #include "AudioMixer.h"
 #include "ClipReaderPool.h"
@@ -1136,6 +1137,7 @@ bool runAudioOnlyExport(const drift::Project &project, const ExportSettings &set
         if (fmt->oformat->flags & AVFMT_GLOBALHEADER)
             actx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
 
+        drift::useSteadyAac(actx);
         if (avcodec_open2(actx, acodec, nullptr) < 0) {
             error = QStringLiteral("Could not open the audio encoder");
             goto cleanup;
@@ -2276,6 +2278,7 @@ bool Exporter::run(const drift::Project &project, const ExportSettings &settings
             }
             goto cleanup;
         }
+        drift::useSteadyAac(actx);
         if (avcodec_open2(actx, acodec, nullptr) < 0) {
             error = QStringLiteral("Could not open the audio encoder");
             goto cleanup;
