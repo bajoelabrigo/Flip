@@ -224,12 +224,16 @@ QList<Backend> decodeBackendOrderFor(const QString &vendor)
     return {Backend::VideoToolbox};
 #else
 #if defined(Q_OS_WIN)
-    QList<Backend> order = {Backend::Cuda, Backend::D3d11va};
+    // Direct3D 11 leads on Windows, NVIDIA cards included. With the card busy (a render, another
+    // program), NVDEC through CUDA hands back pictures whose lower part was never decoded: a green
+    // patch that stays until the next keyframe. Plain ffmpeg shows it too (driver 610.88), 78
+    // pictures of 727 against none of 1883 through Direct3D at the same moment, on the same file.
+    QList<Backend> order = {Backend::D3d11va, Backend::Cuda};
 #else
     QList<Backend> order = {Backend::Cuda, Backend::Vaapi};
 #endif
 
-    // CUDA leads because it is the only backend with both a fast readback and a surface
+    // On Linux CUDA leads because it is the only backend with both a fast readback and a surface
     // scaler — but only when the frames it decodes are already on the GPU that will draw
     // them. On a hybrid laptop whose display is wired to the integrated GPU, putting NVDEC
     // first means every previewed frame is decoded on the discrete card, pulled across PCIe

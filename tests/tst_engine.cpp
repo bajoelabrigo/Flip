@@ -6896,6 +6896,12 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     QSKIP("VideoToolbox is the only decode backend on macOS; there is no order to pick.");
 #else
     using drift::hwaccel::Backend;
+#if defined(Q_OS_WIN)
+    // NVDEC loses parts of pictures when the card is busy; Direct3D 11 does not.
+    const Backend leader = Backend::D3d11va;
+#else
+    const Backend leader = Backend::Cuda;
+#endif
     // Global hint; put it back so ordering-sensitive tests after this one are unaffected.
     const auto restore = qScopeGuard([] { drift::hwaccel::setRenderVendor(QString()); });
 
@@ -6903,8 +6909,8 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     const QList<Backend> onNvidia = drift::hwaccel::decodeBackendOrder();
     QVERIFY(!onNvidia.isEmpty());
     QVERIFY(onNvidia.contains(Backend::Cuda));
-    // Drawing on the NVIDIA card: NVDEC decodes where the frames are already wanted.
-    QCOMPARE(onNvidia.first(), Backend::Cuda);
+    // Drawing on the NVIDIA card: both decode where the frames are already wanted.
+    QCOMPARE(onNvidia.first(), leader);
 
     // A hybrid laptop compositing on the integrated GPU. NVDEC would decode on the discrete
     // card and pay a PCIe round trip per previewed frame to reach the one that draws.
@@ -6927,7 +6933,7 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     if (live.isEmpty()) {
         // No renderer known at all: the platform default stands rather than being treated
         // as "not NVIDIA" and demoting CUDA on a machine that wants it.
-        QCOMPARE(unseeded.first(), Backend::Cuda);
+        QCOMPARE(unseeded.first(), leader);
     } else {
         drift::hwaccel::setRenderVendor(live);
         QCOMPARE(unseeded, drift::hwaccel::decodeBackendOrder());
