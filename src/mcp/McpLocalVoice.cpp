@@ -132,22 +132,34 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         const QJsonArray all = allVoices(voices);
         if (voice.isEmpty())
             voice = tts->lastVoice();
-        bool known = false;
-        for (const QJsonValue &v : all) {
-            const QJsonObject row = v.toObject();
-            if (row.value(QStringLiteral("id")).toString() == voice
-                || row.value(QStringLiteral("name")).toString().compare(voice, Qt::CaseInsensitive) == 0) {
-                voice = row.value(QStringLiteral("id")).toString();
-                known = true;
-                break;
+        // The id of a voice given by its id or its name; empty when there is none.
+        const auto voiceId = [&all](const QString &wanted) {
+            for (const QJsonValue &v : all) {
+                const QJsonObject row = v.toObject();
+                if (row.value(QStringLiteral("id")).toString() == wanted
+                    || row.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
+                    return row.value(QStringLiteral("id")).toString();
             }
-        }
+            return QString();
+        };
+        const bool known = !voiceId(voice).isEmpty();
+        if (known)
+            voice = voiceId(voice);
         if (!known && args.contains(QStringLiteral("voice")))
             return err("not_found", QStringLiteral("No voice \"%1\": see list_local_voices").arg(voice));
         if (!known) {
             if (all.isEmpty())
                 return err("not_found", QStringLiteral("No voice is ready yet"));
             voice = all.first().toObject().value(QStringLiteral("id")).toString();
+        }
+        // A dialogue: who says each line, by the name written before the colon.
+        QVariantMap speakers;
+        const QJsonObject cast = args.value(QStringLiteral("voices")).toObject();
+        for (auto it = cast.constBegin(); it != cast.constEnd(); ++it) {
+            const QString id = voiceId(it.value().toString());
+            if (id.isEmpty())
+                return err("not_found", QStringLiteral("No voice \"%1\" for %2: see list_local_voices").arg(it.value().toString(), it.key()));
+            speakers.insert(it.key(), id);
         }
         const QString engine = args.value(QStringLiteral("engine")).toString();
         if (!engine.isEmpty()) {
@@ -169,7 +181,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         const double at = args.value(QStringLiteral("at")).toDouble(-1.0);
         const bool captions = args.value(QStringLiteral("captions")).toBool(false);
 
-        tts->generate(text, voice, lang, exaggeration, speed, pitch);
+        tts->generate(text, voice, lang, exaggeration, speed, pitch, speakers);
         if (!tts->running())
             return err("internal", tts->status().isEmpty() ? QStringLiteral("The voice did not start") : tts->status());
         if (placeIt) {

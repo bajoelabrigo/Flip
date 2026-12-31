@@ -1924,10 +1924,11 @@
           "dates, Bible verses and initials are said in words (es, en, pt): write them normally. Each sentence "
           "is listened to and said again when it came out wrong; get_job's result lists in `doubtful` "
           "[{sentence, text, heard}] those still not said as written: reword them, or teach a name with "
-          "local_tts_pronounce. Fails not_installed "
+          "local_tts_pronounce. A dialogue: one line per turn, «Ana: Hola», and who speaks in `voices`. Fails not_installed "
           "without the voice model, busy while another take is speaking or waiting.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
+                        {QStringLiteral("voices"), objectProp(QStringLiteral("For a dialogue: the name before the colon to a voice id or name; the others speak with `voice`"))},
                         {QStringLiteral("language"), stringProp(QStringLiteral("Language code from list_local_voices (default: the last one used, else es)"))},
                         {QStringLiteral("engine"), enumProp(QStringLiteral("Which voice model speaks, of local_voice_status.engines (default: the last one used)"), {QStringLiteral("natural"), QStringLiteral("expressive")})},
                         {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used); only the expressive engine"), 0.25, 2)},
@@ -1951,8 +1952,7 @@
                         {QStringLiteral("country"), stringProp(QStringLiteral("Accent. es: mx (default), co, pe, ar, cl, es; en: us (default), gb; pt: br (default), pt"))},
                         {QStringLiteral("sample"), stringProp(QStringLiteral("What they say, 40 to 250 letters in that language, in keeping with the voice (default: a greeting)"))}}) },
         { "keep_local_voice", "voice", "Keep one of the proposed voices",
-          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. "
-          "Async: returns {job_id}; its result has the id in `voice`, for local_tts_generate.",
+          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. Returns the id in `voice`, for local_tts_generate.",
           objectSchema({{QStringLiteral("n"), integerProp(QStringLiteral("Which proposal, from 1"), 1, 3)},
                         {QStringLiteral("name"), stringProp(QStringLiteral("Name for the voice"))}},
                        {QStringLiteral("n"), QStringLiteral("name")}) },
