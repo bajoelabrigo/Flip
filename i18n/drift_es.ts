@@ -23102,7 +23102,7 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
     <message>
         <source>Write a name the voice says wrong and, next to it, how it sounds. For the voice in %1; the captions keep it as you wrote it.</source>
-        <translation>Escribe un nombre que la voz diga mal y, al lado, cómo suena. Vale para la voz en %1; los subtítulos lo dejan como lo escribiste.</translation>
+        <translation>Escribe un nombre que la voz diga mal y, al lado, cómo suena. Idioma: %1. Los subtítulos lo dejan como lo escribiste.</translation>
     </message>
     <message>
         <source>As it is written</source>
