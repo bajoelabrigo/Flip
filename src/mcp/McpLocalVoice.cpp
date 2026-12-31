@@ -20,8 +20,20 @@ QJsonObject takeSummary(const TtsController *tts)
 {
     if (!tts->hasTake())
         return {};
-    return {{QStringLiteral("seconds"), std::round(tts->takeSeconds() * 100.0) / 100.0},
-            {QStringLiteral("sentences"), int(tts->sentences().size())}};
+    QJsonArray doubtful;
+    const QVariantList sentences = tts->sentences();
+    for (int i = 0; i < sentences.size(); ++i) {
+        const QVariantMap s = sentences.at(i).toMap();
+        if (s.value(QStringLiteral("doubtful")).toBool())
+            doubtful.append(QJsonObject{{QStringLiteral("sentence"), i + 1},
+                                        {QStringLiteral("text"), s.value(QStringLiteral("text")).toString()},
+                                        {QStringLiteral("heard"), s.value(QStringLiteral("heard")).toString()}});
+    }
+    QJsonObject out{{QStringLiteral("seconds"), std::round(tts->takeSeconds() * 100.0) / 100.0},
+                    {QStringLiteral("sentences"), int(sentences.size())}};
+    if (!doubtful.isEmpty())
+        out.insert(QStringLiteral("doubtful"), doubtful);
+    return out;
 }
 
 QStringList languageCodes(const TtsController *tts)
@@ -34,12 +46,20 @@ QStringList languageCodes(const TtsController *tts)
 
 QJsonObject status(const TtsController *tts)
 {
+    QJsonArray engines;
+    if (tts->hasNatural())
+        engines.append(QStringLiteral("natural"));
+    if (tts->hasExpressive())
+        engines.append(QStringLiteral("expressive"));
     QJsonObject out{{QStringLiteral("available"), tts->available()},
                     {QStringLiteral("loaded"), tts->modelLoaded()},
                     {QStringLiteral("loading"), tts->loading()},
                     {QStringLiteral("running"), tts->running()},
                     {QStringLiteral("progress"), tts->progress()},
                     {QStringLiteral("status"), tts->status()},
+                    {QStringLiteral("engine"), tts->engineId()},
+                    {QStringLiteral("engines"), engines},
+                    {QStringLiteral("checks_speech"), tts->checkSpeech() && tts->canCheck()},
                     {QStringLiteral("languages"), QJsonArray::fromStringList(languageCodes(tts))}};
     if (!tts->jobId().isEmpty())
         out.insert(QStringLiteral("job_id"), tts->jobId());
@@ -127,6 +147,13 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                 return err("not_found", QStringLiteral("No voice is ready yet"));
             voice = ready.first().toObject().value(QStringLiteral("id")).toString();
         }
+        const QString engine = args.value(QStringLiteral("engine")).toString();
+        if (!engine.isEmpty()) {
+            if ((engine == QLatin1String("natural") && !tts->hasNatural())
+                || (engine == QLatin1String("expressive") && !tts->hasExpressive()))
+                return err("not_installed", QStringLiteral("The %1 voice is not installed: ask the user to install it in Audio > Voice").arg(engine));
+            tts->setEngineId(engine);
+        }
         QString lang = args.value(QStringLiteral("language")).toString();
         if (lang.isEmpty())
             lang = tts->lastLanguage().isEmpty() ? QStringLiteral("es") : tts->lastLanguage();
@@ -173,6 +200,25 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                    {QStringLiteral("place"), placeIt},
                    {QStringLiteral("note"), QStringLiteral("Async: the first take loads the model (about a minute). "
                                                            "Each take takes minutes; poll get_job: its result has the take's seconds and path.")}});
+    }
+    if (tool == QLatin1String("local_tts_pronounce")) {
+        QString lang = args.value(QStringLiteral("language")).toString();
+        if (lang.isEmpty())
+            lang = tts->lastLanguage();
+        if (!languageCodes(tts).contains(lang))
+            return err("bad_args", QStringLiteral("language \"%1\" is not one of %2")
+                                       .arg(lang, languageCodes(tts).join(QStringLiteral(", "))));
+        const QString write = args.value(QStringLiteral("write")).toString();
+        if (!write.trimmed().isEmpty())
+            tts->setPronunciation(lang, write, args.value(QStringLiteral("say")).toString());
+        QJsonArray list;
+        for (const drift::Pronunciation &p : TtsController::pronunciationList(lang))
+            list.append(QJsonObject{{QStringLiteral("write"), p.write}, {QStringLiteral("say"), p.say}});
+        QJsonObject out{{QStringLiteral("language"), lang}, {QStringLiteral("words"), list}};
+        const QString text = args.value(QStringLiteral("text")).toString();
+        if (!text.isEmpty())
+            out.insert(QStringLiteral("said"), tts->spokenPreview(text, lang));
+        return ok(out);
     }
     if (tool == QLatin1String("local_tts_place")) {
         if (tts->running())

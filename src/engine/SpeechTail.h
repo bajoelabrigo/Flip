@@ -56,4 +56,60 @@ inline SpeechTail findSpeechTail(const std::vector<float> &wav, int sampleRate)
     return tail;
 }
 
+// Where the speech of a generated sentence starts, with a breath of air before it: silence ahead of the
+// first word would add itself to the pause between sentences.
+inline size_t findSpeechStart(const std::vector<float> &wav, int sampleRate)
+{
+    constexpr float kQuiet = 0.008f;
+    const auto first = std::find_if(wav.begin(), wav.end(), [](float v) { return std::fabs(v) >= kQuiet; });
+    if (first == wav.end())
+        return 0;
+    const size_t at = size_t(first - wav.begin());
+    const size_t air = size_t(sampleRate) * 6 / 100;
+    return at > air ? at - air : 0;
+}
+
+// A short sound alone at the start of a sentence («eh… ¿Sabías…»): the voice model says one now and then, and
+// a transcriber leaves it out. Where the sentence starts after it, or 0 when there is none. It can also be a
+// real first word («No…»), so whoever cuts must listen to the rest.
+inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
+{
+    const size_t window = size_t(std::max(1, sampleRate / 100));
+    const size_t n = wav.size() / window;
+    if (n < 100)
+        return 0;
+    std::vector<double> level(n, 0.0);
+    for (size_t w = 0; w < n; ++w) {
+        for (size_t k = w * window; k < (w + 1) * window; ++k)
+            level[w] += double(wav[k]) * double(wav[k]);
+        level[w] = std::sqrt(level[w] / double(window));
+    }
+    std::vector<double> loudest = level;
+    std::partial_sort(loudest.begin(), loudest.begin() + 20, loudest.end(), std::greater<>());
+    double voice = 0.0;
+    for (size_t k = 0; k < 20; ++k)
+        voice += loudest[k] / 20.0;
+    const auto speaks = [&](size_t w) { return level[w] > 0.0 && level[w] >= voice * 0.04; };
+
+    size_t from = 0;
+    while (from < n && !speaks(from))
+        ++from;
+    // The sound ends where 0.15 s of silence starts.
+    constexpr size_t kGap = 15;
+    size_t to = from, quiet = 0;
+    for (size_t w = from; w < n && quiet < kGap; ++w) {
+        quiet = speaks(w) ? 0 : quiet + 1;
+        if (quiet == 0)
+            to = w + 1;
+    }
+    if (quiet < kGap || to - from > 50)
+        return 0;
+    size_t next = to;
+    while (next < n && !speaks(next))
+        ++next;
+    if (n - next < 60)
+        return 0;
+    return (next - 5) * window; // the gap is at least 15 windows long
+}
+
 } // namespace drift

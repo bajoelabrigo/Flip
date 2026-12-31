@@ -212,6 +212,10 @@ QJsonValue McpServer::handleRpc(const QString &toolbox, const QJsonValue &body)
         if (client != QLatin1String("flip-studio-check"))
             m_client = client;
     }
+    const QString sender = request.value(QStringLiteral("params")).toObject().value(QStringLiteral("_meta")).toObject()
+                               .value(QStringLiteral("flipstudio/client")).toString().left(60);
+    if (!sender.isEmpty())
+        m_client = sender;
     return handleJsonRpc(body, toolbox, [this](const QString &name, const QJsonObject &args) {
         return dispatchTool(name, args);
     });
@@ -254,8 +258,13 @@ QJsonObject McpServer::runTool(const QString &name, const QJsonObject &args)
     }
     if (name == QLatin1String("inspect"))
         return textResult(m_dispatcher->inspect(args));
-    if (name == QLatin1String("apply"))
+    if (name == QLatin1String("apply")) {
+        QString alone;
+        QJsonObject aloneArgs;
+        if (McpDispatcher::aloneInApply(args, &alone, &aloneArgs))
+            return runTool(alone, aloneArgs);
         return textResult(m_dispatcher->apply(args));
+    }
     if (name == QLatin1String("capture"))
         return m_dispatcher->capture(args);
     if (name == QLatin1String("frames"))

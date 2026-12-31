@@ -1,11 +1,11 @@
 ---
 name: videos-animados
-description: Hace videos animados dibujados por código en Flip Studio, en 18 estilos - muñecos de cubos, película en una toma, motion graphics, personaje que habla, cuento, collage con fotos, papel, sombras, mapa, documental, pixel art y más. Úsala cuando pidan un video animado, un corto, una historia con personajes, animar fotos, un título, una cifra o un logo, explicar cómo funciona algo o un mini documental, aunque no nombren el estilo.
+description: Hace videos animados dibujados por código en Flip Studio, en 19 estilos - muñecos de cubos, película en una toma, motion graphics, personaje que habla, cuento, collage con fotos, papel, sombras, mapa, documental, pixel art y más. Úsala cuando pidan un video animado, un corto, una historia con personajes, animar fotos, un título, una cifra o un logo, explicar cómo funciona algo o un mini documental, aunque no nombren el estilo.
 ---
 
 # videos-animados
 
-Un solo método y 18 estilos. Necesita Flip Studio al día y Microsoft Edge o Chrome instalado.
+Un solo método y 19 estilos. Necesita Flip Studio al día y Microsoft Edge o Chrome instalado.
 
 ## 1. Elige el estilo
 
@@ -16,6 +16,7 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
 |---|---|---|
 | Dos personajes que discuten, una anécdota con humor, muñecos de cubos, una foto que se vuelve cubos | `escena-bloques` | `cubes` |
 | Una película pequeña y emotiva: un personaje, un lugar, una luz, una sola toma | `escena-pelicula` | `film` |
+| Objetos de madera, vidrio y metal que se empujan y caen de verdad, con luz de foto: dominós, una canica, un letrero que se enciende | `escena-real` | `real` |
 | Títulos, cifras, un producto o una app, un logo, algo al ritmo de la música | `escena-motion` | `motion` |
 | Un personaje que habla al público, con la boca siguiendo la voz | `escena-personaje` | `host` |
 | Un cuento ilustrado en 2D | `escena-cuento` | `story` |
@@ -34,6 +35,8 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
 | Documental de titulares en papel arrugado | `escena-papel-arrugado` | `crumple` |
 
 ## 2. Pasos comunes
+
+Las operaciones de abajo (`scene_guide`, `preview_scene`, `check_scene`, `render_scene`, `set_project_setup`…) no son herramientas sueltas: van dentro de `apply`. También `get_job`. Sueltas solo se llaman `inspect`, `capture`, `frames`, `activity` y `search`.
 
 0. **Marca**: `get_brand`. Si hay una guardada, la escena recibe sus colores, su letra y su logo: úsalos, y escribe con su tono. Si el usuario nombra otra, `set_brand({name})`; si te da sus colores o su logo, guárdalos ahí para la próxima.
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.

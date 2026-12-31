@@ -1,9 +1,13 @@
+#include <algorithm>
+#include <functional>
 #include <QtTest>
 #include "engine/SileroVad.h"
 #include "engine/ChatterboxTokenizer.h"
 #include "engine/SpeechTail.h"
 #include "engine/CompositorFrameHistory.h"
 #include "engine/ChatterboxTts.h"
+#include "engine/QwenTokenizer.h"
+#include "engine/QwenTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
 #include "engine/LocalTranscription.h"
@@ -55,6 +59,7 @@
 #include "engine/DebugReport.h"
 #include "engine/DepthSidecar.h"
 #include "engine/VdaDepth.h"
+#include "engine/AacCoder.h"
 #include "engine/Exporter.h"
 #include "engine/PreviewProxyRenderer.h"
 #include "engine/ClipGizmo.h"
@@ -155,6 +160,8 @@ private slots:
     void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
+    void qwenVoiceRoundTripsAndTokenizerJoinsPieces();
+    void speechIsBroughtDownTo16k();
     void chatterboxSynthesizesWithSplitDecoder();
     void matteWriterRoundTripsThroughClipReader();
     void matteWriterPreservesSoftAlpha();
@@ -308,6 +315,7 @@ private slots:
     void effectPresetStableIds();
     void effectParamTypesMatchShaderUniforms();
     void loudnessMatchesTheStandard();
+    void loudnessFindsClicksAndCuts();
     void truePeakSeesBetweenSamples();
     void effectPresetCatalogIncludesStylizePresets();
     void effectBrowserCategories();
@@ -413,6 +421,7 @@ private slots:
     void expressionsRunOnProperties();
     void exporterProducesPlayableFileWithBackground();
     void exporterProducesAudioOnlyMp3();
+    void aacEncoderUsesTheSteadyCoder();
     void exporterTagsSdrBt709ColorMetadata();
     void gpuNv12MatchesSwsBt709();
     void exporterDefaultCrfIsNearLosslessForH264();
@@ -613,6 +622,21 @@ void EngineTest::speechTailCutsAMurmur()
     QVERIFY(!tail.droned);
     QVERIFY(std::abs(double(tail.end) / rate - 2.4) < 0.1);
     QCOMPARE(drift::findSpeechTail({}, rate).end, size_t(0));
+    // Silence before the first word goes, but for a breath of air.
+    std::vector<float> late(size_t(rate) / 2, 0.0f);
+    tone(late, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(late, rate)) / rate - 0.44) < 0.01);
+    QCOMPARE(drift::findSpeechStart(murmur, rate), size_t(0));
+    QCOMPARE(drift::findSpeechStart({}, rate), size_t(0));
+    // A short sound alone before the sentence is found; a sentence that just starts is not.
+    std::vector<float> stray;
+    tone(stray, 0.3, 0.4f);
+    stray.resize(stray.size() + size_t(rate) * 3 / 10, 0.0f);
+    tone(stray, 2.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findAfterStraySound(stray, rate)) / rate - 0.55) < 0.02);
+    QCOMPARE(drift::findAfterStraySound(soft, rate), size_t(0));
+    QCOMPARE(drift::findAfterStraySound(late, rate), size_t(0));
+    QCOMPARE(drift::findAfterStraySound({}, rate), size_t(0));
 }
 
 void EngineTest::chatterboxTokenizerMatchesReference()
@@ -655,6 +679,55 @@ void EngineTest::chatterboxSplitsSentencesForSynthesis()
     QCOMPARE(ChatterboxTokenizer::splitForSynthesis(QStringLiteral("\u4F60\u597D\u3002\u4E16\u754C\uFF01")).size(), 1);
     QCOMPARE(ChatterboxTokenizer::splitForSynthesis(QStringLiteral("One.\nTwo.")),
              QStringList{QStringLiteral("One. Two.")});
+}
+
+void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
+{
+    drift::QwenVoice v;
+    v.speaker.assign(2048, 0.25f);
+    v.speaker[7] = -3.5f;
+    const QByteArray blob = v.serialize();
+    const auto back = drift::QwenVoice::deserialize(blob);
+    QVERIFY(back.has_value());
+    QCOMPARE(back->speaker, v.speaker);
+    QVERIFY(!drift::QwenVoice::deserialize(blob.left(blob.size() - 1)).has_value());
+    QVERIFY(!drift::QwenVoice::deserialize(QByteArray("junk")).has_value());
+
+    // «Ġ» is the space, «Ã±» the two bytes of ñ; the earliest rule wins, and each number stands alone.
+    drift::QwenTokenizer t;
+    QString err;
+    QVERIFY(!t.loadData(QByteArray(), QByteArray(), &err));
+    const QByteArray vocab = QStringLiteral("{\"a\":0,\"b\":1,\"c\":2,\"ab\":3,\"bc\":4,\"Ġ\":5,\"Ġab\":6,\"1\":7,\"2\":8,\"Ã\":9,\"±\":10,"
+                                            "\"Ã±\":11,\".\":12}").toUtf8();
+    const QByteArray merges = QStringLiteral("#version: 0.2\nb c\na b\nĠ ab\nÃ ±\n").toUtf8();
+    QVERIFY2(t.loadData(vocab, merges, &err), qPrintable(err));
+    QCOMPARE(t.encode(QStringLiteral("abc")), (std::vector<int>{0, 4}));
+    QCOMPARE(t.encode(QStringLiteral("ab ab")), (std::vector<int>{3, 6}));
+    QCOMPARE(t.encode(QStringLiteral("12.")), (std::vector<int>{7, 8, 12}));
+    QCOMPARE(t.encode(QStringLiteral("n\u0303")), t.encode(QStringLiteral("ñ")));
+    QCOMPARE(t.encode(QStringLiteral("ñ")), (std::vector<int>{11}));
+}
+
+// 24 kHz to 16 kHz: a tone keeps its pitch and level, one above the new limit goes away.
+void EngineTest::speechIsBroughtDownTo16k()
+{
+    const auto tone = [](double hz) {
+        std::vector<float> v(24000);
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = float(0.5 * std::sin(2.0 * 3.14159265358979 * hz * double(i) / 24000.0));
+        return v;
+    };
+    const auto level = [](const std::vector<float> &v) {
+        double sum = 0.0;
+        for (size_t i = 1000; i + 1000 < v.size(); ++i)
+            sum += double(v[i]) * v[i];
+        return std::sqrt(sum / double(v.size() - 2000));
+    };
+    const std::vector<float> low = drift::speech24kTo16k(tone(1000.0));
+    QCOMPARE(low.size(), size_t(16000));
+    for (size_t i = 1000; i < 1100; ++i)
+        QVERIFY(std::abs(low[i] - 0.5 * std::sin(2.0 * 3.14159265358979 * 1000.0 * double(i) / 16000.0)) < 0.01);
+    QVERIFY(level(drift::speech24kTo16k(tone(10000.0))) < 0.01);
 }
 
 void EngineTest::chatterboxVoiceConditioningRoundTrips()
@@ -6891,6 +6964,12 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     QSKIP("VideoToolbox is the only decode backend on macOS; there is no order to pick.");
 #else
     using drift::hwaccel::Backend;
+#if defined(Q_OS_WIN)
+    // NVDEC loses parts of pictures when the card is busy; Direct3D 11 does not.
+    const Backend leader = Backend::D3d11va;
+#else
+    const Backend leader = Backend::Cuda;
+#endif
     // Global hint; put it back so ordering-sensitive tests after this one are unaffected.
     const auto restore = qScopeGuard([] { drift::hwaccel::setRenderVendor(QString()); });
 
@@ -6898,8 +6977,8 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     const QList<Backend> onNvidia = drift::hwaccel::decodeBackendOrder();
     QVERIFY(!onNvidia.isEmpty());
     QVERIFY(onNvidia.contains(Backend::Cuda));
-    // Drawing on the NVIDIA card: NVDEC decodes where the frames are already wanted.
-    QCOMPARE(onNvidia.first(), Backend::Cuda);
+    // Drawing on the NVIDIA card: both decode where the frames are already wanted.
+    QCOMPARE(onNvidia.first(), leader);
 
     // A hybrid laptop compositing on the integrated GPU. NVDEC would decode on the discrete
     // card and pay a PCIe round trip per previewed frame to reach the one that draws.
@@ -6922,7 +7001,7 @@ void EngineTest::decodeBackendOrderFollowsTheRenderGpu()
     if (live.isEmpty()) {
         // No renderer known at all: the platform default stands rather than being treated
         // as "not NVIDIA" and demoting CUDA on a machine that wants it.
-        QCOMPARE(unseeded.first(), Backend::Cuda);
+        QCOMPARE(unseeded.first(), leader);
     } else {
         drift::hwaccel::setRenderVendor(live);
         QCOMPARE(unseeded, drift::hwaccel::decodeBackendOrder());
@@ -8550,6 +8629,39 @@ void EngineTest::truePeakSeesBetweenSamples()
     QVERIFY(plain.ok);
     QVERIFY2(qAbs(plain.truePeakDb + 6.02) < 0.5,
              qPrintable(QStringLiteral("1 kHz -6 dBFS tone read %1 dBFS").arg(plain.truePeakDb)));
+}
+
+// Faults one hears: a click in the middle of a sound, and a sound that starts or ends all of a sudden (0.42).
+void EngineTest::loudnessFindsClicksAndCuts()
+{
+    const int rate = 48000;
+    const auto measure = [rate](const std::function<double(double)> &wave) {
+        return drift::measureLoudness(2 * rate, rate, [&](float *out, qint64 from, int count) {
+            for (int i = 0; i < count; ++i)
+                out[i * 2] = out[i * 2 + 1] = float(wave(double(from + i) / rate));
+            return count;
+        });
+    };
+    const auto tone = [](double t) { return 0.2 * std::sin(2.0 * M_PI * 220.0 * t); };
+    const auto faded = [&tone](double t) { return tone(t) * std::min({1.0, t / 0.2, (2.0 - t) / 0.2}); };
+
+    const drift::LoudnessResult clean = measure(faded);
+    QVERIFY(clean.clicks.isEmpty() && !clean.startsCut && !clean.endsCut);
+    QVERIFY(qAbs(clean.offset) < 0.002);
+
+    // The wave jumps at 1.0 s, as in a cut without a fade.
+    const drift::LoudnessResult jump = measure([&](double t) { return faded(t) + (t >= 1.0 && t < 1.5 ? 0.3 : 0.0) ; });
+    QVERIFY(!jump.clicks.isEmpty());
+    QVERIFY2(qAbs(jump.clicks.first() - 1.0) < 0.01, qPrintable(QString::number(jump.clicks.first())));
+
+    // A knock is not a click: it rings on.
+    const drift::LoudnessResult knock = measure([](double t) {
+        return t < 1.0 ? 0.0 : 0.6 * std::exp(-(t - 1.0) * 30.0) * std::sin(2.0 * M_PI * 1800.0 * (t - 1.0));
+    });
+    QVERIFY(knock.clicks.isEmpty());
+
+    const drift::LoudnessResult cut = measure([&](double t) { return tone(t) * std::min(1.0, t / 0.2); });
+    QVERIFY(cut.endsCut && !cut.startsCut);
 }
 
 void EngineTest::loudnessMatchesTheStandard()
@@ -12737,6 +12849,27 @@ void EngineTest::exporterProducesPlayableFileWithBackground()
     const QRgb corner = frame.pixel(6, 6);
     QVERIFY(qBlue(corner) > 150);
     QVERIFY(qBlue(corner) > qRed(corner));
+}
+
+// The default search of FFmpeg's encoder puts full-scale clicks into quiet ringing sounds (0.42).
+void EngineTest::aacEncoderUsesTheSteadyCoder()
+{
+    const AVCodec *codec = avcodec_find_encoder_by_name("aac");
+    if (!codec)
+        QSKIP("No AAC encoder in this FFmpeg");
+    AVCodecContext *ctx = avcodec_alloc_context3(codec);
+    QVERIFY(ctx);
+    const auto done = qScopeGuard([&] { avcodec_free_context(&ctx); });
+    drift::useSteadyAac(ctx);
+    int64_t coder = -1;
+    QCOMPARE(av_opt_get_int(ctx->priv_data, "aac_coder", 0, &coder), 0);
+    const AVOption *fast = av_opt_find(ctx->priv_data, "fast", "coder", 0, 0);
+    if (!fast)
+        fast = av_opt_find(ctx->priv_data, "fast", "aac_coder", 0, 0);
+    if (fast)
+        QCOMPARE(coder, fast->default_val.i64);
+    else
+        QVERIFY(coder >= 0);
 }
 
 void EngineTest::exporterProducesAudioOnlyMp3()

@@ -44,10 +44,11 @@ export function cinemaCamera(gl, W, H) {
   const addPass = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 v;uniform sampler2D a;uniform float p;void main(){gl_FragColor=vec4(min(texture2D(a,v).rgb,vec3(12.))*p,1.);}', uniforms: { a: { value: shot.texture }, p: { value: 1 } }, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false });
   const endPass = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 v;uniform sampler2D a;void main(){gl_FragColor=vec4(texture2D(a,v).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', uniforms: { a: { value: sum.texture } }, depthTest: false, depthWrite: false });
   const d = new THREE.Vector3(), u = new THREE.Vector3(), p0 = new THREE.Vector3();
-  return (scene, cam, t, place, { n = 16, shutter = .5 / 30, lights = [] } = {}) => {
+  return (scene, cam, t, place, { n = 16, shutter = .5 / 30, lights = [], cuts = [] } = {}) => {
+    if (globalThis.flip?.draft) n = Math.min(n, 5); if (globalThis.flip?.quick) n = Math.min(n, 2);
     gl.setRenderTarget(sum); gl.setClearColor(0, 1); gl.clear();
     for (let i = 0; i < n; i++) {
-      place(t + (i / n - .5) * shutter, i);
+      const tt = t + (i / n - .5) * shutter; place(cuts.some(c => (tt < c) !== (t < c - 1e-4)) ? t + 1e-4 : tt, i);   // no exposure from the other side of a cut
       const { target, aperture = 0, focus } = cam.userData, r = Math.sqrt((i + .5) / n) * aperture, a = i * 2.39996323;
       cam.lookAt(target); cam.updateMatrixWorld(); p0.copy(cam.position);
       const focal = d.subVectors(target, p0).normalize().multiplyScalar(focus ?? p0.distanceTo(target)).add(p0).clone();

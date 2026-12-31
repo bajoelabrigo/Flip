@@ -256,6 +256,7 @@ public:
     QJsonObject removeSilence(int trackIndex, int clipIndex, double threshold,
                                  double minDuration, double padding, double declick = 0.03,
                                  const QString &method = QStringLiteral("energy"));
+    QJsonObject voiceOverBed(double startSeconds, double durSeconds) const;
     QJsonObject analyzeLoudness(int trackIndex, int clipIndex, double startSeconds,
                                    double durSeconds) const;
     QJsonObject normalizeVolume(int trackIndex, int clipIndex, double targetLufs);

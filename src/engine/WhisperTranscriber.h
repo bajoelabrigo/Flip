@@ -8,6 +8,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 namespace drift {
@@ -67,6 +68,7 @@ public:
                                      const QString &languageCode = QString(),
                                      bool translateToEnglish = false);
 
+    bool loaded() const;
     // Frees the sessions (~750 MB) so another model can load; the next call reloads them.
     void unload();
 
@@ -79,6 +81,9 @@ private:
 
     struct Impl;
     std::unique_ptr<Impl> d;
+    // The instance is shared: captions run on a thread of their own while a voice take listens to
+    // its sentences on the model lane (0.42).
+    std::recursive_mutex m_use;
 };
 
 } // namespace drift

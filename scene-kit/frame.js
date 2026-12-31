@@ -16,16 +16,25 @@ try {
   await Promise.all(Object.entries(FONTS).map(async ([name, [file, weight]]) => document.fonts.add(await new FontFace(name, `url(fonts/${file}.ttf)`, { weight }).load())));
   const request = (await import('./request.js')).default, { mode, ...given } = request;
   // Two things the kit needs to know wherever it draws: whether there is a background, and whether this is only a check.
-  globalThis.flip = { transparent: request.transparent, quick: mode === 'check' };
+  globalThis.flip = { transparent: request.transparent, quick: mode === 'check', draft: !!request.draft };
   const check = mode === 'check' ? await import('./check.js') : null; check?.listen();
+  // Where a followed thing is, in pixels of this picture: track.at(t) -> { x, y (its centre), w, h, turn in degrees }.
+  if (given.track) { const { points, rate, duration } = given.track, W = given.width, H = given.height; given.track = { duration, rate, at(t) { const k = Math.min(points.length - 1, Math.max(0, t * rate)), i = Math.floor(k), a = points[i], b = points[Math.min(i + 1, points.length - 1)], m = j => a[j] + (b[j] - a[j]) * (k - i); return { x: m(0) * W, y: m(1) * H, w: m(2) * W, h: m(3) * H, turn: m(4) }; } }; }
   const build = (await import('./scene.js')).default;
   if (typeof build !== 'function') throw new Error('The scene must have a default export: async ({ width, height, fps, captions, data, asset }) => ({ canvas, duration, draw(t) })');
   const scene = await build({ ...given, asset: name => new URL(`assets/${name}`, document.baseURI).href });
   if (!scene?.canvas?.getContext || typeof scene.draw !== 'function') throw new Error('The scene must return { canvas, duration, draw(t) }');
   const { canvas } = scene;
   if (check && !(scene.duration > 0 && scene.duration <= 600)) throw new Error('The scene must return a duration in seconds, up to 600');
+  // Sound the scene made for itself (kit/sound.js): a WAV that goes beside the video.
+  if (!check && scene.audio) await say('sound', scene.audio);
   let job = await say('ready', JSON.stringify({ duration: scene.duration, events: scene.events }));
-  if (check) { await say('report', JSON.stringify(await check.check(scene, given, () => say('ready', JSON.stringify({ duration: scene.duration }))))); job = { done: true }; }
+  if (check) {
+    const alive = () => say('ready', JSON.stringify({ duration: scene.duration })); let report;
+    if (typeof request.slice === 'number') { const c = await check.slice(scene, given, { at: request.slice, row: request.sliceRow, alive }), b = await c.convertToBlob({ type: 'image/jpeg', quality: .9 }); report = { seconds: scene.duration, slice: await new Promise(done => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(b); }) }; }
+    else { report = await check.check(scene, given, alive); if (request.inspect?.length) report.inspected = await check.inspect(scene, given, request.inspect.map(t => Math.min(t, scene.duration - 1e-3))); }
+    await say('report', JSON.stringify(report)); job = { done: true };
+  }
   let told = false;
   while (!job.done && job.i !== undefined) {
     await scene.draw(job.t);

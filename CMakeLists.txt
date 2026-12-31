@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.41.0 LANGUAGES CXX C)
+project(Drift VERSION 0.42.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -693,6 +693,7 @@ add_library(driftengine STATIC
     src/engine/Exporter.cpp
     src/engine/PreviewVideoFrame.h
     src/engine/ClipReader.h
+    src/engine/AacCoder.h
     src/engine/ClipReader.cpp
     src/engine/DebugReport.h
     src/engine/DebugReport.cpp
@@ -760,9 +761,15 @@ add_library(driftengine STATIC
     src/engine/WhisperTranscriber.cpp
     src/engine/SpellCheck.h
     src/engine/SpellCheck.cpp
+    src/engine/SpeechText.h
+    src/engine/SpeechText.cpp
     src/engine/ChatterboxTokenizer.h
     src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
+    src/engine/QwenTokenizer.h
+    src/engine/QwenTokenizer.cpp
+    src/engine/QwenTts.h
+    src/engine/QwenTts.cpp
     src/engine/ChatterboxTts.h
     src/engine/ChatterboxTts.cpp
     src/engine/OrtSupport.h
@@ -1439,6 +1446,7 @@ qt_add_qml_module(drift
         src/qml/components/assets/ScenesTab.qml
         src/qml/components/assets/SubtitlesTab.qml
         src/qml/components/assets/SpeechTab.qml
+        src/qml/components/assets/PronunciationDialog.qml
         src/qml/components/assets/VoiceGallery.qml
         src/qml/components/assets/StickersTab.qml
         src/qml/components/assets/ShapesTab.qml
@@ -1642,6 +1650,8 @@ qt_add_qml_module(drift
         resources/claude/motion.mp4
         resources/claude/film.jpg
         resources/claude/film.mp4
+        resources/claude/real.jpg
+        resources/claude/real.mp4
         resources/claude/host.jpg
         resources/claude/host.mp4
         resources/claude/ink.jpg

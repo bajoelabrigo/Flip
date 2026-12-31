@@ -14346,11 +14346,23 @@ LA PRÓXIMA</translation>
     </message>
     <message>
         <source>One take, one lamp, one story</source>
-        <translation>Una toma, una lámpara, una historia</translation>
+        <translation>Una toma, una luz, una historia</translation>
     </message>
     <message>
         <source>Two robots and a single light</source>
         <translation>Dos robots y una sola luz</translation>
+    </message>
+    <message>
+        <source>Real light</source>
+        <translation>Luz real</translation>
+    </message>
+    <message>
+        <source>Things that really fall</source>
+        <translation>Cosas que caen de verdad</translation>
+    </message>
+    <message>
+        <source>A marble that switches on my sign</source>
+        <translation>Una canica que enciende mi letrero</translation>
     </message>
     <message>
         <source>Talking character</source>
@@ -23079,6 +23091,45 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
 </context>
 <context>
+    <name>PronunciationDialog</name>
+    <message>
+        <source>How words are said</source>
+        <translation>Cómo se dicen las palabras</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Write a name the voice says wrong and, next to it, how it sounds. For the voice in %1; the captions keep it as you wrote it.</source>
+        <translation>Escribe un nombre que la voz diga mal y, al lado, cómo suena. Idioma: %1. Los subtítulos lo dejan como lo escribiste.</translation>
+    </message>
+    <message>
+        <source>As it is written</source>
+        <translation>Como se escribe</translation>
+    </message>
+    <message>
+        <source>As it sounds</source>
+        <translation>Como suena</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>No words yet. Numbers, measures, dates and Bible verses are already read in words.</source>
+        <translation>Todavía no hay palabras. Los números, las medidas, las fechas y las citas bíblicas ya se leen bien.</translation>
+    </message>
+    <message>
+        <source>No words yet.</source>
+        <translation>Todavía no hay palabras.</translation>
+    </message>
+    <message>
+        <source>Forget this word</source>
+        <translation>Olvidar esta palabra</translation>
+    </message>
+</context>
+<context>
     <name>PropertiesPanel</name>
     <message>
         <source>Template</source>
@@ -23723,6 +23774,37 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Could not save the voice</source>
         <translation>No se pudo guardar la voz</translation>
+    </message>
+</context>
+<context>
+    <name>QwenTts</name>
+    <message>
+        <source>The natural voice&apos;s files are damaged: install the extra again.</source>
+        <translation>Los archivos de la voz natural están dañados: instala el extra otra vez.</translation>
+    </message>
+    <message>
+        <source>The natural voice is not installed. Install it in Extras.</source>
+        <translation>La voz natural no está instalada. Instálala en Extras.</translation>
+    </message>
+    <message>
+        <source>The natural voice could not be loaded: %1</source>
+        <translation>No se pudo cargar la voz natural: %1</translation>
+    </message>
+    <message>
+        <source>The voice&apos;s recording is too short.</source>
+        <translation>La grabación de la voz es demasiado corta.</translation>
+    </message>
+    <message>
+        <source>The voice could not be prepared: %1</source>
+        <translation>No se pudo preparar la voz: %1</translation>
+    </message>
+    <message>
+        <source>The natural voice does not speak this language: %1</source>
+        <translation>La voz natural no habla este idioma: %1</translation>
+    </message>
+    <message>
+        <source>The sentence could not be spoken: %1</source>
+        <translation>No se pudo decir la frase: %1</translation>
     </message>
 </context>
 <context>
@@ -27577,6 +27659,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Escuchar esta frase</translation>
     </message>
     <message>
+        <source>It sounds like: «%1». Listen to it, or speak it again.</source>
+        <translation>Se oye así: «%1». Escúchala o dila otra vez.</translation>
+    </message>
+    <message>
         <source>Speak this sentence again</source>
         <translation>Volver a decir esta frase</translation>
     </message>
@@ -27601,6 +27687,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Opciones</translation>
     </message>
     <message>
+        <source>Way of speaking</source>
+        <translation>Forma de hablar</translation>
+    </message>
+    <message>
+        <source>Natural: closer to a person, 10 languages</source>
+        <translation>Natural: más parecida a una persona, 10 idiomas</translation>
+    </message>
+    <message>
+        <source>Expressive: you set how much feeling, 21 languages</source>
+        <translation>Expresiva: tú decides cuánta emoción, 21 idiomas</translation>
+    </message>
+    <message>
+        <source>Get the natural voice</source>
+        <translation>Descargar la voz natural</translation>
+    </message>
+    <message>
+        <source>A second voice model, closer to a person. It takes longer to speak.</source>
+        <translation>Un segundo modelo de voz, más parecido a una persona. Tarda más en hablar.</translation>
+    </message>
+    <message>
         <source>Speed</source>
         <translation>Velocidad</translation>
     </message>
@@ -27611,6 +27717,22 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Pitch</source>
         <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Check each sentence, and say it again if it came out wrong</source>
+        <translation>Comprobar cada frase y repetirla si salió mal</translation>
+    </message>
+    <message>
+        <source>Get speech recognition to check it</source>
+        <translation>Descargar el reconocimiento de voz para comprobar</translation>
+    </message>
+    <message>
+        <source>How words are said…</source>
+        <translation>Cómo se dicen las palabras…</translation>
+    </message>
+    <message>
+        <source>Teach the voice to say a name</source>
+        <translation>Enséñale a la voz a decir un nombre</translation>
     </message>
     <message>
         <source>Stop preparing the voice</source>
@@ -35030,9 +35152,28 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <source>Listen to it, then add it to the timeline</source>
         <translation>Escúchala y luego añádela a la línea de tiempo</translation>
     </message>
+    <message numerus="yes">
+        <source>Listen to it: %n marked sentence(s) may not be said as written</source>
+        <translation>
+            <numerusform>Escúchala: %n frase marcada quizá no se dice como está escrita</numerusform>
+            <numerusform>Escúchala: %n frases marcadas quizá no se dicen como están escritas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Checking sentence %1 of %2…</source>
+        <translation>Comprobando la frase %1 de %2…</translation>
+    </message>
+    <message>
+        <source>Sentence %1 of %2 came out wrong: saying it again…</source>
+        <translation>La frase %1 de %2 salió mal: la digo otra vez…</translation>
+    </message>
     <message>
         <source>Speaking sentence %1 again…</source>
         <translation>Volviendo a decir la frase %1…</translation>
+    </message>
+    <message>
+        <source>Checking sentence %1…</source>
+        <translation>Comprobando la frase %1…</translation>
     </message>
     <message>
         <source>Sentence %1 spoken again</source>
@@ -35082,6 +35223,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Diciendo la línea %1 de %2…</translation>
     </message>
     <message>
+        <source>Checking line %1 of %2…</source>
+        <translation>Comprobando la línea %1 de %2…</translation>
+    </message>
+    <message>
         <source>Generate voiceover</source>
         <translation>Generar locución</translation>
     </message>
@@ -35101,6 +35246,13 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>
             <numerusform>; %n duró más que su subtítulo</numerusform>
             <numerusform>; %n duraron más que sus subtítulos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>; listen to %n of them: they may not be said as written</source>
+        <translation>
+            <numerusform>; escucha %n: quizá no se dice como está escrita</numerusform>
+            <numerusform>; escucha %n: quizá no se dicen como están escritas</numerusform>
         </translation>
     </message>
     <message numerus="yes">

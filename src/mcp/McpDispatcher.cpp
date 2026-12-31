@@ -753,6 +753,22 @@ QJsonValue McpDispatcher::resolveBatchRefs(const QJsonValue &value, const QJsonA
     return out;
 }
 
+bool McpDispatcher::aloneInApply(const QJsonObject &args, QString *tool, QJsonObject *opArgs)
+{
+    const QJsonArray ops = args.value(QStringLiteral("ops")).toArray();
+    if (ops.size() != 1)
+        return false;
+    const QJsonObject op = ops.first().toObject();
+    const QString name = canonicalOpName(op.value(QStringLiteral("tool")).toString());
+    const QJsonObject given = op.value(QStringLiteral("args")).toObject();
+    if (name != QLatin1String("preview_scene") && name != QLatin1String("check_scene")
+        && !(name == QLatin1String("get_waveform") && jsonBool(given.value(QStringLiteral("image")))))
+        return false;
+    *tool = name;
+    *opArgs = given;
+    return true;
+}
+
 QJsonObject McpDispatcher::apply(const QJsonObject &args)
 {
     const QJsonArray ops = args.value(QStringLiteral("ops")).toArray();
@@ -792,11 +808,11 @@ QJsonObject McpDispatcher::apply(const QJsonObject &args)
         }
         const QJsonObject one =
             tool == QLatin1String("get_waveform") && jsonBool(opArgs.value(QStringLiteral("image")))
-                ? err("bad_args", QStringLiteral("image:true cannot be batched — call get_waveform directly"))
+                ? err("bad_args", QStringLiteral("image:true cannot be batched — send get_waveform as the only op of an apply"))
             : tool == QLatin1String("preview_scene")
-                ? err("bad_args", QStringLiteral("preview_scene returns a picture and cannot be batched — call it directly"))
+                ? err("bad_args", QStringLiteral("preview_scene returns a picture and cannot be batched — send it as the only op of an apply"))
             : tool == QLatin1String("check_scene")
-                ? err("bad_args", QStringLiteral("check_scene takes its time and cannot be batched — call it directly"))
+                ? err("bad_args", QStringLiteral("check_scene takes its time and cannot be batched — send it as the only op of an apply"))
                 : applyOne(tool, opArgs);
         if (!one.value(QStringLiteral("ok")).toBool()) {
             m_controller->mcp()->endBatch(batchLabel(i),

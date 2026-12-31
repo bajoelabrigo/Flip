@@ -264,7 +264,7 @@ int runStdioAttach(bool prompts)
     QString greeted; // the session that has had it
 
     for (;;) {
-        const QByteArray message = readStdioMessage(stdin);
+        QByteArray message = readStdioMessage(stdin);
         if (message.isEmpty())
             return 0; // stdin closed
 
@@ -275,6 +275,16 @@ int runStdioAttach(bool prompts)
             hello = message;
             client = doc.object().value(QStringLiteral("params")).toObject().value(QStringLiteral("clientInfo")).toObject()
                          .value(QStringLiteral("name")).toString();
+        }
+        // Several assistants may share one editor: each order says whose it is, or the window would show the last to connect.
+        if (method == QLatin1String("tools/call") && !client.isEmpty()) {
+            QJsonObject order = doc.object();
+            QJsonObject params = order.value(QStringLiteral("params")).toObject();
+            QJsonObject meta = params.value(QStringLiteral("_meta")).toObject();
+            meta.insert(QStringLiteral("flipstudio/client"), client);
+            params.insert(QStringLiteral("_meta"), meta);
+            order.insert(QStringLiteral("params"), params);
+            message = QJsonDocument(order).toJson(QJsonDocument::Compact);
         }
         // The plugin already brings the guides as its own commands.
         if (!prompts && method == QLatin1String("prompts/list")) {

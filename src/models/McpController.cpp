@@ -3263,9 +3263,64 @@ QJsonObject McpController::analyzeLoudness(int trackIndex, int clipIndex, double
     const drift::LoudnessResult measured = blockingLoudness(snap, start, dur);
     if (!measured.ok)
         return err("bad_args", QStringLiteral("No audio in range"));
+    QJsonArray clicks;
+    for (double t : measured.clicks)
+        clicks.append(std::round((start + t) * 1000.0) / 1000.0);
     return ok({{QStringLiteral("lufs"), measured.integratedLufs},
                {QStringLiteral("true_peak_db"), measured.truePeakDb},
-               {QStringLiteral("duration"), measured.durationSeconds}});
+               {QStringLiteral("duration"), measured.durationSeconds},
+               {QStringLiteral("starts_cut"), measured.startsCut},
+               {QStringLiteral("ends_cut"), measured.endsCut},
+               {QStringLiteral("clicks"), clicks},
+               {QStringLiteral("offset"), std::round(measured.offset * 10000.0) / 10000.0}});
+}
+
+// How far the transcribed speech stands over everything else, in LU, measured only while somebody speaks.
+// Empty when there is no speech or nothing else sounds.
+QJsonObject McpController::voiceOverBed(double startSeconds, double durSeconds) const
+{
+    const drift::TimeUs from = drift::secondsToUs(startSeconds);
+    const drift::TimeUs to = from + drift::secondsToUs(durSeconds);
+    QSet<QString> speaking;
+    drift::TimeUs first = to;
+    drift::TimeUs last = from;
+    const drift::Project &project = std::as_const(m_app->m_project);
+    for (const drift::Track &track : project.tracks()) {
+        for (const drift::Clip &clip : track.clips) {
+            if (clip.disabled || clip.timelineEnd() <= from || clip.timelineStart >= to)
+                continue;
+            const drift::TranscriptPtr transcript = project.transcript(clip.assetId);
+            // What somebody transcribed is taken as speech (a song transcribed for its lyrics too).
+            if (!transcript || transcript->words.size() < 3)
+                continue;
+            speaking.insert(clip.id);
+            first = std::min(first, std::max(from, clip.timelineStart));
+            last = std::max(last, std::min(to, clip.timelineEnd()));
+        }
+    }
+    if (speaking.isEmpty() || last - first < drift::secondsToUs(1.0))
+        return {};
+    const auto heard = [&](bool voices) {
+        drift::Project snap = m_app->m_project.detachedCopy();
+        for (drift::Track &track : snap.tracks()) {
+            if (track.isAdjustment())
+                continue;
+            for (drift::Clip &clip : track.clips) {
+                if (speaking.contains(clip.id) == voices)
+                    continue;
+                clip.volume.setKeyframe(0, 0.0);
+                clip.suppressEmbeddedAudio = true;
+            }
+        }
+        return blockingLoudness(snap, drift::usToSeconds(first), drift::usToSeconds(last - first));
+    };
+    const drift::LoudnessResult voice = heard(true);
+    const drift::LoudnessResult bed = heard(false);
+    if (!voice.ok || !bed.ok || voice.integratedLufs <= -60.0 || bed.integratedLufs <= -60.0)
+        return {};
+    return {{QStringLiteral("voice_lufs"), std::round(voice.integratedLufs * 10.0) / 10.0},
+            {QStringLiteral("bed_lufs"), std::round(bed.integratedLufs * 10.0) / 10.0},
+            {QStringLiteral("over"), std::round((voice.integratedLufs - bed.integratedLufs) * 10.0) / 10.0}};
 }
 
 QJsonObject McpController::normalizeVolume(int trackIndex, int clipIndex, double targetLufs)

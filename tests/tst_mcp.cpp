@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include <QtTest>
 #include "core/Transcript.h"
 #include "models/CloudProviders.h"
@@ -14,6 +16,7 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSettings>
 #include <QStandardPaths>
@@ -34,6 +37,7 @@
 #include "mcp/McpJson.h"
 #include "mcp/McpMusic.h"
 #include "mcp/McpProtocol.h"
+#include "mcp/McpServer.h"
 #include "mcp/McpSession.h"
 #include "mcp/McpStdio.h"
 #include "engine/AddonPackage.h"
@@ -951,6 +955,14 @@ int serialisedSize(const QJsonObject &o)
 
 void McpTest::localVoiceWithoutTheModel()
 {
+    // Windows keeps no settings for a program without an organization, and the names taught are settings.
+    const QString org = QCoreApplication::organizationName(), app = QCoreApplication::applicationName();
+    QCoreApplication::setOrganizationName(QStringLiteral("DriftMcpTest"));
+    QCoreApplication::setApplicationName(QStringLiteral("DriftMcpTest"));
+    const auto restore = qScopeGuard([&] {
+        QCoreApplication::setOrganizationName(org);
+        QCoreApplication::setApplicationName(app);
+    });
     AssetLibrary library;
     AppController state(&library);
     drift::mcp::McpDispatcher dispatcher(&state);
@@ -975,6 +987,26 @@ void McpTest::localVoiceWithoutTheModel()
                  QStringLiteral("not_installed"));
     }
     QCOMPARE(failure(call(QStringLiteral("local_tts_place"))), QStringLiteral("not_found"));
+
+    if (!state.tts()->hasNatural())
+        QVERIFY(!failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")},
+                                                                    {QStringLiteral("engine"), QStringLiteral("natural")}})).isEmpty());
+
+    // A name taught, heard in a preview, and forgotten (0.42).
+    const auto pronounce = [&](const QJsonObject &args) {
+        const QJsonObject answer = call(QStringLiteral("local_tts_pronounce"), args);
+        return answer.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject();
+    };
+    const QString es = QStringLiteral("es");
+    r = pronounce({{QStringLiteral("language"), es}, {QStringLiteral("write"), QStringLiteral("Zorblax")},
+                   {QStringLiteral("say"), QStringLiteral("Sorblacs")}, {QStringLiteral("text"), QStringLiteral("Zorblax mide 5 cm")}});
+    QCOMPARE(r.value(QStringLiteral("said")).toString(), QStringLiteral("Sorblacs mide cinco centímetros"));
+    const int taught = r.value(QStringLiteral("words")).toArray().size();
+    r = pronounce({{QStringLiteral("language"), es}, {QStringLiteral("write"), QStringLiteral("zorblax")}});
+    QCOMPARE(r.value(QStringLiteral("words")).toArray().size(), taught - 1);
+    QCOMPARE(failure(call(QStringLiteral("local_tts_pronounce"), {{QStringLiteral("language"), QStringLiteral("xx")}})),
+             QStringLiteral("bad_args"));
+
     r = call(QStringLiteral("local_tts_discard"));
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
 }
@@ -993,12 +1025,25 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     const QJsonObject guide = dispatcher.applyOne(QStringLiteral("scene_guide"), {});
     QVERIFY(guide.value(QStringLiteral("guide")).toString().contains(QStringLiteral("draw(t)")));
     const QJsonArray styles = guide.value(QStringLiteral("styles")).toArray();
-    QCOMPARE(styles.size(), 18);
+    QCOMPARE(styles.size(), 19);
     for (const QJsonValue &style : styles) {
         const QJsonObject one = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), style}});
         QVERIFY2(!one.value(QStringLiteral("guide")).toString().isEmpty(), qPrintable(style.toString()));
         QVERIFY2(one.value(QStringLiteral("example")).toString().contains(QStringLiteral("export default")), qPrintable(style.toString()));
     }
+    for (const QJsonValue &topic : guide.value(QStringLiteral("topics")).toArray())
+        QVERIFY2(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("style"), topic}}).value(QStringLiteral("guide")).toString().size() > 200, qPrintable(topic.toString()));
+
+    // Looking for a word gives the function and its file; nonsense gives nothing.
+    const QJsonArray found = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("typewriter")}})
+                                 .value(QStringLiteral("found")).toArray();
+    QVERIFY(std::any_of(found.begin(), found.end(), [](const QJsonValue &hit) { return hit.toObject().value(QStringLiteral("in")).toString() == QLatin1String("flip/type.js"); }));
+    // The lines with the word itself go before those where it only begins another ("window").
+    const QString first = dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("smoke wind")}})
+                              .value(QStringLiteral("found")).toArray().first().toObject().value(QStringLiteral("text")).toString();
+    QVERIFY2(first.contains(QRegularExpression(QStringLiteral("\\bwind\\b"), QRegularExpression::CaseInsensitiveOption)), qPrintable(first));
+    QCOMPARE(dispatcher.applyOne(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("xqzwv")}}).value(QStringLiteral("total")).toInt(-1), 0);
+    QCOMPARE(error(QStringLiteral("scene_guide"), {{QStringLiteral("search"), QStringLiteral("  ")}}), QStringLiteral("bad_args"));
 
     const QJsonObject blocks{{QStringLiteral("example"), QStringLiteral("cubes")}};
     if (drift::sceneBrowserPath().isEmpty()) {
@@ -1010,6 +1055,12 @@ void McpTest::sceneOpsCheckBeforeDrawing()
     QJsonObject odd = blocks;
     odd.insert(QStringLiteral("width"), 1081);
     QCOMPARE(error(QStringLiteral("render_scene"), odd), QStringLiteral("bad_args"));
+    QJsonObject lost = blocks;
+    lost.insert(QStringLiteral("track"), QStringLiteral("nope"));
+    QCOMPARE(error(QStringLiteral("render_scene"), lost), QStringLiteral("not_found"));
+    QJsonObject sliced = blocks;
+    sliced.insert(QStringLiteral("slice"), 2);
+    QCOMPARE(error(QStringLiteral("preview_scene"), sliced), QStringLiteral("bad_args"));
     // Only media may be handed to a scene, whatever it is called.
     QJsonObject leak = blocks;
     leak.insert(QStringLiteral("assets"), QJsonObject{{QStringLiteral("a.png"), QCoreApplication::applicationFilePath()}});
@@ -1018,6 +1069,20 @@ void McpTest::sceneOpsCheckBeforeDrawing()
         {{QStringLiteral("ops"), QJsonArray{QJsonObject{{QStringLiteral("tool"), QStringLiteral("preview_scene")},
                                                         {QStringLiteral("args"), blocks}}}}});
     QCOMPARE(batch.value(QStringLiteral("failed")).toObject().value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    // Alone in an apply, the server runs them as if called directly: some clients have no other way to reach them.
+    const auto op = [&](const char *tool, const QJsonObject &args) {
+        return QJsonObject{{QStringLiteral("tool"), QLatin1String(tool)}, {QStringLiteral("args"), args}};
+    };
+    QString name;
+    QJsonObject args;
+    using Dispatcher = drift::mcp::McpDispatcher;
+    QVERIFY(Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("check_scene", blocks)}}}, &name, &args));
+    QCOMPARE(name, QStringLiteral("check_scene"));
+    QCOMPARE(args, blocks);
+    QVERIFY(Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("preview_scene", blocks)}}}, &name, &args));
+    QVERIFY(!Dispatcher::aloneInApply({{QStringLiteral("ops"), QJsonArray{op("render_scene", blocks)}}}, &name, &args));
+    QVERIFY(!Dispatcher::aloneInApply(
+        {{QStringLiteral("ops"), QJsonArray{op("check_scene", blocks), op("render_scene", blocks)}}}, &name, &args));
 }
 
 // What 0.41 adds around a scene: formats, voice and transparency are checked first; brands are kept by name; and a clip
@@ -1096,7 +1161,8 @@ export default async ({ width, height, data, asset }) => {
   const g = canvas.getContext('2d');
   for (const url of ['https://example.com/', 'http://127.0.0.1:8081/', 'file:///C:/Windows/win.ini'])
     try { await fetch(url, { mode: 'no-cors' }); console.log('REACHED', url); } catch { }
-  return { canvas, duration: 1, events: [{ t: .25, until: .75, what: 'bell' }, { t: -1, what: 'before' }, { t: .5 }], draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); g.drawImage(photo, 0, 100, 60, 60); } };
+  const { sound } = await import('flip/sound.js'); const audio = sound(1).strike(.2, { material: 'bell' }).audio();
+  return { canvas, duration: 1, audio, events: [{ t: .25, until: .75, what: 'bell' }, { t: -1, what: 'before' }, { t: .5 }], draw(t) { g.fillStyle = data.color; g.fillRect(0, 0, width, height); g.fillStyle = '#000'; g.fillRect(0, 0, t * 100, 10); g.drawImage(photo, 0, 100, 60, 60); } };
 })JS";
     request.data = {{QStringLiteral("color"), QStringLiteral("#00c800")}};
     // A picture handed over must be drawable: the page has no origin, so it would taint the canvas.
@@ -1118,6 +1184,7 @@ export default async ({ width, height, data, asset }) => {
     QCOMPARE(result.events.size(), 1); // one without a moment or a name is left out
     QCOMPARE(result.events.at(0).toObject().value(QStringLiteral("what")).toString(), QStringLiteral("bell"));
     QCOMPARE(result.events.at(0).toObject().value(QStringLiteral("until")).toDouble(), 0.75);
+    QCOMPARE(result.sound.size(), 44 + 48000 * 4); // one second of what the scene made
     QCOMPARE(last.size(), QSize(320, 240));
     const QColor ground = last.pixelColor(300, 200);
     QVERIFY(qAbs(ground.green() - 200) < 12 && ground.red() < 12);
@@ -1125,6 +1192,23 @@ export default async ({ width, height, data, asset }) => {
     const QColor pasted = last.pixelColor(30, 130);
     QVERIFY(qAbs(pasted.red() - 220) < 16 && pasted.green() < 24);
     QVERIFY2(!log.contains(QStringLiteral("log: REACHED")), qPrintable(log));
+
+    // Only a stretch, and moments it picks by itself: the bell at .25 is one of them (0.42).
+    drift::SceneRequest part = request;
+    part.from = 0.5;
+    QList<double> when;
+    const auto note = [&when](int, double t, const QImage &) { when.append(t); return true; };
+    const drift::SceneResult stretch = drift::renderScene(part, note, {});
+    QVERIFY2(stretch.ok, qPrintable(stretch.message));
+    QCOMPARE(when.size(), 5);
+    QCOMPARE(when.first(), 0.5);
+    QVERIFY(stretch.sound.isEmpty());
+    when.clear();
+    part = request;
+    part.moments = 4;
+    QVERIFY(drift::renderScene(part, note, {}).ok);
+    QCOMPARE(when.size(), 4);
+    QVERIFY(std::is_sorted(when.cbegin(), when.cend()) && when.last() < 1.0);
 
     request.code = "export default async () => { nothing.here(); }";
     const drift::SceneResult broken = drift::renderScene(request, [](int, double, const QImage &) { return true; }, {});
@@ -7788,7 +7872,7 @@ void McpTest::guidesShipAndRead()
     for (const char *topic : {"reel-flip", "subtitulos", "quitar-fondo", "antes-despues", "gancho", "escena-bloques", "escena-tinta",
                               "escena-pixel", "escena-documental", "escena-maniqui", "escena-objeto", "escena-collage", "escena-cuento",
                               "escena-papel", "escena-sombras", "escena-mapa", "escena-corte",
-                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-personaje",
+                              "escena-cine-oscuro", "escena-expediente", "escena-papel-arrugado", "escena-motion", "escena-pelicula", "escena-real", "escena-personaje",
                               "videos-animados"}) {
         QVERIFY2(!topics.value(QLatin1String(topic)).toString().isEmpty(), topic);
         const QString guide = drift::mcp::howTo(QLatin1String(topic)).value(QStringLiteral("guide")).toString();
@@ -7840,6 +7924,14 @@ void McpTest::agentStopAndRequest()
     mcp->resumeAgent();
     QVERIFY(!mcp->agentStopped());
     QVERIFY(!mcp->agentBusy());
+
+    // Two assistants on one editor: the name shown is of the one that gives the order, not of the last to connect.
+    drift::mcp::McpServer server(&state);
+    server.handleRpc({}, rpc(QStringLiteral("initialize"), {{QStringLiteral("clientInfo"), QJsonObject{{QStringLiteral("name"), QStringLiteral("other")}}}}));
+    server.handleRpc({}, rpc(QStringLiteral("tools/call"),
+                             {{QStringLiteral("name"), QStringLiteral("inspect")}, {QStringLiteral("arguments"), QJsonObject{}},
+                              {QStringLiteral("_meta"), QJsonObject{{QStringLiteral("flipstudio/client"), QStringLiteral("claude-code")}}}}));
+    QCOMPARE(mcp->agentName(), QStringLiteral("Claude"));
 }
 
 void McpTest::claudeFolderNamesThisProgram()

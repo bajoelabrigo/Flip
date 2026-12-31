@@ -275,6 +275,19 @@ QJsonObject reviewTimeline(AppController *c, const QJsonObject &args)
             if (peak > 0.0)
                 found.add(QStringLiteral("sound_clips"), from, from,
                           QStringLiteral("peaks reach %1 dB: they distort").arg(round2(peak)));
+            if (heard.value(QStringLiteral("ends_cut")).toBool() && to >= end)
+                found.add(QStringLiteral("sound_cut"), to, to, QStringLiteral("the sound is still loud when the video ends: fade it out (set_fade)"));
+            for (const QJsonValue &t : heard.value(QStringLiteral("clicks")).toArray())
+                found.add(QStringLiteral("sound_click"), secondsToUs(t.toDouble()), secondsToUs(t.toDouble()),
+                          QStringLiteral("a click: a cut in the middle of a sound; a fade of 0.02 s hides it"));
+            const QJsonObject voice = c->mcp()->voiceOverBed(usToSeconds(from), length);
+            if (!voice.isEmpty()) {
+                const double over = voice.value(QStringLiteral("over")).toDouble();
+                out.insert(QStringLiteral("voice_over_music"), over);
+                if (over < 8.0)
+                    found.add(QStringLiteral("voice_buried"), from, from,
+                              QStringLiteral("the voice is only %1 LU over the rest; 12 to 18 is comfortable (duck_under, set_volume)").arg(over));
+            }
         } else {
             out.insert(QStringLiteral("sound"), QStringLiteral("none"));
         }

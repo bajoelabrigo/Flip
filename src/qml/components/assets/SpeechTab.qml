@@ -45,6 +45,10 @@ Item {
             if (EditorState.tts.available)
                 EditorState.tts.warmUp()
         }
+        // The assistant may have asked for another language: the panel says the one of the take it shows.
+        function onLastUsedChanged() {
+            langBox.currentIndex = Math.max(0, langBox.indexOfValue(EditorState.tts.lastLanguage))
+        }
         function onFinished(ok, message) {
             root.resultOk = ok
             root.resultText = message
@@ -381,7 +385,9 @@ Item {
                     enabled: !EditorState.tts.running
                     textRole: "label"
                     valueRole: "code"
-                    model: EditorState.tts.languageOptions()
+                    // Each voice model speaks its own languages.
+                    model: { EditorState.tts.engine; return EditorState.tts.languageOptions() }
+                    onModelChanged: currentIndex = Math.max(0, indexOfValue(EditorState.tts.lastLanguage))
                     Component.onCompleted: currentIndex = Math.max(0, indexOfValue(EditorState.tts.lastLanguage))
                 }
 
@@ -509,9 +515,24 @@ Item {
                                     tooltip: qsTr("Listen to this sentence")
                                     onClicked: root.play(sentenceRow.modelData.url)
                                 }
+                                // What was heard does not match what is written, not even after saying it again.
+                                IconGlyph {
+                                    id: sentenceDoubt
+                                    visible: sentenceRow.modelData.doubtful === true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    glyph: Theme.icons.warning
+                                    iconColor: Theme.warning
+                                    iconSize: Theme.iconSizeSm
+                                    HoverHandler { id: doubtHover }
+                                    ThemedToolTip {
+                                        visible: doubtHover.hovered
+                                        text: qsTr("It sounds like: «%1». Listen to it, or speak it again.").arg(sentenceRow.modelData.heard)
+                                    }
+                                }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - sentencePlay.width - sentenceAgain.width - parent.spacing * 2
+                                           - (sentenceDoubt.visible ? sentenceDoubt.width + parent.spacing : 0)
                                     elide: Text.ElideRight
                                     text: sentenceRow.modelData.text
                                     color: Theme.panelForeground
@@ -587,6 +608,41 @@ Item {
                     width: parent.width
                     spacing: Theme.spacingSm
 
+                    // Two voice models (0.42): the choice only shows when both are here.
+                    Text {
+                        visible: engineBox.visible
+                        text: qsTr("Way of speaking")
+                        color: Theme.foreground
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeSm
+                    }
+                    ThemedComboBox {
+                        id: engineBox
+                        visible: EditorState.tts.hasNatural && EditorState.tts.hasExpressive
+                        width: parent.width
+                        enabled: !EditorState.tts.running
+                        textRole: "label"
+                        valueRole: "id"
+                        model: [{ id: "natural", label: qsTr("Natural: closer to a person, 10 languages") },
+                                { id: "expressive", label: qsTr("Expressive: you set how much feeling, 21 languages") }]
+                        function sync() { currentIndex = EditorState.tts.engine === "natural" ? 0 : 1 }
+                        Component.onCompleted: sync()
+                        onActivated: EditorState.tts.engine = currentValue
+                        Connections {
+                            target: EditorState.tts
+                            function onEngineChanged() { engineBox.sync() }
+                        }
+                    }
+                    ThemedButton {
+                        visible: !EditorState.tts.hasNatural
+                        width: parent.width
+                        text: qsTr("Get the natural voice")
+                        variant: "ghost"
+                        glyph: Theme.icons.download
+                        tooltip: qsTr("A second voice model, closer to a person. It takes longer to speak.")
+                        onClicked: root.Window.window.openAddonManager("qwen-tts-model")
+                    }
+
                     Item {
                         width: parent.width
                         height: Theme.fontSizeSm + 6
@@ -658,6 +714,7 @@ Item {
                     }
 
                     Item {
+                        visible: exaggerationSlider.visible
                         width: parent.width
                         height: Theme.fontSizeSm + 6
 
@@ -681,6 +738,7 @@ Item {
 
                     ThemedSlider {
                         id: exaggerationSlider
+                        visible: EditorState.tts.engine === "expressive"
                         width: parent.width
                         label: qsTr("Expressiveness")
                         from: 0.25
@@ -691,12 +749,40 @@ Item {
                     }
 
                     Text {
+                        visible: exaggerationSlider.visible
                         width: parent.width
                         wrapMode: Text.WordWrap
                         text: qsTr("Higher values sound more dramatic and speak faster")
                         color: Theme.mutedForeground
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeXs
+                    }
+
+                    ThemedCheckBox {
+                        width: parent.width
+                        text: qsTr("Check each sentence, and say it again if it came out wrong")
+                        enabled: EditorState.tts.canCheck && !EditorState.tts.running
+                        checked: EditorState.tts.checkSpeech && EditorState.tts.canCheck
+                        onToggled: EditorState.tts.checkSpeech = checked
+                    }
+
+                    // It listens with the captions' speech recognition: without it there is nothing to check with.
+                    ThemedButton {
+                        visible: !EditorState.tts.canCheck
+                        width: parent.width
+                        text: qsTr("Get speech recognition to check it")
+                        variant: "ghost"
+                        glyph: Theme.icons.download
+                        onClicked: root.Window.window.openAddonManager("whisper-model")
+                    }
+
+                    ThemedButton {
+                        width: parent.width
+                        text: qsTr("How words are said…")
+                        variant: "secondary"
+                        glyph: Theme.icons.pencil
+                        tooltip: qsTr("Teach the voice to say a name")
+                        onClicked: pronunciationDialog.openFor(langBox.currentValue, langBox.currentText)
                     }
 
                     ThemedButton {
@@ -759,6 +845,10 @@ Item {
                 }
             }
         }
+    }
+
+    PronunciationDialog {
+        id: pronunciationDialog
     }
 
     NameDialog {

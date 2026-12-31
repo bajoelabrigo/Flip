@@ -1,7 +1,10 @@
 #pragma once
 
 #include "core/SubtitleCue.h"
+#include "VoiceLibrary.h"
 #include "engine/ChatterboxTts.h"
+#include "engine/QwenTts.h"
+#include "engine/SpeechText.h"
 
 #include <QJsonObject>
 #include <QObject>
@@ -48,6 +51,15 @@ class TtsController : public QObject
     Q_PROPERTY(bool hasTake READ hasTake NOTIFY takeChanged)
     Q_PROPERTY(QUrl takeUrl READ takeUrl NOTIFY takeChanged)
     Q_PROPERTY(double takeSeconds READ takeSeconds NOTIFY takeChanged)
+    // Each sentence listened to with the app's own transcriber and said again when what is heard is not
+    // what was written (0.42). canCheck: a speech recognition model is installed.
+    Q_PROPERTY(bool checkSpeech READ checkSpeech WRITE setCheckSpeech NOTIFY checkChanged)
+    Q_PROPERTY(bool canCheck READ canCheck NOTIFY checkChanged)
+    // The two voice models an extra each can bring (0.42). engine: "expressive" or "natural"; the choice
+    // only shows when both are installed.
+    Q_PROPERTY(QString engine READ engineId WRITE setEngineId NOTIFY engineChanged)
+    Q_PROPERTY(bool hasNatural READ hasNatural NOTIFY engineChanged)
+    Q_PROPERTY(bool hasExpressive READ hasExpressive NOTIFY engineChanged)
     // Editing the script of a voice already on the timeline: inserting replaces that clip's audio.
     Q_PROPERTY(bool replacing READ replacing NOTIFY takeChanged)
     Q_PROPERTY(double lastSpeed READ lastSpeed NOTIFY lastUsedChanged)
@@ -109,6 +121,22 @@ public:
     // CapCut's ducking); how many music clips were lowered.
     Q_INVOKABLE int duckMusicUnder(int trackIndex, int clipIndex);
 
+    QString engineId() const { return m_natural.load() ? QStringLiteral("natural") : QStringLiteral("expressive"); }
+    void setEngineId(const QString &id);
+    bool hasNatural() const { return m_hasNatural; }
+    bool hasExpressive() const { return m_hasExpressive; }
+
+    bool checkSpeech() const;
+    void setCheckSpeech(bool on);
+    bool canCheck() const { return m_canCheck; }
+    // How names and words are said, taught by the person: [{lang, write, say}] in that language.
+    Q_INVOKABLE QVariantList pronunciations(const QString &lang) const;
+    // An empty `say` forgets the word. False when there is nothing to keep.
+    Q_INVOKABLE bool setPronunciation(const QString &lang, const QString &write, const QString &say);
+    // The text as the voice will say it: numbers in words and the taught words in place.
+    Q_INVOKABLE QString spokenPreview(const QString &text, const QString &lang) const;
+    static QList<drift::Pronunciation> pronunciationList(const QString &lang);
+
     // The script in sentences, each with the silence after it (seconds).
     static QList<QPair<QString, double>> splitScript(const QString &text);
     // The silence the script starts with, in seconds: [pausa 1s] before the first word.
@@ -131,6 +159,9 @@ public:
 
     // Model-lane workers only: loads on first use, then reuses the session.
     bool ensureLoaded(QString *err);
+    // Which model speaks: Qwen3-TTS («natural») or Chatterbox («expressive»). Fixed while a take is made.
+    bool naturalSpeaks() const { return m_natural.load(); }
+    drift::QwenTts &naturalEngine() { return m_qwen; }
     drift::ChatterboxTts &engine() { return m_engine; }
 
 public slots:
@@ -145,6 +176,9 @@ signals:
     void lastUsedChanged();
     void panelStateChanged();
     void takeChanged();
+    void checkChanged();
+    void engineChanged();
+    void pronunciationsChanged();
     // editClipScript: {text, voice, lang, exaggeration, speed, pitch} for the Voz tab to show.
     void editRequested(const QVariantMap &settings);
     void finished(bool ok, const QString &message);
@@ -160,7 +194,29 @@ private:
         double seconds = 0.0;
         int redo = 0; // times this sentence was said again (each is another reading)
         double pauseBefore = 0.0; // only of the first one: a script that starts with [pausa 1s]
+        QString heard;            // what the transcriber heard, when the sentence was checked
+        bool doubtful = false;    // it does not match what is written, not even after saying it again
     };
+    // How a sentence is spoken: read on the GUI thread, used by the job.
+    struct SpeakOptions
+    {
+        QString lang;
+        float exaggeration = 0.5f;
+        bool check = false;
+        QList<drift::Pronunciation> pronunciations;
+    };
+    struct Reading
+    {
+        std::vector<float> pcm; // empty: cancelled or failed
+        QString heard;
+        bool doubtful = false;
+    };
+    enum class Stage { Speaking, Listening, Again };
+    SpeakOptions speakOptions(const QString &lang, double exaggeration) const;
+    // One sentence, numbers and names in words; with check, listened to and said again up to three
+    // times, keeping the best. Model-lane workers only.
+    Reading speakSentence(const QString &text, const SpeechVoice &voice, const SpeakOptions &options,
+                          unsigned variant, const std::function<bool(double, Stage)> &progress, QString *err);
     static double gapAfter(const Line &line, double speed);
     static QList<drift::SubtitleCue> takeCues(const QList<Line> &lines, double speed, int lineWidth);
     struct TakeFiles
@@ -175,6 +231,9 @@ private:
     // Writes each sentence and the whole take, retuned. Any thread.
     static TakeFiles writeTake(const QList<Line> &lines, double speed, double pitch, const QString &script);
     void adoptTake(const QList<Line> &lines, const TakeFiles &files);
+    QString takeReadyMessage() const;
+    void chooseEngine();
+    QStringList speechLanguages() const;
     void clearTakeFiles(bool keepTake);
     void startTakeJob(const QString &label, std::function<void(JobContext &)> work,
                       std::function<void()> done);
@@ -206,7 +265,14 @@ private:
     AppController *m_app = nullptr;
     VoiceLibrary *m_voices = nullptr;
     drift::ChatterboxTts m_engine;
+    drift::QwenTts m_qwen;
+    std::atomic<bool> m_natural{false};
+    bool m_loadedNatural = false; // which one m_loaded is about; model lane only
+    bool m_hasExpressive = false;
+    bool m_hasNatural = false;
     bool m_available = false;
+    bool m_canCheck = false;
+    std::atomic<bool> m_loadedWhisper{false}; // by a check: given back with the voice model
     std::atomic<bool> m_loaded{false};
     std::atomic<bool> m_loading{false};
     bool m_running = false;

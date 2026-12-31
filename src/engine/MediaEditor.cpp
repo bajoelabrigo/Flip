@@ -1,4 +1,5 @@
 #include "MediaEditor.h"
+#include "AacCoder.h"
 
 #include "AudioFileWriter.h"
 #include "MediaProbe.h"
@@ -591,6 +592,7 @@ bool Mp4Writer::open(const QString &path, const AVFrame *firstVideo, AVRational 
         m_audioCtx->time_base = AVRational{1, m_audioRate};
         if (m_fmt->oformat->flags & AVFMT_GLOBALHEADER)
             m_audioCtx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+        drift::useSteadyAac(m_audioCtx);
         if (avcodec_open2(m_audioCtx, aCodec, nullptr) < 0)
             return fail(trEdit("Could not open the audio encoder"));
         avcodec_parameters_from_context(m_audioStream->codecpar, m_audioCtx);

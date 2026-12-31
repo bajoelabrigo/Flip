@@ -15,6 +15,9 @@ public:
     explicit McpDispatcher(AppController *controller);
 
     QJsonObject inspect(const QJsonObject &args) const;
+    // Ops that answer with a picture or take long run by themselves. Some clients can only reach them through apply:
+    // sent there alone, they are called as if directly. False when `args` is anything else.
+    static bool aloneInApply(const QJsonObject &args, QString *tool, QJsonObject *opArgs);
     QJsonObject apply(const QJsonObject &args);
     // Validates against the op schema, then runs; appends ignored:[unknown keys] on success.
     QJsonObject applyOne(const QString &tool, const QJsonObject &args);

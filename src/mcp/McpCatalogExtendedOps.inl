@@ -1481,7 +1481,8 @@
         { "review_timeline", "project", "Find what is wrong before exporting",
           "What an editor checks last. issues:[{kind, at, end, clip, detail}] and counts by kind: no_picture "
           "(only the background is seen), media_missing, empty_slot, text_off_frame, texts_overlap, "
-          "caption_fast, caption_short, caption_long, sound_low, sound_clips; plus lufs and true_peak_db. "
+          "caption_fast, caption_short, caption_long, sound_low, sound_clips, sound_cut (it ends all of a sudden), sound_click, voice_buried (transcribed speech too near the "
+          "music); plus lufs and true_peak_db. "
           "Texts inside templates are not looked at: capture those. Read-only.",
           objectSchema({{QStringLiteral("start"), numberProp(QStringLiteral("Range start seconds (default 0)"))},
                         {QStringLiteral("end"), numberProp(QStringLiteral("Range end seconds (default: the end)"))},
@@ -1903,8 +1904,9 @@
                         {QStringLiteral("limit"), propWithDefault(numberProp(QStringLiteral("Voices per page"), 1, 100), 30)}}),
           true, false, true },
         { "local_voice_status", "voice", "Is the app's free offline voice ready",
-          "The app's own text-to-speech (Chatterbox Multilingual, Audio > Voice): free, offline, no "
-          "account. {available, loaded, loading, running, progress, status, languages, job_id?, take?}. "
+          "The app's own text-to-speech (Audio > Voice): free, offline, no account. {available, loaded, "
+          "loading, running, progress, status, engine, engines, checks_speech, languages, job_id?, take?}. "
+          "engines: natural (closer to a person, 10 languages) and/or expressive (exaggeration sets the feeling, 21 languages). "
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
         { "list_local_voices", "voice", "Voices of the app's free offline voice",
@@ -1916,18 +1918,31 @@
           "by one; [pausa 1s] marks a silence, a blank line a longer breath. Async: returns {job_id} "
           "(get_job); the first take loads the model (about a minute). With place (default true) the take "
           "goes on a free audio lane at `at` (default the playhead) when it is ready, with captions when "
-          "asked; with place:false it waits for local_tts_place or local_tts_discard. Fails not_installed "
+          "asked; with place:false it waits for local_tts_place or local_tts_discard. Numbers, units, money, "
+          "dates, Bible verses and initials are said in words (es, en, pt): write them normally. Each sentence "
+          "is listened to and said again when it came out wrong; get_job's result lists in `doubtful` "
+          "[{sentence, text, heard}] those still not said as written: reword them, or teach a name with "
+          "local_tts_pronounce. Fails not_installed "
           "without the voice model, busy while another take is speaking or waiting.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
                         {QStringLiteral("language"), stringProp(QStringLiteral("Language code from list_local_voices (default: the last one used, else es)"))},
-                        {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used)"), 0.25, 2)},
+                        {QStringLiteral("engine"), enumProp(QStringLiteral("Which voice model speaks, of local_voice_status.engines (default: the last one used)"), {QStringLiteral("natural"), QStringLiteral("expressive")})},
+                        {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used); only the expressive engine"), 0.25, 2)},
                         {QStringLiteral("speed"), propWithDefault(numberProp(QStringLiteral("Tempo, pitch kept"), 0.5, 2), 1)},
                         {QStringLiteral("pitch"), propWithDefault(numberProp(QStringLiteral("Pitch, tempo kept"), 0.5, 2), 1)},
                         {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put the take on the timeline when it is ready")), true)},
                         {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds for the take (default: the playhead)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}},
                        {QStringLiteral("text")}) },
+        { "local_tts_pronounce", "voice", "Teach the offline voice to say a name",
+          "Keeps how a name or word sounds, for every later voice in that language: {write:\"Claude\", "
+          "say:\"Clod\"}; an empty `say` forgets it. Captions keep it as written. Without write it only lists. "
+          "With `text`, `said` is that text as the voice will say it (nothing is spoken). {language, words, said?}.",
+          objectSchema({{QStringLiteral("write"), stringProp(QStringLiteral("The word or name as it is written"))},
+                        {QStringLiteral("say"), stringProp(QStringLiteral("How it sounds, spelled in that language; empty = forget it"))},
+                        {QStringLiteral("language"), stringProp(QStringLiteral("Language code (default: the last one used)"))},
+                        {QStringLiteral("text"), stringProp(QStringLiteral("A text to preview in words"))}}) },
         { "local_tts_place", "voice", "Put the waiting voice take on the timeline",
           "Places the take local_tts_generate({place:false}) left waiting. Fails not_found when there is "
           "none, busy while it is still being spoken.",
@@ -1960,23 +1975,32 @@
         { "scene_guide", "scene", "How to write a 3D scene",
           "Read this before render_scene. Without style: the rules and the kit's functions. With style: "
           "that look's recipe and a complete example to start from.",
-          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("cubes, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier, crumple, motion, film or host"))}}),
+          objectSchema({{QStringLiteral("style"), stringProp(QStringLiteral("cubes, ink, pixel, board, mannequin, object, collage, story, paper, shadow, map, cutaway, noir, dossier, crumple, motion, film, real or host. Or a topic for any of them: light, physics or directing"))},
+                        {QStringLiteral("search"), stringProp(QStringLiteral("Instead: words to look for in all the guides and the kit (\"smoke wind\", \"typewriter\"). Gives the function and where it is"))}}),
           true, false, true },
         { "preview_scene", "scene", "See moments of a scene as one picture",
           "Draws the scene at `times` and returns a labelled sheet, so mistakes are seen before the whole "
-          "render. Errors carry the scene's console in log. BLOCKS a few seconds; not inside apply.",
+          "render. Errors carry the scene's console in log. BLOCKS a few seconds; in apply, alone.",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
                         {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
-                        {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments"))},
+                        {QStringLiteral("times"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments (default: 8, on its events and between them)"))},
+                        {QStringLiteral("around"), numberProp(QStringLiteral("Or one second and the 4 pictures before and after it: a hit, a join, a jump"), 0, 600)},
+                        {QStringLiteral("step"), propWithDefault(numberProp(QStringLiteral("Seconds between those"), 0.001, 2), 0.033)},
+                        {QStringLiteral("crop"), arrayProp(numberProp(QStringLiteral("0 to 1")), QStringLiteral("[x, y, width, height], parts of the picture: look closely at a corner"))},
+                        {QStringLiteral("draft"), propWithDefault(boolProp(QStringLiteral("Few exposures: fast and grainy")), false)},
+                        {QStringLiteral("beside"), stringProp(QStringLiteral("Absolute path of a picture to compare with: it goes last on the sheet"))},
+                        {QStringLiteral("slice"), numberProp(QStringLiteral("Instead of moments: this column of the picture (0 to 1 of its width) at every frame, side by side. A clean curve moves well; teeth are a tremble, a step is a jump"), 0, 1)},
+                        {QStringLiteral("row"), propWithDefault(boolProp(QStringLiteral("slice takes a row, 0 to 1 of the height")), false)},
                         {QStringLiteral("cols"), integerProp(QStringLiteral("Columns of the sheet"), 1, 6)}}),
           true, false, true },
         { "get_brand", "scene", "The user's saved brand",
@@ -1993,21 +2017,25 @@
                         {QStringLiteral("logo"), stringProp(QStringLiteral("Absolute path of a picture; it is copied"))}},
                        {QStringLiteral("name")}) },
         { "check_scene", "scene", "Find mistakes in a scene before rendering",
-          "The scene looks at itself from start to end and returns {seconds, texts, problems:[{kind, t, detail, text?}]}: texts "
-          "cut, at the edge, too small, under the buttons of the phone apps, too short to read, hidden, without contrast or "
-          "over each other; nothing moving, an empty start or end, a short ending. Fix them and check again; then look at "
-          "preview_scene, which this does not replace. BLOCKS up to a minute; not inside apply.",
+          "The scene looks at itself from start to end and returns {seconds, texts, problems:[{kind, t, detail, text?}], advice, "
+          "watch, every_frame}. problems, to be fixed: texts cut, too small, under the buttons of the phone apps, too short to read, hidden or "
+          "over each other, letters the font lacks; things that jump, tremble, flicker, pop in or go through each other; "
+          "flashes that can cause seizures; numbers that are not numbers; a scene that remembers; nothing moving, an empty start or end. "
+          "advice is yours to judge; watch lists the moments to look at with preview_scene, which this does not replace. "
+          "BLOCKS up to a minute; in apply, alone.",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
                         {QStringLiteral("example"), stringProp(QStringLiteral("Or a ready example, by its style name"))},
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
-                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)}}),
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
+                        {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
+                        {QStringLiteral("inspect"), arrayProp(numberProp(QStringLiteral("Seconds")), QStringLiteral("Up to 12 moments: adds `inspected`, every text and named thing there with its place, size and colour"))}}),
           true, false, true },
         { "edit_scene", "scene", "Change the texts or colours of a scene already on the timeline",
           "For a clip drawn with render_scene. With only clip: its data, to see what can be changed. With data: those values are "
@@ -2019,8 +2047,9 @@
                        {QStringLiteral("clip")}) },
         { "add_scene_sounds", "scene", "Put a sound on every moment of a scene",
           "Reads the moments a scene declares (its events) and lays a sound of the app's pack on each, its loudest instant on "
-          "the moment, in new audio tracks. One undo step. Music goes apart, with add_music_bed. Needs the pack sonidos.efectos "
-          "(not_installed says how). `without_sound` lists the moments nothing went with: give them in sounds.",
+          "the moment, in new audio tracks. A scene that makes its own sound (kit/sound.js, returned as audio) gets that one instead, "
+          "whole and in time, and the pack only where an event or `sounds` names one. One undo step. Music goes apart, with add_music_bed. Otherwise needs the pack "
+          "sonidos.efectos (not_installed says how). `without_sound` lists the moments nothing went with: give them in sounds.",
           objectSchema({{QStringLiteral("clip"), stringProp(QStringLiteral("Clip id of the scene"))},
                         {QStringLiteral("volume"), propWithDefault(numberProp(QStringLiteral("Of the sounds"), 0, 2), 0.55)},
                         {QStringLiteral("sounds"), objectProp(QStringLiteral("Other sounds: the event's what, to an id of list_sounds, an absolute path or \"none\""))}},
@@ -2028,7 +2057,7 @@
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
           "Renders a scene you wrote to an MP4 without sound (a WebM when transparent) and puts it on the timeline. Call "
           "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. A transparent one goes on a track of its own over the video. The code runs shut in: no internet, no files "
-          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, sound_path (what the scene made itself), asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},
@@ -2036,13 +2065,16 @@
                         {QStringLiteral("width"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("height"), integerProp(QStringLiteral("Even pixels (default: the project)"), 64, 3840)},
                         {QStringLiteral("data"), objectProp(QStringLiteral("Handed to the scene as data: texts, times, colours"))},
-                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts"))},
+                        {QStringLiteral("assets"), objectProp(QStringLiteral("Files the scene may read, name to absolute path: images, .hdr, .glb, fonts, sounds (song() reads them)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Handed to the scene; false leaves its text out")), true)},
                         {QStringLiteral("transparent"), propWithDefault(boolProp(QStringLiteral("No background, to lay it over a video: the scene must not paint one")), false)},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Clip, asset or absolute path of what a character says: its mouth follows it. Transcribe it first for exact words"))},
+                        {QStringLiteral("track"), stringProp(QStringLiteral("Clip that follows something in the video (motion tracking), or any animated one: track.at(t) gives the scene its place, to pin drawings to it"))},
                         {QStringLiteral("brand"), propWithDefault(boolProp(QStringLiteral("Hand the user's saved brand (colours, font, logo, tone) to the scene")), true)},
                         {QStringLiteral("fps"), integerProp(QStringLiteral("Default: the project"), 10, 60)},
                         {QStringLiteral("seconds"), numberProp(QStringLiteral("Length (default: the scene's own duration)"), 0, 600)},
+                        {QStringLiteral("from"), propWithDefault(numberProp(QStringLiteral("Second of the scene to start from: draw only a stretch"), 0, 600), 0)},
+                        {QStringLiteral("draft"), propWithDefault(boolProp(QStringLiteral("Half the size and few exposures, to judge the movement before the real one")), false)},
                         {QStringLiteral("formats"), arrayProp(stringProp(QStringLiteral("9:16, 1:1, 4:5 or 16:9")), QStringLiteral("Draw it in several shapes; the one like the project is placed"))},
                         {QStringLiteral("path"), stringProp(QStringLiteral("New .mp4 to write, .webm when transparent (default under AppData/scenes)"))},
                         {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put it on the timeline when ready")), true)},
@@ -2091,7 +2123,8 @@
               clipRefProps())) },
         { "analyze_loudness", "audio", "Measure LUFS and true peak",
           "Integrated loudness (EBU R128 / BS.1770) plus a 4×-interpolated true-peak estimate. Pass "
-          "clip or start+duration. BLOCKS. Returns {lufs, true_peak_db, duration}.",
+          "clip or start+duration. BLOCKS. Returns {lufs, true_peak_db, duration, starts_cut, ends_cut, clicks:[seconds], offset}: "
+          "whether the sound begins or ends all of a sudden, clicks in it, and its centre off zero (over 0.005 is a fault).",
           objectSchema(mergeProps(
               {{QStringLiteral("start"), numberProp(QStringLiteral("Timeline start seconds (timeline mode)"))},
                {QStringLiteral("duration"), numberProp(QStringLiteral("Range length seconds (timeline mode)"))}},

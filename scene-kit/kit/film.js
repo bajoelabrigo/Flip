@@ -12,6 +12,7 @@ const TOOLS = `#version 300 es
 precision highp float; precision highp int;
 #define PI 3.14159265
 uniform vec3 uCam, uAt, uLamp, uLampColor, uGlow, uGlowColor, uMoon, uMoonColor; uniform vec2 uSize, uNudge; uniform float uZoom, uFocus, uBlur, uFog, uExpose, uTime, uPass, uPicture, uSurvey;
+float seeThrough = 0.; vec3 seeTint = vec3(0);   // set by look() for something you see through: seeThrough 1.5 glass, 1.33 water, 2.4 diamond; seeTint what it takes away per unit of thickness (vec3(.2, 1., 1.) is red glass)
 struct Skin { vec3 color; float rough, shine, thin; vec3 light; };   // rough 0 mirror..1 chalk, shine 0..1 of the reflection seen from the front, thin 0..1 lets light through, light: shines by itself
 bool toLamp = false;                                                   // true while a ray asks "does the lamp reach here?": leave the lamp itself out of map()
 uint mash(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16; v.x += v.y * v.z; v.y += v.z * v.x; return v.x ^ v.y; }
@@ -53,20 +54,28 @@ void main() {
   if (uSurvey > 0.) { result = vec4(land((gl_FragCoord.xy / 512. - .5) * uSurvey)); return; }
   vec2 q = (2. * (gl_FragCoord.xy + uNudge) - uSize) / uSize.y; vec3 f = normalize(uAt - uCam), r = normalize(cross(f, vec3(0, 1, 0))), u = cross(r, f), d = normalize(f * uZoom + r * q.x + u * q.y);
   float a = 2. * PI * roll(), w = uBlur * sqrt(roll()); vec3 o = uCam + w * (r * cos(a) + u * sin(a)), eye = d; d = normalize(uCam + d * uFocus / dot(d, f) - o);
-  vec3 sum = vec3(0), keep = vec3(1); bool sharp = true;
-  for (int b = min(int(uPass), 0); b < 2; b++) {
-    float limit = b == 0 ? 60. : 9.; vec2 h = travel(o, d, limit, b == 0 ? 230 : 45); float t = h.x, clear = exp(-t * uFog);
+  vec3 sum = vec3(0), keep = vec3(1); bool sharp = true, through = false, calm = false;
+  for (int turn = min(int(uPass), 0), b = 0; turn < 8 && b < 2; turn++) {
+    float limit = b == 0 ? 60. : through ? 30. : 9.; vec2 h = travel(o, d, limit, b == 0 ? 230 : through ? 120 : 45); float t = h.x, clear = exp(-t * uFog);
     if (b == 0) {                                                       // the lamp seen in the fog: one point near it on this ray
       sum += air(o, d, t); float m = dot(uLamp - o, d), D = length(o + d * m - uLamp) + .03, A = atan(-m / D), B = atan((t - m) / D), s = m + D * tan(mix(A, B, roll()));
       if (s > 0.) { vec3 at = o + d * s, to = uLamp - at; toLamp = true; sum += uLampColor * uFog * .05 * (B - A) / D * exp(-s * uFog) * open(at, normalize(to), length(to), 36); toLamp = false; }
     }
-    vec3 back = sky(b == 0 ? eye : d); sum += keep * back * (1. - clear); keep *= clear; if (h.y < .5) { sum += keep * back; break; }      // the far sky stays sharp: a star out of focus is a handful of dots
-    vec3 p = o + d * t, n = side(p, t); Skin s = Skin(vec3(.3), .8, .04, 0., vec3(0)); look(p, n, h.y, s);
+    vec3 back = sky(b == 0 && !through ? eye : d); sum += keep * back * (1. - clear); keep *= clear; if (h.y < .5) { sum += keep * (calm ? min(back, vec3(.6)) : back); break; }      // the far sky stays sharp: a star out of focus is a handful of dots
+    vec3 p = o + d * t, n = side(p, t); Skin s = Skin(vec3(.3), .8, .04, 0., vec3(0)); seeThrough = 0.; seeTint = vec3(0); look(p, n, h.y, s);
+    if (seeThrough > 1.) {   // bends in, crosses, bends out; each colour a little differently
+      through = true; float eta = seeThrough + .012 * (roll() - .5), c = max(dot(n, -d), 0.), r0 = (eta - 1.) / (eta + 1.); r0 *= r0;
+      if (roll() < r0 + (1. - r0) * pow(1. - c, 5.)) { d = reflect(d, n); o = p + n * .01; continue; }
+      d = refract(d, n, 1. / eta); o = p - n * .01;
+      for (int j = 0; j < 4; j++) { float k = .002; for (int i = 0; i < 60; i++) { float w = -map(o + d * k).x; if (w < .0008) break; k += w; } keep *= exp(-seeTint * k); vec3 q = o + d * k, m = -side(q, k + t), gone = refract(d, m, eta); float e = max(dot(m, -d), 0.);
+        if (dot(gone, gone) < .1 || roll() < r0 + (1. - r0) * pow(1. - sqrt(max(0., 1. - eta * eta * (1. - e * e))), 5.)) { d = reflect(d, m); o = q + m * .01; } else { d = gone; o = q - m * .01; break; } }
+      continue;
+    }
     if (sharp) sum += keep * (b == 0 ? s.light : min(s.light, vec3(4)));
     sum += keep * min(lit(p, n, -d, s), vec3(b == 0 ? 30. : 1.5));
-    float edge = s.shine + (1. - s.shine) * pow(1. - max(dot(n, -d), 0.), 5.) * (1. - s.rough), pick = clamp(edge * 1.5, .1, .85); sharp = roll() < pick;
+    float edge = s.shine + (1. - s.shine) * pow(1. - max(dot(n, -d), 0.), 5.) * (1. - s.rough), pick = clamp(edge * 1.5, .1, .85); sharp = roll() < pick; calm = !sharp || s.rough > .35;
     if (sharp) { keep *= edge / pick; d = normalize(reflect(d, n) + s.rough * s.rough * ball()); } else { keep *= s.color / (1. - pick); d = normalize(n * 1.002 + ball()); }
-    if (dot(d, n) < 0.) d = reflect(d, n); o = p + n * .008;
+    if (dot(d, n) < 0.) d = reflect(d, n); o = p + n * .008; b++;
   }
   sum = min(sum * uExpose, vec3(40)); result = vec4(any(isnan(sum)) ? vec3(0) : sum, 1);
 }`;
@@ -92,7 +101,7 @@ export function film(W, H, { world, exposures = 24, fps = 24, shutter = .5, plot
   const survey = gl.createTexture(), sb = gl.createFramebuffer(), map = new Float32Array(512 * 512 * 4); gl.bindTexture(gl.TEXTURE_2D, survey); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 512, 512); gl.bindFramebuffer(gl.FRAMEBUFFER, sb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, survey, 0); gl.viewport(0, 0, 512, 512); gl.useProgram(see.p); send(see, { survey: plot }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 512, 512, gl.RGBA, gl.FLOAT, map);
   const ground = (x, z) => { const u = clamp((x / plot + .5) * 512 - .5, 0, 510.99), v = clamp((z / plot + .5) * 512 - .5, 0, 510.99), i = u | 0, j = v | 0, h = (a, b) => map[(b * 512 + a) * 4]; return mix(mix(h(i, j), h(i + 1, j), u - i), mix(h(i, j + 1), h(i + 1, j + 1), u - i), v - j); };
   const spread = (i, b) => { let f = 1, r = 0; for (i++; i; i = Math.floor(i / b)) r += (f /= b) * (i % b); return r; }, one = new Float32Array(4); let owed = 0;
-  return { canvas, ground, paint(t, pose, n = exposures) { if (globalThis.flip?.quick) n = Math.min(n, 2);   // only being checked: a draft is enough
+  return { canvas, ground, paint(t, pose, n = exposures) { if (globalThis.flip?.draft) n = Math.min(n, 5); if (globalThis.flip?.quick) n = Math.min(n, 2);   // only being checked: a draft is enough
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(see.p); send(see, { survey: 0, size: [W, H], picture: Math.round(t * fps) }); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.SCISSOR_TEST);
     for (let s = 0; s < n; s++) { const tt = Math.max(0, t + ((s + .5) / n - .5) * shutter / fps); send(see, { zoom: 2, blur: .02, fog: .03, expose: 1, moon: [0, 1, 0], moonColor: [0, 0, 0], lampColor: [0, 0, 0], lamp: [0, 9, 0], glow: [0, 9, 0], glowColor: [0, 0, 0], focus: 5, time: tt, ...pose(tt), pass: s, nudge: [spread(s, 2) - .5, spread(s, 3) - .5] });
       for (let y = 0; y < H; y += 128) { gl.scissor(0, y, W, 128); gl.drawArrays(gl.TRIANGLES, 0, 3); if ((owed += W * 128) > 4e5) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, one); owed = 0; } } }   // in strips, waiting for each: Windows stops a card that does not answer for 2 s

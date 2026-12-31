@@ -14296,6 +14296,18 @@ NEXT TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Real light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Things that really fall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A marble that switches on my sign</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Talking character</source>
         <translation>말하는 캐릭터</translation>
     </message>
@@ -22986,6 +22998,45 @@ If playback stutters, try another.</source>
     </message>
 </context>
 <context>
+    <name>PronunciationDialog</name>
+    <message>
+        <source>How words are said</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write a name the voice says wrong and, next to it, how it sounds. For the voice in %1; the captions keep it as you wrote it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As it is written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As it sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No words yet. Numbers, measures, dates and Bible verses are already read in words.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No words yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forget this word</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PropertiesPanel</name>
     <message>
         <source>Template</source>
@@ -23630,6 +23681,37 @@ If playback stutters, try another.</source>
     <message>
         <source>Could not save the voice</source>
         <translation>음성을 저장할 수 없습니다</translation>
+    </message>
+</context>
+<context>
+    <name>QwenTts</name>
+    <message>
+        <source>The natural voice&apos;s files are damaged: install the extra again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice is not installed. Install it in Extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice could not be loaded: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The voice&apos;s recording is too short.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The voice could not be prepared: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice does not speak this language: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sentence could not be spoken: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -27475,6 +27557,10 @@ If playback stutters, try another.</source>
         <translation>이 문장 듣기</translation>
     </message>
     <message>
+        <source>It sounds like: «%1». Listen to it, or speak it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Speak this sentence again</source>
         <translation>이 문장 다시 읽기</translation>
     </message>
@@ -27499,6 +27585,26 @@ If playback stutters, try another.</source>
         <translation>옵션</translation>
     </message>
     <message>
+        <source>Way of speaking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Natural: closer to a person, 10 languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expressive: you set how much feeling, 21 languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get the natural voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A second voice model, closer to a person. It takes longer to speak.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Speed</source>
         <translation>속도</translation>
     </message>
@@ -27509,6 +27615,22 @@ If playback stutters, try another.</source>
     <message>
         <source>Pitch</source>
         <translation>피치</translation>
+    </message>
+    <message>
+        <source>Check each sentence, and say it again if it came out wrong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get speech recognition to check it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How words are said…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teach the voice to say a name</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stop preparing the voice</source>
@@ -34911,9 +35033,27 @@ If playback stutters, try another.</source>
         <source>Listen to it, then add it to the timeline</source>
         <translation>들어 본 다음 타임라인에 추가하세요</translation>
     </message>
+    <message numerus="yes">
+        <source>Listen to it: %n marked sentence(s) may not be said as written</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Checking sentence %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sentence %1 of %2 came out wrong: saying it again…</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Speaking sentence %1 again…</source>
         <translation>문장 %1 다시 읽는 중…</translation>
+    </message>
+    <message>
+        <source>Checking sentence %1…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Sentence %1 spoken again</source>
@@ -34962,6 +35102,10 @@ If playback stutters, try another.</source>
         <translation>줄 %1/%2 읽는 중…</translation>
     </message>
     <message>
+        <source>Checking line %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Generate voiceover</source>
         <translation>내레이션 생성</translation>
     </message>
@@ -34979,6 +35123,12 @@ If playback stutters, try another.</source>
         <source>; %n ran longer than their captions</source>
         <translation>
             <numerusform>; %n개가 자막보다 길어졌습니다</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>; listen to %n of them: they may not be said as written</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">

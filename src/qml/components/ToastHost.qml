@@ -11,6 +11,9 @@ Item {
     anchors.fill: parent
     z: 1000
 
+    // Room kept free at the bottom: the assistant's strip and its Stop button must stay in reach.
+    property real lift: 0
+
     function _accent(severity) {
         switch (severity) {
         case "error": return Theme.destructive
@@ -32,7 +35,7 @@ Item {
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.spacing3xl
+        anchors.bottomMargin: Theme.spacing3xl + root.lift
         spacing: Theme.spacingLg
         width: Math.min(460, root.width - Theme.spacing3xl * 2)
 

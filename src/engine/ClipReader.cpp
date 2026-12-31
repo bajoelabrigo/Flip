@@ -1837,6 +1837,12 @@ bool ClipReader::advanceVideoTo(drift::TimeUs sourceUs, bool *hwFailure,
         }
     };
 
+    // The last read stops as soon as it has its picture, which may leave another one (and a packet) waiting inside the
+    // decoder. Taken out first, the next packet always fits; sent on top, it was refused and lost, and every picture up
+    // to the next keyframe was built on a hole.
+    if (!m_mediaCodecActive)
+        receiveFrames();
+
     bool eof = false;
     while (!done) {
         if (av_read_frame(m_fmt, packet) < 0) {
