@@ -1951,7 +1951,7 @@
                         {QStringLiteral("country"), stringProp(QStringLiteral("Accent. es: mx (default), co, pe, ar, cl, es; en: us (default), gb; pt: br (default), pt"))},
                         {QStringLiteral("sample"), stringProp(QStringLiteral("What they say, 40 to 250 letters in that language, in keeping with the voice (default: a greeting)"))}}) },
         { "keep_local_voice", "voice", "Keep one of the proposed voices",
-          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. Returns the id in `voice`, for local_tts_generate. "
+          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. "
           "Async: returns {job_id}; its result has the id in `voice`, for local_tts_generate.",
           objectSchema({{QStringLiteral("n"), integerProp(QStringLiteral("Which proposal, from 1"), 1, 3)},
                         {QStringLiteral("name"), stringProp(QStringLiteral("Name for the voice"))}},
