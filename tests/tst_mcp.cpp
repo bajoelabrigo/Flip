@@ -1210,6 +1210,25 @@ export default async ({ width, height, data, asset }) => {
     QCOMPARE(when.size(), 4);
     QVERIFY(std::is_sorted(when.cbegin(), when.cend()) && when.last() < 1.0);
 
+    // Stopped half way, it goes on from there: the frames that were kept are not drawn again (0.43).
+    QTemporaryDir parts;
+    part = request;
+    part.partsDir = parts.path();
+    part.partsAfterMs = 0;
+    int seen = 0;
+    const drift::SceneResult stopped = drift::renderScene(part, [&seen](int, double, const QImage &) { return ++seen < 6; }, {});
+    QVERIFY(!stopped.ok);
+    QCOMPARE(QDir(parts.path()).entryList(QDir::Files).size(), 6);
+    order.clear();
+    const drift::SceneResult resumed = drift::renderScene(
+        part, [&](int i, double, const QImage &frame) { order.append(i); last = frame; return true; }, {});
+    QVERIFY2(resumed.ok, qPrintable(resumed.message));
+    QCOMPARE(resumed.reused, 6);
+    QCOMPARE(resumed.frames, 10);
+    QCOMPARE(order, QList<int>({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}));
+    QVERIFY(last.pixelColor(80, 4).green() < 40);
+    QVERIFY(drift::renderScene(part, note, {}).reused == 10); // all of them there
+
     request.code = "export default async () => { nothing.here(); }";
     const drift::SceneResult broken = drift::renderScene(request, [](int, double, const QImage &) { return true; }, {});
     QVERIFY(!broken.ok);

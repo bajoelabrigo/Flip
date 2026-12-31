@@ -5,10 +5,12 @@ import { clamp, mix } from './common.js';
 import { travel, hand, shoot } from './lens.js';
 
 // bench(scene, { size: 5, wall: '#2c5561' }): lamps for metal, whatever the size of the thing (its largest side, in scene units), looking from +z. A flat face needs something to reflect: that is the big soft panel behind the camera.
-export function bench(scene, { size = 5, at = [0, 0, 0], wall = '#2c5561', key = 1 } = {}) {
+export function bench(scene, { size = 5, at = [0, 0, 0], wall = '#2c5561', key = 1, rim = 1 } = {}) {
   const k = size / 5, group = new THREE.Group(); group.position.set(...at); group.scale.setScalar(k); scene.add(group);
-  const panel = (c, power, w, h, p, soft = .7) => { const l = new THREE.RectAreaLight(c, power * key, w * k, h * k); l.position.set(...p.map((v, i) => at[i] + v * k)); l.lookAt(...at); l.userData.soft = soft; scene.add(l); return l; };
+  const panel = (c, power, w, h, p, soft = .7, flat = false) => { const l = new THREE.RectAreaLight(c, power * key, w * k, h * k); l.position.set(...p.map((v, i) => at[i] + v * k)); l.lookAt(...(flat ? [l.position.x, l.position.y, l.position.z + 1] : at)); l.userData.soft = soft; scene.add(l); return l; };
   const lamps = [panel('#ffe9cf', 9, 9, 9, [-9, 9, 13]), panel('#bfe0ff', 5, 4, 14, [13, 1, 5]), panel('#ffffff', 3, 16, 5, [0, 15, 3]), panel('#ffb070', 5, 5, 8, [-11, -2, -1]), panel('#fff4e4', 1.7, 34, 26, [-6, 4, 27], 1), panel('#dcebff', .8, 16, 26, [16, -5, 26], 1)];
+  // Behind, out of sight: the rim of a chromed part mirrors what is behind it, and without these it melts into the wall. They face forward, so that the wall stays dark.
+  if (rim) lamps.push(panel('#e6f0fb', 3.2 * rim, 3, 16, [-4.2, 0, -4.2], .5, true), panel('#e6f0fb', 3.2 * rim, 3, 16, [4.2, 0, -4.2], .5, true), panel('#e6f0fb', 2.6 * rim, 9, 3, [0, 6.4, -4.2], .5, true));
   if (wall) { const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshPhysicalMaterial({ color: wall, roughness: .8 })); m.position.z = -5; group.add(m); }
   scene.userData.sky = { top: '#7d8a99', middle: '#4a5560', bottom: '#23272c', power: .9 }; return lamps;
 }

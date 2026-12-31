@@ -14,6 +14,7 @@
 #include <QProcessEnvironment>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -177,6 +178,7 @@ private:
     void send(QTcpSocket *socket, const Reply &reply);
     void fail(const char *code, const QString &message);
     void flushFrames();
+    QString partPath(int i) const;
 
     const SceneRequest &m_request;
     QList<double> m_times;
@@ -306,8 +308,32 @@ Reply SceneSession::fileReply(const QString &path)
     return {200, mimeTypes().value(QFileInfo(file).suffix().toLower(), "application/octet-stream"), in.readAll()};
 }
 
+QString SceneSession::partPath(int i) const
+{
+    if (m_request.partsDir.isEmpty() || !m_request.times.isEmpty() || m_request.moments > 0)
+        return {};
+    return QDir(m_request.partsDir).filePath(QStringLiteral("%1.%2").arg(i, 6, 10, QLatin1Char('0'))
+                                                 .arg(m_request.transparent ? QStringLiteral("png") : QStringLiteral("jpg")));
+}
+
 Reply SceneSession::nextFrame()
 {
+    // Frames an earlier, stopped render of the same scene left behind. The page draws one at a time, so here
+    // nothing is waiting: each goes straight to the video.
+    while (!m_over && m_next < m_total && m_next == m_written) {
+        const QString path = partPath(m_next);
+        if (path.isEmpty() || !QFileInfo::exists(path))
+            break;
+        const QImage kept(path);
+        if (kept.size() != m_request.size) {
+            QFile::remove(path);
+            break;
+        }
+        m_waiting.insert(m_next++, kept);
+        ++m_result.reused;
+        flushFrames();
+        m_quiet.restart();
+    }
     if (m_over || m_next >= m_total)
         return {200, "application/json", "{\"done\":true}"};
     const int i = m_next++;
@@ -391,6 +417,12 @@ Reply SceneSession::pageReply(const QString &call, const QUrlQuery &query, const
         if (image.isNull()) {
             fail("scene_error", QStringLiteral("Frame %1 came back empty").arg(i));
             return {200, "application/json", "{\"done\":true}"};
+        }
+        const QString part = m_quiet.elapsed() >= m_request.partsAfterMs && image.size() == m_request.size ? partPath(i) : QString();
+        if (!part.isEmpty()) {
+            QSaveFile keep(part);
+            if (keep.open(QIODevice::WriteOnly) && keep.write(body) == body.size())
+                keep.commit();
         }
         m_quiet.restart();
         m_waiting.insert(i, image.size() == m_request.size

@@ -33,6 +33,8 @@ draw: t => look(scene, cam, t, place, { n: 24, bounces: 5, grain: .01 })
 - `solid(f, { fine: 150, sharp: true })` for everything with an edge; without `sharp` rims come out bitten.
 - `holes(geometry)` must be 0 for what is cut and for glass. A model from a file enters `clashes` with `solid: solidOf(mesh.geometry)`.
 - Liquid in glass: the liquid a hair wider than the hole, with `attenuationColor`, and `bounces: 8` or more.
+- `bench` has lamps behind the object so that the rim of chrome shows. With a floor in the scene, `rim: 0`: they would light its far end.
+- Parts with sharp edges: `solid(f, { sharp: true })`, and a rounding either 0 / .001 or wider than one cell.
 - What does not change shape is uploaded once. Move things with position and rotation; keep live geometry (springs, cloth) small.
 - A dark flat face is not badly lit: it has nothing to reflect. Turn the big panel behind the camera, not the exposure.
 

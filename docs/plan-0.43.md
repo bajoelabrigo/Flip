@@ -26,3 +26,5 @@ Referencias, patente, mecanismo y guion en `E:\FlipStudio\pruebas\candado`; esce
 `clashes` encontró la leva con los huecos al revés (1,7 mm dentro de las bolas).
 
 Segunda revisión de Bloodshot (2026-12-31): añadidos líquido en vidrio, pieza abierta, choques con modelos de archivo, biela, cuatro barras y rosca (`docs/bloodshot/cubre-motor.md`). Falta en la app: seguir un render detenido donde quedó.
+
+Correcciones al mirar la prueba del candado a tamaño completo (2026-12-31): cantos con dientes y cilindros con facetas (`shape.js`), grietas en piezas delgadas y metal áspero apagado (`trace.js`), bordes del cromo que se perdían (`inside.js`), agujeros de la cinta que saltaban en el ejemplo `motion` (el aviso `lone_frame` tenía razón) y aviso falso `text_hidden` (`check.js`). Un video detenido sigue donde quedó: probado suelto con Edge (`pruebas\escena-suelta`); falta verlo en la app compilada.
