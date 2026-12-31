@@ -110,6 +110,34 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.42.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.42: luz real y una voz que se corrige
+> - Estilo nuevo, Luz real (ya son 19): vidrio, metal y madera con luz, sombras y reflejos como los de una cámara, dibujado en tu propia computadora.
+> - Física de verdad: las cosas caen, ruedan, empujan y se rompen según su peso. También humo, fuego, chispas, agua y nieve.
+> - El sonido sale de la escena: cada golpe suena cuando pasa.
+> - Borrador rápido, para corregir antes de pedir el video final.
+> - La voz de la app se escucha a sí misma: si dijo mal una palabra, la repite, y te señala la que quede dudosa.
+> - Lee bien números, medidas, dinero, fechas y abreviaturas.
+> - Enséñale cómo se dice un nombre y ya no se equivoca.
+> - Voz natural: un extra gratis y opcional que entona mejor (1,8 GB).
+> - Arreglos: chasquidos en el sonido exportado, manchas verdes en la vista previa y avisos que tapaban un botón.
+>
+> El video final con luz real tarda de minutos a horas, según tu tarjeta gráfica. Claude Code es de Anthropic, se instala aparte y puede necesitar un plan de pago.
+
+> What's new in 0.42: real light, and a voice that corrects itself
+> - A new style, Real light (19 in all): glass, metal and wood with light, shadows and reflections like a camera's, drawn on your own computer.
+> - Real physics: things fall, roll, push and break according to their weight. Smoke, fire, sparks, water and snow too.
+> - The sound comes from the scene: each hit sounds when it happens.
+> - A fast draft, to fix things before asking for the final video.
+> - The app's voice listens to itself: if it said a word wrong it says it again, and it points out any line still in doubt.
+> - It reads numbers, measures, money, dates and abbreviations properly (English, Spanish, Portuguese).
+> - Teach it how a name is said and it gets it right from then on.
+> - Natural voice: a free, optional extra with better intonation (1.8 GB).
+> - Fixed: clicks in exported sound, green patches in the preview, and messages that covered a button.
+>
+> The final video with real light takes from minutes to hours, depending on your graphics card. Claude Code is made by Anthropic, is installed separately and may need a paid plan.
+
 **Notas para la Store (0.41.0)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.41: videos que hablan, se mueven y se corrigen solos
