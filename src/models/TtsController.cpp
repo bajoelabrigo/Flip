@@ -1389,7 +1389,7 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
             int longer = 0;
             int lost = 0;
             for (const CueSpeech &line : std::as_const(*lines)) {
-                const QJsonObject generator{{QStringLiteral("engine"), m_natural.load() ? QStringLiteral("qwen3-tts") : QStringLiteral("chatterbox")},
+                const QJsonObject generator{{QStringLiteral("engine"), self->m_natural.load() ? QStringLiteral("qwen3-tts") : QStringLiteral("chatterbox")},
                                             {QStringLiteral("voice"), voiceName},
                                             {QStringLiteral("lang"), lang},
                                             {QStringLiteral("exaggeration"), exaggeration},
