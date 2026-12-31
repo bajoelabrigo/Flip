@@ -643,8 +643,9 @@ const QList<Op> &ops()
                                    {QStringLiteral("new_track"), boolProp(QStringLiteral("Insert a new matching track above"))}},
                                   {})) },
         { "move_clip", "timeline", "Change a clip's start time",
-          "Move a clip on its track. When overlap is off (default) the start may be pushed forward to "
-          "the next gap; the reply carries requested, placed, and reason:\"gap\" when they differ.",
+          "Move a clip on its track, with its linked sound. When overlap is off (default) it lands where asked, or right "
+          "after the clip that is there, and only if the gap is too short do the later clips move right to make room "
+          "(told in pushed). The reply carries requested, placed, and reason:\"gap\" when they differ.",
           objectSchema(mergeProps({{QStringLiteral("at"), numberProp(QStringLiteral("New start seconds"))}},
                                   clipRefProps()),
                        {QStringLiteral("at")}) },
@@ -782,8 +783,13 @@ const QList<Op> &ops()
 
         { "add_text", "text", "Put a title or caption on the timeline",
           "Add a text clip on a text track, creating one if needed, and return the new clip's id. "
-          "Empty text becomes \"Text\". Where there is text already, it gets a track of its own.",
-          objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("Caption"))},
+          "Empty text becomes \"Text\". Where there is text already, it gets a track of its own. "
+          "align, color, fontFamily and fontSize are shortcuts for the same keys of style.",
+          objectSchema({{QStringLiteral("align"), enumProp(QStringLiteral("Horizontal alignment"), {QStringLiteral("left"), QStringLiteral("center"), QStringLiteral("right")})},
+                        {QStringLiteral("color"), stringProp(QStringLiteral("Text colour, #RRGGBB or #AARRGGBB"))},
+                        {QStringLiteral("fontFamily"), stringProp(QStringLiteral("Font family name"))},
+                        {QStringLiteral("fontSize"), numberProp(QStringLiteral("Font size in pixels"), 8, 800)},
+                        {QStringLiteral("text"), stringProp(QStringLiteral("Caption"))},
                         {QStringLiteral("at"), numberProp(QStringLiteral("Start seconds (default: playhead)"))},
                         {QStringLiteral("at_words"), stringProp(QStringLiteral("Instead of at: start when these words are said on the timeline (needs a transcript). \"grace#2\" = the second time."))},
                         {QStringLiteral("duration"), numberProp(QStringLiteral("Seconds it lasts"))},
@@ -1462,7 +1468,7 @@ QJsonObject catalogPayload(const QJsonObject &args)
          QJsonArray{
              QStringLiteral("apply is not atomic: on failure the ops before it stay applied; done lists only those, failed carries the error."),
              QStringLiteral("apply cannot run catalog, toolbox, search, inspect, capture, frames, activity, or apply; call those directly."),
-             QStringLiteral("Clip-ref ops need clip (uuid) or track+index; they never fall back to the selection (read it from inspect.selection)."),
+             QStringLiteral("Clip-ref ops need clip (uuid) or track+index; they never fall back to the selection: without a ref nothing is done and the error names what is selected."),
              QStringLiteral("Effect and transition parameter writes fail not_found on an unknown key or a stack index that is not there."),
              QStringLiteral("set_transform writes at the playhead and becomes a keyframe when the property is animated or autoKey is on."),
              QStringLiteral("set_mask and set_subtitle_cues replace the whole mask / cue list; read the current one from inspect first."),

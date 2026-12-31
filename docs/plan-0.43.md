@@ -29,7 +29,7 @@ Segunda revisión de Bloodshot (2026-12-31): añadidos líquido en vidrio, pieza
 
 Correcciones al mirar la prueba del candado a tamaño completo (2026-12-31): cantos con dientes y cilindros con facetas (`shape.js`), grietas en piezas delgadas y metal áspero apagado (`trace.js`), bordes del cromo que se perdían (`inside.js`), agujeros de la cinta que saltaban en el ejemplo `motion` (el aviso `lone_frame` tenía razón) y aviso falso `text_hidden` (`check.js`). Un video detenido sigue donde quedó: probado suelto con Edge (`pruebas\escena-suelta`); falta verlo en la app compilada.
 
-## Mejoras del MCP del 19 de diciembre (Jorge, 2026-12-31: entran en la 0.43, junto con la voz a partir de una descripción; sin empezar)
+## Mejoras del MCP del 19 de diciembre (Jorge, 2026-12-31: entran en la 0.43, junto con la voz a partir de una descripción; escritas a mano ese día, con pruebas en `tst_mcp`)
 
 Quedaron sin guardar en `codigo\Flip` (rama `flip/stock-llt4`); copia en `E:\FlipStudio\pruebas\mcp-19dic.patch`. Informe del hilo de los tutoriales de Holy App; sin compilar ni probar. No entra directo en 6 de 9 archivos: pasarlo a mano.
 
@@ -38,4 +38,4 @@ Quedaron sin guardar en `codigo\Flip` (rama `flip/stock-llt4`); copia en `E:\Fli
 | `move_clip` con overlap apagado: mover solo un clip | `moveClipMakingRoom`; pasar `movedId` a `snapTime` como `excludeClipId` |
 | `set_ui_preferences`: `language` | rechazar los que no estén en `uiLanguages()` |
 | `add_text`: align, color, fontFamily, fontSize sueltos | atajo; `style` ya lo hace |
-| Usar el clip seleccionado si no se nombra ninguno | choca con «never fall back to the selection» y alcanza a `delete_clip`: por decidir con Jorge. Alternativa: que `bad_args` diga cuál está seleccionado |
+| Orden sin clip | decidido por Jorge (2026-12-31): no actúa; el error dice cuál está seleccionado (`selected`) |

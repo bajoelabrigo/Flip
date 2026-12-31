@@ -2,6 +2,7 @@
 #include <functional>
 #include <QtTest>
 #include "core/Transcript.h"
+#include "core/TextStyle.h"
 #include "models/CloudProviders.h"
 
 #include <QAbstractSocket>
@@ -147,6 +148,10 @@ private slots:
     void sceneOpsCheckBeforeDrawing();
     void sceneToolsCheckWhatTheyAreGiven();
     void sceneIsDrawnAndShutIn();
+    void moveClipLeavesTheOthersWhereTheyAre();
+    void aCallWithoutAClipNamesTheSelectedOne();
+    void addTextTakesItsStyleInline();
+    void languageMustBeOneOfTheApps();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -7973,6 +7978,107 @@ void McpTest::claudeFolderNamesThisProgram()
     QCOMPARE(read(QStringLiteral(".claude-plugin/marketplace.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flipstudio-plugins"));
     QCOMPARE(read(QStringLiteral("plugin/flip-studio/.claude-plugin/plugin.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flip-studio"));
     QVERIFY(QFile::exists(target + QStringLiteral("/plugin/flip-studio/skills/reel-flip/SKILL.md")));
+}
+
+void McpTest::moveClipLeavesTheOthersWhereTheyAre()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    state.setSnapEnabled(false);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_ripple"), {{QStringLiteral("enabled"), true}}).value(QStringLiteral("ok")).toBool());
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_overlap"), {{QStringLiteral("enabled"), false}}).value(QStringLiteral("ok")).toBool());
+    const auto add = [&](const QString &text, double at) {
+        return dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), text}, {QStringLiteral("at"), at}, {QStringLiteral("duration"), 5.0}})
+            .value(QStringLiteral("id")).toString();
+    };
+    const QString a = add(QStringLiteral("A"), 0.0), b = add(QStringLiteral("B"), 100.0), c = add(QStringLiteral("C"), 107.0);
+    const auto start = [&](const QString &id) {
+        const QPair<int, int> at = state.mcp()->locateClip(id);
+        return at.first < 0 ? -1.0 : state.project()->tracks().at(at.first).clips.at(at.second).timelineStart / 1000000.0;
+    };
+    QCOMPARE(state.mcp()->locateClip(a).first, state.mcp()->locateClip(c).first);
+    const auto move = [&](const QString &id, double at) {
+        return dispatcher.applyOne(QStringLiteral("move_clip"), {{QStringLiteral("clip"), id}, {QStringLiteral("at"), at}});
+    };
+    // Into free room: nobody else moves, ripple on or not.
+    QVERIFY(move(a, 50.0).value(QStringLiteral("ok")).toBool());
+    QCOMPARE(start(a), 50.0);
+    QCOMPARE(start(b), 100.0);
+    QCOMPARE(start(c), 107.0);
+    // A short move over its own place.
+    move(a, 52.0);
+    QCOMPARE(start(a), 52.0);
+    // On top of B: right after it, and C gives the 3 s that are missing.
+    const QJsonObject moved = move(a, 101.0);
+    QVERIFY2(moved.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(moved).toJson(QJsonDocument::Compact)));
+    QCOMPARE(start(a), 105.0);
+    QCOMPARE(start(b), 100.0);
+    QCOMPARE(start(c), 110.0);
+    QCOMPARE(moved.value(QStringLiteral("reason")).toString(), QStringLiteral("gap"));
+    QCOMPARE(moved.value(QStringLiteral("pushed")).toArray().size(), 1);
+    // One undo puts all back.
+    dispatcher.applyOne(QStringLiteral("undo"), {});
+    QCOMPARE(start(a), 52.0);
+    QCOMPARE(start(c), 107.0);
+}
+
+void McpTest::aCallWithoutAClipNamesTheSelectedOne()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString id = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("T")}, {QStringLiteral("at"), 0.0}})
+                           .value(QStringLiteral("id")).toString();
+    const QPair<int, int> at = state.mcp()->locateClip(id);
+    QVERIFY(at.first >= 0);
+    state.selectClip(at.first, at.second);
+    const QJsonObject reply = dispatcher.applyOne(QStringLiteral("delete_clip"), {});
+    QCOMPARE(reply.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QVERIFY(reply.value(QStringLiteral("detail")).toString().contains(QStringLiteral("track+index")));
+    QCOMPARE(reply.value(QStringLiteral("selected")).toArray().size(), 1);
+    QCOMPARE(reply.value(QStringLiteral("selected")).toArray().first().toObject().value(QStringLiteral("clip")).toString(), id);
+    QVERIFY(state.mcp()->locateClip(id).first >= 0); // still there
+    state.clearSelection();
+    QVERIFY(!dispatcher.applyOne(QStringLiteral("delete_clip"), {}).contains(QStringLiteral("selected")));
+}
+
+void McpTest::addTextTakesItsStyleInline()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject added = dispatcher.applyOne(
+        QStringLiteral("add_text"),
+        {{QStringLiteral("text"), QStringLiteral("Hola")}, {QStringLiteral("align"), QStringLiteral("left")},
+         {QStringLiteral("color"), QStringLiteral("#ff0000")}, {QStringLiteral("fontFamily"), QStringLiteral("Arial")},
+         {QStringLiteral("fontSize"), 40.0}});
+    QVERIFY2(added.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(added).toJson(QJsonDocument::Compact)));
+    QVERIFY(!added.contains(QStringLiteral("ignored")));
+    const QPair<int, int> at = state.mcp()->locateClip(added.value(QStringLiteral("id")).toString());
+    QVERIFY(at.first >= 0);
+    const drift::TextStyle &style = state.project()->tracks().at(at.first).clips.at(at.second).textStyle;
+    QCOMPARE(style.fontFamily, QStringLiteral("Arial"));
+    QCOMPARE(double(style.pixelSize), 40.0);
+    QCOMPARE(drift::textAlignToString(style.align), QStringLiteral("left"));
+    QCOMPARE(style.primaryColor().name().toLower(), QStringLiteral("#ff0000"));
+    const QJsonObject bad = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("X")}, {QStringLiteral("align"), QStringLiteral("diagonal")}});
+    QVERIFY(!bad.value(QStringLiteral("ok")).toBool());
+}
+
+void McpTest::languageMustBeOneOfTheApps()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString previous = state.preferences()->uiLanguage();
+    const auto restore = qScopeGuard([&] { state.preferences()->setUiLanguage(previous); });
+    const QJsonObject set = dispatcher.applyOne(QStringLiteral("set_ui_preferences"), {{QStringLiteral("language"), QStringLiteral("EN")}});
+    QVERIFY2(set.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(set).toJson(QJsonDocument::Compact)));
+    QCOMPARE(set.value(QStringLiteral("language")).toString(), QStringLiteral("en"));
+    const QJsonObject bad = dispatcher.applyOne(QStringLiteral("set_ui_preferences"), {{QStringLiteral("language"), QStringLiteral("klingon")}});
+    QCOMPARE(bad.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QCOMPARE(state.preferences()->uiLanguage(), QStringLiteral("en"));
 }
 
 QTEST_MAIN(McpTest)

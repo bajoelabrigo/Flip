@@ -850,6 +850,28 @@ QJsonObject McpDispatcher::applyOne(const QString &name, const QJsonObject &args
     if (!isReadOnlyOp(tool))
         noteUiRecordingOp(tool);
     QJsonObject result = applyOneUnchecked(tool, checked);
+    // No clip named: nothing is done, but say which one the user has selected so that it can be named (0.43).
+    if (result.value(QStringLiteral("error")).toString() == QLatin1String("bad_args")
+        && result.value(QStringLiteral("detail")).toString() == clipRefRequired() && !m_controller->selection().isEmpty()) {
+        QJsonArray selected;
+        for (const QVariant &entry : m_controller->selection()) {
+            const QVariantMap at = entry.toMap();
+            const int track = at.value(QStringLiteral("track")).toInt(), index = at.value(QStringLiteral("clip")).toInt();
+            const QString id = m_controller->mcp()->clipId(track, index);
+            if (id.isEmpty() || selected.size() >= 5)
+                continue;
+            const QVariantMap clip = m_controller->mcp()->compactClip(track, index);
+            selected.append(QJsonObject{{QStringLiteral("clip"), id},
+                                        {QStringLiteral("name"), clip.value(QStringLiteral("name")).toString()},
+                                        {QStringLiteral("start"), clip.value(QStringLiteral("start")).toDouble()}});
+        }
+        if (!selected.isEmpty()) {
+            result.insert(QStringLiteral("selected"), selected);
+            result.insert(QStringLiteral("detail"),
+                          clipRefRequired() + QStringLiteral(". Nothing was changed. The user has the clip(s) in `selected` "
+                                                             "selected: pass that id if it is the one they mean"));
+        }
+    }
     if (!ignored.isEmpty() && result.value(QStringLiteral("ok")).toBool())
         result.insert(QStringLiteral("ignored"), QJsonArray::fromStringList(ignored));
     if (!ignored.isEmpty() && !result.value(QStringLiteral("ok")).toBool()) {
@@ -1566,7 +1588,7 @@ QJsonObject McpDispatcher::opMoveClip(const QJsonObject &args)
         m_controller->selectClip(ref.track, ref.clip);
         m_controller->moveClip(ref.track, ref.clip, requested);
     } else {
-        m_controller->setClipStart(ref.track, ref.clip, requested);
+        m_controller->moveClipMakingRoom(ref.track, ref.clip, requested);
     }
     const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), ref.id}});
     const QVariantMap clip = m_controller->mcp()->compactClip(after.track, after.clip);
@@ -1864,8 +1886,15 @@ QJsonObject McpDispatcher::opAddText(const QJsonObject &args)
     const ClipRef after = resolveClip(QJsonObject{{QStringLiteral("clip"), newId}});
     if (length > 0.0)
         m_controller->setClipDuration(after.track, after.clip, length);
-    if (args.contains(QStringLiteral("style")))
-        m_controller->setTextStyle(after.track, after.clip, args.value(QStringLiteral("style")).toObject().toVariantMap());
+    // The four keys asked for most, without the style object; they win over it.
+    QVariantMap style = args.value(QStringLiteral("style")).toObject().toVariantMap();
+    for (const auto &[key, name] : {std::pair("align", "align"), std::pair("color", "color"),
+                                    std::pair("fontFamily", "fontFamily"), std::pair("fontSize", "pixelSize")}) {
+        if (args.contains(QLatin1String(key)))
+            style.insert(QString::fromLatin1(name), args.value(QLatin1String(key)).toVariant());
+    }
+    if (!style.isEmpty())
+        m_controller->setTextStyle(after.track, after.clip, style);
     return ok(clipFeedback(after));
 }
 
