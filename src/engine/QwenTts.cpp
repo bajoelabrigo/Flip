@@ -567,9 +567,9 @@ std::vector<float> QwenTts::synthesize(const QString &text, const QString &lang,
 void QwenVoice::dropStart(size_t samples, const std::vector<float> &rest)
 {
     unheard += samples;
-    const size_t frames = std::min(unheard / kFrameSamples, sounds.size() / kCodebooks);
-    if (frames * kCodebooks < sounds.size()) {
-        sounds.erase(sounds.begin(), sounds.begin() + std::ptrdiff_t(frames * kCodebooks));
+    const size_t frames = std::min(unheard / kFrameSamples, sounds.size() / QwenTts::kCodebooks);
+    if (frames * QwenTts::kCodebooks < sounds.size()) {
+        sounds.erase(sounds.begin(), sounds.begin() + std::ptrdiff_t(frames * QwenTts::kCodebooks));
         unheard -= frames * kFrameSamples;
     }
     pitch = float(speechPitch(rest, QwenTts::kSampleRate));
