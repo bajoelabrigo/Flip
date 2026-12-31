@@ -39,6 +39,8 @@ struct SpeechMatch
 // `expected` and `heard` as written; both go through spokenText with the same pronunciations.
 SpeechMatch compareSpeech(const QString &expected, const QString &heard, const QString &lang,
                           const QList<Pronunciation> &pronunciations = {});
+// How a described voice has to read some words to say them well; only the voice sees it.
+QString spelledForVoice(const QString &spoken, const QString &lang);
 // How many hisses the words have at most (s, z, x, ch, ce, ci); -1 in a language whose spelling does not say.
 int writtenHisses(const QString &spoken, const QString &lang);
 // Letters and digits only, folded to how they sound (Spanish: b = v, silent h, z = s…).

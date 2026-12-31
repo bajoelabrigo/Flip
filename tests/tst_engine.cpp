@@ -675,6 +675,9 @@ void EngineTest::speechTailCutsAMurmur()
     QCOMPARE(drift::countHisses({}, rate), 0);
     QCOMPARE(drift::writtenHisses(QStringLiteral("Hoy aprendí a hacer un video yo solita"), QStringLiteral("es")), 2);
     QCOMPARE(drift::writtenHisses(QStringLiteral("El chico cruzó la calle"), QStringLiteral("es")), 2);
+    QCOMPARE(drift::spelledForVoice(QStringLiteral("Video nuevo: un video, dos videos, un videojuego."), QStringLiteral("es")),
+             QStringLiteral("Vidéeo nuevo: un vidéeo, dos vidéeos, un videojuego."));
+    QCOMPARE(drift::spelledForVoice(QStringLiteral("a video"), QStringLiteral("en")), QStringLiteral("a video"));
     QCOMPARE(drift::writtenHisses(QStringLiteral("nice"), QStringLiteral("en")), -1);
     // The voice forgets it too: whole frames of 80 ms, with the silence that was left out before.
     drift::QwenVoice voice;

@@ -471,7 +471,7 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
         const unsigned way = reading == 0 ? variant : variant + unsigned(reading) * 15485863u;
         const auto speaking = [&](double p) { return progress(p * share, stage); };
         std::vector<float> pcm = madeUp
-            ? m_designer.synthesize(words, options.lang, voice.natural, speaking, err, way)
+            ? m_designer.synthesize(drift::spelledForVoice(words, options.lang), options.lang, voice.natural, speaking, err, way)
             : m_natural.load()
             ? m_qwen.synthesize(words, options.lang, voice.natural, speaking, err, way)
             : m_engine.synthesize(words, options.lang, voice.expressive, options.exaggeration, speaking, err, way);
