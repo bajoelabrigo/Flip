@@ -16,8 +16,11 @@ Referencias, patente, mecanismo y guion en `E:\FlipStudio\pruebas\candado`; esce
 | Pieza | Estado |
 |---|---|
 | `kit/mechanism.js`: `spring` (se acorta de verdad), `ride` (el pin recorre los dientes), `lean` (la bola se apoya en la leva), `clashes` (mide cuánto entra una pieza en otra) | hecho; en el candado, 0 choques en 263 momentos |
-| Borrador del candado sin luz real, 26 s | hecho, lo mira Jorge |
-| Corte que se desliza dentro de `trace.js` (hoy solo en el borrador, sin tapa en la mitad que se va) | falta |
-| Luz real, voz, sonidos de metal, subtítulos por palabra, tiempo del video final medido | falta |
+| Borrador del candado sin luz real, 26 s | visto por Jorge (2026-12-31: «pasa a luz real») |
+| `trace.js`: corte que se mueve (`scene.userData.cut`, en esquina con `also`, `'own'` gira con la pieza) con cara aserrada | hecho; sin corte, imagen idéntica a la de antes (0 de 2 073 600 valores) |
+| `trace.js`: sube a la tarjeta solo las formas que cambian; `shape.js`: cuerpo de 13 s a 4 s, misma malla | hecho |
+| `inside.js` (banco de luces, cámara de dron, corte que se desliza, metales) y guía `inside.md` con un botón de 20 líneas | hecho; el botón salió de la guía sin tocar nada más |
+| Candado con luz real | prueba de 5 s; 1080x1920 a 40 exposiciones midió unos 13 s por cuadro; bastan 24 |
+| Voz, sonidos de metal, subtítulos por palabra, video final | falta |
 
-`clashes` encontró la leva con los huecos al revés (1,7 mm dentro de las bolas). Calcular los sólidos tarda 12 s con cinco hilos (52 s con uno): guardarlos o hacerlo en hilos antes de darlo en la app.
+`clashes` encontró la leva con los huecos al revés (1,7 mm dentro de las bolas).

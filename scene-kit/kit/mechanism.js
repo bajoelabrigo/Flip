@@ -9,8 +9,9 @@ export function spring({ r = .1, wire = .02, coils = 7, round = 8, fine = 22 } =
   const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geometry.setIndex(ix);
   const solid = coils * wire * 2, flat = Math.min(1, coils / 4), body = coils - flat * 2;
   const along = (turn, L) => { const pitch = (L - wire * 2 - flat * 2 * wire * 2) / body; return wire + (turn < flat ? turn * wire * 2 : turn > coils - flat ? L - wire * 2 - (coils - turn) * wire * 2 : flat * wire * 2 + (turn - flat) * pitch); };
-  const fit = L => {
-    if (L < solid) throw Error(`spring: ${L.toFixed(3)} is shorter than its closed coils (${solid.toFixed(3)})`);
+  let now = -1; const fit = L => {
+    if (Math.abs(L - now) < 1e-6) return geometry;
+    if (L < solid) throw Error(`spring: ${L.toFixed(3)} is shorter than its closed coils (${solid.toFixed(3)})`); now = L;
     for (let i = 0; i <= N; i++) { const turn = i / N * coils, a = turn * Math.PI * 2, x = along(turn, L), dx = (along(Math.min(coils, turn + .01), L) - along(Math.max(0, turn - .01), L)) / (.02 * Math.PI * 2), l = Math.hypot(r, dx), T = [dx / l, -Math.sin(a) * r / l, Math.cos(a) * r / l], U = [0, Math.cos(a), Math.sin(a)], W = [T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]];
       for (let k = 0; k < R; k++) { const b = k / R * Math.PI * 2, c = Math.cos(b), s = Math.sin(b), q = (i * R + k) * 3; for (let j = 0; j < 3; j++) { const n = U[j] * c + W[j] * s; nor[q + j] = n; pos[q + j] = [x, Math.cos(a) * r, Math.sin(a) * r][j] + n * wire; } } }
     geometry.attributes.position.needsUpdate = geometry.attributes.normal.needsUpdate = true; geometry.computeBoundingSphere(); return geometry;
