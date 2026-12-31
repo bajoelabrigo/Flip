@@ -25,7 +25,7 @@ export const blurAt = (cam, distance, H) => { const F = cam.userData.focus ?? ca
 
 // ---------- moves ----------
 // Position along a move, x 0..1: starts and stops round and goes at one speed in between. in and out: share of the time each takes.
-export function travel(x, { start = .25, stop = .25 } = {}) { x = clamp(x); const D = 1 - (start + stop) / 2, a = (y, r) => r ? .5 * (y - r / Math.PI * Math.sin(Math.PI * y / r)) : 0; return x < start ? a(x, start) / D : x > 1 - stop ? 1 - a(1 - x, stop) / D : (x - start / 2) / D; }
+export function travel(x, { start = .25, stop = .25 } = {}) { x = clamp(x); if (start + stop > 1) throw Error('travel: start and stop share the time, together 1 at most'); const D = 1 - (start + stop) / 2, a = (y, r) => r ? .5 * (y - r / Math.PI * Math.sin(Math.PI * y / r)) : 0; return x < start ? a(x, start) / D : x > 1 - stop ? 1 - a(1 - x, stop) / D : (x - start / 2) / D; }
 // Lands softly, exactly at 1. half: when it is at the middle.
 export const landing = (x, half = .35) => { x = clamp(x); if (x === 1) return 1; const q = 3.672 * (1 - half ** 3) * x / (half * (1 - x ** 3)); return 1 - Math.exp(-q) * (1 + q + q * q / 2 + q ** 3 / 6); };
 // crane({ eye, at }, { eye, at })(u): flies from one view to the other. The size of things changes by proportion, so going from a room to a detail feels like

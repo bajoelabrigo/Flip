@@ -4929,21 +4929,24 @@ void rippleTracksFrom(drift::Project &project, const QSet<int> &trackIndexes, dr
 // dropped (after the clip under the pointer, if it was dropped on one), and when the gap there is
 // too short the rest of the track, with its linked partners, moves right to make room. Before, the
 // clip jumped past the next clip, often off screen, and the drop looked ignored.
-drift::TimeUs landMakingRoom(drift::Project &project, int trackIndex, drift::TimeUs wanted, drift::TimeUs duration)
+// A clip already on the track that is being moved passes its id, so it does not get in its own way.
+drift::TimeUs landMakingRoom(drift::Project &project, int trackIndex, drift::TimeUs wanted, drift::TimeUs duration,
+                             const QString &movedId = {})
 {
     const drift::Track &track = std::as_const(project).tracks().at(trackIndex);
     drift::TimeUs at = qMax<drift::TimeUs>(0, wanted);
     for (const drift::Clip &clip : track.clips) {
-        if (at > clip.timelineStart && at < clip.timelineEnd())
+        if ((movedId.isEmpty() || clip.id != movedId) && at > clip.timelineStart && at < clip.timelineEnd())
             at = clip.timelineEnd();
     }
     drift::TimeUs next = std::numeric_limits<drift::TimeUs>::max();
     for (const drift::Clip &clip : track.clips) {
-        if (clip.timelineStart >= at)
+        if ((movedId.isEmpty() || clip.id != movedId) && clip.timelineStart >= at)
             next = qMin(next, clip.timelineStart);
     }
     if (next != std::numeric_limits<drift::TimeUs>::max() && at + duration > next)
-        rippleTracksFrom(project, QSet<int>{trackIndex}, at, at + duration - next, {});
+        rippleTracksFrom(project, QSet<int>{trackIndex}, at, at + duration - next,
+                         movedId.isEmpty() ? QSet<QString>{} : QSet<QString>{movedId});
     return at;
 }
 
@@ -18125,6 +18128,29 @@ void AppController::setClipStart(int trackIndex, int clipIndex, double start)
                                                  clip.timelineDuration, m_snapEnabled, m_playheadUs,
                                                  extraSnapTargets());
     applyRippleShift(track, clipIndex, clip.timelineStart - oldStart);
+    pushProjectEdit(before, tr("Start updated"));
+    finishEdit(tr("Start updated"));
+}
+
+void AppController::moveClipMakingRoom(int trackIndex, int clipIndex, double start)
+{
+    if (!isValidClipIndex(trackIndex, clipIndex))
+        return;
+
+    const drift::Project before = m_project;
+    const drift::Clip moved = m_project.tracks().at(trackIndex).clips.at(clipIndex);
+    // A linked partner sits at the clip's own old edges: snapping would pull a short move back to where it was.
+    const bool snap = m_snapEnabled && drift::linkedPartners(m_project, moved).isEmpty();
+    const drift::TimeUs wanted = drift::snapTime(m_project, drift::secondsToUs(start), snap, m_playheadUs,
+                                                 extraSnapTargets(), moved.id);
+    const drift::TimeUs at = landMakingRoom(m_project, trackIndex, wanted, moved.timelineDuration, moved.id);
+    drift::Clip &clip = m_project.tracks()[trackIndex].clips[clipIndex];
+    // As in moveClip: an adjustment moved by itself stops mirroring its host, or finishEdit would pull it back.
+    if (at != clip.timelineStart && clip.type == drift::ClipType::Adjustment && !clip.linkedClipId.isEmpty())
+        clip.independentRange = true;
+    clip.timelineStart = at;
+    const drift::Clip landed = clip;
+    syncLinkedPartnersFrom(m_project, landed, {landed.id});
     pushProjectEdit(before, tr("Start updated"));
     finishEdit(tr("Start updated"));
 }

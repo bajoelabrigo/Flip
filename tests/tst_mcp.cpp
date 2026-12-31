@@ -2,6 +2,7 @@
 #include <functional>
 #include <QtTest>
 #include "core/Transcript.h"
+#include "core/TextStyle.h"
 #include "models/CloudProviders.h"
 
 #include <QAbstractSocket>
@@ -52,6 +53,8 @@
 #include "models/AppController.h"
 #include "models/ClaudeConnector.h"
 #include "models/McpController.h"
+#include "models/TtsController.h"
+#include "models/VoiceLibrary.h"
 #include "TestZip.h"
 #include "models/AssetLibrary.h"
 #include "models/MarketClient.h"
@@ -147,6 +150,10 @@ private slots:
     void sceneOpsCheckBeforeDrawing();
     void sceneToolsCheckWhatTheyAreGiven();
     void sceneIsDrawnAndShutIn();
+    void moveClipLeavesTheOthersWhereTheyAre();
+    void aCallWithoutAClipNamesTheSelectedOne();
+    void addTextTakesItsStyleInline();
+    void languageMustBeOneOfTheApps();
     void inspectClipAndTrackFilters();
     void mergeClipsMergesSubtitleTrack();
     void generateSubtitlesRejectsOverlappingSources();
@@ -980,7 +987,11 @@ void McpTest::localVoiceWithoutTheModel()
     const QJsonObject status = r.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject();
     QVERIFY(status.contains(QStringLiteral("available")));
     QVERIFY(status.value(QStringLiteral("languages")).isArray());
-    QVERIFY(call(QStringLiteral("list_local_voices")).value(QStringLiteral("ok")).toBool());
+    const QJsonObject heard = call(QStringLiteral("list_local_voices"));
+    QVERIFY(heard.value(QStringLiteral("ok")).toBool());
+    // All of them, the person's own too: a voice it has just kept must be one it can speak with.
+    QCOMPARE(heard.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject()
+                 .value(QStringLiteral("n")).toInt(), int(state.voices()->allVoices().size()));
     if (!state.tts()->available()) {
         QVERIFY(!status.value(QStringLiteral("available")).toBool());
         QCOMPARE(failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")}})),
@@ -991,6 +1002,26 @@ void McpTest::localVoiceWithoutTheModel()
     if (!state.tts()->hasNatural())
         QVERIFY(!failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")},
                                                                     {QStringLiteral("engine"), QStringLiteral("natural")}})).isEmpty());
+
+    // A voice from a description (0.43): the test machine has not the model; nothing waits to be kept.
+    if (!state.tts()->hasDesign())
+        QCOMPARE(failure(call(QStringLiteral("design_local_voice"), {{QStringLiteral("description"), QStringLiteral("deep and warm")}})),
+                 QStringLiteral("not_installed"));
+    QCOMPARE(failure(call(QStringLiteral("keep_local_voice"), {{QStringLiteral("n"), 1}, {QStringLiteral("name"), QStringLiteral("Ana")}})),
+             QStringLiteral("not_found"));
+    const QString spanish = QStringLiteral("es");
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral(" voz  grave "), spanish, QStringLiteral("man"), QStringLiteral("elderly")),
+             QStringLiteral("Native Mexican Spanish. Male, elderly. Perfect audio quality. voz grave."));
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("Warm."), spanish, QStringLiteral("woman"), QStringLiteral("young"), QStringLiteral("pe")),
+             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker born and raised in Lima, with an authentic Peruvian Spanish accent. "
+                            "Warm. Speaks naturally. Studio-quality recording."));
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("boy"), QStringLiteral("elderly"), QStringLiteral("ar")),
+             QStringLiteral("Niño argentino de ocho años, su lengua materna es el español. Voz infantil real, natural y espontánea, "
+                            "sin exagerar ni sonar a dibujo animado. alegre."));
+    QCOMPARE(VoiceLibrary::designPrompt({}, QStringLiteral("fr"), QStringLiteral("man"), {}),
+             QStringLiteral("A French man, native French speaker born and raised in Paris, with an authentic French accent. "
+                            "Speaks naturally. Studio-quality recording."));
+    QVERIFY(VoiceLibrary::designPrompt({}, QStringLiteral("en"), QStringLiteral("woman"), {}).startsWith(QStringLiteral("An American woman, native English")));
 
     // A name taught, heard in a preview, and forgotten (0.42).
     const auto pronounce = [&](const QJsonObject &args) {
@@ -1209,6 +1240,25 @@ export default async ({ width, height, data, asset }) => {
     QVERIFY(drift::renderScene(part, note, {}).ok);
     QCOMPARE(when.size(), 4);
     QVERIFY(std::is_sorted(when.cbegin(), when.cend()) && when.last() < 1.0);
+
+    // Stopped half way, it goes on from there: the frames that were kept are not drawn again (0.43).
+    QTemporaryDir parts;
+    part = request;
+    part.partsDir = parts.path();
+    part.partsAfterMs = 0;
+    int seen = 0;
+    const drift::SceneResult stopped = drift::renderScene(part, [&seen](int, double, const QImage &) { return ++seen < 6; }, {});
+    QVERIFY(!stopped.ok);
+    QCOMPARE(QDir(parts.path()).entryList(QDir::Files).size(), 6);
+    order.clear();
+    const drift::SceneResult resumed = drift::renderScene(
+        part, [&](int i, double, const QImage &frame) { order.append(i); last = frame; return true; }, {});
+    QVERIFY2(resumed.ok, qPrintable(resumed.message));
+    QCOMPARE(resumed.reused, 6);
+    QCOMPARE(resumed.frames, 10);
+    QCOMPARE(order, QList<int>({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}));
+    QVERIFY(last.pixelColor(80, 4).green() < 40);
+    QVERIFY(drift::renderScene(part, note, {}).reused == 10); // all of them there
 
     request.code = "export default async () => { nothing.here(); }";
     const drift::SceneResult broken = drift::renderScene(request, [](int, double, const QImage &) { return true; }, {});
@@ -7954,6 +8004,107 @@ void McpTest::claudeFolderNamesThisProgram()
     QCOMPARE(read(QStringLiteral(".claude-plugin/marketplace.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flipstudio-plugins"));
     QCOMPARE(read(QStringLiteral("plugin/flip-studio/.claude-plugin/plugin.json")).value(QStringLiteral("name")).toString(), QStringLiteral("flip-studio"));
     QVERIFY(QFile::exists(target + QStringLiteral("/plugin/flip-studio/skills/reel-flip/SKILL.md")));
+}
+
+void McpTest::moveClipLeavesTheOthersWhereTheyAre()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    state.setSnapEnabled(false);
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_ripple"), {{QStringLiteral("enabled"), true}}).value(QStringLiteral("ok")).toBool());
+    QVERIFY(dispatcher.applyOne(QStringLiteral("set_overlap"), {{QStringLiteral("enabled"), false}}).value(QStringLiteral("ok")).toBool());
+    const auto add = [&](const QString &text, double at) {
+        return dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), text}, {QStringLiteral("at"), at}, {QStringLiteral("duration"), 5.0}})
+            .value(QStringLiteral("id")).toString();
+    };
+    const QString a = add(QStringLiteral("A"), 0.0), b = add(QStringLiteral("B"), 100.0), c = add(QStringLiteral("C"), 107.0);
+    const auto start = [&](const QString &id) {
+        const QPair<int, int> at = state.mcp()->locateClip(id);
+        return at.first < 0 ? -1.0 : state.project()->tracks().at(at.first).clips.at(at.second).timelineStart / 1000000.0;
+    };
+    QCOMPARE(state.mcp()->locateClip(a).first, state.mcp()->locateClip(c).first);
+    const auto move = [&](const QString &id, double at) {
+        return dispatcher.applyOne(QStringLiteral("move_clip"), {{QStringLiteral("clip"), id}, {QStringLiteral("at"), at}});
+    };
+    // Into free room: nobody else moves, ripple on or not.
+    QVERIFY(move(a, 50.0).value(QStringLiteral("ok")).toBool());
+    QCOMPARE(start(a), 50.0);
+    QCOMPARE(start(b), 100.0);
+    QCOMPARE(start(c), 107.0);
+    // A short move over its own place.
+    move(a, 52.0);
+    QCOMPARE(start(a), 52.0);
+    // On top of B: right after it, and C gives the 3 s that are missing.
+    const QJsonObject moved = move(a, 101.0);
+    QVERIFY2(moved.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(moved).toJson(QJsonDocument::Compact)));
+    QCOMPARE(start(a), 105.0);
+    QCOMPARE(start(b), 100.0);
+    QCOMPARE(start(c), 110.0);
+    QCOMPARE(moved.value(QStringLiteral("reason")).toString(), QStringLiteral("gap"));
+    QCOMPARE(moved.value(QStringLiteral("pushed")).toArray().size(), 1);
+    // One undo puts all back.
+    dispatcher.applyOne(QStringLiteral("undo"), {});
+    QCOMPARE(start(a), 52.0);
+    QCOMPARE(start(c), 107.0);
+}
+
+void McpTest::aCallWithoutAClipNamesTheSelectedOne()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString id = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("T")}, {QStringLiteral("at"), 0.0}})
+                           .value(QStringLiteral("id")).toString();
+    const QPair<int, int> at = state.mcp()->locateClip(id);
+    QVERIFY(at.first >= 0);
+    state.selectClip(at.first, at.second);
+    const QJsonObject reply = dispatcher.applyOne(QStringLiteral("delete_clip"), {});
+    QCOMPARE(reply.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QVERIFY(reply.value(QStringLiteral("detail")).toString().contains(QStringLiteral("track+index")));
+    QCOMPARE(reply.value(QStringLiteral("selected")).toArray().size(), 1);
+    QCOMPARE(reply.value(QStringLiteral("selected")).toArray().first().toObject().value(QStringLiteral("clip")).toString(), id);
+    QVERIFY(state.mcp()->locateClip(id).first >= 0); // still there
+    state.clearSelection();
+    QVERIFY(!dispatcher.applyOne(QStringLiteral("delete_clip"), {}).contains(QStringLiteral("selected")));
+}
+
+void McpTest::addTextTakesItsStyleInline()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QJsonObject added = dispatcher.applyOne(
+        QStringLiteral("add_text"),
+        {{QStringLiteral("text"), QStringLiteral("Hola")}, {QStringLiteral("align"), QStringLiteral("left")},
+         {QStringLiteral("color"), QStringLiteral("#ff0000")}, {QStringLiteral("fontFamily"), QStringLiteral("Arial")},
+         {QStringLiteral("fontSize"), 40.0}});
+    QVERIFY2(added.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(added).toJson(QJsonDocument::Compact)));
+    QVERIFY(!added.contains(QStringLiteral("ignored")));
+    const QPair<int, int> at = state.mcp()->locateClip(added.value(QStringLiteral("id")).toString());
+    QVERIFY(at.first >= 0);
+    const drift::TextStyle &style = state.project()->tracks().at(at.first).clips.at(at.second).textStyle;
+    QCOMPARE(style.fontFamily, QStringLiteral("Arial"));
+    QCOMPARE(double(style.pixelSize), 40.0);
+    QCOMPARE(drift::textAlignToString(style.align), QStringLiteral("left"));
+    QCOMPARE(style.primaryColor().name().toLower(), QStringLiteral("#ff0000"));
+    const QJsonObject bad = dispatcher.applyOne(QStringLiteral("add_text"), {{QStringLiteral("text"), QStringLiteral("X")}, {QStringLiteral("align"), QStringLiteral("diagonal")}});
+    QVERIFY(!bad.value(QStringLiteral("ok")).toBool());
+}
+
+void McpTest::languageMustBeOneOfTheApps()
+{
+    AssetLibrary library;
+    AppController state(&library);
+    drift::mcp::McpDispatcher dispatcher(&state);
+    const QString previous = state.preferences()->uiLanguage();
+    const auto restore = qScopeGuard([&] { state.preferences()->setUiLanguage(previous); });
+    const QJsonObject set = dispatcher.applyOne(QStringLiteral("set_ui_preferences"), {{QStringLiteral("language"), QStringLiteral("EN")}});
+    QVERIFY2(set.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(set).toJson(QJsonDocument::Compact)));
+    QCOMPARE(set.value(QStringLiteral("language")).toString(), QStringLiteral("en"));
+    const QJsonObject bad = dispatcher.applyOne(QStringLiteral("set_ui_preferences"), {{QStringLiteral("language"), QStringLiteral("klingon")}});
+    QCOMPARE(bad.value(QStringLiteral("error")).toString(), QStringLiteral("bad_args"));
+    QCOMPARE(state.preferences()->uiLanguage(), QStringLiteral("en"));
 }
 
 QTEST_MAIN(McpTest)

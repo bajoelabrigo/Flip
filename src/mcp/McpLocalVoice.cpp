@@ -59,6 +59,7 @@ QJsonObject status(const TtsController *tts)
                     {QStringLiteral("status"), tts->status()},
                     {QStringLiteral("engine"), tts->engineId()},
                     {QStringLiteral("engines"), engines},
+                    {QStringLiteral("designs_voices"), tts->hasDesign()},
                     {QStringLiteral("checks_speech"), tts->checkSpeech() && tts->canCheck()},
                     {QStringLiteral("languages"), QJsonArray::fromStringList(languageCodes(tts))}};
     if (!tts->jobId().isEmpty())
@@ -73,16 +74,17 @@ QJsonObject status(const TtsController *tts)
 }
 
 // Ready voices only: a voice still being prepared cannot speak yet.
-QJsonArray readyVoices(const VoiceLibrary *voices)
+// Every voice it can speak with: the ones that come with the app and the person's own, recorded or described.
+QJsonArray allVoices(const VoiceLibrary *voices)
 {
     QJsonArray out;
     for (const QVariant &entry : voices->allVoices()) {
         const QVariantMap v = entry.toMap();
-        if (!v.value(QStringLiteral("ready")).toBool())
-            continue;
         QJsonObject row{{QStringLiteral("id"), v.value(QStringLiteral("id")).toString()},
                         {QStringLiteral("name"), v.value(QStringLiteral("name")).toString()},
                         {QStringLiteral("builtIn"), v.value(QStringLiteral("builtIn")).toBool()}};
+        if (!v.value(QStringLiteral("ready")).toBool() && !v.value(QStringLiteral("builtIn")).toBool())
+            row.insert(QStringLiteral("own"), true);
         for (const char *key : {"gender", "style"}) {
             const QString value = v.value(QLatin1String(key)).toString();
             if (!value.isEmpty())
@@ -110,7 +112,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
     if (tool == QLatin1String("local_voice_status"))
         return ok(status(tts));
     if (tool == QLatin1String("list_local_voices")) {
-        const QJsonArray list = readyVoices(voices);
+        const QJsonArray list = allVoices(voices);
         return ok({{QStringLiteral("voices"), list},
                    {QStringLiteral("n"), list.size()},
                    {QStringLiteral("default_voice"), tts->lastVoice()},
@@ -127,25 +129,37 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (tts->hasTake())
             return err("busy", QStringLiteral("A take is waiting: local_tts_place or local_tts_discard it first"));
         QString voice = args.value(QStringLiteral("voice")).toString();
-        const QJsonArray ready = readyVoices(voices);
+        const QJsonArray all = allVoices(voices);
         if (voice.isEmpty())
             voice = tts->lastVoice();
-        bool known = false;
-        for (const QJsonValue &v : ready) {
-            const QJsonObject row = v.toObject();
-            if (row.value(QStringLiteral("id")).toString() == voice
-                || row.value(QStringLiteral("name")).toString().compare(voice, Qt::CaseInsensitive) == 0) {
-                voice = row.value(QStringLiteral("id")).toString();
-                known = true;
-                break;
+        // The id of a voice given by its id or its name; empty when there is none.
+        const auto voiceId = [&all](const QString &wanted) {
+            for (const QJsonValue &v : all) {
+                const QJsonObject row = v.toObject();
+                if (row.value(QStringLiteral("id")).toString() == wanted
+                    || row.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
+                    return row.value(QStringLiteral("id")).toString();
             }
-        }
+            return QString();
+        };
+        const bool known = !voiceId(voice).isEmpty();
+        if (known)
+            voice = voiceId(voice);
         if (!known && args.contains(QStringLiteral("voice")))
-            return err("not_found", QStringLiteral("No ready voice \"%1\": see list_local_voices").arg(voice));
+            return err("not_found", QStringLiteral("No voice \"%1\": see list_local_voices").arg(voice));
         if (!known) {
-            if (ready.isEmpty())
+            if (all.isEmpty())
                 return err("not_found", QStringLiteral("No voice is ready yet"));
-            voice = ready.first().toObject().value(QStringLiteral("id")).toString();
+            voice = all.first().toObject().value(QStringLiteral("id")).toString();
+        }
+        // A dialogue: who says each line, by the name written before the colon.
+        QVariantMap speakers;
+        const QJsonObject cast = args.value(QStringLiteral("voices")).toObject();
+        for (auto it = cast.constBegin(); it != cast.constEnd(); ++it) {
+            const QString id = voiceId(it.value().toString());
+            if (id.isEmpty())
+                return err("not_found", QStringLiteral("No voice \"%1\" for %2: see list_local_voices").arg(it.value().toString(), it.key()));
+            speakers.insert(it.key(), id);
         }
         const QString engine = args.value(QStringLiteral("engine")).toString();
         if (!engine.isEmpty()) {
@@ -167,7 +181,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         const double at = args.value(QStringLiteral("at")).toDouble(-1.0);
         const bool captions = args.value(QStringLiteral("captions")).toBool(false);
 
-        tts->generate(text, voice, lang, exaggeration, speed, pitch);
+        tts->generate(text, voice, lang, exaggeration, speed, pitch, speakers);
         if (!tts->running())
             return err("internal", tts->status().isEmpty() ? QStringLiteral("The voice did not start") : tts->status());
         if (placeIt) {
@@ -200,6 +214,57 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                    {QStringLiteral("place"), placeIt},
                    {QStringLiteral("note"), QStringLiteral("Async: the first take loads the model (about a minute). "
                                                            "Each take takes minutes; poll get_job: its result has the take's seconds and path.")}});
+    }
+    if (tool == QLatin1String("design_local_voice")) {
+        if (!tts->hasDesign())
+            return err("not_installed", QStringLiteral("Making up voices is an extra: ask the user to press \"Create a voice from a description\" in Audio > Voice"));
+        if (tts->running() || voices->encoding() || voices->designing())
+            return err("busy", QStringLiteral("Another voice is being spoken or prepared; poll its job with get_job"));
+        const QString description = args.value(QStringLiteral("description")).toString();
+        const QString who = args.value(QStringLiteral("who")).toString();
+        const QString lang = args.value(QStringLiteral("language")).toString(QStringLiteral("es"));
+        if (description.trimmed().isEmpty() && who.isEmpty())
+            return err("bad_args", QStringLiteral("description is required"));
+        if (voices->designSample(lang).isEmpty())
+            return err("bad_args", QStringLiteral("language \"%1\" is not one of es, en, pt, fr, de, it, ru, ja, ko, zh").arg(lang));
+        const QString country = args.value(QStringLiteral("country")).toString().toLower();
+        QStringList countries;
+        for (const QVariant &c : voices->designCountries(lang))
+            countries << c.toMap().value(QStringLiteral("code")).toString();
+        if (!country.isEmpty() && !countries.contains(country))
+            return err("bad_args", countries.isEmpty() ? QStringLiteral("language \"%1\" has no countries to choose from").arg(lang)
+                                                       : QStringLiteral("country for \"%1\" is one of %2").arg(lang, countries.join(QStringLiteral(", "))));
+        QString failure;
+        const auto listen = QObject::connect(voices, &VoiceLibrary::error, voices, [&failure](const QString &m) { failure = m; });
+        voices->design(description, lang, who, args.value(QStringLiteral("age")).toString(), args.value(QStringLiteral("sample")).toString(), country);
+        QObject::disconnect(listen);
+        if (!voices->designing())
+            return err("bad_args", failure);
+        return ok({{QStringLiteral("job_id"), voices->designJobId()},
+                   {QStringLiteral("note"), QStringLiteral("Async, one to two minutes per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
+                                                           "user hear them (Audio > Voice > Create a voice from a description shows them) and "
+                                                           "keep the one they choose with keep_local_voice.")}});
+    }
+    if (tool == QLatin1String("keep_local_voice")) {
+        const int n = args.value(QStringLiteral("n")).toInt();
+        const QString name = args.value(QStringLiteral("name")).toString().trimmed();
+        if (name.isEmpty())
+            return err("bad_args", QStringLiteral("name is required"));
+        if (voices->designing() || voices->encoding() || tts->running())
+            return err("busy", QStringLiteral("Another voice is being spoken or prepared; poll its job with get_job"));
+        const int count = int(voices->proposals().size());
+        if (n < 1 || n > count)
+            return err("not_found", count == 0 ? QStringLiteral("No proposals waiting: design_local_voice first")
+                                               : QStringLiteral("n is 1 to %1").arg(count));
+        if (!tts->available())
+            return err("not_installed", QStringLiteral("The voice model is not installed: ask the user to install it in Audio > Voice"));
+        QString kept;
+        const auto listen = QObject::connect(voices, &VoiceLibrary::voiceAdded, voices, [&kept](const QString &id) { kept = id; });
+        const bool saved = voices->keepProposal(n - 1, name);
+        QObject::disconnect(listen);
+        if (!saved)
+            return err("internal", QStringLiteral("The voice could not be kept"));
+        return ok({{QStringLiteral("voice"), kept}, {QStringLiteral("name"), name}});
     }
     if (tool == QLatin1String("local_tts_pronounce")) {
         QString lang = args.value(QStringLiteral("language")).toString();

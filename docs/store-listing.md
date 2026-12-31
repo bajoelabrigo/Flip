@@ -110,6 +110,30 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.43.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.43: inventa una voz y mira los objetos por dentro
+> - Crea una voz con una descripción: escribe «hombre mayor, tono cálido, habla despacio» y escoge entre tres. Nadie tiene que grabar nada.
+> - Elige quién habla, la edad, el idioma y el acento: México, Colombia, Perú, Argentina, Chile, España, Estados Unidos y más.
+> - La voz que guardas lee cualquier texto y puede hablar en un diálogo con otras. Es un extra gratis y opcional, y todo pasa en tu computadora.
+> - La voz de la app ya no deja una respiración rara antes de cada frase.
+> - Objetos por dentro, con luz real: pide «cómo funciona un candado» y míralo abrirse frente a la cámara.
+> - Un video que se detuvo a medias sigue donde quedó, aunque hayas cerrado la app.
+> - Tu asistente (Claude u otro) puede inventar voces, dar una distinta a cada personaje y mover un clip sin mover los demás.
+>
+> El video final con luz real tarda de minutos a horas, según tu tarjeta gráfica. Claude Code es de Anthropic, se instala aparte y puede necesitar un plan de pago.
+
+> What's new in 0.43: make up a voice, and see inside things
+> - Create a voice from a description: write "older man, warm tone, speaks slowly" and choose among three. Nobody has to record anything.
+> - Choose who speaks, their age, language and accent: United States, United Kingdom, Mexico, Spain, Brazil and more.
+> - The voice you keep reads any text and can talk with others in a dialogue. It is a free, optional extra, and everything happens on your computer.
+> - The app's voice no longer leaves an odd breath before each sentence.
+> - Inside things, with real light: ask for "how a padlock works" and watch it open up on camera.
+> - A video that was stopped halfway goes on where it was, even if you closed the app.
+> - Your assistant (Claude or another) can make up voices, give each character a different one, and move a clip without moving the rest.
+>
+> The final video with real light takes from minutes to hours, depending on your graphics card. Claude Code is made by Anthropic, is installed separately and may need a paid plan.
+
 **Notas para la Store (0.42.0)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.42: luz real y una voz que se corrige

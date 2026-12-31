@@ -15,8 +15,10 @@
 
 #include <QRectF>
 #include <QBuffer>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -28,6 +30,7 @@
 #include <QPointer>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QtConcurrent>
 
 #include <algorithm>
@@ -533,6 +536,45 @@ QString keepSource(const Drawing &drawing, const SceneResult &result)
     return code;
 }
 
+// Where the slow frames of this very scene are kept while it is drawn: the same code, data, files, kit and size give
+// the same folder, anything else another one. Empty when there is no room. Only the last few stopped ones stay.
+QString partsFolder(const SceneRequest &request)
+{
+    QCryptographicHash hash(QCryptographicHash::Sha1);
+    const auto file = [&hash](const QString &name, const QFileInfo &info) {
+        hash.addData(QStringLiteral("%1|%2|%3\n").arg(name).arg(info.size()).arg(info.lastModified().toMSecsSinceEpoch()).toUtf8());
+    };
+    hash.addData(request.code);
+    const QJsonObject given{{QStringLiteral("data"), request.data}, {QStringLiteral("brand"), request.brand},
+                            {QStringLiteral("voice"), request.voice}, {QStringLiteral("track"), request.track},
+                            {QStringLiteral("w"), request.size.width()}, {QStringLiteral("h"), request.size.height()},
+                            {QStringLiteral("fps"), request.fps}, {QStringLiteral("seconds"), request.seconds},
+                            {QStringLiteral("from"), request.from}, {QStringLiteral("draft"), request.draft},
+                            {QStringLiteral("captions"), request.captions}, {QStringLiteral("transparent"), request.transparent}};
+    hash.addData(QJsonDocument(given).toJson(QJsonDocument::Compact));
+    QStringList names = request.assets.keys();
+    names.sort();
+    for (const QString &name : std::as_const(names))
+        file(name, QFileInfo(request.assets.value(name)));
+    QStringList kit;
+    for (QDirIterator it(request.kitDir, {QStringLiteral("*.js"), QStringLiteral("*.html")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();)
+        kit.append(it.next());
+    kit.sort();
+    for (const QString &path : std::as_const(kit))
+        file(path.mid(request.kitDir.size()), QFileInfo(path));
+
+    const QDir root(QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("scenes/parts")));
+    const QString own = QString::fromLatin1(hash.result().toHex());
+    int others = 0;
+    for (const QFileInfo &old : root.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Time)) {
+        if (old.fileName() != own && ++others > 2)
+            QDir(old.absoluteFilePath()).removeRecursively();
+    }
+    if (!root.mkpath(own) || QStorageInfo(root.absolutePath()).bytesAvailable() < 3LL * 1024 * 1024 * 1024)
+        return {};
+    return root.filePath(own);
+}
+
 // Draws one video inside a job; empty and job.fail() when it does not work.
 QJsonObject drawVideo(JobContext &job, const Drawing &drawing, double from, double to)
 {
@@ -543,8 +585,10 @@ QJsonObject drawVideo(JobContext &job, const Drawing &drawing, double from, doub
         job.fail(QStringLiteral("write_failed"), writeError);
         return {};
     }
+    SceneRequest request = drawing.request;
+    request.partsDir = partsFolder(request);
     const SceneResult result = renderScene(
-        drawing.request, [&](int, double, const QImage &frame) { return writer.writeFrame(frame, &writeError); },
+        request, [&](int, double, const QImage &frame) { return writer.writeFrame(frame, &writeError); },
         [&](double fraction) {
             job.progress(from + (to - from) * fraction, QStringLiteral("Drawing the scene"));
             return !job.cancelled();
@@ -552,11 +596,17 @@ QJsonObject drawVideo(JobContext &job, const Drawing &drawing, double from, doub
     if (!result.ok || !writeError.isEmpty() || !writer.finish(&writeError)) {
         writer.abort();
         // What the scene wrote to its console is what the agent needs to fix it.
-        const QString why = result.ok ? writeError : (QStringList{result.message} + result.log.mid(0, 10)).join(QLatin1Char('\n'));
+        QString why = result.ok ? writeError : (QStringList{result.message} + result.log.mid(0, 10)).join(QLatin1Char('\n'));
+        if (!request.partsDir.isEmpty() && !QDir(request.partsDir).isEmpty(QDir::Files))
+            why += QStringLiteral("\nIts slow frames are kept: the same call again goes on where it stopped");
         job.fail(result.ok || result.code.isEmpty() ? QStringLiteral("write_failed") : result.code, why);
         return {};
     }
     QJsonObject out{{QStringLiteral("path"), drawing.path}, {QStringLiteral("seconds"), result.seconds}, {QStringLiteral("frames"), result.frames}};
+    if (result.reused > 0)
+        out.insert(QStringLiteral("reused_frames"), result.reused);
+    if (!request.partsDir.isEmpty())
+        QDir(request.partsDir).removeRecursively();
     if (!drawing.format.isEmpty())
         out.insert(QStringLiteral("format"), drawing.format);
     const QString code = keepSource(drawing, result);

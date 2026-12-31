@@ -70,7 +70,8 @@ captions:true})`. Espera con `get_job` (la primera vez tarda un minuto en cargar
 una idea por frase; `[pausa 1s]` deja aire antes del cierre. Escribe los números y las medidas con cifras: los dice bien.
 La app escucha cada frase y la repite si salió mal; si `get_job` trae `doubtful`, cambia esas frases, o enseña el
 nombre con `local_tts_pronounce({write, say, language})`. Si `engines` tiene `natural`, `engine:"natural"` suena más a
-persona y tarda más. Las voces en la nube (`tts_generate`)
+persona y tarda más. Si piden una voz nueva («un abuelo cálido»)
+y `designs_voices` es true: `design_local_voice`, que la persona escuche las tres y elija, y `keep_local_voice`. Las voces en la nube (`tts_generate`)
 cuestan dinero: solo si la persona lo pide.
 
 Sin voz generada por la app: `generate_subtitles({language:"es"})`. Estilo con `apply_text_preset` (por ejemplo

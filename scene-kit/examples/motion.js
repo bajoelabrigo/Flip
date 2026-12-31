@@ -3,7 +3,7 @@
 import { clamp, mix, smooth, random } from 'flip/common.js';
 import { ease, tween, keys, damped, arc, recoil, beats, stagger, motionBlur, setType, drawType, enter, behindEdge, outline, morph, trace, burst, blend, shade, stage } from 'flip/motion.js';
 
-const INK = '#17132b', CREAM = '#fff1dc', CORAL = '#ff4f7b', SUN = '#ffbf1f', TEAL = '#0fae9c', VIOLET = '#5636f0';
+const INK = '#17132b', CREAM = '#fff1dc', CORAL = '#ff4f7b', SUN = '#ffbf1f', TEAL = '#0b9183', VIOLET = '#5636f0';
 
 export default async function ({ width: W, height: H, fps, captions, data }) {
   const { at: b, count, pulse } = beats(data.bpm ?? 120, data.offset ?? 0), film = motionBlur(W, H, { fps, n: data.exposures ?? 12 });
@@ -82,7 +82,8 @@ export default async function ({ width: W, height: H, fps, captions, data }) {
   function marks(g, i, w, h, color, k) { if (k <= 0) return; g.fillStyle = color; if (i === 0) { holes(g, w, h, k); const r = Math.min(h * .22, w * .2) * k; trace(g, outline.play(r)); g.fill(); return; } const n = Math.floor((w - 70) / 26), r = random(i * 9 + 1); for (let q = 0; q < n; q++) { const v = (.16 + .5 * r()) * h * k; g.beginPath(); g.roundRect((q - (n - 1) / 2) * 26 - 6, -v / 2, 12, v, 6); g.fill(); } }
 
   // Film holes along both edges, so that the clip reads as film.
-  function holes(g, w, h, k) { const s = h * .1, n = Math.max(3, Math.round(w / (s * 2.5))), p = (w - s) / n; g.beginPath(); for (let q = 0; q < n; q++) for (const e of [-1, 1]) g.roundRect((q - (n - 1) / 2) * p - s * .5 * k, e * h * .39 - s * .5 * k, s * k, s * k, s * .28 * k); g.fill(); }
+  // Always at the same step from the middle: as the clip grows, new ones are born at its ends (a count that jumps shows for one frame).
+  function holes(g, w, h, k) { const s = h * .1, p = s * 2.5, n = Math.ceil(w / p / 2); g.beginPath(); for (let q = -n; q <= n; q++) { const z = s * k * clamp((w / 2 - s * 1.1 - Math.abs(q * p)) / (p * .4)); if (z > 0) for (const e of [-1, 1]) g.roundRect(q * p - z / 2, e * h * .39 - z / 2, z, z, z * .28); } g.fill(); }
 
   // Beats 14-21: the pieces find their track, others arrive, and all of them stand up as bars.
   function tracks(g, t) {
@@ -119,7 +120,7 @@ export default async function ({ width: W, height: H, fps, captions, data }) {
   // Beats 41-52: the squares are a screen, the ball its play sign; the screen shrinks and the name comes out of it.
   function ending(g, t) {
     const k = damped(t - END, .8, 1.9), q = Math.max(0, k), press = .05 * recoil(t - b(42), 4, 9), w = mix(RECT[0], icon.w, q) * (1 + press), h = mix(RECT[1], icon.h, q) * (1 - press), r = mix(0, 40, tween(t, b(41), .3)), x = mix(0, home[0], q), y = mix(RY, home[1], q), z = mix(1, icon.h / RECT[1] * 1.15, q);
-    if (t > END) { const s = t - END - .16; g.save(); if (!tall) { g.beginPath(); g.rect(x + w / 2 + 14, -VH, VW * 2, VH * 2); g.clip(); } drawType(g, name, label[0], label[1], INK, c => { const e = ease.out(clamp((s - c.i * .022) / .55)); return tall ? { y: (1 - e) * 90, alpha: clamp((s - c.i * .022) / .1) } : { x: (e - 1) * (name.w * .8), alpha: s - c.i * .022 > 0 ? 1 : 0 }; }); g.restore(); const y2 = label[1] + (tall ? 150 : 172); behindEdge(g, line, 0, y2, () => drawType(g, line, 0, y2, CORAL, enter.rise(t - b(46.5), 62))); }
+    if (t > END) { const s = t - END - .16; g.save(); if (!tall) { g.beginPath(); g.rect(x + w / 2 + 14, -VH, VW * 2, VH * 2); g.clip(); } drawType(g, name, label[0], label[1], INK, c => { const e = ease.out(clamp((s - c.i * .022) / .55)); return tall ? { y: (1 - e) * 90, alpha: clamp((s - c.i * .022) / .1) } : { x: (e - 1) * (name.w * .8), alpha: s - c.i * .022 > 0 ? 1 : 0 }; }); g.restore(); const y2 = label[1] + (tall ? 150 : 172); behindEdge(g, line, 0, y2, () => drawType(g, line, 0, y2, '#d12652', enter.rise(t - b(46.5), 62))); }
     g.save(); g.translate(x, y); g.fillStyle = CORAL; trace(g, screen(w, h, r)); g.fill(); g.fillStyle = CREAM; holes(g, w, h, ease.pop(clamp((t - b(42)) / .4))); const m = damped(t - b(42), .55, 2.6), size = 1 + .25 * arc(t, b(40.9), b(42)); g.scale(z * size, z * size); g.fillStyle = CREAM; trace(g, ball2play(m), 8 * m, 0); g.fill(); g.restore();
     g.strokeStyle = CORAL; if (t < END) burst(g, 0, RY, (t - b(42)) / .5, { n: 16, from: 560, to: 860, width: 14, seed: 8 });
   }

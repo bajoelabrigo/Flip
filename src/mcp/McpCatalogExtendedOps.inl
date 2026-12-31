@@ -1562,12 +1562,14 @@
           "Returns {recording, seconds, frames, path}; available:false when the build has no window to record.",
           objectSchema({}), true, false, true },
 
-        { "set_ui_preferences", "ui", "Change autoKey, media grid or reopen-last-project",
+        { "set_ui_preferences", "ui", "Change the app's language, autoKey, media grid or reopen-last-project",
           "Set editor preferences; only supplied keys change. Note followSystem only acts when TRUE "
           "(it clears the dark-mode override); passing false does nothing — use set_theme to pin a "
           "theme. autoKey matters for set_transform: when on, transform writes become keyframes at the "
-          "playhead. Returns the resulting flags plus theme {overridden, dark}.",
-          objectSchema({{QStringLiteral("autoKey"), boolProp(QStringLiteral("Auto-keyframe: transform edits create keyframes at the playhead"))},
+          "playhead. language changes the app's own words at once (\"es\", \"en\", \"pt_BR\"…; \"\" follows the "
+          "system): only when the user asks for it. Returns the resulting flags and language plus theme {overridden, dark}.",
+          objectSchema({{QStringLiteral("language"), stringProp(QStringLiteral("Language code of the interface; \"\" follows the system"))},
+                        {QStringLiteral("autoKey"), boolProp(QStringLiteral("Auto-keyframe: transform edits create keyframes at the playhead"))},
                         {QStringLiteral("mediaGrid"), boolProp(QStringLiteral("Media bin grid mode"))},
                         {QStringLiteral("reopenLastProject"), boolProp(QStringLiteral("Reopen last project on launch"))},
                         {QStringLiteral("followSystem"), boolProp(QStringLiteral("true clears the theme override so the OS theme wins; false is a no-op"))}}) },
@@ -1905,13 +1907,13 @@
           true, false, true },
         { "local_voice_status", "voice", "Is the app's free offline voice ready",
           "The app's own text-to-speech (Audio > Voice): free, offline, no account. {available, loaded, "
-          "loading, running, progress, status, engine, engines, checks_speech, languages, job_id?, take?}. "
+          "loading, running, progress, status, engine, engines, checks_speech, designs_voices, languages, job_id?, take?}. "
           "engines: natural (closer to a person, 10 languages) and/or expressive (exaggeration sets the feeling, 21 languages). "
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
         { "list_local_voices", "voice", "Voices of the app's free offline voice",
-          "Ready voices of the app's own text-to-speech: {voices:[{id, name, builtIn, gender?, style?}], "
-          "n, default_voice, languages}. Includes voices the user cloned from their own recordings.",
+          "Voices of the app's own text-to-speech: {voices:[{id, name, builtIn, own?, gender?, style?}], "
+          "n, default_voice, languages}. own: made by the user, from a recording or a description.",
           objectSchema({}), true, false, true },
         { "local_tts_generate", "voice", "Voiceover from text, free and offline",
           "Speak `text` with the app's own voice (no account, nothing billed). Sentences are spoken one "
@@ -1922,10 +1924,11 @@
           "dates, Bible verses and initials are said in words (es, en, pt): write them normally. Each sentence "
           "is listened to and said again when it came out wrong; get_job's result lists in `doubtful` "
           "[{sentence, text, heard}] those still not said as written: reword them, or teach a name with "
-          "local_tts_pronounce. Fails not_installed "
+          "local_tts_pronounce. A dialogue: one line per turn, «Ana: Hola», and who speaks in `voices`. Fails not_installed "
           "without the voice model, busy while another take is speaking or waiting.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
+                        {QStringLiteral("voices"), objectProp(QStringLiteral("For a dialogue: the name before the colon to a voice id or name; the others speak with `voice`"))},
                         {QStringLiteral("language"), stringProp(QStringLiteral("Language code from list_local_voices (default: the last one used, else es)"))},
                         {QStringLiteral("engine"), enumProp(QStringLiteral("Which voice model speaks, of local_voice_status.engines (default: the last one used)"), {QStringLiteral("natural"), QStringLiteral("expressive")})},
                         {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used); only the expressive engine"), 0.25, 2)},
@@ -1935,6 +1938,24 @@
                         {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds for the take (default: the playhead)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}},
                        {QStringLiteral("text")}) },
+        { "design_local_voice", "voice", "Make up a new voice from a description, free and offline",
+          "Three proposals of a voice nobody recorded. Write `description` in English when you can (tone, pace, mood: "
+          "\"deep and warm, speaks slowly\"); say who speaks and whose accent with who, age and country, not in the description. "
+          "For a child leave pitch out: a high voice sounds like a cartoon. Never describe a "
+          "real person. Async: returns {job_id} (get_job); its result has proposals [{n, path, seconds}]. The user "
+          "chooses by ear; then keep_local_voice. Calling again with the same words brings three others. Fails not_installed "
+          "when local_voice_status.designs_voices is false.",
+          objectSchema({{QStringLiteral("description"), stringProp(QStringLiteral("How it sounds: tone, pace, mood"))},
+                        {QStringLiteral("who"), enumProp(QStringLiteral("Who speaks"), {QStringLiteral("woman"), QStringLiteral("man"), QStringLiteral("girl"), QStringLiteral("boy")})},
+                        {QStringLiteral("age"), enumProp(QStringLiteral("For a woman or a man"), {QStringLiteral("young"), QStringLiteral("adult"), QStringLiteral("elderly")})},
+                        {QStringLiteral("language"), propWithDefault(stringProp(QStringLiteral("es, en, pt, fr, de, it, ru, ja, ko or zh")), QStringLiteral("es"))},
+                        {QStringLiteral("country"), stringProp(QStringLiteral("Accent. es: mx (default), co, pe, ar, cl, es; en: us (default), gb; pt: br (default), pt"))},
+                        {QStringLiteral("sample"), stringProp(QStringLiteral("What they say, 40 to 250 letters in that language, in keeping with the voice (default: a greeting)"))}}) },
+        { "keep_local_voice", "voice", "Keep one of the proposed voices",
+          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. Returns the id in `voice`, for local_tts_generate.",
+          objectSchema({{QStringLiteral("n"), integerProp(QStringLiteral("Which proposal, from 1"), 1, 3)},
+                        {QStringLiteral("name"), stringProp(QStringLiteral("Name for the voice"))}},
+                       {QStringLiteral("n"), QStringLiteral("name")}) },
         { "local_tts_pronounce", "voice", "Teach the offline voice to say a name",
           "Keeps how a name or word sounds, for every later voice in that language: {write:\"Claude\", "
           "say:\"Clod\"}; an empty `say` forgets it. Captions keep it as written. Without write it only lists. "
@@ -2057,7 +2078,7 @@
         { "render_scene", "scene", "Animated 3D video from code (Three.js)",
           "Renders a scene you wrote to an MP4 without sound (a WebM when transparent) and puts it on the timeline. Call "
           "scene_guide first, and check_scene and preview_scene before this. add_scene_sounds after it. A transparent one goes on a track of its own over the video. The code runs shut in: no internet, no files "
-          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, sound_path (what the scene made itself), asset, clip, events: where to put sounds, videos and assets when there are several formats}. "
+          "but `assets`. Async: {job_id} for get_job, whose result has {path, code_path, sound_path (what the scene made itself), asset, clip, events: where to put sounds, videos and assets when there are several formats}. A slow one that was stopped (or the app closed) goes on where it was: make the same call. "
           "Needs Microsoft Edge or Chrome installed (no_browser).",
           objectSchema({{QStringLiteral("code"), stringProp(QStringLiteral("The JavaScript module (see scene_guide)"))},
                         {QStringLiteral("code_path"), stringProp(QStringLiteral("Or the absolute path of a .js file with it"))},

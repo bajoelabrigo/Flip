@@ -2814,6 +2814,23 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
 
     // --- ui ---
     if (tool == QLatin1String("set_ui_preferences")) {
+        QString language;
+        if (args.contains(QStringLiteral("language"))) {
+            // Before anything is changed: a code the app has no translation for would leave it half in English.
+            const QString asked = argString(args, QStringLiteral("language")).trimmed().replace(QLatin1Char('-'), QLatin1Char('_'));
+            QStringList known;
+            bool found = false;
+            for (const QVariant &entry : m_controller->preferences()->uiLanguages()) {
+                const QString id = entry.toMap().value(QStringLiteral("id")).toString();
+                known.append(id.isEmpty() ? QStringLiteral("\"\" (the system's)") : id);
+                if (id.compare(asked, Qt::CaseInsensitive) == 0) {
+                    language = id;
+                    found = true;
+                }
+            }
+            if (!found)
+                return err("bad_args", QStringLiteral("language %1 is not one of the app's: %2").arg(asked, known.join(QStringLiteral(", "))));
+        }
         if (args.contains(QStringLiteral("autoKey")))
             m_controller->setAutoKeyEnabled(jsonBool(args.value(QStringLiteral("autoKey"))));
         if (args.contains(QStringLiteral("mediaGrid")))
@@ -2822,7 +2839,10 @@ QJsonObject McpDispatcher::applyOneExtended(const QString &tool, const QJsonObje
             m_controller->preferences()->setReopenLastProject(jsonBool(args.value(QStringLiteral("reopenLastProject"))));
         if (args.contains(QStringLiteral("followSystem")) && jsonBool(args.value(QStringLiteral("followSystem"))))
             m_controller->preferences()->clearDarkModePreference();
+        if (args.contains(QStringLiteral("language")))
+            m_controller->preferences()->setUiLanguage(language);
         return ok({
+            {QStringLiteral("language"), m_controller->preferences()->uiLanguage()},
             {QStringLiteral("autoKey"), m_controller->autoKeyEnabled()},
             {QStringLiteral("mediaGrid"), m_controller->mediaGridMode()},
             {QStringLiteral("reopenLastProject"), m_controller->preferences()->reopenLastProject()},

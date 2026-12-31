@@ -25,6 +25,11 @@ inline QJsonObject err(const char *code, const QString &detail = {})
     return o;
 }
 
+inline QString clipRefRequired()
+{
+    return QStringLiteral("clip (uuid from inspect({clips:true})) or track+index required");
+}
+
 // One error shape for every clip-ref op, so the agent learns what to send rather than
 // just that the lookup failed.
 inline QJsonObject clipRefError(const QJsonObject &args)
@@ -42,7 +47,7 @@ inline QJsonObject clipRefError(const QJsonObject &args)
                        .arg(args.value(QStringLiteral("track")).toVariant().toString(),
                             args.value(QStringLiteral("index")).toVariant().toString()));
     }
-    return err("bad_args", QStringLiteral("clip (uuid from inspect({clips:true})) or track+index required"));
+    return err("bad_args", clipRefRequired());
 }
 
 // fps must survive a set_project_setup round-trip (29.97002997); speed-curve pos is normalised

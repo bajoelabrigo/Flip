@@ -8,6 +8,7 @@
 #include "engine/ChatterboxTts.h"
 #include "engine/QwenTokenizer.h"
 #include "engine/QwenTts.h"
+#include "engine/SpeechText.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
 #include "engine/LocalTranscription.h"
@@ -627,6 +628,16 @@ void EngineTest::speechTailCutsAMurmur()
     tone(late, 1.0, 0.4f);
     QVERIFY(std::abs(double(drift::findSpeechStart(late, rate)) / rate - 0.44) < 0.01);
     QCOMPARE(drift::findSpeechStart(murmur, rate), size_t(0));
+    // So does the breath taken before it; a soft first consonant, joined to the word, stays.
+    std::vector<float> breath;
+    tone(breath, 0.3, 0.012f);
+    breath.resize(breath.size() + size_t(rate) / 5, 0.0f);
+    tone(breath, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(breath, rate)) / rate - 0.44) < 0.011);
+    std::vector<float> softly(size_t(rate) / 5, 0.0f);
+    tone(softly, 0.08, 0.012f);
+    tone(softly, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(softly, rate)) / rate - 0.14) < 0.011);
     QCOMPARE(drift::findSpeechStart({}, rate), size_t(0));
     // A short sound alone before the sentence is found; a sentence that just starts is not.
     std::vector<float> stray;
@@ -634,6 +645,52 @@ void EngineTest::speechTailCutsAMurmur()
     stray.resize(stray.size() + size_t(rate) * 3 / 10, 0.0f);
     tone(stray, 2.0, 0.4f);
     QVERIFY(std::abs(double(drift::findAfterStraySound(stray, rate)) / rate - 0.55) < 0.02);
+    // The same with a breath in the pause, 26 dB under the voice.
+    std::vector<float> gasp;
+    tone(gasp, 0.55, 0.4f);
+    tone(gasp, 0.3, 0.02f);
+    tone(gasp, 2.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findAfterStraySound(gasp, rate)) / rate - 0.8) < 0.02);
+    // A hiss is counted; a vowel, a click of 20 ms and silence are not.
+    const auto hiss = [](std::vector<float> &wav, double seconds) {
+        unsigned seed = 7;
+        float before = 0.0f;
+        for (size_t k = 0; k < size_t(seconds * rate); ++k) {
+            seed = seed * 1103515245u + 12345u;
+            const float now = float((seed >> 16) & 0x7fff) / 32768.0f - 0.5f;
+            wav.push_back((now - before) * 0.3f);
+            before = now;
+        }
+    };
+    std::vector<float> word;
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.09);
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.02);
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.12);
+    word.resize(word.size() + size_t(rate) / 5, 0.0f);
+    QCOMPARE(drift::countHisses(word, rate), 2);
+    QCOMPARE(drift::countHisses(stray, rate), 0);
+    QCOMPARE(drift::countHisses({}, rate), 0);
+    QCOMPARE(drift::writtenHisses(QStringLiteral("Hoy aprendí a hacer un video yo solita"), QStringLiteral("es")), 2);
+    QCOMPARE(drift::writtenHisses(QStringLiteral("El chico cruzó la calle"), QStringLiteral("es")), 2);
+    QCOMPARE(drift::spelledForVoice(QStringLiteral("Video nuevo: un video, dos videos, un videojuego."), QStringLiteral("es")),
+             QStringLiteral("Vidéeo nuevo: un vidéeo, dos vidéeos, un videojuego."));
+    QCOMPARE(drift::spelledForVoice(QStringLiteral("a video"), QStringLiteral("en")), QStringLiteral("a video"));
+    QCOMPARE(drift::writtenHisses(QStringLiteral("nice"), QStringLiteral("en")), -1);
+    // The voice forgets it too: whole frames of 80 ms, with the silence that was left out before.
+    drift::QwenVoice voice;
+    voice.sounds.resize(20 * drift::QwenTts::kCodebooks);
+    for (size_t k = 0; k < voice.sounds.size(); ++k)
+        voice.sounds[k] = int(k) / drift::QwenTts::kCodebooks;
+    voice.unheard = size_t(rate) / 10;
+    voice.dropStart(size_t(rate) / 5, stray);
+    QCOMPARE(voice.sounds.front(), 3);
+    QCOMPARE(voice.sounds.size(), size_t(17 * drift::QwenTts::kCodebooks));
+    QVERIFY(voice.pitch > 0.0f);
+    voice.dropStart(size_t(rate) * 60, stray);
+    QVERIFY(voice.madeUp()); // never all of it
     QCOMPARE(drift::findAfterStraySound(soft, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound(late, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound({}, rate), size_t(0));
@@ -692,6 +749,34 @@ void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
     QCOMPARE(back->speaker, v.speaker);
     QVERIFY(!drift::QwenVoice::deserialize(blob.left(blob.size() - 1)).has_value());
     QVERIFY(!drift::QwenVoice::deserialize(QByteArray("junk")).has_value());
+
+    // A made-up voice (0.43) carries what it said, to go on from there.
+    drift::QwenVoice made;
+    made.sounds.assign(size_t(drift::QwenTts::kCodebooks) * 3, 2047);
+    made.sounds[5] = 12;
+    made.words = QStringLiteral("¿Qué tal, niña?");
+    made.described = QStringLiteral("A warm voice.");
+    made.pitch = 183.5f;
+    const QByteArray whole = made.serialize();
+    const auto again = drift::QwenVoice::deserialize(whole);
+    QVERIFY(again.has_value() && again->madeUp());
+    QVERIFY(!back->madeUp());
+    QCOMPARE(again->sounds, made.sounds);
+    QCOMPARE(again->words, made.words);
+    QCOMPARE(again->described, made.described);
+    QCOMPARE(again->pitch, made.pitch);
+    QVERIFY(!drift::QwenVoice::deserialize(whole.left(whole.size() - 1)).has_value());
+    made.sounds[4] = 4000; // no such sound
+    QVERIFY(!drift::QwenVoice::deserialize(made.serialize()).has_value());
+
+    // How high somebody speaks: a rich tone at 180 Hz, with silence around it; silence alone has none.
+    std::vector<float> tone(24000, 0.0f);
+    for (size_t i = 6000; i < 18000; ++i) {
+        for (int h = 1; h <= 4; ++h)
+            tone[i] += 0.2f / float(h) * std::sin(2.0f * 3.14159265f * 180.0f * float(h) * float(i) / 24000.0f);
+    }
+    QVERIFY(std::abs(drift::speechPitch(tone, 24000) - 180.0) < 3.0);
+    QCOMPARE(drift::speechPitch(std::vector<float>(24000, 0.0f), 24000), 0.0);
 
     // «Ġ» is the space, «Ã±» the two bytes of ñ; the earliest rule wins, and each number stands alone.
     drift::QwenTokenizer t;

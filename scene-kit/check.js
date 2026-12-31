@@ -173,7 +173,7 @@ export async function check(scene, { width: W, height: H, fps = 30, transparent,
   const sight = e.report(); problems.push(...sight.problems.filter(p => p.kind !== 'dark_picture' || !transparent)); advice.push(...sight.advice); const cuts = [...declared, ...sight.cuts];
 
   // What stays in its place in two samples in a row can be judged; what is arriving or leaving, not.
-  const still = []; for (const at of shown.values()) { let run = []; const close = () => { if (run.length >= 2) still.push(run); run = []; }; for (const q of at) { const p = run.at(-1); if (p && (q.i > p.i + 1 || q.i !== p.i && Math.hypot(q.x0 - p.x0, q.y0 - p.y0) > W * .012)) close(); if (!run.length || q.i !== run.at(-1).i) run.push(q); } close(); }
+  const still = []; for (const at of shown.values()) { let run = []; const close = () => { if (run.length >= 2) still.push(run); run = []; }; for (const q of at) { const p = run.at(-1); if (p && (q.i > p.i + 1 || q.i !== p.i && Math.hypot(q.x0 - p.x0, q.y0 - p.y0) > W * .012)) close(); if (!run.length || q.i !== run.at(-1).i) run.push(q); else if (q.alpha >= run.at(-1).alpha && Math.abs(q.x0 - run.at(-1).x0) < 1.5 && Math.abs(q.base - run.at(-1).base) < 1.5) run[run.length - 1] = q; } close(); }   // painted twice in its place: the one on top
   const every = new Map(); for (const at of shown.values()) for (const q of at) (every.get(q.s) ?? every.set(q.s, []).get(q.s)).push(q.i);
   const told = new Set(), only = (k, f) => { if (!told.has(k)) { told.add(k); f(); } }, plain = x => x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
   const loose = q => /^\p{L}$/u.test(q.s);   // a letter on its own is one of a text that is still coming together

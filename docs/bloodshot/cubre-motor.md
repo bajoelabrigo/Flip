@@ -43,3 +43,28 @@ These rows replace what cubre-imagen.md and cubre-sim.md say about the same ones
 | I18 | sound `music` (bpm, beats, hits, three bands) |
 | I20 | the app: remove silence, speed, clean voice |
 | I21 | sound `listen`; in the app `analyze_loudness` and `review_timeline` tell clicks, cut ends, voice buried under music |
+
+## Second look, for things seen from inside (0.43, 2026-12-31)
+| What | Where |
+|---|---|
+| inv-imagen C13 liquid touching glass (was OUT) | trace.js: the ray remembers up to four solids it is in |
+| inv-flujo 148 open mesh, 149 one thing inside another (were OUT) | mechanism.js `holes`, `solidOf`, `clashes` |
+| motion accelerated apart from what stands still | trace.js sends again only live shapes |
+| not in Bloodshot, needed here | trace.js `scene.userData.cut`; mechanism.js `spring ride lean crank bars thread screwed`; inside.js |
+| 203 a stopped render goes on where it was | not yet: it is in the app (McpScene.cpp). Worth it for real light, hours long |
+| 185, 187, F4, F5, F10, B34 | still OUT, same reasons |
+| simplifying a mesh (`decimate`) | still OUT: rays look at boxes, fewer triangles save little; not measured |
+
+Third pass (same day), looking at the finished picture at full size:
+| What | Where |
+|---|---|
+| C4 rough metal loses light (18 % at .6, 44 % at .8): measured, fitted, given back; white balls under an even sky vanish | trace.js `again` |
+| F11 strips by measured time (128 to 8 px) | trace.js `strip` |
+| hold of identical frames | trace.js `hold`: a still moment takes 5 ms |
+| 203 a stopped render goes on where it was | SceneRenderer `partsDir`, McpScene `partsFolder` |
+| cracks between thin triangles | trace.js: rays measured from the model's box, with a hair of tolerance |
+| saw teeth on sharp edges, facets on cylinders | shape.js `solid(…, { sharp: true })`: true crossing, better diagonal, normals of the right side |
+| chrome that melts into the wall | inside.js `bench` rim lamps (`rim: 0` when there is a floor) |
+| C6 varnish that darkens | OUT: it would change every painted thing already approved; pick a darker colour |
+| C12, B34, C18, C23 | OUT, as above: more rays for a small difference |
+
