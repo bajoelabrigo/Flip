@@ -43,3 +43,16 @@ Carro, carretera, valle y nube: hechos en borrador. Mano, nieve y cordillera: bo
 - `flip/hand.js`, `flip/car.js` (`car`, `rally`, `ride`), `flip/terrain.js` (`land`, `woods`, `bushes`, `road`) y `sound.engine` ya son piezas del motor. Escenas hechas con ellas en `E:\FlipStudio\pruebas\bloodshot\escenas`: `mano5.js`, `carro3.js`, `rally1.js` (las tres con su sonido).
 - Rally: 16 s, cuatro tomas (lejos, salto con vista de malla, nieve, curva con dos carros). Falta ver las últimas mejoras (suelo fino, cielo, carros más juntos) y el final en 1080p.
 - Arreglado: Claude Code no podía usar `check_scene` ni `preview_scene`; ahora van solas dentro de `apply`. Falta comprobarlo en la app compilada.
+
+## Tutorial «carro y mano»: la línea de los más vistos (Jorge, 2026-12-30)
+
+Video aprobado por Jorge el 2026-12-30 (`bloodshot\salida\carro-mano.mp4`). Pidió un tutorial más impactante, con el guion y la línea de los tutoriales de mayor tendencia. Estudiados en YouTube (vistas del 2026-12-30): `8DVWyRjdcXA` (1,1 M en 7 días), `xYR6AItHfFI` (710 mil en 3 semanas, 5 min), `eugYyyPykKk` (3,1 M en 2 semanas) y `bFLz7TZIVvo` (172 mil en 1 día).
+
+Lo que se repite:
+- 0–3 s: el resultado terminado y una cifra enorme. Nada de saludo ni de instalación.
+- 3–25 s: «lo hice yo», «sin Blender», los dos o tres programas con su icono, y la promesa en pocos pasos.
+- Un rótulo grande por paso; una imagen nueva casi en cada frase (2 a 4 s), tarjetas inclinadas, pantalla ampliada en una sola cosa.
+- El borrador feo al lado del final. Preguntas que el público se haría («¿por qué parece real?»).
+- El resultado completo al final, sin voz encima, y una pregunta para comentar.
+
+Guion en `pruebas\claude\carro\guion.json` (18 frases, es y en). Solo datos medidos: 438 cuadros; el final tardó cerca de una hora en la PC de Jorge. Sin copiar frases ni imágenes de esos videos.
