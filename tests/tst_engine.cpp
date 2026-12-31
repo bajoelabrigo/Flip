@@ -634,6 +634,24 @@ void EngineTest::speechTailCutsAMurmur()
     stray.resize(stray.size() + size_t(rate) * 3 / 10, 0.0f);
     tone(stray, 2.0, 0.4f);
     QVERIFY(std::abs(double(drift::findAfterStraySound(stray, rate)) / rate - 0.55) < 0.02);
+    // The same with a breath in the pause, 26 dB under the voice.
+    std::vector<float> gasp;
+    tone(gasp, 0.55, 0.4f);
+    tone(gasp, 0.3, 0.02f);
+    tone(gasp, 2.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findAfterStraySound(gasp, rate)) / rate - 0.8) < 0.02);
+    // The voice forgets it too: whole frames of 80 ms, with the silence that was left out before.
+    drift::QwenVoice voice;
+    voice.sounds.resize(20 * drift::QwenTts::kCodebooks);
+    for (size_t k = 0; k < voice.sounds.size(); ++k)
+        voice.sounds[k] = int(k) / drift::QwenTts::kCodebooks;
+    voice.unheard = size_t(rate) / 10;
+    voice.dropStart(size_t(rate) / 5, stray);
+    QCOMPARE(voice.sounds.front(), 3);
+    QCOMPARE(voice.sounds.size(), size_t(17 * drift::QwenTts::kCodebooks));
+    QVERIFY(voice.pitch > 0.0f);
+    voice.dropStart(size_t(rate) * 60, stray);
+    QVERIFY(voice.madeUp()); // never all of it
     QCOMPARE(drift::findAfterStraySound(soft, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound(late, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound({}, rate), size_t(0));

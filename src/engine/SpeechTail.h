@@ -112,7 +112,7 @@ inline size_t findSpeechStart(const std::vector<float> &wav, int sampleRate)
     return at > air ? at - air : 0;
 }
 
-// A short sound alone at the start of a sentence («eh… ¿Sabías…»): the voice model says one now and then, and
+// A short sound alone at the start of a sentence («eh… ¿Sabías…», a gasp, a sigh): the voice model says one now and then, and
 // a transcriber leaves it out. Where the sentence starts after it, or 0 when there is none. It can also be a
 // real first word («No…»), so whoever cuts must listen to the rest.
 inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
@@ -132,7 +132,7 @@ inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
     double voice = 0.0;
     for (size_t k = 0; k < 20; ++k)
         voice += loudest[k] / 20.0;
-    const auto speaks = [&](size_t w) { return level[w] > 0.0 && level[w] >= voice * 0.04; };
+    const auto speaks = [&](size_t w) { return level[w] > 0.0 && level[w] >= voice * 0.06; };
 
     size_t from = 0;
     while (from < n && !speaks(from))
@@ -145,7 +145,7 @@ inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
         if (quiet == 0)
             to = w + 1;
     }
-    if (quiet < kGap || to - from > 50)
+    if (quiet < kGap || to - from > 70)
         return 0;
     size_t next = to;
     while (next < n && !speaks(next))

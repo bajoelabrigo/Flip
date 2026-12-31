@@ -564,6 +564,17 @@ std::vector<float> QwenTts::synthesize(const QString &text, const QString &lang,
     return read(text, lang, &voice, {}, progress, err, variant, nullptr);
 }
 
+void QwenVoice::dropStart(size_t samples, const std::vector<float> &rest)
+{
+    unheard += samples;
+    const size_t frames = std::min(unheard / kFrameSamples, sounds.size() / kCodebooks);
+    if (frames * kCodebooks < sounds.size()) {
+        sounds.erase(sounds.begin(), sounds.begin() + std::ptrdiff_t(frames * kCodebooks));
+        unheard -= frames * kFrameSamples;
+    }
+    pitch = float(speechPitch(rest, QwenTts::kSampleRate));
+}
+
 std::vector<float> QwenTts::design(const QString &text, const QString &lang, const QString &description,
                                    const std::function<bool(double)> &progress, QString *err, unsigned variant, QwenVoice *made)
 {
@@ -624,7 +635,8 @@ std::vector<float> QwenTts::read(const QString &text, const QString &lang, const
             wav.resize(std::min(wav.size(), tail.end + size_t(kSampleRate) * 15 / 100));
             const double least = double(words.size()) / 26.0; // seconds, at the fastest anyone reads
             const bool good = finished && !tail.droned && double(tail.end) / kSampleRate >= least;
-            wav.erase(wav.begin(), wav.begin() + std::ptrdiff_t(findSpeechStart(wav, kSampleRate)));
+            const size_t start = findSpeechStart(wav, kSampleRate);
+            wav.erase(wav.begin(), wav.begin() + std::ptrdiff_t(start));
             if (!good) {
                 if (goodOnes == 0 && wav.size() > best.size())
                     best = std::move(wav);
@@ -642,6 +654,7 @@ std::vector<float> QwenTts::read(const QString &text, const QString &lang, const
                     made->sounds.assign(codes.begin(), codes.begin() + std::ptrdiff_t(frames * kCodebooks));
                     made->words = words;
                     made->described = description;
+                    made->unheard = start;
                     made->pitch = float(speechPitch(best, kSampleRate));
                 }
             }

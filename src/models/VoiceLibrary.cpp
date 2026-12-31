@@ -8,6 +8,7 @@
 #include "engine/GpuPackageParse.h"
 #include "engine/MediaProbe.h"
 #include "engine/SpeechAudio.h"
+#include "engine/SpeechTail.h"
 #include "engine/SpeechText.h"
 #include "engine/WhisperTranscriber.h"
 
@@ -709,6 +710,15 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
             drift::WhisperTranscriber &ear = drift::WhisperTranscriber::instance();
             const bool listens = drift::WhisperTranscriber::modelPresent();
             const bool earWasLoaded = ear.loaded();
+            const auto listen = [&](const std::vector<float> &heard) -> std::optional<drift::SpeechMatch> {
+                const drift::WhisperResult said = ear.transcribeSegments(heard, [&](double, const QString &) { return !ctx.cancelled(); }, lang);
+                if (!said.ok)
+                    return std::nullopt;
+                QStringList words;
+                for (const drift::SubtitleCue &cue : said.cues)
+                    words << cue.text;
+                return drift::compareSpeech(sentence, words.join(QLatin1Char(' ')), lang, {});
+            };
             std::vector<Idea> spare;
             for (int i = 0; i < kIdeas && made.size() < kProposals; ++i) {
                 const QString status = (spare.empty() ? text(QT_TRANSLATE_NOOP("VoiceLibrary", "Making up voice %1 of %2…"))
@@ -731,18 +741,31 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                     offer(idea);
                     continue;
                 }
-                const std::vector<float> heard = drift::speech24kTo16k(idea.pcm);
+                std::vector<float> heard = drift::speech24kTo16k(idea.pcm);
+                std::optional<drift::SpeechMatch> match = listen(heard);
+                // A gasp or a sigh before the first word goes, when the sentence is as whole without it.
+                constexpr int kStraySounds = 3;
+                for (int k = 0; match && k < kStraySounds && !ctx.cancelled(); ++k) {
+                    const size_t from = drift::findAfterStraySound(idea.pcm, drift::QwenTts::kSampleRate);
+                    if (from == 0)
+                        break;
+                    std::vector<float> rest(idea.pcm.begin() + std::ptrdiff_t(from), idea.pcm.end());
+                    std::vector<float> restHeard = drift::speech24kTo16k(rest);
+                    const std::optional<drift::SpeechMatch> without = listen(restHeard);
+                    if (!without || without->score() < match->score())
+                        break;
+                    idea.voice.dropStart(from, rest);
+                    idea.pcm = std::move(rest);
+                    heard = std::move(restHeard);
+                    match = without;
+                }
+                if (ctx.cancelled())
+                    break;
                 idea.chance = ear.languageChance(heard, lang);
                 bool clear = idea.chance < 0.0 || idea.chance >= kNativeChance;
-                if (clear && idea.chance >= 0.0) {
-                    const drift::WhisperResult said = ear.transcribeSegments(heard, [&](double, const QString &) { return !ctx.cancelled(); }, lang);
-                    QStringList words;
-                    for (const drift::SubtitleCue &cue : said.cues)
-                        words << cue.text;
-                    if (said.ok && !drift::compareSpeech(sentence, words.join(QLatin1Char(' ')), lang, {}).good()) {
-                        clear = false;
-                        idea.chance = std::min(idea.chance, 0.5); // it stumbles: after those with only an accent
-                    }
+                if (match && !match->good()) {
+                    clear = false;
+                    idea.chance = std::min(idea.chance, 0.5); // it stumbles: after those with only an accent
                 }
                 if (ctx.cancelled())
                     break;

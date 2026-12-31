@@ -28,6 +28,9 @@ struct QwenVoice
     QString described;
     float pitch = 0.0f; // Hz, to notice a reading that came out as somebody else
     bool madeUp() const { return !sounds.empty(); }
+    size_t unheard = 0; // samples left out of the recording ahead of its first sound; not saved
+    // Forgets the first `samples` of its recording, where `rest` is what stays: a sigh kept there comes back in every reading.
+    void dropStart(size_t samples, const std::vector<float> &rest);
 
     QByteArray serialize() const;
     static std::optional<QwenVoice> deserialize(const QByteArray &data);
