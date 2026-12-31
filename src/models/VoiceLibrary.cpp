@@ -8,6 +8,8 @@
 #include "engine/GpuPackageParse.h"
 #include "engine/MediaProbe.h"
 #include "engine/SpeechAudio.h"
+#include "engine/SpeechText.h"
+#include "engine/WhisperTranscriber.h"
 
 #include <QDir>
 #include <QFile>
@@ -26,6 +28,10 @@
 
 namespace {
 
+// Of the sentence a made-up voice says, how sure the ear is of its language; under this it sounds foreign.
+constexpr double kNativeChance = 0.975;
+// Made up at most to offer kProposals.
+constexpr int kIdeas = 6;
 const QString kNaturalCache = QStringLiteral("voice-natural.bin");
 const QString kMadeUpVoice = QStringLiteral("voice-described.bin");
 const QString kDefaultId = QStringLiteral("default");
@@ -659,7 +665,7 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
     discardProposals();
     m_designRound = m_designAsked == asked ? m_designRound + 1 : 0;
     m_designAsked = asked;
-    const unsigned first = unsigned(m_designRound) * kProposals;
+    const unsigned first = unsigned(m_designRound) * kIdeas;
     m_designProgress = 0.0;
     m_designStatus = tr("Loading voice model…");
     const QPointer<VoiceLibrary> self(this);
@@ -677,35 +683,83 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                 return ctx.fail(QStringLiteral("internal"), err);
             const QDir dir(drift::generatedAudioDir());
             QJsonArray made;
-            for (int i = 0; i < kProposals; ++i) {
-                const QString status = text(QT_TRANSLATE_NOOP("VoiceLibrary", "Making up voice %1 of %2…")).arg(i + 1).arg(kProposals);
+            struct Idea
+            {
+                std::vector<float> pcm;
                 drift::QwenVoice voice;
-                const std::vector<float> pcm = designer.design(
-                    sentence, lang, asked,
-                    [&](double p) {
-                        ctx.progress(0.1 + 0.9 * (i + p) / kProposals, status);
-                        return !ctx.cancelled();
-                    },
-                    &err, first + unsigned(i), &voice);
-                if (ctx.cancelled())
-                    return;
+                double chance = 0.0;
+            };
+            const auto offer = [&](const Idea &idea) {
                 // «tts-line-»: swept with the sentences of old takes when the app is closed on them.
                 const QString path = dir.filePath(QStringLiteral("tts-line-idea-%1.flac").arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
-                if (pcm.empty() || !writeFlac24k(path, pcm, &err)) {
-                    if (made.isEmpty() && i == kProposals - 1)
-                        return ctx.fail(QStringLiteral("internal"), err);
-                    continue;
-                }
-                const double seconds = double(pcm.size()) / drift::QwenTts::kSampleRate;
+                if (!writeFlac24k(path, idea.pcm, &err))
+                    return;
+                const double seconds = double(idea.pcm.size()) / drift::QwenTts::kSampleRate;
                 made.append(QJsonObject{{QStringLiteral("n"), int(made.size()) + 1}, {QStringLiteral("path"), path},
                                         {QStringLiteral("seconds"), std::round(seconds * 10.0) / 10.0}});
-                QMetaObject::invokeMethod(QCoreApplication::instance(), [self, path, seconds, voice] {
+                QMetaObject::invokeMethod(QCoreApplication::instance(), [self, path, seconds, voice = idea.voice] {
                     if (!self)
                         return;
                     self->m_proposals.append({path, seconds, voice});
                     emit self->designChanged();
                 });
+            };
+            // About half of them speak like a foreigner, or stumble: each is listened to, and those wait at the
+            // back, in case there are not enough of the others.
+            drift::WhisperTranscriber &ear = drift::WhisperTranscriber::instance();
+            const bool listens = drift::WhisperTranscriber::modelPresent();
+            const bool earWasLoaded = ear.loaded();
+            std::vector<Idea> spare;
+            for (int i = 0; i < kIdeas && made.size() < kProposals; ++i) {
+                const QString status = (spare.empty() ? text(QT_TRANSLATE_NOOP("VoiceLibrary", "Making up voice %1 of %2…"))
+                                                      : text(QT_TRANSLATE_NOOP("VoiceLibrary", "Making up voice %1 of %2… (leaving out those that do not sound native)")))
+                                           .arg(made.size() + 1)
+                                           .arg(kProposals);
+                Idea idea;
+                idea.pcm = designer.design(
+                    sentence, lang, asked,
+                    [&](double p) {
+                        ctx.progress(0.1 + 0.9 * (i + p) / kIdeas, status);
+                        return !ctx.cancelled();
+                    },
+                    &err, first + unsigned(i), &idea.voice);
+                if (ctx.cancelled())
+                    break;
+                if (idea.pcm.empty() || !idea.voice.madeUp())
+                    continue;
+                if (!listens) {
+                    offer(idea);
+                    continue;
+                }
+                const std::vector<float> heard = drift::speech24kTo16k(idea.pcm);
+                idea.chance = ear.languageChance(heard, lang);
+                bool clear = idea.chance < 0.0 || idea.chance >= kNativeChance;
+                if (clear && idea.chance >= 0.0) {
+                    const drift::WhisperResult said = ear.transcribeSegments(heard, [&](double, const QString &) { return !ctx.cancelled(); }, lang);
+                    QStringList words;
+                    for (const drift::SubtitleCue &cue : said.cues)
+                        words << cue.text;
+                    if (said.ok && !drift::compareSpeech(sentence, words.join(QLatin1Char(' ')), lang, {}).good()) {
+                        clear = false;
+                        idea.chance = std::min(idea.chance, 0.5); // it stumbles: after those with only an accent
+                    }
+                }
+                if (ctx.cancelled())
+                    break;
+                if (clear)
+                    offer(idea);
+                else
+                    spare.push_back(std::move(idea));
             }
+            if (listens && !earWasLoaded)
+                ear.unload();
+            if (ctx.cancelled())
+                return;
+            std::stable_sort(spare.begin(), spare.end(), [](const Idea &a, const Idea &b) { return a.chance > b.chance; });
+            for (size_t i = 0; i < spare.size() && made.size() < kProposals; ++i)
+                offer(spare[i]);
+            if (made.isEmpty())
+                return ctx.fail(QStringLiteral("internal"), err);
             ctx.succeed({{QStringLiteral("proposals"), made}});
         },
         [self](const QJsonObject &job) {

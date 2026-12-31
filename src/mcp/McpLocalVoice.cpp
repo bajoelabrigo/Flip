@@ -228,7 +228,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (!voices->designing())
             return err("bad_args", failure);
         return ok({{QStringLiteral("job_id"), voices->designJobId()},
-                   {QStringLiteral("note"), QStringLiteral("Async, about a minute per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
+                   {QStringLiteral("note"), QStringLiteral("Async, one to two minutes per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
                                                            "user hear them (Audio > Voice > Create a voice from a description shows them) and "
                                                            "keep the one they choose with keep_local_voice.")}});
     }

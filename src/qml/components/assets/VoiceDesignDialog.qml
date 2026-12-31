@@ -260,7 +260,7 @@ ThemedDialog {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: qsTr("About a minute each. You can hear them as they are ready, or close this and come back.")
+                text: qsTr("One to two minutes each. You can hear them as they are ready, or close this and come back.")
                 color: Theme.mutedForeground
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeXs

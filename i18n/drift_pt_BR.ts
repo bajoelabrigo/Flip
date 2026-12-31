@@ -36683,7 +36683,7 @@ Se a reprodução travar, tente outra opção.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>About a minute each. You can hear them as they are ready, or close this and come back.</source>
+        <source>One to two minutes each. You can hear them as they are ready, or close this and come back.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36874,6 +36874,10 @@ Se a reprodução travar, tente outra opção.</translation>
     </message>
     <message>
         <source>Making up voice %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Making up voice %1 of %2… (leaving out those that do not sound native)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

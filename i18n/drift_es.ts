@@ -36683,8 +36683,8 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Detener</translation>
     </message>
     <message>
-        <source>About a minute each. You can hear them as they are ready, or close this and come back.</source>
-        <translation>Cerca de un minuto cada una. Puedes oírlas a medida que estén listas, o cerrar esto y volver.</translation>
+        <source>One to two minutes each. You can hear them as they are ready, or close this and come back.</source>
+        <translation>De uno a dos minutos cada una. Puedes oírlas a medida que estén listas, o cerrar esto y volver.</translation>
     </message>
     <message>
         <source>Hear this voice</source>
@@ -36875,6 +36875,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Making up voice %1 of %2…</source>
         <translation>Creando la voz %1 de %2…</translation>
+    </message>
+    <message>
+        <source>Making up voice %1 of %2… (leaving out those that do not sound native)</source>
+        <translation>Creando la voz %1 de %2… (se descartan las que no suenan nativas)</translation>
     </message>
     <message>
         <source>Could not make up the voice</source>
