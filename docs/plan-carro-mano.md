@@ -76,3 +76,5 @@ Misma línea que el carro, a partir de un video parecido y en tendencia. Idea ce
 - Dominó gigante: `bloodshot\escenas\gigante.js` con la caída calculada en `gigante.json` (`domino42\cinta.mjs`): 15 fichas, de 5 cm a 14,6 m, cada una 1,5 veces la anterior, grosor .105 y hueco .52 de la altura (con más grosor no caen). `data.draft` = borrador rápido.
 - Rally en 1080p: `--rango` desde el último cuadro de `cuadros\rally1\v1798679149288_*`, con `datos.json` en `{}`.
 - Las voces usan el procesador: no van más rápido en paralelo.
+- 21:20: rally entero en 1080p (`bloodshot\salida\rally1-mudo.mp4` + `rally1.wav`). Dominó final dibujándose en 1080 x 1920 (`cuadros\gigante\v1798683500359_*`, 720 cuadros; reanudar con `--rango`); su sonido, `gigante-son.wav`. Guiones del dominó y del rally en `pruebas\claude\{domino,rally}\guion.md`.
+- Frases que la voz local dice mal al empezar: «Cero…», «Paso dos:», «Feo, sí», «Zero…». Se cambiaron en el guion del carro.
