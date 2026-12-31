@@ -18,7 +18,7 @@ export const METALS = { brass: metal('#e8b552', .3), steel: metal('#b9c2cc', .28
 
 // const fly = drone([[0, eye, at], [3, eye, at], …], { size }): one take. Between two marks it starts and stops round, without a straight stretch. A mark may carry { f } (blur, 1 = normal, 0 = none).
 export function drone(rows, { size = 5, fov = 30, shake = .5, blur = 1 } = {}) {
-  const at = (t, j) => { let i = 0; while (i < rows.length - 2 && t > rows[i + 1][0]) i++; const [a, b] = [rows[i], rows[i + 1] ?? rows[i]], k = b[0] > a[0] ? travel((t - a[0]) / (b[0] - a[0]), { start: .8, stop: .8 }) : 0; return j === 3 ? mix(a[3]?.f ?? 1, b[3]?.f ?? 1, k) : a[j].map((v, n) => mix(v, b[j][n], k)); };
+  const at = (t, j) => { let i = 0; while (i < rows.length - 2 && t > rows[i + 1][0]) i++; const [a, b] = [rows[i], rows[i + 1] ?? rows[i]], k = b[0] > a[0] ? travel((t - a[0]) / (b[0] - a[0]), { start: .5, stop: .5 }) : 0; return j === 3 ? mix(a[3]?.f ?? 1, b[3]?.f ?? 1, k) : a[j].map((v, n) => mix(v, b[j][n], k)); };
   return (cam, t) => { const eye = at(t, 1), to = at(t, 2); shoot(cam, { eye, at: to, unit: size * 1.6 }, hand(t, { amount: shake })); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.userData.aperture = .011 * size * blur * at(t, 3); cam.userData.focus = Math.max(size * .1, Math.hypot(...eye.map((v, i) => v - to[i])) - size * .04); };
 }
 // slide(scene, [t0, t1], { from: x, to: x }) → t => share: the front quarter opens from left to right. The meshes need userData.cut = true ('own' for what turns).
