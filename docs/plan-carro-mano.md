@@ -56,3 +56,7 @@ Lo que se repite:
 - El resultado completo al final, sin voz encima, y una pregunta para comentar.
 
 Guion en `pruebas\claude\carro\guion.json` (18 frases, es y en). Solo datos medidos: 438 cuadros; el final tardó cerca de una hora en la PC de Jorge. Sin copiar frases ni imágenes de esos videos.
+
+## Después del carro: tutorial del dominó (Jorge, 2026-12-30)
+
+Misma línea que el carro, a partir de un video parecido y en tendencia. Idea central: Flip Studio no solo edita, crea animaciones sin motor de video, sin tarjeta gráfica potente y a costo 0, comparado con Blender y con uno de pago (Higgsfield). Antes de decirlo: medir el render sin tarjeta potente, mirar los precios del día y aclarar que la cuenta de Claude puede ser de pago.
