@@ -36,6 +36,8 @@ Después lee **su ficha** en `references/` (o con `how_to({topic})`): trae el fo
 
 ## 2. Pasos comunes
 
+Las operaciones de abajo (`scene_guide`, `preview_scene`, `check_scene`, `render_scene`, `set_project_setup`…) no son herramientas sueltas: van dentro de `apply`. También `get_job`. Sueltas solo se llaman `inspect`, `capture`, `frames`, `activity` y `search`.
+
 0. **Marca**: `get_brand`. Si hay una guardada, la escena recibe sus colores, su letra y su logo: úsalos, y escribe con su tono. Si el usuario nombra otra, `set_brand({name})`; si te da sus colores o su logo, guárdalos ahí para la próxima.
 1. **Guion** en el idioma del usuario y muéstralo antes de dibujar: gancho en los 2 primeros segundos, una idea por plano.
    - Si es una historia real: empieza con alguien haciendo algo (menos de 15 palabras), como mucho tres cifras, el giro al final y una última frase que se pueda citar. Unas 115 palabras para 50 s. Da la fuente de cada dato.
