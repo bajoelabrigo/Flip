@@ -1,7 +1,9 @@
 #pragma once
 
 #include "core/SubtitleCue.h"
+#include "VoiceLibrary.h"
 #include "engine/ChatterboxTts.h"
+#include "engine/QwenTts.h"
 #include "engine/SpeechText.h"
 
 #include <QJsonObject>

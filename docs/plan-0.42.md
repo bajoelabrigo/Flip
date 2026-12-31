@@ -34,3 +34,15 @@ Pruebas: `E:\FlipStudio\pruebas\estilos-3d\render-42.mjs <escena>` con las escen
 - **`EditorState` puede cerrarse sola en GitHub** (0xc000041d, `DrvRealizeLayerPalette`, al destruir la superficie gráfica en una máquina sin tarjeta). Compilación 52840611890: cayó a la primera y pasó 16/16 a la segunda con el mismo código. Si vuelve, `gh run rerun <id> --failed` y anotarlo.
 - **Mancha verde, resuelta:** NVDEC (CUDA) entrega cuadros a medio decodificar cuando la tarjeta está muy ocupada; ffmpeg puro falla igual (controlador 610.88). Medido a la vez y con el mismo archivo: 78 malos de 727 por NVDEC, 0 de 1883 por Direct3D 11. En Windows, Direct3D 11 va ahora primero (`decodeBackendOrderFor`); en Flip, 48 de 48 capturas bien donde antes fallaban 3. Prueba: `pruebas/mano/caza.py` y `par.py`.
 - **Comprobado en la app compilada (1fdb6):** `check_scene` dentro de `apply` responde, y el AAC exportado ya no tiene el chasquido (pico .841 frente a .977).
+
+## Voz (pedido de Jorge, 2026-12-31: tres mejoras en esta versión)
+| Mejora | Dónde | Estado |
+|---|---|---|
+| Lee bien números, unidades, dinero, fechas, horas, citas bíblicas, siglas y abreviaturas (es, en, pt); palabras enseñadas por la persona («Cómo se dicen las palabras…») | `src/engine/SpeechText.*`, `tests/tst_speechtext.cpp` (90 casos), `PronunciationDialog.qml`, `local_tts_pronounce` | código y pruebas; falta ventana |
+| Comprueba cada frase: la oye con Whisper, la compara por el sonido y la repite hasta tres veces; la que queda dudosa se marca y sale en `doubtful` de `get_job` | `TtsController::speakSentence`, `compareSpeech` | código; falta ventana |
+| Segundo motor, Qwen3-TTS 1.7B Base (Apache 2.0), como extra `voz.natural` (1,8 GB) | `src/engine/QwenTts.*`, `QwenTokenizer.*`; `flip-addons/qwen_export.py`, `qwen_export_audio.py`, `qwen_halve.py` y receta `voz.natural` | código; falta ventana y publicar el extra |
+
+- La voz se copia solo con la huella de quien habla. Seguir desde la grabación (con su texto) se perdía en 3 de 5 pruebas y no se parecía más (0,98 en los dos casos).
+- La red exportada a 4 bits da casi lo mismo que la oficial (0,993); el decodificador a media precisión añade ruido 61 dB por debajo de la voz.
+- Prueba en Python, igual que el C++: `E:\FlipStudio\pruebas\voz-qwen\habla.py`. El modelo de prueba de la app: `DRIFT_QWEN_TTS_MODEL_DIR`.
+- El extra se sube a `packages` antes que el índice, y solo con el «sí» de Jorge.

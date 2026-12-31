@@ -67,7 +67,10 @@ lo creó):
 Voz en off gratis y sin internet: `local_voice_status` (si `available` es false, pide instalar la voz
 en Audio › Voz), `list_local_voices` y `local_tts_generate({text, voice, language:"es", at:0,
 captions:true})`. Espera con `get_job` (la primera vez tarda un minuto en cargar). Frases cortas,
-una idea por frase; `[pausa 1s]` deja aire antes del cierre. Las voces en la nube (`tts_generate`)
+una idea por frase; `[pausa 1s]` deja aire antes del cierre. Escribe los números y las medidas con cifras: los dice bien.
+La app escucha cada frase y la repite si salió mal; si `get_job` trae `doubtful`, cambia esas frases, o enseña el
+nombre con `local_tts_pronounce({write, say, language})`. Si `engines` tiene `natural`, `engine:"natural"` suena más a
+persona y tarda más. Las voces en la nube (`tts_generate`)
 cuestan dinero: solo si la persona lo pide.
 
 Sin voz generada por la app: `generate_subtitles({language:"es"})`. Estilo con `apply_text_preset` (por ejemplo
