@@ -27695,7 +27695,7 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Expressive: faster, 21 languages</source>
+        <source>Expressive: you set how much feeling, 21 languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

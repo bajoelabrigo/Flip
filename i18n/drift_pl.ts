@@ -27796,7 +27796,7 @@ Jeśli odtwarzanie się zacina, wypróbuj inny.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Expressive: faster, 21 languages</source>
+        <source>Expressive: you set how much feeling, 21 languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

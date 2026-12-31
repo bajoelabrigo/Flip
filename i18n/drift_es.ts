@@ -27695,8 +27695,8 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Natural: más parecida a una persona, 10 idiomas</translation>
     </message>
     <message>
-        <source>Expressive: faster, 21 languages</source>
-        <translation>Expresiva: más rápida, 21 idiomas</translation>
+        <source>Expressive: you set how much feeling, 21 languages</source>
+        <translation>Expresiva: tú decides cuánta emoción, 21 idiomas</translation>
     </message>
     <message>
         <source>Get the natural voice</source>

@@ -27691,7 +27691,7 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Expressive: faster, 21 languages</source>
+        <source>Expressive: you set how much feeling, 21 languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

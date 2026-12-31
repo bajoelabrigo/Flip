@@ -45,6 +45,10 @@ Item {
             if (EditorState.tts.available)
                 EditorState.tts.warmUp()
         }
+        // The assistant may have asked for another language: the panel says the one of the take it shows.
+        function onLastUsedChanged() {
+            langBox.currentIndex = Math.max(0, langBox.indexOfValue(EditorState.tts.lastLanguage))
+        }
         function onFinished(ok, message) {
             root.resultOk = ok
             root.resultText = message
@@ -620,7 +624,7 @@ Item {
                         textRole: "label"
                         valueRole: "id"
                         model: [{ id: "natural", label: qsTr("Natural: closer to a person, 10 languages") },
-                                { id: "expressive", label: qsTr("Expressive: faster, 21 languages") }]
+                                { id: "expressive", label: qsTr("Expressive: you set how much feeling, 21 languages") }]
                         function sync() { currentIndex = EditorState.tts.engine === "natural" ? 0 : 1 }
                         Component.onCompleted: sync()
                         onActivated: EditorState.tts.engine = currentValue
