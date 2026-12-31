@@ -1,4 +1,4 @@
-# Plan 0.43 (en curso)
+# Plan 0.43
 
 ## Crear una voz con una descripción (pedido de Jorge, 2026-12-31)
 La persona escribe cómo quiere la voz («hombre mayor, tono cálido, habla despacio») y Flip inventa una nueva, sin grabar a nadie.
@@ -60,3 +60,8 @@ Quedaron sin guardar en `codigo\Flip` (rama `flip/stock-llt4`); copia en `E:\Fli
 | `set_ui_preferences`: `language` | rechazar los que no estén en `uiLanguages()` |
 | `add_text`: align, color, fontFamily, fontSize sueltos | atajo; `style` ya lo hace |
 | Orden sin clip | decidido por Jorge (2026-12-31): no actúa; el error dice cuál está seleccionado (`selected`) |
+
+### Vista en ventana (2026-12-31, 0.43.0 compilada)
+- Voces en inglés (mujer) y español (hombre mayor de Perú, locutor), barra que avanza, panel en el idioma de la voz guardada, ventana de 1100 × 640 con la lista que se desplaza, voz propia y diálogo de dos voces por MCP (`voices`), «video» bien dicho.
+- `move_clip`, `add_text`, `set_ui_preferences` y orden sin clip; un render de luz real detenido al 4,7 % siguió en el 4,7 %.
+- Extra `voz.descripcion` 1.0.0: 1,42 GB de descarga, 1,79 GB instalado.
