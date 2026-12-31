@@ -36603,8 +36603,8 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Niña</translation>
     </message>
     <message>
-        <source>Playful and curious, high voice, speaks fast</source>
-        <translation>Juguetona y curiosa, voz aguda, habla rápido</translation>
+        <source>Playful and curious, tells what happened at school</source>
+        <translation>Juguetona y curiosa, cuenta qué pasó en la escuela</translation>
     </message>
     <message>
         <source>Woman</source>
@@ -36653,6 +36653,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Who speaks</source>
         <translation>Quién habla</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Acento</translation>
     </message>
     <message>
         <source>Test text</source>
@@ -36817,6 +36821,46 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>La grabación es muy corta: graba al menos %1 segundos</translation>
     </message>
     <message>
+        <source>Mexico</source>
+        <translation>México</translation>
+    </message>
+    <message>
+        <source>Colombia</source>
+        <translation>Colombia</translation>
+    </message>
+    <message>
+        <source>Peru</source>
+        <translation>Perú</translation>
+    </message>
+    <message>
+        <source>Argentina</source>
+        <translation>Argentina</translation>
+    </message>
+    <message>
+        <source>Chile</source>
+        <translation>Chile</translation>
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation>España</translation>
+    </message>
+    <message>
+        <source>United States</source>
+        <translation>Estados Unidos</translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation>Reino Unido</translation>
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation>Brasil</translation>
+    </message>
+    <message>
+        <source>Portugal</source>
+        <translation>Portugal</translation>
+    </message>
+    <message>
         <source>Describe the voice first</source>
         <translation>Primero describe la voz</translation>
     </message>
@@ -36835,6 +36879,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Could not make up the voice</source>
         <translation>No se pudo crear la voz</translation>
+    </message>
+    <message>
+        <source>Could not save the voice</source>
+        <translation>No se pudo guardar la voz</translation>
     </message>
     <message>
         <source>Unknown voice</source>

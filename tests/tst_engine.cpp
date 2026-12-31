@@ -693,6 +693,34 @@ void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
     QVERIFY(!drift::QwenVoice::deserialize(blob.left(blob.size() - 1)).has_value());
     QVERIFY(!drift::QwenVoice::deserialize(QByteArray("junk")).has_value());
 
+    // A made-up voice (0.43) carries what it said, to go on from there.
+    drift::QwenVoice made;
+    made.sounds.assign(size_t(drift::QwenTts::kCodebooks) * 3, 2047);
+    made.sounds[5] = 12;
+    made.words = QStringLiteral("¿Qué tal, niña?");
+    made.described = QStringLiteral("A warm voice.");
+    made.pitch = 183.5f;
+    const QByteArray whole = made.serialize();
+    const auto again = drift::QwenVoice::deserialize(whole);
+    QVERIFY(again.has_value() && again->madeUp());
+    QVERIFY(!back->madeUp());
+    QCOMPARE(again->sounds, made.sounds);
+    QCOMPARE(again->words, made.words);
+    QCOMPARE(again->described, made.described);
+    QCOMPARE(again->pitch, made.pitch);
+    QVERIFY(!drift::QwenVoice::deserialize(whole.left(whole.size() - 1)).has_value());
+    made.sounds[4] = 4000; // no such sound
+    QVERIFY(!drift::QwenVoice::deserialize(made.serialize()).has_value());
+
+    // How high somebody speaks: a rich tone at 180 Hz, with silence around it; silence alone has none.
+    std::vector<float> tone(24000, 0.0f);
+    for (size_t i = 6000; i < 18000; ++i) {
+        for (int h = 1; h <= 4; ++h)
+            tone[i] += 0.2f / float(h) * std::sin(2.0f * 3.14159265f * 180.0f * float(h) * float(i) / 24000.0f);
+    }
+    QVERIFY(std::abs(drift::speechPitch(tone, 24000) - 180.0) < 3.0);
+    QCOMPARE(drift::speechPitch(std::vector<float>(24000, 0.0f), 24000), 0.0);
+
     // «Ġ» is the space, «Ã±» the two bytes of ñ; the earliest rule wins, and each number stands alone.
     drift::QwenTokenizer t;
     QString err;

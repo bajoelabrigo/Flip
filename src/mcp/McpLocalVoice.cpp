@@ -214,9 +214,16 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
             return err("bad_args", QStringLiteral("description is required"));
         if (voices->designSample(lang).isEmpty())
             return err("bad_args", QStringLiteral("language \"%1\" is not one of es, en, pt, fr, de, it, ru, ja, ko, zh").arg(lang));
+        const QString country = args.value(QStringLiteral("country")).toString().toLower();
+        QStringList countries;
+        for (const QVariant &c : voices->designCountries(lang))
+            countries << c.toMap().value(QStringLiteral("code")).toString();
+        if (!country.isEmpty() && !countries.contains(country))
+            return err("bad_args", countries.isEmpty() ? QStringLiteral("language \"%1\" has no countries to choose from").arg(lang)
+                                                       : QStringLiteral("country for \"%1\" is one of %2").arg(lang, countries.join(QStringLiteral(", "))));
         QString failure;
         const auto listen = QObject::connect(voices, &VoiceLibrary::error, voices, [&failure](const QString &m) { failure = m; });
-        voices->design(description, lang, who, args.value(QStringLiteral("age")).toString(), args.value(QStringLiteral("sample")).toString());
+        voices->design(description, lang, who, args.value(QStringLiteral("age")).toString(), args.value(QStringLiteral("sample")).toString(), country);
         QObject::disconnect(listen);
         if (!voices->designing())
             return err("bad_args", failure);
@@ -238,10 +245,13 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
                                                : QStringLiteral("n is 1 to %1").arg(count));
         if (!tts->available())
             return err("not_installed", QStringLiteral("The voice model is not installed: ask the user to install it in Audio > Voice"));
-        if (!voices->keepProposal(n - 1, name))
+        QString kept;
+        const auto listen = QObject::connect(voices, &VoiceLibrary::voiceAdded, voices, [&kept](const QString &id) { kept = id; });
+        const bool saved = voices->keepProposal(n - 1, name);
+        QObject::disconnect(listen);
+        if (!saved)
             return err("internal", QStringLiteral("The voice could not be kept"));
-        return ok({{QStringLiteral("job_id"), voices->encodeJobId()},
-                   {QStringLiteral("note"), QStringLiteral("Async: get_job's result has the id in `voice`, for local_tts_generate.")}});
+        return ok({{QStringLiteral("voice"), kept}, {QStringLiteral("name"), name}});
     }
     if (tool == QLatin1String("local_tts_pronounce")) {
         QString lang = args.value(QStringLiteral("language")).toString();

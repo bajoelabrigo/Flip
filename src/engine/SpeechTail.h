@@ -58,6 +58,49 @@ inline SpeechTail findSpeechTail(const std::vector<float> &wav, int sampleRate)
 
 // Where the speech of a generated sentence starts, with a breath of air before it: silence ahead of the
 // first word would add itself to the pause between sentences.
+// How high somebody speaks, in Hz: the middle one of their voiced moments, or 0 when there are none.
+inline double speechPitch(const std::vector<float> &wav, int sampleRate)
+{
+    const size_t window = size_t(sampleRate) / 20, hop = size_t(sampleRate) / 50;
+    const size_t shortest = size_t(sampleRate) / 500, longest = size_t(sampleRate) / 60;
+    float peak = 0.0f;
+    for (const float v : wav)
+        peak = std::max(peak, std::abs(v));
+    const double quiet = std::max(0.005, 0.12 * double(peak));
+    std::vector<double> found;
+    std::vector<float> x(window);
+    for (size_t at = 0; at + window <= wav.size(); at += hop) {
+        double mean = 0.0, energy = 0.0;
+        for (size_t i = 0; i < window; ++i)
+            mean += wav[at + i];
+        mean /= double(window);
+        for (size_t i = 0; i < window; ++i) {
+            x[i] = wav[at + i] - float(mean);
+            energy += double(x[i]) * x[i];
+        }
+        if (std::sqrt(energy / double(window)) < quiet)
+            continue;
+        double best = 0.0;
+        size_t lag = 0;
+        for (size_t k = shortest; k < longest; ++k) {
+            float sum = 0.0f;
+            for (size_t i = 0; i + k < window; ++i)
+                sum += x[i] * x[i + k];
+            if (sum > best) {
+                best = sum;
+                lag = k;
+            }
+        }
+        if (lag > 0 && best > 0.5 * energy)
+            found.push_back(double(sampleRate) / double(lag));
+    }
+    if (found.empty())
+        return 0.0;
+    const auto middle = found.begin() + std::ptrdiff_t(found.size() / 2);
+    std::nth_element(found.begin(), middle, found.end());
+    return *middle;
+}
+
 inline size_t findSpeechStart(const std::vector<float> &wav, int sampleRate)
 {
     constexpr float kQuiet = 0.008f;

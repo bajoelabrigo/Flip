@@ -35,6 +35,15 @@ Segunda revisión de Bloodshot (2026-12-31): añadidos líquido en vidrio, pieza
 
 Correcciones al mirar la prueba del candado a tamaño completo (2026-12-31): cantos con dientes y cilindros con facetas (`shape.js`), grietas en piezas delgadas y metal áspero apagado (`trace.js`), bordes del cromo que se perdían (`inside.js`), agujeros de la cinta que saltaban en el ejemplo `motion` (el aviso `lone_frame` tenía razón) y aviso falso `text_hidden` (`check.js`). Un video detenido sigue donde quedó: probado suelto con Edge (`pruebas\escena-suelta`); falta verlo en la app compilada.
 
+### Mejor calidad (pedido de Jorge, 2026-12-31: «que suenen nativas»)
+- Elegido por Jorge de oído entre cuatro formas de describir: mujer en inglés con país y ciudad, niña en español «real, sin sonar a dibujo animado», y el anciano como estaba. Sin país sonaban a extranjero que aprendió español.
+- La voz guardada sigue hablando con el modelo que la inventó, desde sus propios sonidos, su texto y su descripción (`QwenVoice::madeUp`, `voice-described.bin`). Copiarla con el modelo `voz.natural` bajaba a la niña de 421 a 308–338 Hz, también con la grabación y su texto.
+- Leer cada frase solo desde la descripción cambia de persona en cada frase (333, 273, 224 Hz): descartado.
+- Si una frase sale 15 % más aguda o más grave que la voz, se repite una vez y queda la más cercana (`speechPitch`).
+- El «parecido» por huella no distingue personas (0,97 entre la mujer y la niña): no usarlo para decidir.
+- Panel: idioma y acento (países) con quién habla; frase de prueba cotidiana. MCP: `country`; `keep_local_voice` responde enseguida.
+- Pruebas en `E:\FlipStudio\pruebas\voz-qwen` (`acento.py`, `sigue.py`, `zh.py`, `app43.py`). Alternativa sin probar: VoxCPM2 (Apache 2.0, 48 kHz, unos 8 GB de tarjeta).
+
 ## Mejoras del MCP del 19 de diciembre (Jorge, 2026-12-31: entran en la 0.43, junto con la voz a partir de una descripción; escritas a mano ese día, con pruebas en `tst_mcp`)
 
 Quedaron sin guardar en `codigo\Flip` (rama `flip/stock-llt4`); copia en `E:\FlipStudio\pruebas\mcp-19dic.patch`. Informe del hilo de los tutoriales de Holy App; sin compilar ni probar. No entra directo en 6 de 9 archivos: pasarlo a mano.

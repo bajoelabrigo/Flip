@@ -1007,10 +1007,17 @@ void McpTest::localVoiceWithoutTheModel()
              QStringLiteral("not_found"));
     const QString spanish = QStringLiteral("es");
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral(" voz  grave "), spanish, QStringLiteral("man"), QStringLiteral("elderly")),
-             QStringLiteral("Native Latin American Spanish. Male, elderly. Perfect audio quality. voz grave"));
-    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("girl"), QStringLiteral("elderly")),
-             QStringLiteral("Native Latin American Spanish. Female child, about eight years old. Perfect audio quality. alegre"));
-    QVERIFY(VoiceLibrary::designPrompt(QStringLiteral("acento de España"), spanish, {}, {}).startsWith(QStringLiteral("Native European Spanish. Perfect")));
+             QStringLiteral("Native Mexican Spanish. Male, elderly. Perfect audio quality. voz grave."));
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("Warm."), spanish, QStringLiteral("woman"), QStringLiteral("young"), QStringLiteral("pe")),
+             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker born and raised in Lima, with an authentic Peruvian Spanish accent. "
+                            "Warm. Speaks naturally. Studio-quality recording."));
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("boy"), QStringLiteral("elderly"), QStringLiteral("ar")),
+             QStringLiteral("Niño argentino de ocho años, su lengua materna es el español. Voz infantil real, natural y espontánea, "
+                            "sin exagerar ni sonar a dibujo animado. alegre."));
+    QCOMPARE(VoiceLibrary::designPrompt({}, QStringLiteral("fr"), QStringLiteral("man"), {}),
+             QStringLiteral("A French man, native French speaker born and raised in Paris, with an authentic French accent. "
+                            "Speaks naturally. Studio-quality recording."));
+    QVERIFY(VoiceLibrary::designPrompt({}, QStringLiteral("en"), QStringLiteral("woman"), {}).startsWith(QStringLiteral("An American woman, native English")));
 
     // A name taught, heard in a preview, and forgotten (0.42).
     const auto pronounce = [&](const QJsonObject &args) {

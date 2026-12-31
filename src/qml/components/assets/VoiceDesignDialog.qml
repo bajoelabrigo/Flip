@@ -29,7 +29,7 @@ ThemedDialog {
         { "label": qsTr("Documentary"), "who": "man", "age": "adult", "text": qsTr("Calm, clear and serious narrator, deliberate pace") },
         { "label": qsTr("Radio"), "who": "man", "age": "adult", "text": qsTr("Powerful radio host, a lot of energy, speaks fast") },
         { "label": qsTr("Bedtime"), "who": "woman", "age": "adult", "text": qsTr("Soft, sweet and slow voice, for bedtime stories") },
-        { "label": qsTr("Child"), "who": "girl", "age": "", "text": qsTr("Playful and curious, high voice, speaks fast") }
+        { "label": qsTr("Child"), "who": "girl", "age": "", "text": qsTr("Playful and curious, tells what happened at school") }
     ]
     readonly property var people: [
         { "id": "woman", "label": qsTr("Woman") }, { "id": "man", "label": qsTr("Man") },
@@ -40,6 +40,8 @@ ThemedDialog {
     ]
     property string who: ""
     property string age: ""
+    property string country: ""
+    readonly property var countries: EditorState.voices.designCountries(languageBox.currentValue || "")
     // The sentence of the language, until the person writes their own.
     property bool ownSample: false
     readonly property bool sampleReady: sampleField.text.trim().length === 0 || sampleField.text.trim().length >= 40
@@ -68,7 +70,7 @@ ThemedDialog {
     function make() {
         root.stopRequested()
         root.chosen = -1
-        EditorState.voices.design(descriptionField.text, languageBox.currentValue, root.who, root.age, sampleField.text)
+        EditorState.voices.design(descriptionField.text, languageBox.currentValue, root.who, root.age, sampleField.text, root.country)
     }
 
     onAccepted: {
@@ -120,7 +122,27 @@ ThemedDialog {
         Column {
             width: parent.width
             spacing: Theme.spacingXs
-            ThemedLabel { text: qsTr("Who speaks") }
+            Item {
+                width: parent.width
+                height: languageBox.height
+                ThemedLabel {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Who speaks")
+                }
+                ThemedComboBox {
+                    id: languageBox
+                    anchors.right: parent.right
+                    width: parent.width / 2
+                    enabled: !root.working
+                    model: root.languages
+                    textRole: "label"
+                    valueRole: "code"
+                    onActivated: {
+                        root.country = ""
+                        root.fillSample()
+                    }
+                }
+            }
             Flow {
                 width: parent.width
                 spacing: Theme.spacingXs
@@ -152,30 +174,35 @@ ThemedDialog {
                     }
                 }
             }
+            // Whose accent: one is always on, the first until another is pressed.
+            ThemedLabel {
+                visible: root.countries.length > 1
+                text: qsTr("Accent")
+            }
+            Flow {
+                visible: root.countries.length > 1
+                width: parent.width
+                spacing: Theme.spacingXs
+                Repeater {
+                    model: root.countries
+                    delegate: ThemedChip {
+                        required property var modelData
+                        required property int index
+                        text: modelData.label
+                        variant: "outline"
+                        enabled: !root.working
+                        selected: root.country === modelData.code || (root.country.length === 0 && index === 0)
+                        onClicked: root.country = modelData.code
+                    }
+                }
+            }
         }
 
         // 3. What the three will say.
         Column {
             width: parent.width
             spacing: Theme.spacingXs
-            Item {
-                width: parent.width
-                height: languageBox.height
-                ThemedLabel {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Test text")
-                }
-                ThemedComboBox {
-                    id: languageBox
-                    anchors.right: parent.right
-                    width: parent.width / 2
-                    enabled: !root.working
-                    model: root.languages
-                    textRole: "label"
-                    valueRole: "code"
-                    onActivated: root.fillSample()
-                }
-            }
+            ThemedLabel { text: qsTr("Test text") }
             ThemedTextArea {
                 id: sampleField
                 width: parent.width

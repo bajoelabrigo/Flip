@@ -162,6 +162,8 @@ public:
 
     // Model-lane workers only: loads on first use, then reuses the session.
     bool ensureLoaded(QString *err);
+    // The same for the voice that is to speak: one made up from a description is spoken by the model that made it.
+    bool ensureLoadedFor(const QString &voiceId, const QString &lang, QString *err);
     // Gives the engines' memory back; the next use loads them again.
     void unloadEngines();
     // Which model speaks: Qwen3-TTS («natural») or Chatterbox («expressive»). Fixed while a take is made.
@@ -271,8 +273,11 @@ private:
     VoiceLibrary *m_voices = nullptr;
     drift::ChatterboxTts m_engine;
     drift::QwenTts m_qwen;
+    drift::QwenTts m_designer{drift::QwenTts::Model::Design};
     std::atomic<bool> m_natural{false};
-    bool m_loadedNatural = false; // which one m_loaded is about; model lane only
+    enum class Engine { Expressive, Natural, Designer };
+    bool ensureEngine(Engine wanted, QString *err);
+    Engine m_loadedEngine = Engine::Expressive; // which one m_loaded is about; model lane only
     bool m_hasExpressive = false;
     bool m_hasNatural = false;
     bool m_hasDesign = false;

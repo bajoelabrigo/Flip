@@ -36478,7 +36478,7 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Playful and curious, high voice, speaks fast</source>
+        <source>Playful and curious, tells what happened at school</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36527,6 +36527,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Who speaks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36692,6 +36696,46 @@ If playback stutters, try another.</source>
         <translation>녹음이 너무 짧습니다: %1초 이상 녹음하세요</translation>
     </message>
     <message>
+        <source>Mexico</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colombia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Peru</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Argentina</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>United States</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>United Kingdom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brazil</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Portugal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Describe the voice first</source>
         <translation type="unfinished"></translation>
     </message>
@@ -36709,6 +36753,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Could not make up the voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the voice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
