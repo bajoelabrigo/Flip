@@ -823,6 +823,7 @@ bool WhisperTranscriber::modelPresent()
 
 bool WhisperTranscriber::available()
 {
+    const std::lock_guard<std::recursive_mutex> use(m_use);
     return d->ensureLoaded();
 }
 
@@ -871,8 +872,14 @@ WhisperResult WhisperTranscriber::transcribe(
     return result;
 }
 
+bool WhisperTranscriber::loaded() const
+{
+    return d->loaded;
+}
+
 void WhisperTranscriber::unload()
 {
+    const std::lock_guard<std::recursive_mutex> use(m_use);
     d->encoder.reset();
     d->decoder.reset();
     d->decoderPast.reset();
@@ -890,6 +897,7 @@ WhisperResult WhisperTranscriber::transcribeSegments(
     const std::vector<float> &pcm, const std::function<bool(double, const QString &)> &progress,
     const QString &languageCode, bool translateToEnglish)
 {
+    const std::lock_guard<std::recursive_mutex> use(m_use);
     WhisperResult result;
     if (!d->ensureLoaded()) {
         result.error = d->error;

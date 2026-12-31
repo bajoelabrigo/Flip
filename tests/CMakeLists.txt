@@ -8,6 +8,11 @@ target_link_libraries(tst_core PRIVATE Qt6::Test driftcore)
 target_compile_definitions(tst_core PRIVATE DRIFT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 add_test(NAME Core COMMAND tst_core)
 
+qt_add_executable(tst_speechtext tst_speechtext.cpp)
+target_include_directories(tst_speechtext PRIVATE ../src)
+target_link_libraries(tst_speechtext PRIVATE Qt6::Test driftengine)
+add_test(NAME SpeechText COMMAND tst_speechtext)
+
 qt_add_executable(tst_pdfsource tst_pdfsource.cpp)
 target_include_directories(tst_pdfsource PRIVATE ../src)
 target_link_libraries(tst_pdfsource PRIVATE Qt6::Test driftcore)

@@ -16818,6 +16818,12 @@ void EditorStateTest::speechScriptSplitsIntoSentencesAndPauses()
     QCOMPARE(parts.at(3).second, 0.5);
     QCOMPARE(parts.at(4).first, QStringLiteral("ya"));
     QCOMPARE(parts.at(4).second, 0.0);
+    // The dot of an abbreviation or a list number does not end the sentence (0.42).
+    const auto people = TtsController::splitScript(QStringLiteral("Llegó el Sr. Pérez de EE. UU. a las 3. 1. Abre Flip Studio. Listo."));
+    QCOMPARE(people.size(), 3);
+    QCOMPARE(people.at(0).first, QStringLiteral("Llegó el Sr. Pérez de EE. UU. a las 3."));
+    QCOMPARE(people.at(1).first, QStringLiteral("1. Abre Flip Studio."));
+    QCOMPARE(people.at(2).first, QStringLiteral("Listo."));
     // One before the first word is not lost.
     QCOMPARE(TtsController::leadingPause(QStringLiteral(" [pausa 0,7s] Hola.")), 0.7);
     QCOMPARE(TtsController::leadingPause(QStringLiteral("Hola [pausa 2s] ya")), 0.0);

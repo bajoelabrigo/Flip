@@ -24,6 +24,9 @@ std::vector<float> readMono(const QString &path, TimeUs inUs, TimeUs outUs, int 
                             const std::function<bool(double)> &progress = {},
                             bool *cancelled = nullptr);
 
+// 24 kHz speech (what the voice models speak) at the 16 kHz the listening ones take.
+std::vector<float> speech24kTo16k(const std::vector<float> &pcm);
+
 // Writes 16 kHz mono PCM to a FLAC file in the temp directory for upload. Empty on failure.
 QString writeTempFlac16k(const std::vector<float> &pcm, QString *errorOut);
 

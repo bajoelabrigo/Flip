@@ -979,6 +979,22 @@ void McpTest::localVoiceWithoutTheModel()
                  QStringLiteral("not_installed"));
     }
     QCOMPARE(failure(call(QStringLiteral("local_tts_place"))), QStringLiteral("not_found"));
+
+    // A name taught, heard in a preview, and forgotten (0.42).
+    const auto pronounce = [&](const QJsonObject &args) {
+        const QJsonObject answer = call(QStringLiteral("local_tts_pronounce"), args);
+        return answer.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject();
+    };
+    const QString es = QStringLiteral("es");
+    r = pronounce({{QStringLiteral("language"), es}, {QStringLiteral("write"), QStringLiteral("Zorblax")},
+                   {QStringLiteral("say"), QStringLiteral("Sorblacs")}, {QStringLiteral("text"), QStringLiteral("Zorblax mide 5 cm")}});
+    QCOMPARE(r.value(QStringLiteral("said")).toString(), QStringLiteral("Sorblacs mide cinco centímetros"));
+    const int taught = r.value(QStringLiteral("words")).toArray().size();
+    r = pronounce({{QStringLiteral("language"), es}, {QStringLiteral("write"), QStringLiteral("zorblax")}});
+    QCOMPARE(r.value(QStringLiteral("words")).toArray().size(), taught - 1);
+    QCOMPARE(failure(call(QStringLiteral("local_tts_pronounce"), {{QStringLiteral("language"), QStringLiteral("xx")}})),
+             QStringLiteral("bad_args"));
+
     r = call(QStringLiteral("local_tts_discard"));
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
 }

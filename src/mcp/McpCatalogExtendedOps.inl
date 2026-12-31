@@ -1917,7 +1917,11 @@
           "by one; [pausa 1s] marks a silence, a blank line a longer breath. Async: returns {job_id} "
           "(get_job); the first take loads the model (about a minute). With place (default true) the take "
           "goes on a free audio lane at `at` (default the playhead) when it is ready, with captions when "
-          "asked; with place:false it waits for local_tts_place or local_tts_discard. Fails not_installed "
+          "asked; with place:false it waits for local_tts_place or local_tts_discard. Numbers, units, money, "
+          "dates, Bible verses and initials are said in words (es, en, pt): write them normally. Each sentence "
+          "is listened to and said again when it came out wrong; get_job's result lists in `doubtful` "
+          "[{sentence, text, heard}] those still not said as written: reword them, or teach a name with "
+          "local_tts_pronounce. Fails not_installed "
           "without the voice model, busy while another take is speaking or waiting.",
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
@@ -1929,6 +1933,14 @@
                         {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds for the take (default: the playhead)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}},
                        {QStringLiteral("text")}) },
+        { "local_tts_pronounce", "voice", "Teach the offline voice to say a name",
+          "Keeps how a name or word sounds, for every later voice in that language: {write:\"Claude\", "
+          "say:\"Clod\"}; an empty `say` forgets it. Captions keep it as written. Without write it only lists. "
+          "With `text`, `said` is that text as the voice will say it (nothing is spoken). {language, words, said?}.",
+          objectSchema({{QStringLiteral("write"), stringProp(QStringLiteral("The word or name as it is written"))},
+                        {QStringLiteral("say"), stringProp(QStringLiteral("How it sounds, spelled in that language; empty = forget it"))},
+                        {QStringLiteral("language"), stringProp(QStringLiteral("Language code (default: the last one used)"))},
+                        {QStringLiteral("text"), stringProp(QStringLiteral("A text to preview in words"))}}) },
         { "local_tts_place", "voice", "Put the waiting voice take on the timeline",
           "Places the take local_tts_generate({place:false}) left waiting. Fails not_found when there is "
           "none, busy while it is still being spoken.",

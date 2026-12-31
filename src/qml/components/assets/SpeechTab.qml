@@ -509,9 +509,24 @@ Item {
                                     tooltip: qsTr("Listen to this sentence")
                                     onClicked: root.play(sentenceRow.modelData.url)
                                 }
+                                // What was heard does not match what is written, not even after saying it again.
+                                IconGlyph {
+                                    id: sentenceDoubt
+                                    visible: sentenceRow.modelData.doubtful === true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    glyph: Theme.icons.warning
+                                    iconColor: Theme.warning
+                                    iconSize: Theme.iconSizeSm
+                                    HoverHandler { id: doubtHover }
+                                    ThemedToolTip {
+                                        visible: doubtHover.hovered
+                                        text: qsTr("It sounds like: «%1». Listen to it, or speak it again.").arg(sentenceRow.modelData.heard)
+                                    }
+                                }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: parent.width - sentencePlay.width - sentenceAgain.width - parent.spacing * 2
+                                           - (sentenceDoubt.visible ? sentenceDoubt.width + parent.spacing : 0)
                                     elide: Text.ElideRight
                                     text: sentenceRow.modelData.text
                                     color: Theme.panelForeground
@@ -699,6 +714,33 @@ Item {
                         font.pixelSize: Theme.fontSizeXs
                     }
 
+                    ThemedCheckBox {
+                        width: parent.width
+                        text: qsTr("Check each sentence, and say it again if it came out wrong")
+                        enabled: EditorState.tts.canCheck && !EditorState.tts.running
+                        checked: EditorState.tts.checkSpeech && EditorState.tts.canCheck
+                        onToggled: EditorState.tts.checkSpeech = checked
+                    }
+
+                    // It listens with the captions' speech recognition: without it there is nothing to check with.
+                    ThemedButton {
+                        visible: !EditorState.tts.canCheck
+                        width: parent.width
+                        text: qsTr("Get speech recognition to check it")
+                        variant: "ghost"
+                        glyph: Theme.icons.download
+                        onClicked: root.Window.window.openAddonManager("whisper-model")
+                    }
+
+                    ThemedButton {
+                        width: parent.width
+                        text: qsTr("How words are said…")
+                        variant: "secondary"
+                        glyph: Theme.icons.pencil
+                        tooltip: qsTr("Teach the voice to say a name")
+                        onClicked: pronunciationDialog.openFor(langBox.currentValue, langBox.currentText)
+                    }
+
                     ThemedButton {
                         id: newVoiceButton
                         width: parent.width
@@ -759,6 +801,10 @@ Item {
                 }
             }
         }
+    }
+
+    PronunciationDialog {
+        id: pronunciationDialog
     }
 
     NameDialog {

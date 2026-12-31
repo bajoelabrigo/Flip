@@ -761,6 +761,8 @@ add_library(driftengine STATIC
     src/engine/WhisperTranscriber.cpp
     src/engine/SpellCheck.h
     src/engine/SpellCheck.cpp
+    src/engine/SpeechText.h
+    src/engine/SpeechText.cpp
     src/engine/ChatterboxTokenizer.h
     src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
@@ -1440,6 +1442,7 @@ qt_add_qml_module(drift
         src/qml/components/assets/ScenesTab.qml
         src/qml/components/assets/SubtitlesTab.qml
         src/qml/components/assets/SpeechTab.qml
+        src/qml/components/assets/PronunciationDialog.qml
         src/qml/components/assets/VoiceGallery.qml
         src/qml/components/assets/StickersTab.qml
         src/qml/components/assets/ShapesTab.qml

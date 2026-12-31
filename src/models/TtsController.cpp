@@ -8,12 +8,15 @@
 #include "engine/LoudnessMeter.h"
 #include "engine/OrtRuntime.h"
 #include "engine/SpeechAudio.h"
+#include "engine/WhisperTranscriber.h"
 #include "core/ZipArchive.h"
 
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QLocale>
 #include <QPointer>
 #include <QRegularExpression>
@@ -68,6 +71,7 @@ struct CueSpeech
     drift::TimeUs startUs = 0;
     double cueSeconds = 0.0;
     double speechSeconds = 0.0;
+    bool doubtful = false;
 };
 
 } // namespace
@@ -99,6 +103,11 @@ TtsController::~TtsController()
 
 void TtsController::refreshAvailability()
 {
+    const bool canCheck = drift::WhisperTranscriber::modelPresent() && drift::ort::available();
+    if (canCheck != m_canCheck) {
+        m_canCheck = canCheck;
+        emit checkChanged();
+    }
     const bool now = !drift::resolveChatterboxModelDir().isEmpty() && drift::ort::available();
     if (now == m_available)
         return;
@@ -230,6 +239,8 @@ void TtsController::releaseIdleModel()
                          [this](JobContext &ctx) {
                              m_loaded.store(false);
                              m_engine.unload();
+                             if (m_loadedWhisper.exchange(false))
+                                 drift::WhisperTranscriber::instance().unload();
                              ctx.succeed({});
                          },
                          [self](const QJsonObject &) {
@@ -284,6 +295,132 @@ double TtsController::lastPitch() const
     return QSettings().value(QStringLiteral("tts/pitch"), 1.0).toDouble();
 }
 
+bool TtsController::checkSpeech() const
+{
+    return QSettings().value(QStringLiteral("tts/check"), true).toBool();
+}
+
+void TtsController::setCheckSpeech(bool on)
+{
+    if (on == checkSpeech())
+        return;
+    QSettings().setValue(QStringLiteral("tts/check"), on);
+    emit checkChanged();
+}
+
+namespace {
+QJsonArray storedPronunciations()
+{
+    return QJsonDocument::fromJson(QSettings().value(QStringLiteral("tts/pronunciations")).toString().toUtf8()).array();
+}
+} // namespace
+
+QList<drift::Pronunciation> TtsController::pronunciationList(const QString &lang)
+{
+    QList<drift::Pronunciation> out;
+    for (const QJsonValue &v : storedPronunciations()) {
+        const QJsonObject o = v.toObject();
+        if (o.value(QStringLiteral("lang")).toString() == lang)
+            out.append({o.value(QStringLiteral("write")).toString(), o.value(QStringLiteral("say")).toString()});
+    }
+    return out;
+}
+
+QVariantList TtsController::pronunciations(const QString &lang) const
+{
+    QVariantList out;
+    for (const drift::Pronunciation &p : pronunciationList(lang))
+        out.append(QVariantMap{{QStringLiteral("lang"), lang}, {QStringLiteral("write"), p.write}, {QStringLiteral("say"), p.say}});
+    return out;
+}
+
+bool TtsController::setPronunciation(const QString &lang, const QString &write, const QString &say)
+{
+    const QString word = write.simplified();
+    const QString said = say.simplified();
+    if (word.isEmpty() || lang.isEmpty())
+        return false;
+    QJsonArray kept;
+    for (const QJsonValue &v : storedPronunciations()) {
+        const QJsonObject o = v.toObject();
+        if (o.value(QStringLiteral("lang")).toString() != lang
+            || o.value(QStringLiteral("write")).toString().compare(word, Qt::CaseInsensitive) != 0)
+            kept.append(o);
+    }
+    if (!said.isEmpty())
+        kept.append(QJsonObject{{QStringLiteral("lang"), lang}, {QStringLiteral("write"), word}, {QStringLiteral("say"), said}});
+    QSettings().setValue(QStringLiteral("tts/pronunciations"),
+                         QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact)));
+    emit pronunciationsChanged();
+    return true;
+}
+
+QString TtsController::spokenPreview(const QString &text, const QString &lang) const
+{
+    return drift::spokenText(text, lang, pronunciationList(lang));
+}
+
+TtsController::SpeakOptions TtsController::speakOptions(const QString &lang, double exaggeration) const
+{
+    return {lang, static_cast<float>(exaggeration), checkSpeech() && m_canCheck, pronunciationList(lang)};
+}
+
+TtsController::Reading TtsController::speakSentence(const QString &text, const drift::VoiceConditioning &voice,
+                                                    const SpeakOptions &options, unsigned variant,
+                                                    const std::function<bool(double, Stage)> &progress, QString *err)
+{
+    constexpr int kExtraReadings = 3;
+    const QString spoken = drift::spokenText(text, options.lang, options.pronunciations);
+    const double share = options.check ? 0.8 : 1.0; // the rest of the bar listens
+    Reading best;
+    double bestScore = -1.0;
+    QStringList heardBefore;
+    for (int reading = 0; reading <= kExtraReadings; ++reading) {
+        const Stage stage = reading == 0 ? Stage::Speaking : Stage::Again;
+        std::vector<float> pcm = m_engine.synthesize(
+            spoken.isEmpty() ? text : spoken, options.lang, voice, options.exaggeration,
+            [&](double p) { return progress(p * share, stage); }, err,
+            reading == 0 ? variant : variant + unsigned(reading) * 15485863u);
+        if (pcm.empty()) {
+            // Cancelled, or a later reading failed: the ones before it are still good.
+            if (!progress(share, stage))
+                return {};
+            if (best.pcm.empty())
+                return {};
+            break;
+        }
+        if (!options.check)
+            return {std::move(pcm), {}, false};
+        if (!progress(share, Stage::Listening))
+            return {};
+        drift::WhisperTranscriber &whisper = drift::WhisperTranscriber::instance();
+        if (!whisper.loaded())
+            m_loadedWhisper.store(true);
+        const drift::WhisperResult result = whisper.transcribeSegments(
+            drift::speech24kTo16k(pcm), [&](double, const QString &) { return progress(share, Stage::Listening); },
+            options.lang);
+        if (result.cancelled)
+            return {};
+        if (!result.ok) // it cannot listen: the voice is worth more than its check
+            return {std::move(pcm), {}, false};
+        QStringList parts;
+        for (const drift::SubtitleCue &cue : result.cues)
+            parts << cue.text;
+        const QString heard = parts.join(QLatin1Char(' ')).simplified();
+        const drift::SpeechMatch match = drift::compareSpeech(text, heard, options.lang, options.pronunciations);
+        if (match.score() > bestScore) {
+            bestScore = match.score();
+            best = {std::move(pcm), heard, !match.good()};
+        }
+        const QString key = drift::soundKey(heard, options.lang);
+        // Heard the same twice: it is how this transcriber writes it, and another reading says no more.
+        if (match.good() || heardBefore.contains(key))
+            break;
+        heardBefore << key;
+    }
+    return best;
+}
+
 namespace {
 // A sentence ends in a short breath; a blank line, a longer one (seconds, at normal speed).
 constexpr double kSentenceGap = 0.12;
@@ -321,10 +458,16 @@ QList<QPair<QString, double>> TtsController::splitScript(const QString &text)
         for (int p = 0; p < paragraphs.size(); ++p) {
             QString paragraph = paragraphs.at(p);
             paragraph.replace(QLatin1Char('\n'), QLatin1Char(' '));
-            for (const QString &piece : paragraph.split(sentenceEndRe, Qt::SkipEmptyParts)) {
-                const QString sentence = piece.simplified();
+            QString sentence;
+            const QStringList pieces = paragraph.split(sentenceEndRe, Qt::SkipEmptyParts);
+            for (int i = 0; i < pieces.size(); ++i) {
+                sentence = (sentence + QLatin1Char(' ') + pieces.at(i)).simplified();
+                // «El Sr. Pérez» is one sentence: the dot is the abbreviation's (0.42).
+                if (i + 1 < pieces.size() && drift::sentenceGoesOn(sentence, pieces.at(i + 1).trimmed()))
+                    continue;
                 if (!sentence.isEmpty())
                     out.append({sentence, kSentenceGap});
+                sentence.clear();
             }
             if (!out.isEmpty() && p + 1 < paragraphs.size())
                 out.last().second = kParagraphGap;
@@ -571,7 +714,25 @@ void TtsController::adoptTake(const QList<Line> &lines, const TakeFiles &files)
     m_lastTakeResult = {{QStringLiteral("seconds"), std::round(files.seconds * 100.0) / 100.0},
                         {QStringLiteral("path"), QDir::toNativeSeparators(files.path)},
                         {QStringLiteral("sentences"), int(m_lines.size())}};
+    QJsonArray doubtful;
+    bool checked = false;
+    for (int i = 0; i < m_lines.size(); ++i) {
+        checked = checked || !m_lines.at(i).heard.isEmpty();
+        if (m_lines.at(i).doubtful)
+            doubtful.append(QJsonObject{{QStringLiteral("sentence"), i + 1},
+                                        {QStringLiteral("text"), m_lines.at(i).text},
+                                        {QStringLiteral("heard"), m_lines.at(i).heard}});
+    }
+    if (checked)
+        m_lastTakeResult.insert(QStringLiteral("doubtful"), doubtful);
     emit takeChanged();
+}
+
+QString TtsController::takeReadyMessage() const
+{
+    const int doubtful = int(std::count_if(m_lines.cbegin(), m_lines.cend(), [](const Line &l) { return l.doubtful; }));
+    return doubtful > 0 ? tr("Listen to it: %n marked sentence(s) may not be said as written", nullptr, doubtful)
+                        : tr("Listen to it, then add it to the timeline");
 }
 
 QVariantList TtsController::sentences() const
@@ -580,7 +741,9 @@ QVariantList TtsController::sentences() const
     for (const Line &line : m_lines)
         out.append(QVariantMap{{QStringLiteral("text"), line.text},
                                {QStringLiteral("url"), line.path.isEmpty() ? QUrl() : QUrl::fromLocalFile(line.path)},
-                               {QStringLiteral("seconds"), line.seconds}});
+                               {QStringLiteral("seconds"), line.seconds},
+                               {QStringLiteral("heard"), line.heard},
+                               {QStringLiteral("doubtful"), line.doubtful}});
     return out;
 }
 
@@ -639,7 +802,11 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
         for (int i = 0; i < sentences.size(); ++i) {
             // A turn of the dialogue ends in a longer breath than a sentence.
             const double after = dialogue && i + 1 == sentences.size() ? kParagraphGap : sentences.at(i).second;
-            lines->append({sentences.at(i).first, after, voice, {}, {}, 0.0});
+            Line line;
+            line.text = sentences.at(i).first;
+            line.pauseAfter = after;
+            line.voiceId = voice;
+            lines->append(line);
         }
     }
     if (lines->isEmpty())
@@ -651,10 +818,11 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
     m_lastTriedScript = script;
     const unsigned variant = m_scriptTries == 0 ? 0u : unsigned(m_scriptTries) * 104729u;
     auto files = std::make_shared<TakeFiles>();
+    const SpeakOptions options = speakOptions(lang, exaggeration);
     const QPointer<TtsController> self(this);
     startTakeJob(
         tr("Queued"),
-        [this, lines, files, voiceId, lang, exaggeration, speed, pitch, script, variant](JobContext &ctx) {
+        [this, lines, files, voiceId, options, speed, pitch, script, variant](JobContext &ctx) {
             QString err;
             ctx.progress(0.0, tr("Loading voice model…"));
             if (!ensureLoaded(&err))
@@ -674,21 +842,27 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
                         return ctx.fail(QStringLiteral("internal"), err);
                     voices.emplace(id, *prepared);
                 }
-                std::vector<float> pcm = m_engine.synthesize(
-                    line.text, lang, voices.at(id), static_cast<float>(exaggeration),
-                    [&ctx, i, count](double p) {
+                Reading said = speakSentence(
+                    line.text, voices.at(id), options, variant == 0 ? 0u : variant + unsigned(i),
+                    [&ctx, i, count](double p, Stage stage) {
                         ctx.progress(0.04 + 0.92 * (i + p) / count,
-                                     tr("Speaking sentence %1 of %2…").arg(i + 1).arg(count));
+                                     (stage == Stage::Listening ? tr("Checking sentence %1 of %2…")
+                                      : stage == Stage::Again   ? tr("Sentence %1 of %2 came out wrong: saying it again…")
+                                                                : tr("Speaking sentence %1 of %2…"))
+                                         .arg(i + 1)
+                                         .arg(count));
                         return !ctx.cancelled();
                     },
-                    &err, variant == 0 ? 0u : variant + unsigned(i));
+                    &err);
                 if (ctx.cancelled())
                     return;
-                if (pcm.empty())
+                if (said.pcm.empty())
                     return ctx.fail(QStringLiteral("internal"),
                                     tr("Sentence %1 could not be spoken: %2").arg(i + 1)
                                         .arg(err.isEmpty() ? tr("No speech was produced") : err));
-                line.pcm = std::make_shared<const std::vector<float>>(std::move(pcm));
+                line.pcm = std::make_shared<const std::vector<float>>(std::move(said.pcm));
+                line.heard = said.heard;
+                line.doubtful = said.doubtful;
             }
             ctx.progress(0.97, tr("Putting the take together…"));
             *files = writeTake(*lines, speed, pitch, script);
@@ -704,7 +878,7 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
             self->m_takeSpeed = speed;
             self->m_takePitch = pitch;
             self->adoptTake(*lines, *files);
-            self->setStatus(tr("Listen to it, then add it to the timeline"));
+            self->setStatus(self->takeReadyMessage());
             emit self->finished(true, self->m_status);
         });
 }
@@ -718,10 +892,11 @@ void TtsController::regenerateSentence(int index, const QString &voiceId, const 
     const double speed = m_takeSpeed;
     const double pitch = m_takePitch;
     const QString script = m_takeScript;
+    const SpeakOptions options = speakOptions(lang, exaggeration);
     const QPointer<TtsController> self(this);
     startTakeJob(
         tr("Speaking sentence %1 again…").arg(index + 1),
-        [this, lines, files, index, voiceId, lang, exaggeration, speed, pitch, script](JobContext &ctx) {
+        [this, lines, files, index, voiceId, options, speed, pitch, script](JobContext &ctx) {
             QString err;
             if (!ensureLoaded(&err))
                 return ctx.fail(QStringLiteral("internal"), err);
@@ -733,18 +908,22 @@ void TtsController::regenerateSentence(int index, const QString &voiceId, const 
                                                     : m_voices->conditioning(line.voiceId, &err);
             // Another reading each time: the same words with variant 0 come back the same.
             line.redo += 1;
-            std::vector<float> pcm = m_engine.synthesize(
-                line.text, lang, own ? *own : *voice, static_cast<float>(exaggeration),
-                [&ctx, index](double p) {
-                    ctx.progress(0.05 + 0.9 * p, tr("Speaking sentence %1 again…").arg(index + 1));
+            Reading said = speakSentence(
+                line.text, own ? *own : *voice, options, unsigned(line.redo) * 7919u + unsigned(index) + 1u,
+                [&ctx, index](double p, Stage stage) {
+                    ctx.progress(0.05 + 0.9 * p, (stage == Stage::Listening ? tr("Checking sentence %1…")
+                                                                            : tr("Speaking sentence %1 again…"))
+                                                     .arg(index + 1));
                     return !ctx.cancelled();
                 },
-                &err, unsigned(line.redo) * 7919u + unsigned(index) + 1u);
+                &err);
             if (ctx.cancelled())
                 return;
-            if (pcm.empty())
+            if (said.pcm.empty())
                 return ctx.fail(QStringLiteral("internal"), err.isEmpty() ? tr("No speech was produced") : err);
-            line.pcm = std::make_shared<const std::vector<float>>(std::move(pcm));
+            line.pcm = std::make_shared<const std::vector<float>>(std::move(said.pcm));
+            line.heard = said.heard;
+            line.doubtful = said.doubtful;
             *files = writeTake(*lines, speed, pitch, script);
             if (files->path.isEmpty())
                 return ctx.fail(QStringLiteral("internal"), files->error);
@@ -1101,6 +1280,7 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
     }
     remember(voiceId, lang, exaggeration);
     const QString voiceName = m_voices->nameFor(voiceId);
+    const SpeakOptions options = speakOptions(lang, exaggeration);
     m_running = true;
     m_progress = 0.0;
     emit runningChanged();
@@ -1109,7 +1289,7 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
     const QPointer<TtsController> self(this);
     m_jobId = m_app->m_jobs->start(
         QStringLiteral("tts"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
-        [this, lines, voiceId, lang, exaggeration](JobContext &ctx) {
+        [this, lines, voiceId, options](JobContext &ctx) {
             QString err;
             ctx.progress(0.0, tr("Loading voice model…"));
             if (!ensureLoaded(&err))
@@ -1123,14 +1303,18 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
             const int count = static_cast<int>(lines->size());
             for (int i = 0; i < count; ++i) {
                 CueSpeech &line = (*lines)[i];
-                const std::vector<float> pcm = m_engine.synthesize(
-                    line.text, lang, *voice, static_cast<float>(exaggeration),
-                    [&ctx, i, count](double p) {
+                const Reading said = speakSentence(
+                    line.text, *voice, options, 0u,
+                    [&ctx, i, count](double p, Stage stage) {
                         ctx.progress(0.05 + 0.95 * (i + p) / count,
-                                     tr("Speaking line %1 of %2…").arg(i + 1).arg(count));
+                                     (stage == Stage::Listening ? tr("Checking line %1 of %2…") : tr("Speaking line %1 of %2…"))
+                                         .arg(i + 1)
+                                         .arg(count));
                         return !ctx.cancelled();
                     },
                     &err);
+                const std::vector<float> &pcm = said.pcm;
+                line.doubtful = said.doubtful;
                 if (ctx.cancelled())
                     return;
                 if (pcm.empty())
@@ -1180,6 +1364,9 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
             QString message = tr("Generated %n line(s)", nullptr, placed);
             if (longer > 0)
                 message += tr("; %n ran longer than their captions", nullptr, longer);
+            const int doubtful = int(std::count_if(lines->cbegin(), lines->cend(), [](const CueSpeech &l) { return l.doubtful; }));
+            if (doubtful > 0)
+                message += tr("; listen to %n of them: they may not be said as written", nullptr, doubtful);
             // A line that could not be added is said, not skipped in silence (0.30).
             if (lost > 0)
                 message += tr("; %n could not be added", nullptr, lost);
