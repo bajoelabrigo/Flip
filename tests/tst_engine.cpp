@@ -627,6 +627,16 @@ void EngineTest::speechTailCutsAMurmur()
     tone(late, 1.0, 0.4f);
     QVERIFY(std::abs(double(drift::findSpeechStart(late, rate)) / rate - 0.44) < 0.01);
     QCOMPARE(drift::findSpeechStart(murmur, rate), size_t(0));
+    // So does the breath taken before it; a soft first consonant, joined to the word, stays.
+    std::vector<float> breath;
+    tone(breath, 0.3, 0.012f);
+    breath.resize(breath.size() + size_t(rate) / 5, 0.0f);
+    tone(breath, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(breath, rate)) / rate - 0.44) < 0.011);
+    std::vector<float> softly(size_t(rate) / 5, 0.0f);
+    tone(softly, 0.08, 0.012f);
+    tone(softly, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(softly, rate)) / rate - 0.14) < 0.011);
     QCOMPARE(drift::findSpeechStart({}, rate), size_t(0));
     // A short sound alone before the sentence is found; a sentence that just starts is not.
     std::vector<float> stray;

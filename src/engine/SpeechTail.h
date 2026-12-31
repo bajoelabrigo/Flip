@@ -56,8 +56,6 @@ inline SpeechTail findSpeechTail(const std::vector<float> &wav, int sampleRate)
     return tail;
 }
 
-// Where the speech of a generated sentence starts, with a breath of air before it: silence ahead of the
-// first word would add itself to the pause between sentences.
 // How high somebody speaks, in Hz: the middle one of their voiced moments, or 0 when there are none.
 inline double speechPitch(const std::vector<float> &wav, int sampleRate)
 {
@@ -101,13 +99,44 @@ inline double speechPitch(const std::vector<float> &wav, int sampleRate)
     return *middle;
 }
 
+// How loud each stretch of `window` samples is, and the voice's own level: the mean of its loudest twenty.
+inline std::vector<double> speechLevels(const std::vector<float> &wav, size_t window)
+{
+    std::vector<double> level(wav.size() / window, 0.0);
+    for (size_t w = 0; w < level.size(); ++w) {
+        for (size_t k = w * window; k < (w + 1) * window; ++k)
+            level[w] += double(wav[k]) * double(wav[k]);
+        level[w] = std::sqrt(level[w] / double(window));
+    }
+    return level;
+}
+
+inline double loudestLevel(std::vector<double> level)
+{
+    const size_t top = std::min<size_t>(20, level.size());
+    std::partial_sort(level.begin(), level.begin() + std::ptrdiff_t(top), level.end(), std::greater<>());
+    double sum = 0.0;
+    for (size_t k = 0; k < top; ++k)
+        sum += level[k] / double(top);
+    return sum;
+}
+
+// Where the speech of a generated sentence starts, with a breath of air before it: silence ahead of the
+// first word would add itself to the pause between sentences.
+// The voice taking breath, 30 dB under itself, goes with that silence; a soft first consonant does not.
 inline size_t findSpeechStart(const std::vector<float> &wav, int sampleRate)
 {
-    constexpr float kQuiet = 0.008f;
-    const auto first = std::find_if(wav.begin(), wav.end(), [](float v) { return std::fabs(v) >= kQuiet; });
-    if (first == wav.end())
+    const size_t window = size_t(std::max(1, sampleRate / 100));
+    const std::vector<double> level = speechLevels(wav, window);
+    const double voice = loudestLevel(level);
+    if (voice <= 0.0)
         return 0;
-    const size_t at = size_t(first - wav.begin());
+    size_t w = 0;
+    while (level[w] < voice * 0.06)
+        ++w;
+    for (size_t k = 0; k < 12 && w > 0 && level[w - 1] >= voice * 0.01; ++k)
+        --w;
+    const size_t at = w * window;
     const size_t air = size_t(sampleRate) * 6 / 100;
     return at > air ? at - air : 0;
 }
@@ -121,17 +150,8 @@ inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
     const size_t n = wav.size() / window;
     if (n < 100)
         return 0;
-    std::vector<double> level(n, 0.0);
-    for (size_t w = 0; w < n; ++w) {
-        for (size_t k = w * window; k < (w + 1) * window; ++k)
-            level[w] += double(wav[k]) * double(wav[k]);
-        level[w] = std::sqrt(level[w] / double(window));
-    }
-    std::vector<double> loudest = level;
-    std::partial_sort(loudest.begin(), loudest.begin() + 20, loudest.end(), std::greater<>());
-    double voice = 0.0;
-    for (size_t k = 0; k < 20; ++k)
-        voice += loudest[k] / 20.0;
+    const std::vector<double> level = speechLevels(wav, window);
+    const double voice = loudestLevel(level);
     const auto speaks = [&](size_t w) { return level[w] > 0.0 && level[w] >= voice * 0.06; };
 
     size_t from = 0;
