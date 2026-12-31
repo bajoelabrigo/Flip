@@ -8,6 +8,7 @@
 #include <QDateTime>
 #include <QString>
 #include <QUrl>
+#include <QTimer>
 
 #include <optional>
 #include <vector>
@@ -178,6 +179,7 @@ private:
         drift::QwenVoice voice;
     };
     QList<Proposal> m_proposals;
+    QTimer m_jobWatch;
     QString m_designJobId;
     double m_designProgress = 0.0;
     QString m_designStatus;

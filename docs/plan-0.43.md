@@ -42,6 +42,7 @@ Correcciones al mirar la prueba del candado a tamaño completo (2026-12-31): can
 - Si una frase sale 15 % más aguda o más grave que la voz, se repite una vez y queda la más cercana (`speechPitch`).
 - El «parecido» por huella no distingue personas (0,97 entre la mujer y la niña): no usarlo para decidir.
 - **Filtro de acento:** cada voz inventada se escucha con Whisper; si está seguro de su idioma en menos del 97,5 %, o no se entiende la frase, queda para el final y se inventa otra (hasta seis). De 18 voces juzgadas por Jorge, las 10 buenas dieron 94–99,5 % y las 8 malas 2–96 % (`idioma.py`). La mitad de las tomas suena extranjera aunque la descripción sea la misma. Confirmado por Jorge con ocho voces nuevas: las seis que pasan suenan nativas; de las dos rechazadas, una mala y una buena.
+  Con Whisper mediano (el que usa la app si está instalado) el mismo límite deja pasar 2 de 9 malas; con el pequeño, ninguna (`idioma_onnx.py`).
 - **Suspiros al inicio** (Jorge): el jadeo suelto antes de la primera palabra se corta (hasta tres sonidos), solo si la frase se sigue oyendo entera, y también se borra de los sonidos que la voz guarda, para que no lo repita al leer. Necesita el modelo de transcripción.
 - Panel: idioma y acento (países) con quién habla; frase de prueba cotidiana. MCP: `country`; `keep_local_voice` responde enseguida.
 - Pruebas en `E:\FlipStudio\pruebas\voz-qwen` (`acento.py`, `sigue.py`, `zh.py`, `app43.py`). Alternativa sin probar: VoxCPM2 (Apache 2.0, 48 kHz, unos 8 GB de tarjeta).

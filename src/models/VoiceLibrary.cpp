@@ -137,7 +137,7 @@ VoiceLibrary::VoiceLibrary(AppController *app, TtsController *tts, QObject *pare
             m_recorder.pause();
     });
     connect(&m_recorder, &drift::AudioRecorder::audioLevelChanged, this, &VoiceLibrary::levelChanged);
-    connect(m_app->m_jobs, &JobRegistry::jobChanged, this, [this](const QString &id) {
+    const auto follow = [this](const QString &id) {
         if (!id.isEmpty() && id == m_designJobId) {
             const QJsonObject job = m_app->m_jobs->job(id);
             m_designProgress = job.value(QStringLiteral("progress")).toDouble();
@@ -155,6 +155,15 @@ VoiceLibrary::VoiceLibrary(AppController *app, TtsController *tts, QObject *pare
         if (!status.isEmpty())
             m_encodeStatus = status;
         emit encodeProgressChanged();
+    };
+    connect(m_app->m_jobs, &JobRegistry::jobChanged, this, follow);
+    // A job writes down how far it is but only calls out when it starts and ends: whoever shows it has to look.
+    m_jobWatch.setInterval(500);
+    connect(&m_jobWatch, &QTimer::timeout, this, [this, follow] {
+        if (m_designJobId.isEmpty() && m_encodeJobId.isEmpty())
+            m_jobWatch.stop();
+        follow(m_designJobId);
+        follow(m_encodeJobId);
     });
     connect(&m_recorder, &drift::AudioRecorder::recordingError, this, &VoiceLibrary::error);
 
@@ -378,6 +387,7 @@ void VoiceLibrary::addVoice(const QString &mediaPath, double inSeconds, double o
     emit encodeProgressChanged();
     const QPointer<VoiceLibrary> self(this);
     TtsController *tts = m_tts;
+    m_jobWatch.start();
     m_encodeJobId = m_app->m_jobs->start(
         QStringLiteral("voice-encode"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
         [=](JobContext &ctx) {
@@ -671,6 +681,7 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
     m_designStatus = tr("Loading voice model…");
     const QPointer<VoiceLibrary> self(this);
     TtsController *tts = m_tts;
+    m_jobWatch.start();
     m_designJobId = m_app->m_jobs->start(
         QStringLiteral("voice-design"), QStringLiteral("qwen"), JobRegistry::Lane::Model,
         [=](JobContext &ctx) {
