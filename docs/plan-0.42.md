@@ -38,12 +38,18 @@ Pruebas: `E:\FlipStudio\pruebas\estilos-3d\render-42.mjs <escena>` con las escen
 ## Voz (pedido de Jorge, 2026-12-31: tres mejoras en esta versión)
 | Mejora | Dónde | Estado |
 |---|---|---|
-| Lee bien números, unidades, dinero, fechas, horas, citas bíblicas, siglas y abreviaturas (es, en, pt); palabras enseñadas por la persona («Cómo se dicen las palabras…») | `src/engine/SpeechText.*`, `tests/tst_speechtext.cpp` (90 casos), `PronunciationDialog.qml`, `local_tts_pronounce` | código y pruebas; falta ventana |
-| Comprueba cada frase: la oye con Whisper, la compara por el sonido y la repite hasta tres veces; la que queda dudosa se marca y sale en `doubtful` de `get_job` | `TtsController::speakSentence`, `compareSpeech` | código; falta ventana |
-| Segundo motor, Qwen3-TTS 1.7B Base (Apache 2.0), como extra `voz.natural` (1,8 GB) | `src/engine/QwenTts.*`, `QwenTokenizer.*`; `flip-addons/qwen_export.py`, `qwen_export_audio.py`, `qwen_halve.py` y receta `voz.natural` | código; falta ventana y publicar el extra |
+| Lee bien números, unidades, dinero, fechas, horas, citas bíblicas, siglas y abreviaturas (es, en, pt); palabras enseñadas por la persona («Cómo se dicen las palabras…») | `src/engine/SpeechText.*`, `tests/tst_speechtext.cpp` (90 casos), `PronunciationDialog.qml`, `local_tts_pronounce` | listo, visto en ventana |
+| Comprueba cada frase: la oye con Whisper, la compara por el sonido y la repite hasta tres veces; la que queda dudosa se marca y sale en `doubtful` de `get_job` | `TtsController::speakSentence`, `compareSpeech` | listo, visto en ventana |
+| Segundo motor, Qwen3-TTS 1.7B Base (Apache 2.0), como extra `voz.natural` (1,8 GB) | `src/engine/QwenTts.*`, `QwenTokenizer.*`; `flip-addons/qwen_export.py`, `qwen_export_audio.py`, `qwen_halve.py` y receta `voz.natural` | listo, visto en ventana; falta publicar el extra |
 
-- **En ventana (2026-12-31, portable de `4a958`):** panel, forma de hablar, lista de palabras (añadir y borrar), números y avance de cada frase, bien. De ahí salieron dos arreglos: la natural empezaba con 0,35 s de silencio, y la expresiva a veces dice una sílaba suelta antes de la frase que Whisper no oye (`findAfterStraySound`: se quita si el resto se entiende igual). Falta verlos en la compilación siguiente.
+- **En ventana (2026-12-31, portable de `4a958`):** panel, forma de hablar, lista de palabras (añadir y borrar), números y avance de cada frase, bien. De ahí salieron dos arreglos: la natural empezaba con 0,35 s de silencio, y la expresiva a veces dice una sílaba suelta antes de la frase que Whisper no oye (`findAfterStraySound`: se quita si el resto se entiende igual). Vistos en la portable de `361b2` (compilación 52925572843, pruebas en verde): tres tomas sin silencio inicial ni sonidos sueltos, rehacer una sola frase, idioma del panel y el botón «Descargar la voz natural». Sin comprobar: de oído, con 8 GB de memoria y con el equipo libre.
 - La voz se copia solo con la huella de quien habla. Seguir desde la grabación (con su texto) se perdía en 3 de 5 pruebas y no se parecía más (0,98 en los dos casos).
 - La red exportada a 4 bits da casi lo mismo que la oficial (0,993); el decodificador a media precisión añade ruido 61 dB por debajo de la voz.
 - Prueba en Python, igual que el C++: `E:\FlipStudio\pruebas\voz-qwen\habla.py`. El modelo de prueba de la app: `DRIFT_QWEN_TTS_MODEL_DIR`.
 - El extra se sube a `packages` antes que el índice, y solo con el «sí» de Jorge.
+
+## Tutoriales de la 0.42 (2026-12-31)
+- Carro y mano, dominó gigante y rally, es y en, vertical y horizontal: `E:\FlipStudio\Tutoriales-Claude\{carro,domino,rally}`. Grabados con la portable de `361b2`: plan, borrador y reproducción por MCP sin errores.
+- También vistos en esa ventana: las 19 tarjetas de «¿Qué quieres crear?», `scene_guide` con `search` y el letrero «Claude está trabajando».
+- Una escena no acepta `.json` a propósito (`assetKindAllowed`): los datos van en `data` o dentro del `.js`.
+- Falta el «sí» de Jorge: PR, tag, release y MSIX; el extra `voz.natural` (paquete antes que índice); la página (`web/v0.42`, tarjetas de los tres).
