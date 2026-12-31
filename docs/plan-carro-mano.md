@@ -60,3 +60,10 @@ Guion en `pruebas\claude\carro\guion.json` (18 frases, es y en). Solo datos medi
 ## Después del carro: tutorial del dominó (Jorge, 2026-12-30)
 
 Misma línea que el carro, a partir de un video parecido y en tendencia. Idea central: Flip Studio no solo edita, crea animaciones sin motor de video, sin tarjeta gráfica potente y a costo 0, comparado con Blender y con uno de pago (Higgsfield). Antes de decirlo: medir el render sin tarjeta potente, mirar los precios del día y aclarar que la cuenta de Claude puede ser de pago.
+
+### Lo que se vio en YouTube (2026-12-30)
+
+- Dominó en cadena, vistas: «Big Domino Effect V2» 327 M (corto), «Domino Effect V10» 117 M (0:49), «Spiral» 115 M (11 s), «Real Giant Domino Effect» 75 M (0:38, de pequeño a gigante), «V4» 66 M (0:47). Los tutoriales de dominó en Blender apenas pasan de 10 000: el gancho es la caída, no la clase. Forma ganadora: menos de un minuto, piezas que crecen, sin cortes.
+- La comparación que mueve gente ahora: «sin Higgsfield» 711 000 en 13 días, «ingeniería inversa de Higgsfield… gratis» 329 000 en 8 días, «Olvídate de Blender» 240 000 en 3 semanas, «ahorrar créditos» 1 M y 382 000, «sin GPU» 20 000 a 216 000.
+- Precios de Higgsfield: su blog (octubre de 2026) da Starter 19 US$/mes con 270 créditos, Plus 59 y Ultra desde 129, y dice que cambian según el país. Mirar su página el día de grabar.
+- Blender también es gratis: la comparación con Blender es «no hay que aprenderlo», nunca el precio.
