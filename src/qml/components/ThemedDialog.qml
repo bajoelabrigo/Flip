@@ -112,7 +112,7 @@ Dialog {
         const host = Overlay.overlay ? Overlay.overlay.Window.window : null
         if (host && host.pushOverlayModal)
             host.pushOverlayModal()
-        if (showAccept)
+        if (showAccept && showFooter)
             acceptButton.forceActiveFocus()
         else
             root.forceActiveFocus()
