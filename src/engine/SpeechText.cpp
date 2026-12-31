@@ -1068,6 +1068,17 @@ QString soundKey(const QString &text, const QString &lang)
     return out;
 }
 
+int writtenHisses(const QString &spoken, const QString &lang)
+{
+    if (lang != QLatin1String("es"))
+        return -1;
+    static const QRegularExpression hiss(QStringLiteral("ch|c(?=[ei\u00e9\u00ed])|[szx]"), QRegularExpression::CaseInsensitiveOption);
+    int count = 0;
+    for (auto it = hiss.globalMatch(spoken); it.hasNext(); it.next())
+        ++count;
+    return count;
+}
+
 bool SpeechMatch::good() const
 {
     return ratio >= 0.88 && edgeGap < 3 && innerGap < 5;

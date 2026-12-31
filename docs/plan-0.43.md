@@ -45,6 +45,7 @@ Correcciones al mirar la prueba del candado a tamaño completo (2026-12-31): can
   Con Whisper mediano (el que usa la app si está instalado) el mismo límite deja pasar 2 de 9 malas; con el pequeño, ninguna (`idioma_onnx.py`).
 - **Suspiros al inicio** (Jorge): el jadeo suelto antes de la primera palabra se corta (hasta tres sonidos), solo si la frase se sigue oyendo entera, y también se borra de los sonidos que la voz guarda, para que no lo repita al leer. Necesita el modelo de transcripción.
 - La respiración suave antes de cada frase leída (30 dB bajo la voz, medio segundo) también se quita (`findSpeechStart`), sin tocar una consonante suave pegada a la palabra. Prueba suelta: `pruebas\prueba-043\cc\ini.cpp`.
+- Voces de la app aprobadas por Jorge (2026-12-31). Oyó «vizio» por «video»: el transcriptor no lo nota, pero el silbido sí se mide. En español, si se oyen más silbidos que eses, zetas, ch, ce y ci escritas, la frase se dice otra vez (`countHisses`, `writtenHisses`): de 43 grabaciones marca esa y una ya descartada.
 - Panel: idioma y acento (países) con quién habla; frase de prueba cotidiana. MCP: `country`; `keep_local_voice` responde enseguida.
 - Pruebas en `E:\FlipStudio\pruebas\voz-qwen` (`acento.py`, `sigue.py`, `zh.py`, `app43.py`). Alternativa sin probar: VoxCPM2 (Apache 2.0, 48 kHz, unos 8 GB de tarjeta).
 

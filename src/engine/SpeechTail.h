@@ -175,4 +175,38 @@ inline size_t findAfterStraySound(const std::vector<float> &wav, int sampleRate)
     return (next - 5) * window; // the gap is at least 15 windows long
 }
 
+// How many hisses ([s], [z], [ch]) are heard: stretches of 50 ms or more with most of their sound over 4 kHz.
+// A transcriber writes «video» for «vizeo»; its hiss gives it away.
+inline int countHisses(const std::vector<float> &wav, int sampleRate)
+{
+    // A fourth-order high-pass at 4 kHz: two sections, twelve decibels an octave each.
+    std::vector<float> high(wav);
+    const double w0 = 2.0 * 3.14159265358979323846 * 4000.0 / sampleRate;
+    for (const double q : {0.541196, 1.306563}) {
+        const double cosw = std::cos(w0), alpha = std::sin(w0) / (2.0 * q), a0 = 1.0 + alpha;
+        const double b0 = (1.0 + cosw) / 2.0 / a0, b1 = -(1.0 + cosw) / a0, a1 = -2.0 * cosw / a0, a2 = (1.0 - alpha) / a0;
+        double x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0;
+        for (float &v : high) {
+            const double x = double(v), y = b0 * x + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
+            v = float(y);
+        }
+    }
+    const size_t window = size_t(std::max(1, sampleRate / 100));
+    const std::vector<double> all = speechLevels(wav, window), sharp = speechLevels(high, window);
+    const double voice = loudestLevel(all);
+    int hisses = 0, run = 0;
+    for (size_t w = 0; w + 1 < all.size(); ++w) {
+        const double whole = all[w] * all[w] + all[w + 1] * all[w + 1], top = sharp[w] * sharp[w] + sharp[w + 1] * sharp[w + 1];
+        const bool hiss = whole > 2.0 * voice * voice * 0.0025 && top > 0.6 * whole;
+        run = hiss ? run + 1 : 0;
+        if (run == 5)
+            ++hisses;
+    }
+    return hisses;
+}
+
 } // namespace drift

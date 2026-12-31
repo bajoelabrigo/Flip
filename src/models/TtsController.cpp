@@ -494,13 +494,17 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
             return {std::move(pcm), {}, false};
         const QString heard = *listened;
         const drift::SpeechMatch match = drift::compareSpeech(text, heard, options.lang, options.pronunciations);
-        if (match.score() > bestScore) {
-            bestScore = match.score();
+        // «vizeo» for «video» is written down as if it were right: a hiss no letter asks for tells.
+        const int written = drift::writtenHisses(words, options.lang);
+        const int extra = written < 0 ? 0 : std::max(0, drift::countHisses(pcm, drift::ChatterboxTts::kSampleRate) - written);
+        const double score = match.score() - 0.03 * extra;
+        if (score > bestScore) {
+            bestScore = score;
             best = {std::move(pcm), heard, !match.good()};
         }
         const QString key = drift::soundKey(heard, options.lang);
         // Heard the same twice: it is how this transcriber writes it, and another reading says no more.
-        if (match.good() || heardBefore.contains(key))
+        if ((match.good() && extra == 0) || (extra == 0 && heardBefore.contains(key)))
             break;
         heardBefore << key;
     }

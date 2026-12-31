@@ -8,6 +8,7 @@
 #include "engine/ChatterboxTts.h"
 #include "engine/QwenTokenizer.h"
 #include "engine/QwenTts.h"
+#include "engine/SpeechText.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
 #include "engine/LocalTranscription.h"
@@ -650,6 +651,31 @@ void EngineTest::speechTailCutsAMurmur()
     tone(gasp, 0.3, 0.02f);
     tone(gasp, 2.0, 0.4f);
     QVERIFY(std::abs(double(drift::findAfterStraySound(gasp, rate)) / rate - 0.8) < 0.02);
+    // A hiss is counted; a vowel, a click of 20 ms and silence are not.
+    const auto hiss = [](std::vector<float> &wav, double seconds) {
+        unsigned seed = 7;
+        float before = 0.0f;
+        for (size_t k = 0; k < size_t(seconds * rate); ++k) {
+            seed = seed * 1103515245u + 12345u;
+            const float now = float((seed >> 16) & 0x7fff) / 32768.0f - 0.5f;
+            wav.push_back((now - before) * 0.3f);
+            before = now;
+        }
+    };
+    std::vector<float> word;
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.09);
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.02);
+    tone(word, 0.3, 0.4f);
+    hiss(word, 0.12);
+    word.resize(word.size() + size_t(rate) / 5, 0.0f);
+    QCOMPARE(drift::countHisses(word, rate), 2);
+    QCOMPARE(drift::countHisses(stray, rate), 0);
+    QCOMPARE(drift::countHisses({}, rate), 0);
+    QCOMPARE(drift::writtenHisses(QStringLiteral("Hoy aprendí a hacer un video yo solita"), QStringLiteral("es")), 2);
+    QCOMPARE(drift::writtenHisses(QStringLiteral("El chico cruzó la calle"), QStringLiteral("es")), 2);
+    QCOMPARE(drift::writtenHisses(QStringLiteral("nice"), QStringLiteral("en")), -1);
     // The voice forgets it too: whole frames of 80 ms, with the silence that was left out before.
     drift::QwenVoice voice;
     voice.sounds.resize(20 * drift::QwenTts::kCodebooks);
