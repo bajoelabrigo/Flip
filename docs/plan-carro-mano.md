@@ -78,3 +78,9 @@ Misma línea que el carro, a partir de un video parecido y en tendencia. Idea ce
 - Las voces usan el procesador: no van más rápido en paralelo.
 - 21:20: rally entero en 1080p (`bloodshot\salida\rally1-mudo.mp4` + `rally1.wav`). Dominó final dibujándose en 1080 x 1920 (`cuadros\gigante\v1798683500359_*`, 720 cuadros; reanudar con `--rango`); su sonido, `gigante-son.wav`. Guiones del dominó y del rally en `pruebas\claude\{domino,rally}\guion.md`.
 - Frases que la voz local dice mal al empezar: «Cero…», «Paso dos:», «Feo, sí», «Zero…». Se cambiaron en el guion del carro.
+
+## Estado 2026-12-30, 23:00
+- Tutorial del carro terminado: cuatro videos (vertical y horizontal, es y en), portadas y textos en `E:\FlipStudio\Tutoriales-Claude\carro`. El horizontal en español, aprobado por Jorge. Falta ponerlo en la rama `web/v0.42`.
+- Rally aprobado; su tutorial va después del dominó.
+- Dominó: guion en `pruebas\claude\domino\guion2.py`; el dibujo final (720 cuadros) sigue con `--rango 150-719 --pre v1798683500359`.
+- Arreglos de la app sin compilar todavía: los avisos ya no tapan «Detener» (`ToastHost.lift`) y el skill dice que las operaciones de escena van dentro de `apply`.
