@@ -14,6 +14,8 @@ ThemedDialog {
     property string playingUrl: ""
     signal playRequested(url source)
     signal stopRequested()
+    // The voice was saved; `language` is the one it was made to speak.
+    signal voiceKept(string language)
 
     readonly property bool working: EditorState.voices.designing
     readonly property var proposals: EditorState.voices.proposals
@@ -78,6 +80,7 @@ ThemedDialog {
         if (EditorState.voices.keepProposal(root.chosen, nameField.text)) {
             root.chosen = -1
             nameField.text = ""
+            root.voiceKept(languageBox.currentValue)
         }
     }
     onClosed: root.stopRequested()

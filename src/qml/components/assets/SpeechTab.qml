@@ -880,6 +880,11 @@ Item {
                 root.play(url)
         }
         onStopRequested: voicePlayer.stop()
+        onVoiceKept: language => {
+            const at = langBox.indexOfValue(language)
+            if (at >= 0)
+                langBox.currentIndex = at
+        }
     }
 
     PronunciationDialog {

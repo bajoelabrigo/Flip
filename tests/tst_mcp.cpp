@@ -987,7 +987,11 @@ void McpTest::localVoiceWithoutTheModel()
     const QJsonObject status = r.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject();
     QVERIFY(status.contains(QStringLiteral("available")));
     QVERIFY(status.value(QStringLiteral("languages")).isArray());
-    QVERIFY(call(QStringLiteral("list_local_voices")).value(QStringLiteral("ok")).toBool());
+    const QJsonObject heard = call(QStringLiteral("list_local_voices"));
+    QVERIFY(heard.value(QStringLiteral("ok")).toBool());
+    // All of them, the person's own too: a voice it has just kept must be one it can speak with.
+    QCOMPARE(heard.value(QStringLiteral("done")).toArray().at(0).toObject().value(QStringLiteral("result")).toObject()
+                 .value(QStringLiteral("n")).toInt(), int(state.voices()->allVoices().size()));
     if (!state.tts()->available()) {
         QVERIFY(!status.value(QStringLiteral("available")).toBool());
         QCOMPARE(failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")}})),

@@ -1912,8 +1912,8 @@
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
         { "list_local_voices", "voice", "Voices of the app's free offline voice",
-          "Ready voices of the app's own text-to-speech: {voices:[{id, name, builtIn, gender?, style?}], "
-          "n, default_voice, languages}. Includes voices the user cloned from their own recordings.",
+          "Voices of the app's own text-to-speech: {voices:[{id, name, builtIn, own?, gender?, style?}], "
+          "n, default_voice, languages}. own: made by the user, from a recording or a description.",
           objectSchema({}), true, false, true },
         { "local_tts_generate", "voice", "Voiceover from text, free and offline",
           "Speak `text` with the app's own voice (no account, nothing billed). Sentences are spoken one "

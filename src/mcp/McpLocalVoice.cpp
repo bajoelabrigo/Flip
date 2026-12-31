@@ -74,16 +74,17 @@ QJsonObject status(const TtsController *tts)
 }
 
 // Ready voices only: a voice still being prepared cannot speak yet.
-QJsonArray readyVoices(const VoiceLibrary *voices)
+// Every voice it can speak with: the ones that come with the app and the person's own, recorded or described.
+QJsonArray allVoices(const VoiceLibrary *voices)
 {
     QJsonArray out;
     for (const QVariant &entry : voices->allVoices()) {
         const QVariantMap v = entry.toMap();
-        if (!v.value(QStringLiteral("ready")).toBool())
-            continue;
         QJsonObject row{{QStringLiteral("id"), v.value(QStringLiteral("id")).toString()},
                         {QStringLiteral("name"), v.value(QStringLiteral("name")).toString()},
                         {QStringLiteral("builtIn"), v.value(QStringLiteral("builtIn")).toBool()}};
+        if (!v.value(QStringLiteral("ready")).toBool() && !v.value(QStringLiteral("builtIn")).toBool())
+            row.insert(QStringLiteral("own"), true);
         for (const char *key : {"gender", "style"}) {
             const QString value = v.value(QLatin1String(key)).toString();
             if (!value.isEmpty())
@@ -111,7 +112,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
     if (tool == QLatin1String("local_voice_status"))
         return ok(status(tts));
     if (tool == QLatin1String("list_local_voices")) {
-        const QJsonArray list = readyVoices(voices);
+        const QJsonArray list = allVoices(voices);
         return ok({{QStringLiteral("voices"), list},
                    {QStringLiteral("n"), list.size()},
                    {QStringLiteral("default_voice"), tts->lastVoice()},
@@ -128,11 +129,11 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (tts->hasTake())
             return err("busy", QStringLiteral("A take is waiting: local_tts_place or local_tts_discard it first"));
         QString voice = args.value(QStringLiteral("voice")).toString();
-        const QJsonArray ready = readyVoices(voices);
+        const QJsonArray all = allVoices(voices);
         if (voice.isEmpty())
             voice = tts->lastVoice();
         bool known = false;
-        for (const QJsonValue &v : ready) {
+        for (const QJsonValue &v : all) {
             const QJsonObject row = v.toObject();
             if (row.value(QStringLiteral("id")).toString() == voice
                 || row.value(QStringLiteral("name")).toString().compare(voice, Qt::CaseInsensitive) == 0) {
@@ -142,11 +143,11 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
             }
         }
         if (!known && args.contains(QStringLiteral("voice")))
-            return err("not_found", QStringLiteral("No ready voice \"%1\": see list_local_voices").arg(voice));
+            return err("not_found", QStringLiteral("No voice \"%1\": see list_local_voices").arg(voice));
         if (!known) {
-            if (ready.isEmpty())
+            if (all.isEmpty())
                 return err("not_found", QStringLiteral("No voice is ready yet"));
-            voice = ready.first().toObject().value(QStringLiteral("id")).toString();
+            voice = all.first().toObject().value(QStringLiteral("id")).toString();
         }
         const QString engine = args.value(QStringLiteral("engine")).toString();
         if (!engine.isEmpty()) {
