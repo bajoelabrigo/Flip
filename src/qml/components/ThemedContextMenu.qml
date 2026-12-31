@@ -37,7 +37,15 @@ Menu {
         border.color: Theme.panelBorder
     }
 
-    onAboutToShow: Haptics.press()
+    onAboutToShow: { Haptics.press(); noteOpen(true) }
+    onClosed: noteOpen(false)
+
+    // Escape is an application-wide shortcut: the window has to know this menu is the one to close.
+    function noteOpen(open) {
+        const w = Overlay.overlay ? Overlay.overlay.Window.window : null
+        if (w && w.notePopupOpen)
+            w.notePopupOpen(root, open)
+    }
 
     // Opacity alone made the menu appear out of nothing; pairing it with a scale
     // gives it presence, matching ThemedDialog. Enter is deliberate, exit snaps.

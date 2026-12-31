@@ -1973,10 +1973,14 @@ ApplicationWindow {
     }
     function dispatchAction(id) {
         if (id === "clearSelection" && window.openPopups.length > 0) {
-            const top = window.openPopups[window.openPopups.length - 1]
-            window.openPopups = window.openPopups.slice(0, -1)
-            top.close()
-            return
+            // A menu inside a loader can be gone without having said it closed.
+            const open = window.openPopups.filter((p) => p && p.visible)
+            const top = open.pop()
+            window.openPopups = open
+            if (top) {
+                top.close()
+                return
+            }
         }
         // While a text field has the keyboard, the editing keys are its own (0.29: Ctrl+A in a colour's hex
         // field picked every clip on the timeline, and the typed colour was thrown away).
@@ -2124,6 +2128,9 @@ ApplicationWindow {
                 enabled: (modelData.id === "newProject" || modelData.id === "open"
                          || !window.showStartScreen)
                          && !Theme.shortcutSequenceUsesArrowKey(modelData.shortcut)
+                         // Escape belongs to the open dialog: this shortcut ran first and no dialog ever closed with it.
+                         && !(modelData.id === "clearSelection" && window.overlayModalCount > 0
+                              && window.openPopups.length === 0)
                 onActivated: window.dispatchAction(modelData.id)
             }
         }
