@@ -26,7 +26,7 @@ Item {
         return (data && data.kind) ? data.kind : ""
     }
     readonly property bool clipUsable: clipKind === "video" || clipKind === "audio"
-    readonly property bool busy: EditorState.tts.running || EditorState.voices.encoding
+    readonly property bool busy: EditorState.tts.running || EditorState.voices.encoding || EditorState.voices.designing
     readonly property bool canGenerate: ready && !busy && scriptField.text.trim().length > 0
 
     function selectVoice(id) {
@@ -323,6 +323,16 @@ Item {
                         root.play(EditorState.voices.referenceUrl(id))
                         root.playingVoice = id
                     }
+                }
+
+                ThemedButton {
+                    width: parent.width
+                    text: qsTr("Create a voice from a description")
+                    variant: "secondary"
+                    glyph: Theme.icons.sparkles
+                    enabled: !root.busy || EditorState.voices.designing
+                    tooltip: qsTr("Write how it should sound and choose among three new voices")
+                    onClicked: root.createVoice()
                 }
 
                 Column {
@@ -798,6 +808,11 @@ Item {
                         ThemedContextMenu {
                             id: newVoiceMenu
                             ThemedMenuItem {
+                                text: qsTr("From a description…")
+                                icon.name: Theme.icons.sparkles
+                                onTriggered: root.createVoice()
+                            }
+                            ThemedMenuItem {
                                 text: qsTr("From selected clip")
                                 enabled: root.clipUsable
                                 onTriggered: voiceDialog.openForClip()
@@ -845,6 +860,26 @@ Item {
                 }
             }
         }
+    }
+
+    // The model that makes voices up is an extra of its own: without it, the button leads to it.
+    function createVoice() {
+        if (EditorState.tts.hasDesign)
+            voiceDesignDialog.openFor(langBox.currentValue)
+        else
+            root.Window.window.openAddonManager("qwen-design-model")
+    }
+
+    VoiceDesignDialog {
+        id: voiceDesignDialog
+        playingUrl: root.playing ? voicePlayer.source.toString() : ""
+        onPlayRequested: url => {
+            if (root.playing && voicePlayer.source.toString() === url.toString())
+                voicePlayer.stop()
+            else
+                root.play(url)
+        }
+        onStopRequested: voicePlayer.stop()
     }
 
     PronunciationDialog {

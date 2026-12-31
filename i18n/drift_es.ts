@@ -23783,6 +23783,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Los archivos de la voz natural están dañados: instala el extra otra vez.</translation>
     </message>
     <message>
+        <source>Voices from a description are not installed. Install them in Extras.</source>
+        <translation>Las voces a partir de una descripción no están instaladas. Instálalas en Extras.</translation>
+    </message>
+    <message>
         <source>The natural voice is not installed. Install it in Extras.</source>
         <translation>La voz natural no está instalada. Instálala en Extras.</translation>
     </message>
@@ -27635,6 +27639,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Voz: %1</translation>
     </message>
     <message>
+        <source>Create a voice from a description</source>
+        <translation>Crear una voz con una descripción</translation>
+    </message>
+    <message>
+        <source>Write how it should sound and choose among three new voices</source>
+        <translation>Escribe cómo debe sonar y elige entre tres voces nuevas</translation>
+    </message>
+    <message>
         <source>A dialogue: a voice for each person</source>
         <translation>Un diálogo: una voz para cada persona</translation>
     </message>
@@ -27733,6 +27745,10 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Teach the voice to say a name</source>
         <translation>Enséñale a la voz a decir un nombre</translation>
+    </message>
+    <message>
+        <source>From a description…</source>
+        <translation>Con una descripción…</translation>
     </message>
     <message>
         <source>Stop preparing the voice</source>
@@ -36541,6 +36557,149 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
 </context>
 <context>
+    <name>VoiceDesignDialog</name>
+    <message>
+        <source>Storyteller</source>
+        <translation>Cuentacuentos</translation>
+    </message>
+    <message>
+        <source>Deep and warm voice, speaks slowly, like a grandfather telling a story</source>
+        <translation>Voz grave y cálida, habla despacio, como un abuelo que cuenta una historia</translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation>Amiga</translation>
+    </message>
+    <message>
+        <source>Cheerful and close, natural pace, like talking to a friend</source>
+        <translation>Alegre y cercana, ritmo natural, como si hablara con una amiga</translation>
+    </message>
+    <message>
+        <source>Documentary</source>
+        <translation>Documental</translation>
+    </message>
+    <message>
+        <source>Calm, clear and serious narrator, deliberate pace</source>
+        <translation>Narrador tranquilo, claro y serio, ritmo pausado</translation>
+    </message>
+    <message>
+        <source>Radio</source>
+        <translation>Radio</translation>
+    </message>
+    <message>
+        <source>Powerful radio host, a lot of energy, speaks fast</source>
+        <translation>Locutor de radio potente, con mucha energía, habla rápido</translation>
+    </message>
+    <message>
+        <source>Bedtime</source>
+        <translation>Para dormir</translation>
+    </message>
+    <message>
+        <source>Soft, sweet and slow voice, for bedtime stories</source>
+        <translation>Voz suave, dulce y lenta, para cuentos antes de dormir</translation>
+    </message>
+    <message>
+        <source>Child</source>
+        <translation>Niña</translation>
+    </message>
+    <message>
+        <source>Playful and curious, high voice, speaks fast</source>
+        <translation>Juguetona y curiosa, voz aguda, habla rápido</translation>
+    </message>
+    <message>
+        <source>Woman</source>
+        <translation>Mujer</translation>
+    </message>
+    <message>
+        <source>Man</source>
+        <translation>Hombre</translation>
+    </message>
+    <message>
+        <source>Girl</source>
+        <translation>Niña</translation>
+    </message>
+    <message>
+        <source>Boy</source>
+        <translation>Niño</translation>
+    </message>
+    <message>
+        <source>Young</source>
+        <translation>Joven</translation>
+    </message>
+    <message>
+        <source>Adult</source>
+        <translation>Adulto</translation>
+    </message>
+    <message>
+        <source>Elderly</source>
+        <translation>Mayor</translation>
+    </message>
+    <message>
+        <source>Create a voice</source>
+        <translation>Crear una voz</translation>
+    </message>
+    <message>
+        <source>Save voice</source>
+        <translation>Guardar voz</translation>
+    </message>
+    <message>
+        <source>Describe the voice</source>
+        <translation>Describe la voz</translation>
+    </message>
+    <message>
+        <source>Tone, pace and mood: deep and warm, speaks slowly…</source>
+        <translation>Tono, ritmo y ánimo: grave y cálida, habla despacio…</translation>
+    </message>
+    <message>
+        <source>Who speaks</source>
+        <translation>Quién habla</translation>
+    </message>
+    <message>
+        <source>Test text</source>
+        <translation>Texto de prueba</translation>
+    </message>
+    <message>
+        <source>Best with words that suit the voice.</source>
+        <translation>Sale mejor con palabras que vayan con la voz.</translation>
+    </message>
+    <message>
+        <source>Write at least 40 letters.</source>
+        <translation>Escribe al menos 40 letras.</translation>
+    </message>
+    <message>
+        <source>Three others</source>
+        <translation>Otras tres</translation>
+    </message>
+    <message>
+        <source>Create three voices</source>
+        <translation>Crear tres voces</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>About a minute each. You can hear them as they are ready, or close this and come back.</source>
+        <translation>Cerca de un minuto cada una. Puedes oírlas a medida que estén listas, o cerrar esto y volver.</translation>
+    </message>
+    <message>
+        <source>Hear this voice</source>
+        <translation>Escuchar esta voz</translation>
+    </message>
+    <message>
+        <source>Voice %1</source>
+        <translation>Voz %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Name for this voice</source>
+        <translation>Nombre para esta voz</translation>
+    </message>
+</context>
+<context>
     <name>VoiceGallery</name>
     <message>
         <source>Narration</source>
@@ -36656,6 +36815,26 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>The recording is too short: record at least %1 seconds</source>
         <translation>La grabación es muy corta: graba al menos %1 segundos</translation>
+    </message>
+    <message>
+        <source>Describe the voice first</source>
+        <translation>Primero describe la voz</translation>
+    </message>
+    <message>
+        <source>Voices from a description do not speak this language yet</source>
+        <translation>Las voces con una descripción todavía no hablan este idioma</translation>
+    </message>
+    <message>
+        <source>The test text needs at least %1 letters</source>
+        <translation>El texto de prueba necesita al menos %1 letras</translation>
+    </message>
+    <message>
+        <source>Making up voice %1 of %2…</source>
+        <translation>Creando la voz %1 de %2…</translation>
+    </message>
+    <message>
+        <source>Could not make up the voice</source>
+        <translation>No se pudo crear la voz</translation>
     </message>
     <message>
         <source>Unknown voice</source>

@@ -53,6 +53,8 @@
 #include "models/AppController.h"
 #include "models/ClaudeConnector.h"
 #include "models/McpController.h"
+#include "models/TtsController.h"
+#include "models/VoiceLibrary.h"
 #include "TestZip.h"
 #include "models/AssetLibrary.h"
 #include "models/MarketClient.h"
@@ -996,6 +998,19 @@ void McpTest::localVoiceWithoutTheModel()
     if (!state.tts()->hasNatural())
         QVERIFY(!failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")},
                                                                     {QStringLiteral("engine"), QStringLiteral("natural")}})).isEmpty());
+
+    // A voice from a description (0.43): the test machine has not the model; nothing waits to be kept.
+    if (!state.tts()->hasDesign())
+        QCOMPARE(failure(call(QStringLiteral("design_local_voice"), {{QStringLiteral("description"), QStringLiteral("deep and warm")}})),
+                 QStringLiteral("not_installed"));
+    QCOMPARE(failure(call(QStringLiteral("keep_local_voice"), {{QStringLiteral("n"), 1}, {QStringLiteral("name"), QStringLiteral("Ana")}})),
+             QStringLiteral("not_found"));
+    const QString spanish = QStringLiteral("es");
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral(" voz  grave "), spanish, QStringLiteral("man"), QStringLiteral("elderly")),
+             QStringLiteral("Native Latin American Spanish. Male, elderly. Perfect audio quality. voz grave"));
+    QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("girl"), QStringLiteral("elderly")),
+             QStringLiteral("Native Latin American Spanish. Female child, about eight years old. Perfect audio quality. alegre"));
+    QVERIFY(VoiceLibrary::designPrompt(QStringLiteral("acento de España"), spanish, {}, {}).startsWith(QStringLiteral("Native European Spanish. Perfect")));
 
     // A name taught, heard in a preview, and forgotten (0.42).
     const auto pronounce = [&](const QJsonObject &args) {

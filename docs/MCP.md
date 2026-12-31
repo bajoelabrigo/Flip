@@ -347,6 +347,9 @@ cloned. Nothing is billed and nothing leaves the machine.
   async, returns `{job_id}` for `get_job`. The first take loads the model (about a minute) and each take
   takes a few minutes; the finished job's `result` is `{seconds, path, sentences}`. With `place` (default true) the take lands on a free audio lane at `at` when it is ready; `captions`
   adds subtitles timed to the sentences. `[pausa 1s]` in the text is a silence.
+- **`design_local_voice({description, who, age, language, sample})`** — three voices nobody recorded, made up from a
+  description (0.43; an extra of its own, `designs_voices` in the status). Async; the job's `result` is
+  `{proposals:[{n, path, seconds}]}`. The user chooses by ear, then **`keep_local_voice({n, name})`** saves that one.
 - **`local_tts_pronounce({write, say, language, text})`** — how a name sounds («Claude» → «Clod»), kept for every later
   voice in that language; an empty `say` forgets it, `text` previews what the voice will say. Numbers, units, money, dates,
   Bible verses and initials are already said in words (es, en, pt). Each sentence is listened to and said again when it came

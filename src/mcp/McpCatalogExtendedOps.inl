@@ -1907,7 +1907,7 @@
           true, false, true },
         { "local_voice_status", "voice", "Is the app's free offline voice ready",
           "The app's own text-to-speech (Audio > Voice): free, offline, no account. {available, loaded, "
-          "loading, running, progress, status, engine, engines, checks_speech, languages, job_id?, take?}. "
+          "loading, running, progress, status, engine, engines, checks_speech, designs_voices, languages, job_id?, take?}. "
           "engines: natural (closer to a person, 10 languages) and/or expressive (exaggeration sets the feeling, 21 languages). "
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
@@ -1937,6 +1937,23 @@
                         {QStringLiteral("at"), numberProp(QStringLiteral("Timeline seconds for the take (default: the playhead)"))},
                         {QStringLiteral("captions"), propWithDefault(boolProp(QStringLiteral("Also add subtitles timed to the sentences")), false)}},
                        {QStringLiteral("text")}) },
+        { "design_local_voice", "voice", "Make up a new voice from a description, free and offline",
+          "Three proposals of a voice nobody recorded. Write `description` in English when you can (tone, pace, mood: "
+          "\"deep and warm, speaks slowly\"); say who speaks with who and age, not in the description. Never describe a "
+          "real person. Async: returns {job_id} (get_job); its result has proposals [{n, path, seconds}]. The user "
+          "chooses by ear; then keep_local_voice. Calling again with the same words brings three others. Fails not_installed "
+          "when local_voice_status.designs_voices is false.",
+          objectSchema({{QStringLiteral("description"), stringProp(QStringLiteral("How it sounds: tone, pace, mood"))},
+                        {QStringLiteral("who"), enumProp(QStringLiteral("Who speaks"), {QStringLiteral("woman"), QStringLiteral("man"), QStringLiteral("girl"), QStringLiteral("boy")})},
+                        {QStringLiteral("age"), enumProp(QStringLiteral("For a woman or a man"), {QStringLiteral("young"), QStringLiteral("adult"), QStringLiteral("elderly")})},
+                        {QStringLiteral("language"), propWithDefault(stringProp(QStringLiteral("es, en, pt, fr, de, it, ru, ja, ko or zh")), QStringLiteral("es"))},
+                        {QStringLiteral("sample"), stringProp(QStringLiteral("What they say, 40 to 250 letters in that language, in keeping with the voice (default: a greeting)"))}}) },
+        { "keep_local_voice", "voice", "Keep one of the proposed voices",
+          "Saves proposal `n` (from 1) of design_local_voice with a name, as one of the user's voices, and drops the others. "
+          "Async: returns {job_id}; its result has the id in `voice`, for local_tts_generate.",
+          objectSchema({{QStringLiteral("n"), integerProp(QStringLiteral("Which proposal, from 1"), 1, 3)},
+                        {QStringLiteral("name"), stringProp(QStringLiteral("Name for the voice"))}},
+                       {QStringLiteral("n"), QStringLiteral("name")}) },
         { "local_tts_pronounce", "voice", "Teach the offline voice to say a name",
           "Keeps how a name or word sounds, for every later voice in that language: {write:\"Claude\", "
           "say:\"Clod\"}; an empty `say` forgets it. Captions keep it as written. Without write it only lists. "

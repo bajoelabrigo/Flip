@@ -117,6 +117,11 @@ void TtsController::refreshAvailability()
         m_hasNatural = natural;
         chooseEngine();
     }
+    const bool design = runtime && !drift::resolveQwenDesignModelDir().isEmpty();
+    if (design != m_hasDesign) {
+        m_hasDesign = design;
+        emit engineChanged();
+    }
     const bool now = expressive || natural;
     if (now == m_available)
         return;
@@ -228,6 +233,13 @@ bool TtsController::ensureLoaded(QString *err)
     return ok;
 }
 
+void TtsController::unloadEngines()
+{
+    m_loaded.store(false);
+    m_engine.unload();
+    m_qwen.unload();
+}
+
 void TtsController::setStatus(const QString &status)
 {
     if (m_status == status)
@@ -281,9 +293,7 @@ void TtsController::releaseIdleModel()
     const QPointer<TtsController> self(this);
     m_app->m_jobs->start(QStringLiteral("tts-unload"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
                          [this](JobContext &ctx) {
-                             m_loaded.store(false);
-                             m_engine.unload();
-                             m_qwen.unload();
+                             unloadEngines();
                              if (m_loadedWhisper.exchange(false))
                                  drift::WhisperTranscriber::instance().unload();
                              ctx.succeed({});

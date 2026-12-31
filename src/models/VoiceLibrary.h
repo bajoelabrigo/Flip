@@ -42,7 +42,16 @@ class VoiceLibrary : public QAbstractListModel
     Q_PROPERTY(double encodeProgress READ encodeProgress NOTIFY encodeProgressChanged)
     Q_PROPERTY(QString encodeStatus READ encodeStatus NOTIFY encodeProgressChanged)
 
+    // A voice made up from a description (0.43): proposals to hear, one by one as they are ready
+    // ([{url, seconds}]), and the one kept becomes a voice like a cloned one.
+    Q_PROPERTY(bool designing READ designing NOTIFY designChanged)
+    Q_PROPERTY(double designProgress READ designProgress NOTIFY designChanged)
+    Q_PROPERTY(QString designStatus READ designStatus NOTIFY designChanged)
+    Q_PROPERTY(QVariantList proposals READ proposals NOTIFY designChanged)
+
 public:
+    static constexpr int kProposals = 3;
+
     enum Roles {
         IdRole = Qt::UserRole + 1,
         NameRole,
@@ -87,6 +96,26 @@ public:
     Q_INVOKABLE void stopRecordingAndAdd(const QString &name);
     Q_INVOKABLE void cancelRecording();
     Q_INVOKABLE void cancelEncoding();
+    // The person who speaks `lang` as described. who: woman, man, girl, boy; age: young, adult, elderly; both may be
+    // empty. sample: what the proposals say (the language's own sentence when empty). Asking again brings other people.
+    Q_INVOKABLE void design(const QString &description, const QString &lang, const QString &who = {},
+                            const QString &age = {}, const QString &sample = {});
+    Q_INVOKABLE QString designSample(const QString &lang) const;
+    static constexpr int kMinSample = 40, kMaxSample = 250;
+    // As the model is asked: language, who and quality in English first, then the person's own words. In Spanish
+    // alone it often missed the age or who speaks (measured: a girl at 240 Hz, 420 Hz with the English first).
+    static QString designPrompt(const QString &description, const QString &lang, const QString &who, const QString &age);
+    Q_INVOKABLE void cancelDesign();
+    // Keeps a proposal (from 0) as a voice with that name; the others are thrown away.
+    Q_INVOKABLE bool keepProposal(int index, const QString &name);
+    Q_INVOKABLE void discardProposals();
+    bool designing() const { return !m_designJobId.isEmpty(); }
+    double designProgress() const { return m_designProgress; }
+    QString designStatus() const { return m_designStatus; }
+    QVariantList proposals() const;
+    // Jobs in JobRegistry (get_job), empty when idle.
+    QString designJobId() const { return m_designJobId; }
+    QString encodeJobId() const { return m_encodeJobId; }
     double encodeProgress() const { return m_encodeProgress; }
     QString encodeStatus() const { return m_encodeStatus; }
 
@@ -101,6 +130,7 @@ signals:
     void levelChanged();
     void encodingChanged();
     void encodeProgressChanged();
+    void designChanged();
     void voiceAdded(const QString &id);
     void error(const QString &message);
 
@@ -133,4 +163,15 @@ private:
     double m_encodeProgress = 0.0;
     QString m_encodeStatus;
     QString m_recordingPath;
+    struct Proposal
+    {
+        QString path;
+        double seconds = 0.0;
+    };
+    QList<Proposal> m_proposals;
+    QString m_designJobId;
+    double m_designProgress = 0.0;
+    QString m_designStatus;
+    QString m_designAsked; // description and language asked last, and how many times
+    int m_designRound = 0;
 };

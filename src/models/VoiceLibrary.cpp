@@ -11,6 +11,8 @@
 
 #include <QDir>
 #include <QFile>
+#include <QHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QCoreApplication>
@@ -20,6 +22,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -89,6 +92,24 @@ bool writeBytes(const QString &path, const QByteArray &bytes)
     return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(bytes) == bytes.size();
 }
 
+// What a proposed voice says, in its own language: long enough to learn the voice from afterwards.
+QString sampleSentence(const QString &lang)
+{
+    static const QHash<QString, QString> kSentences = {
+        {QStringLiteral("es"), QStringLiteral("Hola, esta es mi voz. Puedo contar tus historias, explicar cómo se hace algo y acompañar tus videos.")},
+        {QStringLiteral("en"), QStringLiteral("Hello, this is my voice. I can tell your stories, explain how something is done and go along with your videos.")},
+        {QStringLiteral("pt"), QStringLiteral("Olá, esta é a minha voz. Posso contar as suas histórias, explicar como se faz algo e acompanhar os seus vídeos.")},
+        {QStringLiteral("fr"), QStringLiteral("Bonjour, voici ma voix. Je peux raconter vos histoires, expliquer comment faire et accompagner vos vidéos.")},
+        {QStringLiteral("de"), QStringLiteral("Hallo, das ist meine Stimme. Ich kann deine Geschichten erzählen, etwas erklären und deine Videos begleiten.")},
+        {QStringLiteral("it"), QStringLiteral("Ciao, questa è la mia voce. Posso raccontare le tue storie, spiegare come si fa e accompagnare i tuoi video.")},
+        {QStringLiteral("ru"), QStringLiteral("Здравствуйте, это мой голос. Я могу рассказывать ваши истории, объяснять и сопровождать ваши видео.")},
+        {QStringLiteral("ja"), QStringLiteral("こんにちは、これが私の声です。あなたの物語を語ったり、やり方を説明したり、動画に声を添えたりできます。")},
+        {QStringLiteral("ko"), QStringLiteral("안녕하세요, 이것이 제 목소리입니다. 당신의 이야기를 들려주고, 방법을 설명하고, 영상과 함께할 수 있어요.")},
+        {QStringLiteral("zh"), QStringLiteral("你好，这是我的声音。我可以讲述你的故事，解释事情怎么做，也可以为你的视频配音。")},
+    };
+    return kSentences.value(lang);
+}
+
 constexpr drift::TimeUs kMaxReferenceUs = 20 * drift::kUsPerSecond;
 
 } // namespace
@@ -109,6 +130,15 @@ VoiceLibrary::VoiceLibrary(AppController *app, TtsController *tts, QObject *pare
     });
     connect(&m_recorder, &drift::AudioRecorder::audioLevelChanged, this, &VoiceLibrary::levelChanged);
     connect(m_app->m_jobs, &JobRegistry::jobChanged, this, [this](const QString &id) {
+        if (!id.isEmpty() && id == m_designJobId) {
+            const QJsonObject job = m_app->m_jobs->job(id);
+            m_designProgress = job.value(QStringLiteral("progress")).toDouble();
+            const QString status = job.value(QStringLiteral("status")).toString();
+            if (!status.isEmpty())
+                m_designStatus = status;
+            emit designChanged();
+            return;
+        }
         if (id.isEmpty() || id != m_encodeJobId)
             return;
         const QJsonObject job = m_app->m_jobs->job(id);
@@ -408,7 +438,7 @@ void VoiceLibrary::addVoice(const QString &mediaPath, double inSeconds, double o
             self->m_entries.append({id, trimmed, source, created, false});
             self->endInsertRows();
             emit self->voiceAdded(id);
-            return QJsonObject{};
+            return QJsonObject{{QStringLiteral("voice"), id}, {QStringLiteral("name"), trimmed}};
         });
 }
 
@@ -480,6 +510,169 @@ void VoiceLibrary::cancelEncoding()
 {
     if (!m_encodeJobId.isEmpty())
         m_app->m_jobs->cancel(m_encodeJobId);
+}
+
+QVariantList VoiceLibrary::proposals() const
+{
+    QVariantList out;
+    for (const Proposal &p : m_proposals)
+        out.append(QVariantMap{{QStringLiteral("url"), QUrl::fromLocalFile(p.path)}, {QStringLiteral("seconds"), p.seconds}});
+    return out;
+}
+
+QString VoiceLibrary::designSample(const QString &lang) const
+{
+    return sampleSentence(lang);
+}
+
+QString VoiceLibrary::designPrompt(const QString &description, const QString &lang, const QString &who, const QString &age)
+{
+    static const QHash<QString, QString> kLanguages = {
+        {QStringLiteral("es"), QStringLiteral("Latin American Spanish")}, {QStringLiteral("en"), QStringLiteral("American English")},
+        {QStringLiteral("pt"), QStringLiteral("Brazilian Portuguese")},   {QStringLiteral("fr"), QStringLiteral("French")},
+        {QStringLiteral("de"), QStringLiteral("German")},                 {QStringLiteral("it"), QStringLiteral("Italian")},
+        {QStringLiteral("ru"), QStringLiteral("Russian")},                {QStringLiteral("ja"), QStringLiteral("Japanese")},
+        {QStringLiteral("ko"), QStringLiteral("Korean")},                 {QStringLiteral("zh"), QStringLiteral("Mandarin Chinese")}};
+    static const QHash<QString, QString> kWho = {{QStringLiteral("woman"), QStringLiteral("Female")},
+                                                 {QStringLiteral("man"), QStringLiteral("Male")},
+                                                 {QStringLiteral("girl"), QStringLiteral("Female child, about eight years old")},
+                                                 {QStringLiteral("boy"), QStringLiteral("Male child, about eight years old")}};
+    static const QHash<QString, QString> kAge = {{QStringLiteral("young"), QStringLiteral("in their 20s")},
+                                                 {QStringLiteral("adult"), QStringLiteral("middle-aged")},
+                                                 {QStringLiteral("elderly"), QStringLiteral("elderly")}};
+    QString language = kLanguages.value(lang);
+    // An accent asked for by name is the person's to choose.
+    if (lang == QLatin1String("es") && (description.contains(QStringLiteral("España"), Qt::CaseInsensitive)
+                                        || description.contains(QStringLiteral("Spain"), Qt::CaseInsensitive)))
+        language = QStringLiteral("European Spanish");
+    QStringList person;
+    if (kWho.contains(who))
+        person.append(kWho.value(who));
+    if (kAge.contains(age) && who != QLatin1String("girl") && who != QLatin1String("boy"))
+        person.append(kAge.value(age));
+    QString out;
+    if (!language.isEmpty())
+        out += QStringLiteral("Native %1. ").arg(language);
+    if (!person.isEmpty())
+        out += person.join(QStringLiteral(", ")) + QStringLiteral(". ");
+    return (out + QStringLiteral("Perfect audio quality. ") + description.simplified()).trimmed();
+}
+
+void VoiceLibrary::design(const QString &description, const QString &lang, const QString &who, const QString &age,
+                          const QString &sample)
+{
+    const QString own = sampleSentence(lang);
+    const QString sentence = own.isEmpty() || sample.simplified().isEmpty() ? own : sample.simplified().left(kMaxSample);
+    if (designing() || m_encoding || m_tts->running()) {
+        emit error(tr("Another voice is still being prepared"));
+        return;
+    }
+    if (description.simplified().isEmpty() && who.isEmpty()) {
+        emit error(tr("Describe the voice first"));
+        return;
+    }
+    if (sentence.isEmpty()) {
+        emit error(tr("Voices from a description do not speak this language yet"));
+        return;
+    }
+    // Too short a sentence is not enough to learn the voice from afterwards.
+    if (sentence.size() < kMinSample && lang != QLatin1String("ja") && lang != QLatin1String("ko") && lang != QLatin1String("zh")) {
+        emit error(tr("The test text needs at least %1 letters").arg(int(kMinSample)));
+        return;
+    }
+    const QString asked = designPrompt(description, lang, who, age);
+    discardProposals();
+    m_designRound = m_designAsked == asked ? m_designRound + 1 : 0;
+    m_designAsked = asked;
+    const unsigned first = unsigned(m_designRound) * kProposals;
+    m_designProgress = 0.0;
+    m_designStatus = tr("Loading voice model…");
+    const QPointer<VoiceLibrary> self(this);
+    TtsController *tts = m_tts;
+    m_designJobId = m_app->m_jobs->start(
+        QStringLiteral("voice-design"), QStringLiteral("qwen"), JobRegistry::Lane::Model,
+        [=](JobContext &ctx) {
+            const auto text = [](const char *t) { return QCoreApplication::translate("VoiceLibrary", t); };
+            ctx.progress(0.02, text(QT_TRANSLATE_NOOP("VoiceLibrary", "Loading voice model…")));
+            // The voice that speaks gives its memory back meanwhile; this one, as soon as it is done.
+            tts->unloadEngines();
+            drift::QwenTts designer(drift::QwenTts::Model::Design);
+            QString err;
+            if (!designer.load(&err))
+                return ctx.fail(QStringLiteral("internal"), err);
+            const QDir dir(drift::generatedAudioDir());
+            QJsonArray made;
+            for (int i = 0; i < kProposals; ++i) {
+                const QString status = text(QT_TRANSLATE_NOOP("VoiceLibrary", "Making up voice %1 of %2…")).arg(i + 1).arg(kProposals);
+                const std::vector<float> pcm = designer.design(
+                    sentence, lang, asked,
+                    [&](double p) {
+                        ctx.progress(0.1 + 0.9 * (i + p) / kProposals, status);
+                        return !ctx.cancelled();
+                    },
+                    &err, first + unsigned(i));
+                if (ctx.cancelled())
+                    return;
+                // «tts-line-»: swept with the sentences of old takes when the app is closed on them.
+                const QString path = dir.filePath(QStringLiteral("tts-line-idea-%1.flac").arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
+                if (pcm.empty() || !writeFlac24k(path, pcm, &err)) {
+                    if (made.isEmpty() && i == kProposals - 1)
+                        return ctx.fail(QStringLiteral("internal"), err);
+                    continue;
+                }
+                const double seconds = double(pcm.size()) / drift::QwenTts::kSampleRate;
+                made.append(QJsonObject{{QStringLiteral("n"), int(made.size()) + 1}, {QStringLiteral("path"), path},
+                                        {QStringLiteral("seconds"), std::round(seconds * 10.0) / 10.0}});
+                QMetaObject::invokeMethod(QCoreApplication::instance(), [self, path, seconds] {
+                    if (!self)
+                        return;
+                    self->m_proposals.append({path, seconds});
+                    emit self->designChanged();
+                });
+            }
+            ctx.succeed({{QStringLiteral("proposals"), made}});
+        },
+        [self](const QJsonObject &job) {
+            if (!self)
+                return QJsonObject{};
+            self->m_designJobId.clear();
+            self->m_designStatus.clear();
+            emit self->designChanged();
+            const QJsonObject failure = job.value(QStringLiteral("error")).toObject();
+            if (!job.value(QStringLiteral("ok")).toBool()
+                && failure.value(QStringLiteral("code")).toString() != QLatin1String("cancelled")) {
+                const QString message = failure.value(QStringLiteral("message")).toString();
+                emit self->error(message.isEmpty() ? VoiceLibrary::tr("Could not make up the voice") : message);
+            }
+            return QJsonObject{};
+        });
+    emit designChanged();
+}
+
+void VoiceLibrary::cancelDesign()
+{
+    if (designing())
+        m_app->m_jobs->cancel(m_designJobId);
+}
+
+bool VoiceLibrary::keepProposal(int index, const QString &name)
+{
+    if (index < 0 || index >= m_proposals.size() || designing() || m_encoding || name.trimmed().isEmpty())
+        return false;
+    const Proposal kept = m_proposals.takeAt(index);
+    discardProposals();
+    addVoice(kept.path, 0.0, -1.0, name, QStringLiteral("described"), true);
+    return m_encoding;
+}
+
+void VoiceLibrary::discardProposals()
+{
+    if (m_proposals.isEmpty())
+        return;
+    for (const Proposal &p : std::as_const(m_proposals))
+        QFile::remove(p.path);
+    m_proposals.clear();
+    emit designChanged();
 }
 
 void VoiceLibrary::cancelRecording()

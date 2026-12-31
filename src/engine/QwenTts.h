@@ -13,6 +13,8 @@ namespace drift {
 
 // First root with a complete Qwen3-TTS export (flip-addons/qwen_export.py). Empty when none is.
 QString resolveQwenTtsModelDir();
+// The same for the model that makes up a voice from a description (VoiceDesign, an extra of its own).
+QString resolveQwenDesignModelDir();
 
 // A voice as this model needs it: who speaks, taken once from a recording of them.
 struct QwenVoice
@@ -32,7 +34,10 @@ public:
     static constexpr int kSampleRate = 24000;
     static constexpr int kCodebooks = 16;
 
-    QwenTts();
+    // Voice: speaks with a voice it is given. Design: VoiceDesign, a new one from a description of it.
+    enum class Model { Voice, Design };
+
+    explicit QwenTts(Model model = Model::Voice);
     ~QwenTts();
 
     bool load(QString *err);
@@ -48,11 +53,19 @@ public:
     std::vector<float> synthesize(const QString &text, const QString &lang, const QwenVoice &voice,
                                   const std::function<bool(double)> &progress, QString *err, unsigned variant = 0);
 
+    // Model::Design only: the text said by somebody who sounds as described, in any of its languages. Each
+    // variant is another person; the same one always the same.
+    std::vector<float> design(const QString &text, const QString &lang, const QString &description,
+                              const std::function<bool(double)> &progress, QString *err, unsigned variant = 0);
+
     QwenTts(const QwenTts &) = delete;
     QwenTts &operator=(const QwenTts &) = delete;
 
 private:
+    std::vector<float> read(const QString &text, const QString &lang, const QwenVoice *voice, const QString &description,
+                            const std::function<bool(double)> &progress, QString *err, unsigned variant);
     struct Impl;
+    Model m_model;
     std::unique_ptr<Impl> d;
 };
 

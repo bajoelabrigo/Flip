@@ -23773,6 +23773,10 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Voices from a description are not installed. Install them in Extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The natural voice is not installed. Install it in Extras.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -27624,6 +27628,14 @@ If playback stutters, try another.</source>
         <translation>Boses: %1</translation>
     </message>
     <message>
+        <source>Create a voice from a description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write how it should sound and choose among three new voices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A dialogue: a voice for each person</source>
         <translation>Isang dayalogo: isang boses para sa bawat tao</translation>
     </message>
@@ -27721,6 +27733,10 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>Teach the voice to say a name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a description…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36529,6 +36545,149 @@ If playback stutters, try another.</source>
     </message>
 </context>
 <context>
+    <name>VoiceDesignDialog</name>
+    <message>
+        <source>Storyteller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deep and warm voice, speaks slowly, like a grandfather telling a story</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Friend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cheerful and close, natural pace, like talking to a friend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documentary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calm, clear and serious narrator, deliberate pace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Powerful radio host, a lot of energy, speaks fast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bedtime</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Soft, sweet and slow voice, for bedtime stories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Child</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playful and curious, high voice, speaks fast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Woman</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Man</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Girl</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Young</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adult</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elderly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create a voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Describe the voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tone, pace and mood: deep and warm, speaks slowly…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who speaks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Best with words that suit the voice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write at least 40 letters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Three others</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create three voices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About a minute each. You can hear them as they are ready, or close this and come back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hear this voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voice %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name for this voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>VoiceGallery</name>
     <message>
         <source>Narration</source>
@@ -36643,6 +36802,26 @@ If playback stutters, try another.</source>
     </message>
     <message>
         <source>The recording is too short: record at least %1 seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Describe the voice first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Voices from a description do not speak this language yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The test text needs at least %1 letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Making up voice %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not make up the voice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

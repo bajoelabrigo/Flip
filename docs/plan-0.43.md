@@ -1,4 +1,4 @@
-# Plan 0.43 (sin empezar)
+# Plan 0.43 (en curso)
 
 ## Crear una voz con una descripción (pedido de Jorge, 2026-12-31)
 La persona escribe cómo quiere la voz («hombre mayor, tono cálido, habla despacio») y Flip inventa una nueva, sin grabar a nadie.
@@ -8,7 +8,13 @@ La persona escribe cómo quiere la voz («hombre mayor, tono cálido, habla desp
 - Panel de voz: botón «Crear una voz», descripción, ejemplos listos para tocar, idioma, tres propuestas para escuchar, nombre y guardar.
 - También por MCP, junto a `local_tts_generate`.
 
-Por decidir o medir: si va dentro de `voz.natural` o como extra aparte (peso de la descarga), tiempo por propuesta, memoria con 8 GB, y si obedece descripciones en español o hay que pasarlas al inglés.
+Decidido y medido (2026-12-31):
+- Extra aparte `voz.descripcion` (tipo `qwen-design-model`): solo el decodificador es igual al de `voz.natural`; sirve también con la voz expresiva.
+- Cerca de un minuto por propuesta y 2,4 GB de memoria; antes suelta el otro motor.
+- En español solo, a veces falla la edad o el sexo (niña 238–343 Hz; con la guía delante en inglés, 421–444; hombre mayor 72–76 Hz). Por eso `VoiceLibrary::designPrompt` pone delante «Native Latin American Spanish. Male, elderly. Perfect audio quality.» con lo que se elige en los botones.
+- Panel `VoiceDesignDialog.qml` con el orden del diseñador de ElevenLabs (pedido de Jorge): descripción, quién habla, texto de prueba, tres voces, nombre.
+- MCP: `design_local_voice`, `keep_local_voice`, `designs_voices` en el estado.
+- Falta: verlo en la app compilada, publicar el extra (después de la 0.43, `minAppVersion` 0.43.0).
 
 ## Estilo «Cómo funciona» (pedido de Jorge, 2026-12-31): objetos por dentro
 Referencias, patente, mecanismo y guion en `E:\FlipStudio\pruebas\candado`; escena en `pruebas\bloodshot\escenas\candado*.js`.

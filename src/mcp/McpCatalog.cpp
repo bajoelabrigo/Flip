@@ -1255,6 +1255,7 @@ QStringList undoExemptOps()
         QStringLiteral("transcribe"),          QStringLiteral("diarize"),
         QStringLiteral("cancel_job"),          QStringLiteral("tts_generate"),
         QStringLiteral("sfx_generate"),        QStringLiteral("local_tts_generate"),
+        QStringLiteral("design_local_voice"),  QStringLiteral("keep_local_voice"),
         QStringLiteral("local_tts_discard"),   QStringLiteral("render_scene"),
         QStringLiteral("edit_scene"),          QStringLiteral("set_brand"),
         QStringLiteral("music_generate"),
