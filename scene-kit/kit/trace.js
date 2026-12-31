@@ -9,6 +9,7 @@ import * as THREE from 'three';
 //   clearcoat, clearcoatRoughness, transmission + ior (solid glass or water; attenuationColor at attenuationDistance), dispersion, sheen, sheenColor, emissive.
 //   opacity, and a map with transparent: true (cut-out photos, leaves, veils). anisotropy + anisotropyRotation: brushed metal, satin. iridescence with iridescenceThicknessRange [_, nm]: soap (300 to 700), oil.
 //   material.userData.wax = how far light wanders inside, in scene units: wax, skin, milk, marble (closed models; .02 to .2 of the size of the thing).
+//   Liquid that touches glass: the liquid a hair wider than the hole, so that they overlap; each then bends the light as it should.
 //   material.userData.thin = true: a pane or bubble, not a solid. material.userData.through = 0..1: paper, leaf, lampshade: light goes through.
 // Lights: RectAreaLight (a panel, the best key light), DirectionalLight (sun; userData.size = degrees, .5 real, 3 soft), PointLight and SpotLight (userData.size = radius).
 //   light.userData.seen = true: the camera sees it too. In reflections they always show.
@@ -130,7 +131,7 @@ vec3 aim(int i, vec3 p) {
 int pick(out float chance) { float r = roll(), sum = 0.; for (int i = 0; i < uLampCount; i++) { sum += uPick[i]; if (r < sum || i == uLampCount - 1) { chance = uPick[i]; return i; } } chance = 1.; return 0; }
 void main() {
   vec2 q = (2. * (gl_FragCoord.xy + uNudge) - uSize) / uSize.y * uTan + uShift * uTan; vec3 X = uView[0].xyz, Y = uView[1].xyz, Z = -uView[2].xyz, o = uView[3].xyz, d = X * q.x + Y * q.y + Z; float ang = 2. * PI * roll(), rad = uLens * sqrt(roll()); if (uBlades > 2.) { float s = PI / uBlades; rad *= cos(s) / cos(mod(ang, 2. * s) - s); } vec3 eye = o + rad * (cos(ang) / uSqueeze * X + sin(ang) * Y); d = normalize(o + d * uFocus * max(.05, 1. + dot(q, uTilt)) - eye); o = eye;
-  vec3 sum = vec3(0), keep = vec3(1), inside = vec3(0), none = vec3(1); float last = 0., trip = 0.; bool guide = false, soft = false; Hit h; Skin s; oSkin = vec4(1, 1, 1, 0); oShape = vec4(0, 0, 0, 0); float prism = roll();
+  vec3 sum = vec3(0), keep = vec3(1), inside = vec3(0), none = vec3(1); float last = 0., trip = 0.; bool guide = false, soft = false; Hit h; Skin s; oSkin = vec4(1, 1, 1, 0); oShape = vec4(0, 0, 0, 0); float prism = roll(); int within[4]; float bends[4]; vec3 dyes[4]; int deep = 0;   // the solids the ray is in, the last one on top
   for (int b = 0; b < uBounces; b++) {
     bool hit = walk(o, d, 1e4, false, h, none);
     // The air between: one point of it, lit by one lamp.
@@ -143,8 +144,10 @@ void main() {
     sum += keep * (soft ? min(s.glow, vec3(5)) : s.glow); bool first = fresh; fresh = false;
     if (s.clear > 0. && roll() < s.clear) {   // glass, water, bubbles
       bool leaving = h.tint.x > .5; float ior = s.ior + s.prism * .02 * (prism - .5); if (s.prism > 0. && first) keep *= clamp(vec3(3. * (.5 + .5 * cos(2. * PI * (prism - vec3(.0, .33, .67))))), 0., 3.) * .6667; vec3 n = h.n; if (s.rough > .04) { vec3 A, B; frame(n, A, B); vec3 m = half_(vec3(dot(v, A), dot(v, B), max(dot(v, n), 1e-3)), s.rough * s.rough); n = normalize(A * m.x + B * m.y + n * m.z); }
-      float eta = s.thin ? 1. / ior : leaving ? ior : 1. / ior, c = abs(dot(d, n)), k = 1. - eta * eta * (1. - c * c), F = 1.; if (k > 0.) { float r = sqrt(k), x = (eta * c - r) / (eta * c + r), y = (c - eta * r) / (c + eta * r); F = .5 * (x * x + y * y); if (s.thin) F = 2. * F / (1. + F); } vec3 tone = vec3(1); if (s.film > 0.) { tone = oil(c, s.film) * 2.; F = min(1., F * bright(tone)); tone /= max(bright(tone), 1e-3); }
-      if (roll() < F) { keep *= tone; d = reflect(d, n); o = p + h.g * eps; if (dot(d, h.g) < 0.) d = reflect(d, h.g); } else { if (!s.thin) { d = normalize(eta * d + (eta * c - sqrt(max(k, 0.))) * n); inside = leaving ? vec3(0) : s.sigma; } o = p - h.g * eps; keep *= s.color; }
+      // Liquid in a glass: make the liquid a hair wider than the hole. What the ray entered last is what it is in; the wall it left meanwhile goes without a trace.
+      if (!s.thin && leaving) { int q = -1; for (int k = 0; k < deep; k++) if (within[k] == h.own) q = k; if (q >= 0 && q < deep - 1) { for (int k = q; k < deep - 1; k++) { within[k] = within[k + 1]; bends[k] = bends[k + 1]; dyes[k] = dyes[k + 1]; } deep--; o = p + d * eps; b--; continue; } }
+      float beyond = leaving ? deep > 1 ? bends[deep - 2] : 1. : deep > 0 ? bends[deep - 1] : 1., eta = s.thin ? 1. / ior : leaving ? ior / beyond : beyond / ior, c = abs(dot(d, n)), k = 1. - eta * eta * (1. - c * c), F = 1.; if (k > 0.) { float r = sqrt(k), x = (eta * c - r) / (eta * c + r), y = (c - eta * r) / (c + eta * r); F = .5 * (x * x + y * y); if (s.thin) F = 2. * F / (1. + F); } vec3 tone = vec3(1); if (s.film > 0.) { tone = oil(c, s.film) * 2.; F = min(1., F * bright(tone)); tone /= max(bright(tone), 1e-3); }
+      if (roll() < F) { keep *= tone; d = reflect(d, n); o = p + h.g * eps; if (dot(d, h.g) < 0.) d = reflect(d, h.g); } else { if (!s.thin) { d = normalize(eta * d + (eta * c - sqrt(max(k, 0.))) * n); if (leaving) { deep = max(0, deep - 1); inside = deep > 0 ? dyes[deep - 1] : vec3(0); } else { if (deep < 4) deep++; within[deep - 1] = h.own; bends[deep - 1] = ior; dyes[deep - 1] = s.sigma; inside = s.sigma; } } o = p - h.g * eps; keep *= s.color; }
       last = 0.; if (b == uBounces - 1) sum += keep * .3 * sky(d); continue; }
     if (!guide) { guide = true; vec3 al = mix(s.color, vec3(1), max(s.metal, 0.)); if (b == 0 && uAir.x > 0.) al = mix(vec3(1), al, clamp(bright(keep), 0., 1.)); oSkin = vec4(max(al, .02), 1); oShape = vec4(h.n, trip); }
     Mix m = shares(s, max(dot(h.n, v), 1e-3));

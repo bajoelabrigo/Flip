@@ -43,3 +43,14 @@ These rows replace what cubre-imagen.md and cubre-sim.md say about the same ones
 | I18 | sound `music` (bpm, beats, hits, three bands) |
 | I20 | the app: remove silence, speed, clean voice |
 | I21 | sound `listen`; in the app `analyze_loudness` and `review_timeline` tell clicks, cut ends, voice buried under music |
+
+## Second look, for things seen from inside (0.43, 2026-12-31)
+| What | Where |
+|---|---|
+| inv-imagen C13 liquid touching glass (was OUT) | trace.js: the ray remembers up to four solids it is in |
+| inv-flujo 148 open mesh, 149 one thing inside another (were OUT) | mechanism.js `holes`, `solidOf`, `clashes` |
+| motion accelerated apart from what stands still | trace.js sends again only live shapes |
+| not in Bloodshot, needed here | trace.js `scene.userData.cut`; mechanism.js `spring ride lean crank bars thread screwed`; inside.js |
+| 203 a stopped render goes on where it was | not yet: it is in the app (McpScene.cpp). Worth it for real light, hours long |
+| 185, 187, F4, F5, F10, B34 | still OUT, same reasons |
+| simplifying a mesh (`decimate`) | still OUT: rays look at boxes, fewer triangles save little; not measured |

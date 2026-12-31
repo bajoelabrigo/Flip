@@ -24,3 +24,5 @@ Referencias, patente, mecanismo y guion en `E:\FlipStudio\pruebas\candado`; esce
 | Voz, sonidos de metal, subtítulos por palabra, video final | falta |
 
 `clashes` encontró la leva con los huecos al revés (1,7 mm dentro de las bolas).
+
+Segunda revisión de Bloodshot (2026-12-31): añadidos líquido en vidrio, pieza abierta, choques con modelos de archivo, biela, cuatro barras y rosca (`docs/bloodshot/cubre-motor.md`). Falta en la app: seguir un render detenido donde quedó.

@@ -10,6 +10,7 @@ An object that works for real, sawn open while it works: a lock, a pen, a lighte
 ## Order of work
 1. **Solids.** Each part is a closed solid in its own coordinates, in one unit (cm). A hole is `carve`, never a drawing. Leave .01 to .02 between parts that slide. Build whole parts: the cut is made by the light.
 2. **Causes.** Only say where the hand is: how far the key is in, how much it turns. All the rest is worked out from that: `ride(edge, y, tip, half)` pushes a pin with the teeth that pass under it, `lean(outline, r)` rests a ball on a cam, `spring().fit(length)` fills the room that is left. Nobody moves a pin by hand.
+   Also by their measures: `crank` (piston and rod), `bars` (four joined bars), `meshes` of shape.js (gears), `thread` + `screwed` (a screw that climbs what it turns).
 3. **Clashes.** `clashes(parts, place, times)` says what goes into what, how deep and when. `times`: ten a second. Fix it in the solids or in the causes, not by hiding it. Zero before going on.
 4. **Draft** with a plain renderer (or `n: 6`): is it understood without words?
 5. **Light and cut.** Below.
@@ -30,6 +31,8 @@ draw: t => look(scene, cam, t, place, { n: 24, bounces: 5, grain: .01 })
 - Cut the case and the barrel. Leave pins, balls, springs, keys and hooks whole: they are the ones that act.
 - `n: 24, bounces: 5` is enough for metal; fewer bounces make the insides dark. Look at one frame of the largest close-up before drawing it all.
 - `solid(f, { fine: 150, sharp: true })` for everything with an edge; without `sharp` rims come out bitten.
+- `holes(geometry)` must be 0 for what is cut and for glass. A model from a file enters `clashes` with `solid: solidOf(mesh.geometry)`.
+- Liquid in glass: the liquid a hair wider than the hole, with `attenuationColor`, and `bounces: 8` or more.
 - What does not change shape is uploaded once. Move things with position and rotation; keep live geometry (springs, cloth) small.
 - A dark flat face is not badly lit: it has nothing to reflect. Turn the big panel behind the camera, not the exposure.
 
