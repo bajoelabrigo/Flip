@@ -53,6 +53,11 @@ class TtsController : public QObject
     // what was written (0.42). canCheck: a speech recognition model is installed.
     Q_PROPERTY(bool checkSpeech READ checkSpeech WRITE setCheckSpeech NOTIFY checkChanged)
     Q_PROPERTY(bool canCheck READ canCheck NOTIFY checkChanged)
+    // The two voice models an extra each can bring (0.42). engine: "expressive" or "natural"; the choice
+    // only shows when both are installed.
+    Q_PROPERTY(QString engine READ engineId WRITE setEngineId NOTIFY engineChanged)
+    Q_PROPERTY(bool hasNatural READ hasNatural NOTIFY engineChanged)
+    Q_PROPERTY(bool hasExpressive READ hasExpressive NOTIFY engineChanged)
     // Editing the script of a voice already on the timeline: inserting replaces that clip's audio.
     Q_PROPERTY(bool replacing READ replacing NOTIFY takeChanged)
     Q_PROPERTY(double lastSpeed READ lastSpeed NOTIFY lastUsedChanged)
@@ -114,6 +119,11 @@ public:
     // CapCut's ducking); how many music clips were lowered.
     Q_INVOKABLE int duckMusicUnder(int trackIndex, int clipIndex);
 
+    QString engineId() const { return m_natural.load() ? QStringLiteral("natural") : QStringLiteral("expressive"); }
+    void setEngineId(const QString &id);
+    bool hasNatural() const { return m_hasNatural; }
+    bool hasExpressive() const { return m_hasExpressive; }
+
     bool checkSpeech() const;
     void setCheckSpeech(bool on);
     bool canCheck() const { return m_canCheck; }
@@ -147,6 +157,9 @@ public:
 
     // Model-lane workers only: loads on first use, then reuses the session.
     bool ensureLoaded(QString *err);
+    // Which model speaks: Qwen3-TTS («natural») or Chatterbox («expressive»). Fixed while a take is made.
+    bool naturalSpeaks() const { return m_natural.load(); }
+    drift::QwenTts &naturalEngine() { return m_qwen; }
     drift::ChatterboxTts &engine() { return m_engine; }
 
 public slots:
@@ -162,6 +175,7 @@ signals:
     void panelStateChanged();
     void takeChanged();
     void checkChanged();
+    void engineChanged();
     void pronunciationsChanged();
     // editClipScript: {text, voice, lang, exaggeration, speed, pitch} for the Voz tab to show.
     void editRequested(const QVariantMap &settings);
@@ -199,7 +213,7 @@ private:
     SpeakOptions speakOptions(const QString &lang, double exaggeration) const;
     // One sentence, numbers and names in words; with check, listened to and said again up to three
     // times, keeping the best. Model-lane workers only.
-    Reading speakSentence(const QString &text, const drift::VoiceConditioning &voice, const SpeakOptions &options,
+    Reading speakSentence(const QString &text, const SpeechVoice &voice, const SpeakOptions &options,
                           unsigned variant, const std::function<bool(double, Stage)> &progress, QString *err);
     static double gapAfter(const Line &line, double speed);
     static QList<drift::SubtitleCue> takeCues(const QList<Line> &lines, double speed, int lineWidth);
@@ -216,6 +230,8 @@ private:
     static TakeFiles writeTake(const QList<Line> &lines, double speed, double pitch, const QString &script);
     void adoptTake(const QList<Line> &lines, const TakeFiles &files);
     QString takeReadyMessage() const;
+    void chooseEngine();
+    QStringList speechLanguages() const;
     void clearTakeFiles(bool keepTake);
     void startTakeJob(const QString &label, std::function<void(JobContext &)> work,
                       std::function<void()> done);
@@ -247,6 +263,11 @@ private:
     AppController *m_app = nullptr;
     VoiceLibrary *m_voices = nullptr;
     drift::ChatterboxTts m_engine;
+    drift::QwenTts m_qwen;
+    std::atomic<bool> m_natural{false};
+    bool m_loadedNatural = false; // which one m_loaded is about; model lane only
+    bool m_hasExpressive = false;
+    bool m_hasNatural = false;
     bool m_available = false;
     bool m_canCheck = false;
     std::atomic<bool> m_loadedWhisper{false}; // by a check: given back with the voice model

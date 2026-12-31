@@ -1904,8 +1904,9 @@
                         {QStringLiteral("limit"), propWithDefault(numberProp(QStringLiteral("Voices per page"), 1, 100), 30)}}),
           true, false, true },
         { "local_voice_status", "voice", "Is the app's free offline voice ready",
-          "The app's own text-to-speech (Chatterbox Multilingual, Audio > Voice): free, offline, no "
-          "account. {available, loaded, loading, running, progress, status, languages, job_id?, take?}. "
+          "The app's own text-to-speech (Audio > Voice): free, offline, no account. {available, loaded, "
+          "loading, running, progress, status, engine, engines, checks_speech, languages, job_id?, take?}. "
+          "engines: natural (closer to a person, slower, 10 languages) and/or expressive (faster, 21). "
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
         { "list_local_voices", "voice", "Voices of the app's free offline voice",
@@ -1926,7 +1927,8 @@
           objectSchema({{QStringLiteral("text"), stringProp(QStringLiteral("What to say"))},
                         {QStringLiteral("voice"), stringProp(QStringLiteral("Voice id or name from list_local_voices; omitted = the last one used"))},
                         {QStringLiteral("language"), stringProp(QStringLiteral("Language code from list_local_voices (default: the last one used, else es)"))},
-                        {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used)"), 0.25, 2)},
+                        {QStringLiteral("engine"), enumProp(QStringLiteral("Which voice model speaks, of local_voice_status.engines (default: the last one used)"), {QStringLiteral("natural"), QStringLiteral("expressive")})},
+                        {QStringLiteral("exaggeration"), numberProp(QStringLiteral("Expressiveness (0.25 calm .. 2 dramatic; default the last one used); only the expressive engine"), 0.25, 2)},
                         {QStringLiteral("speed"), propWithDefault(numberProp(QStringLiteral("Tempo, pitch kept"), 0.5, 2), 1)},
                         {QStringLiteral("pitch"), propWithDefault(numberProp(QStringLiteral("Pitch, tempo kept"), 0.5, 2), 1)},
                         {QStringLiteral("place"), propWithDefault(boolProp(QStringLiteral("Put the take on the timeline when it is ready")), true)},

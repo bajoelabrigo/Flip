@@ -23091,6 +23091,45 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     </message>
 </context>
 <context>
+    <name>PronunciationDialog</name>
+    <message>
+        <source>How words are said</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write a name the voice says wrong and, next to it, how it sounds. For the voice in %1; the captions keep it as you wrote it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As it is written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As it sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No words yet. Numbers, measures, dates and Bible verses are already read in words.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No words yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forget this word</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PropertiesPanel</name>
     <message>
         <source>Template</source>
@@ -23735,6 +23774,37 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Could not save the voice</source>
         <translation>Impossibile salvare la voce</translation>
+    </message>
+</context>
+<context>
+    <name>QwenTts</name>
+    <message>
+        <source>The natural voice&apos;s files are damaged: install the extra again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice is not installed. Install it in Extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice could not be loaded: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The voice&apos;s recording is too short.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The voice could not be prepared: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice does not speak this language: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sentence could not be spoken: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -27589,6 +27659,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Ascolta questa frase</translation>
     </message>
     <message>
+        <source>It sounds like: «%1». Listen to it, or speak it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Speak this sentence again</source>
         <translation>Ripeti questa frase</translation>
     </message>
@@ -27613,6 +27687,26 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Opzioni</translation>
     </message>
     <message>
+        <source>Way of speaking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Natural: closer to a person, 10 languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expressive: faster, 21 languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get the natural voice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A second voice model, closer to a person. It takes longer to speak.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Speed</source>
         <translation>Velocità</translation>
     </message>
@@ -27623,6 +27717,22 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
     <message>
         <source>Pitch</source>
         <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Check each sentence, and say it again if it came out wrong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get speech recognition to check it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How words are said…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teach the voice to say a name</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stop preparing the voice</source>
@@ -35042,9 +35152,28 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <source>Listen to it, then add it to the timeline</source>
         <translation>Ascoltala, poi aggiungila alla timeline</translation>
     </message>
+    <message numerus="yes">
+        <source>Listen to it: %n marked sentence(s) may not be said as written</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Checking sentence %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sentence %1 of %2 came out wrong: saying it again…</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Speaking sentence %1 again…</source>
         <translation>Nuova pronuncia della frase %1…</translation>
+    </message>
+    <message>
+        <source>Checking sentence %1…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Sentence %1 spoken again</source>
@@ -35094,6 +35223,10 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>Pronuncia della riga %1 di %2…</translation>
     </message>
     <message>
+        <source>Checking line %1 of %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Generate voiceover</source>
         <translation>Genera voce fuori campo</translation>
     </message>
@@ -35113,6 +35246,13 @@ Se la riproduzione scatta, prova un&apos;altra opzione.</translation>
         <translation>
             <numerusform>; %n è durata più del suo sottotitolo</numerusform>
             <numerusform>; %n sono durate più dei loro sottotitoli</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>; listen to %n of them: they may not be said as written</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">

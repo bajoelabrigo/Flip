@@ -23,6 +23,7 @@
 
 namespace {
 
+const QString kNaturalCache = QStringLiteral("voice-natural.bin");
 const QString kDefaultId = QStringLiteral("default");
 // The extra as it is published («Voz con IA»); the older id is still read for installs made before.
 const QString kModelId = QStringLiteral("voz.chatterbox");
@@ -35,6 +36,17 @@ QString voicesDir()
 }
 
 const QString kReadyPrefix = QStringLiteral("pack-");
+
+// The recording of the voice that comes with the model: both extras carry it.
+QString defaultReference()
+{
+    for (const QString &dir : {drift::resolveChatterboxModelDir(), drift::resolveQwenTtsModelDir()}) {
+        const QString path = dir.isEmpty() ? QString() : QDir(dir).filePath(QStringLiteral("default_voice.wav"));
+        if (!path.isEmpty() && QFile::exists(path))
+            return path;
+    }
+    return {};
+}
 
 // The built-in voices' references live in the addons; only their encoded cache is kept here.
 QString voiceDir(const QString &id)
@@ -262,8 +274,8 @@ QUrl VoiceLibrary::referenceUrl(const QString &id) const
     if (indexOfId(id) < 0)
         return {};
     if (id == kDefaultId) {
-        const QString dir = drift::resolveChatterboxModelDir();
-        return dir.isEmpty() ? QUrl() : QUrl::fromLocalFile(QDir(dir).filePath(QStringLiteral("default_voice.wav")));
+        const QString path = defaultReference();
+        return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
     }
     if (id.startsWith(kReadyPrefix))
         return QUrl::fromLocalFile(m_entries.at(indexOfId(id)).sample);
@@ -355,13 +367,20 @@ void VoiceLibrary::addVoice(const QString &mediaPath, double inSeconds, double o
                 return ctx.fail(QStringLiteral("internal"), err);
             }
             ctx.progress(0.7, QCoreApplication::translate("VoiceLibrary", "Learning the voice…"));
-            const auto conditioning = tts->engine().encodeVoice(pcm, &err);
-            if (!conditioning) {
+            const bool natural = tts->naturalSpeaks();
+            QByteArray prepared;
+            if (natural) {
+                if (const auto voice = tts->naturalEngine().encodeVoice(pcm, &err))
+                    prepared = voice->serialize();
+            } else if (const auto voice = tts->engine().encodeVoice(pcm, &err)) {
+                prepared = voice->serialize();
+            }
+            if (prepared.isEmpty()) {
                 outcome->error = err;
                 return ctx.fail(QStringLiteral("internal"), err);
             }
             if (!writeFlac24k(QDir(dir).filePath(QStringLiteral("reference.flac")), pcm, &err)
-                || !writeBytes(QDir(dir).filePath(QStringLiteral("conditioning.bin")), conditioning->serialize())
+                || !writeBytes(QDir(dir).filePath(natural ? kNaturalCache : QStringLiteral("conditioning.bin")), prepared)
                 || !writeMeta(dir, {{QStringLiteral("name"), name.trimmed()},
                                     {QStringLiteral("created"), created.toString(Qt::ISODate)},
                                     {QStringLiteral("source"), source},
@@ -469,7 +488,7 @@ void VoiceLibrary::cancelRecording()
         m_recorder.cancelRecording();
 }
 
-std::optional<drift::VoiceConditioning> VoiceLibrary::conditioning(const QString &id, QString *err)
+std::optional<SpeechVoice> VoiceLibrary::conditioning(const QString &id, QString *err)
 {
     const QString voiceId = id.isEmpty() ? kDefaultId : id;
     const QString dir = voiceDir(voiceId);
@@ -479,9 +498,7 @@ std::optional<drift::VoiceConditioning> VoiceLibrary::conditioning(const QString
         return std::nullopt;
     }
     if (voiceId == kDefaultId) {
-        const QString modelDir = drift::resolveChatterboxModelDir();
-        if (!modelDir.isEmpty())
-            reference = QDir(modelDir).filePath(QStringLiteral("default_voice.wav"));
+        reference = defaultReference();
         QDir().mkpath(dir);
     } else if (voiceId.startsWith(kReadyPrefix)) {
         const int row = indexOfId(voiceId);
@@ -496,6 +513,29 @@ std::optional<drift::VoiceConditioning> VoiceLibrary::conditioning(const QString
         return std::nullopt;
     }
 
+    if (m_tts->naturalSpeaks()) {
+        // The same file whatever the version: it carries its own, and the network that makes it does not change.
+        const QString cachePath = QDir(dir).filePath(kNaturalCache);
+        QFile file(cachePath);
+        if (file.open(QIODevice::ReadOnly)) {
+            if (auto cached = drift::QwenVoice::deserialize(file.readAll()))
+                return SpeechVoice{{}, std::move(*cached)};
+        }
+        const std::vector<float> pcm = drift::readMono(reference, 0, kMaxReferenceUs, drift::QwenTts::kSampleRate);
+        if (pcm.empty()) {
+            *err = QCoreApplication::translate("VoiceLibrary", "Could not read the reference recording");
+            return std::nullopt;
+        }
+        if (!m_tts->ensureLoaded(err))
+            return std::nullopt;
+        auto fresh = m_tts->naturalEngine().encodeVoice(pcm, err);
+        if (!fresh)
+            return std::nullopt;
+        file.close();
+        writeBytes(cachePath, fresh->serialize());
+        return SpeechVoice{{}, std::move(*fresh)};
+    }
+
     const QString version = modelVersion();
     QJsonObject meta = readMeta(dir);
     const QString cachePath = QDir(dir).filePath(QStringLiteral("conditioning.bin"));
@@ -503,7 +543,7 @@ std::optional<drift::VoiceConditioning> VoiceLibrary::conditioning(const QString
         QFile file(cachePath);
         if (file.open(QIODevice::ReadOnly)) {
             if (auto cached = drift::VoiceConditioning::deserialize(file.readAll()))
-                return cached;
+                return SpeechVoice{std::move(*cached), {}};
         }
     }
 
@@ -522,5 +562,5 @@ std::optional<drift::VoiceConditioning> VoiceLibrary::conditioning(const QString
         meta.insert(QStringLiteral("modelVersion"), version);
         writeMeta(dir, meta);
     }
-    return fresh;
+    return SpeechVoice{std::move(*fresh), {}};
 }

@@ -980,6 +980,10 @@ void McpTest::localVoiceWithoutTheModel()
     }
     QCOMPARE(failure(call(QStringLiteral("local_tts_place"))), QStringLiteral("not_found"));
 
+    if (!state.tts()->hasNatural())
+        QVERIFY(!failure(call(QStringLiteral("local_tts_generate"), {{QStringLiteral("text"), QStringLiteral("Hola")},
+                                                                    {QStringLiteral("engine"), QStringLiteral("natural")}})).isEmpty());
+
     // A name taught, heard in a preview, and forgotten (0.42).
     const auto pronounce = [&](const QJsonObject &args) {
         const QJsonObject answer = call(QStringLiteral("local_tts_pronounce"), args);

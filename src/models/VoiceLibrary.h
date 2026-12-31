@@ -2,6 +2,7 @@
 
 #include "engine/AudioRecorder.h"
 #include "engine/ChatterboxTts.h"
+#include "engine/QwenTts.h"
 
 #include <QAbstractListModel>
 #include <QDateTime>
@@ -13,6 +14,13 @@
 
 class AppController;
 class TtsController;
+
+// One voice, prepared for whichever of the two engines is speaking; the other part stays empty.
+struct SpeechVoice
+{
+    drift::VoiceConditioning expressive; // Chatterbox
+    drift::QwenVoice natural;            // Qwen3-TTS
+};
 
 // Cloned voices for Chatterbox: a built-in "Default" plus one folder per voice under
 // <AppDataLocation>/voices/<uuid>/ holding voice.json, reference.flac (24 kHz mono) and
@@ -83,7 +91,7 @@ public:
     QString encodeStatus() const { return m_encodeStatus; }
 
     // Blocking: loads the model if needed and re-encodes a stale cache. Worker threads only.
-    std::optional<drift::VoiceConditioning> conditioning(const QString &id, QString *err);
+    std::optional<SpeechVoice> conditioning(const QString &id, QString *err);
 
     static bool writeFlac24k(const QString &path, const std::vector<float> &pcm, QString *err);
 

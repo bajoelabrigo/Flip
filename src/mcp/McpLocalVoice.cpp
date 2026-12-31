@@ -46,12 +46,19 @@ QStringList languageCodes(const TtsController *tts)
 
 QJsonObject status(const TtsController *tts)
 {
+    QJsonArray engines;
+    if (tts->hasNatural())
+        engines.append(QStringLiteral("natural"));
+    if (tts->hasExpressive())
+        engines.append(QStringLiteral("expressive"));
     QJsonObject out{{QStringLiteral("available"), tts->available()},
                     {QStringLiteral("loaded"), tts->modelLoaded()},
                     {QStringLiteral("loading"), tts->loading()},
                     {QStringLiteral("running"), tts->running()},
                     {QStringLiteral("progress"), tts->progress()},
                     {QStringLiteral("status"), tts->status()},
+                    {QStringLiteral("engine"), tts->engineId()},
+                    {QStringLiteral("engines"), engines},
                     {QStringLiteral("checks_speech"), tts->checkSpeech() && tts->canCheck()},
                     {QStringLiteral("languages"), QJsonArray::fromStringList(languageCodes(tts))}};
     if (!tts->jobId().isEmpty())
@@ -139,6 +146,13 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
             if (ready.isEmpty())
                 return err("not_found", QStringLiteral("No voice is ready yet"));
             voice = ready.first().toObject().value(QStringLiteral("id")).toString();
+        }
+        const QString engine = args.value(QStringLiteral("engine")).toString();
+        if (!engine.isEmpty()) {
+            if ((engine == QLatin1String("natural") && !tts->hasNatural())
+                || (engine == QLatin1String("expressive") && !tts->hasExpressive()))
+                return err("not_installed", QStringLiteral("The %1 voice is not installed: ask the user to install it in Audio > Voice").arg(engine));
+            tts->setEngineId(engine);
         }
         QString lang = args.value(QStringLiteral("language")).toString();
         if (lang.isEmpty())

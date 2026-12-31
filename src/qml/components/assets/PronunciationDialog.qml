@@ -84,7 +84,9 @@ ThemedDialog {
             visible: root.entries.length === 0
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("No words yet. Numbers, measures, dates and Bible verses are already read in words.")
+            text: ["es", "en", "pt"].indexOf(root.lang) >= 0
+                  ? qsTr("No words yet. Numbers, measures, dates and Bible verses are already read in words.")
+                  : qsTr("No words yet.")
             color: Theme.mutedForeground
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeXs

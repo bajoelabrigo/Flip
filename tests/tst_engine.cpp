@@ -6,6 +6,8 @@
 #include "engine/SpeechTail.h"
 #include "engine/CompositorFrameHistory.h"
 #include "engine/ChatterboxTts.h"
+#include "engine/QwenTokenizer.h"
+#include "engine/QwenTts.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
 #include "engine/LocalTranscription.h"
@@ -158,6 +160,8 @@ private slots:
     void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
+    void qwenVoiceRoundTripsAndTokenizerJoinsPieces();
+    void speechIsBroughtDownTo16k();
     void chatterboxSynthesizesWithSplitDecoder();
     void matteWriterRoundTripsThroughClipReader();
     void matteWriterPreservesSoftAlpha();
@@ -660,6 +664,55 @@ void EngineTest::chatterboxSplitsSentencesForSynthesis()
     QCOMPARE(ChatterboxTokenizer::splitForSynthesis(QStringLiteral("\u4F60\u597D\u3002\u4E16\u754C\uFF01")).size(), 1);
     QCOMPARE(ChatterboxTokenizer::splitForSynthesis(QStringLiteral("One.\nTwo.")),
              QStringList{QStringLiteral("One. Two.")});
+}
+
+void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
+{
+    drift::QwenVoice v;
+    v.speaker.assign(2048, 0.25f);
+    v.speaker[7] = -3.5f;
+    const QByteArray blob = v.serialize();
+    const auto back = drift::QwenVoice::deserialize(blob);
+    QVERIFY(back.has_value());
+    QCOMPARE(back->speaker, v.speaker);
+    QVERIFY(!drift::QwenVoice::deserialize(blob.left(blob.size() - 1)).has_value());
+    QVERIFY(!drift::QwenVoice::deserialize(QByteArray("junk")).has_value());
+
+    // «Ġ» is the space, «Ã±» the two bytes of ñ; the earliest rule wins, and each number stands alone.
+    drift::QwenTokenizer t;
+    QString err;
+    QVERIFY(!t.loadData(QByteArray(), QByteArray(), &err));
+    const QByteArray vocab = QStringLiteral("{\"a\":0,\"b\":1,\"c\":2,\"ab\":3,\"bc\":4,\"Ġ\":5,\"Ġab\":6,\"1\":7,\"2\":8,\"Ã\":9,\"±\":10,"
+                                            "\"Ã±\":11,\".\":12}").toUtf8();
+    const QByteArray merges = QStringLiteral("#version: 0.2\nb c\na b\nĠ ab\nÃ ±\n").toUtf8();
+    QVERIFY2(t.loadData(vocab, merges, &err), qPrintable(err));
+    QCOMPARE(t.encode(QStringLiteral("abc")), (std::vector<int>{0, 4}));
+    QCOMPARE(t.encode(QStringLiteral("ab ab")), (std::vector<int>{3, 6}));
+    QCOMPARE(t.encode(QStringLiteral("12.")), (std::vector<int>{7, 8, 12}));
+    QCOMPARE(t.encode(QStringLiteral("n\u0303")), t.encode(QStringLiteral("ñ")));
+    QCOMPARE(t.encode(QStringLiteral("ñ")), (std::vector<int>{11}));
+}
+
+// 24 kHz to 16 kHz: a tone keeps its pitch and level, one above the new limit goes away.
+void EngineTest::speechIsBroughtDownTo16k()
+{
+    const auto tone = [](double hz) {
+        std::vector<float> v(24000);
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = float(0.5 * std::sin(2.0 * 3.14159265358979 * hz * double(i) / 24000.0));
+        return v;
+    };
+    const auto level = [](const std::vector<float> &v) {
+        double sum = 0.0;
+        for (size_t i = 1000; i + 1000 < v.size(); ++i)
+            sum += double(v[i]) * v[i];
+        return std::sqrt(sum / double(v.size() - 2000));
+    };
+    const std::vector<float> low = drift::speech24kTo16k(tone(1000.0));
+    QCOMPARE(low.size(), size_t(16000));
+    for (size_t i = 1000; i < 1100; ++i)
+        QVERIFY(std::abs(low[i] - 0.5 * std::sin(2.0 * 3.14159265358979 * 1000.0 * double(i) / 16000.0)) < 0.01);
+    QVERIFY(level(drift::speech24kTo16k(tone(10000.0))) < 0.01);
 }
 
 void EngineTest::chatterboxVoiceConditioningRoundTrips()

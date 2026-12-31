@@ -381,7 +381,9 @@ Item {
                     enabled: !EditorState.tts.running
                     textRole: "label"
                     valueRole: "code"
-                    model: EditorState.tts.languageOptions()
+                    // Each voice model speaks its own languages.
+                    model: { EditorState.tts.engine; return EditorState.tts.languageOptions() }
+                    onModelChanged: currentIndex = Math.max(0, indexOfValue(EditorState.tts.lastLanguage))
                     Component.onCompleted: currentIndex = Math.max(0, indexOfValue(EditorState.tts.lastLanguage))
                 }
 
@@ -602,6 +604,41 @@ Item {
                     width: parent.width
                     spacing: Theme.spacingSm
 
+                    // Two voice models (0.42): the choice only shows when both are here.
+                    Text {
+                        visible: engineBox.visible
+                        text: qsTr("Way of speaking")
+                        color: Theme.foreground
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeSm
+                    }
+                    ThemedComboBox {
+                        id: engineBox
+                        visible: EditorState.tts.hasNatural && EditorState.tts.hasExpressive
+                        width: parent.width
+                        enabled: !EditorState.tts.running
+                        textRole: "label"
+                        valueRole: "id"
+                        model: [{ id: "natural", label: qsTr("Natural: closer to a person, 10 languages") },
+                                { id: "expressive", label: qsTr("Expressive: faster, 21 languages") }]
+                        function sync() { currentIndex = EditorState.tts.engine === "natural" ? 0 : 1 }
+                        Component.onCompleted: sync()
+                        onActivated: EditorState.tts.engine = currentValue
+                        Connections {
+                            target: EditorState.tts
+                            function onEngineChanged() { engineBox.sync() }
+                        }
+                    }
+                    ThemedButton {
+                        visible: !EditorState.tts.hasNatural
+                        width: parent.width
+                        text: qsTr("Get the natural voice")
+                        variant: "ghost"
+                        glyph: Theme.icons.download
+                        tooltip: qsTr("A second voice model, closer to a person. It takes longer to speak.")
+                        onClicked: root.Window.window.openAddonManager("qwen-tts-model")
+                    }
+
                     Item {
                         width: parent.width
                         height: Theme.fontSizeSm + 6
@@ -673,6 +710,7 @@ Item {
                     }
 
                     Item {
+                        visible: exaggerationSlider.visible
                         width: parent.width
                         height: Theme.fontSizeSm + 6
 
@@ -696,6 +734,7 @@ Item {
 
                     ThemedSlider {
                         id: exaggerationSlider
+                        visible: EditorState.tts.engine === "expressive"
                         width: parent.width
                         label: qsTr("Expressiveness")
                         from: 0.25
@@ -706,6 +745,7 @@ Item {
                     }
 
                     Text {
+                        visible: exaggerationSlider.visible
                         width: parent.width
                         wrapMode: Text.WordWrap
                         text: qsTr("Higher values sound more dramatic and speak faster")
