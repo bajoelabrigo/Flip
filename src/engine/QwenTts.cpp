@@ -513,6 +513,7 @@ std::vector<float> QwenTts::synthesize(const QString &text, const QString &lang,
             wav.resize(std::min(wav.size(), tail.end + size_t(kSampleRate) * 15 / 100));
             const double least = double(words.size()) / 26.0; // seconds, at the fastest anyone reads
             const bool good = finished && !tail.droned && double(tail.end) / kSampleRate >= least;
+            wav.erase(wav.begin(), wav.begin() + std::ptrdiff_t(findSpeechStart(wav, kSampleRate)));
             if (good || wav.size() > best.size())
                 best = std::move(wav);
             if (good)

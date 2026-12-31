@@ -7874,7 +7874,7 @@ AppController::GeneratedAudioImport AppController::importGeneratedAudio(
         projectFile()->setDirty(true);
     }
     // A voice made from a script is named by its words (as in CapCut), not by its file
-    // («tts-chatterbox-hola-a-todos-376a613a.flac»).
+    // («tts-hola-a-todos-376a613a.flac»).
     // Without the script's own marks ([pausa 1s], [Ana]…): they are not words (0.30 tests E54).
     static const QRegularExpression scriptTagRe(QStringLiteral("\\[[^\\]]*\\]"));
     // Nor a dialogue's names («Ana: Hola Luis…»): they are who speaks, not what is said.

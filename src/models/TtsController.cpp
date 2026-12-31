@@ -8,6 +8,7 @@
 #include "engine/LoudnessMeter.h"
 #include "engine/OrtRuntime.h"
 #include "engine/SpeechAudio.h"
+#include "engine/SpeechTail.h"
 #include "engine/WhisperTranscriber.h"
 #include "core/ZipArchive.h"
 
@@ -52,7 +53,7 @@ QString slugFor(const QString &text)
 QString speechPath(const QString &text)
 {
     return QDir(drift::generatedAudioDir())
-        .filePath(QStringLiteral("tts-chatterbox-%1-%2.flac")
+        .filePath(QStringLiteral("tts-%1-%2.flac")
                       .arg(slugFor(text), QUuid::createUuid().toString(QUuid::Id128).left(8)));
 }
 
@@ -419,6 +420,23 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
     Reading best;
     double bestScore = -1.0;
     QStringList heardBefore;
+    bool cancelled = false;
+    // What is heard in a reading; nothing when it cannot listen, or when the person cancelled.
+    const auto listen = [&](const std::vector<float> &pcm) -> std::optional<QString> {
+        drift::WhisperTranscriber &whisper = drift::WhisperTranscriber::instance();
+        if (!whisper.loaded())
+            m_loadedWhisper.store(true);
+        const drift::WhisperResult result = whisper.transcribeSegments(
+            drift::speech24kTo16k(pcm), [&](double, const QString &) { return progress(share, Stage::Listening); },
+            options.lang);
+        cancelled = result.cancelled;
+        if (result.cancelled || !result.ok)
+            return std::nullopt;
+        QStringList parts;
+        for (const drift::SubtitleCue &cue : result.cues)
+            parts << cue.text;
+        return parts.join(QLatin1Char(' ')).simplified();
+    };
     for (int reading = 0; reading <= kExtraReadings; ++reading) {
         const Stage stage = reading == 0 ? Stage::Speaking : Stage::Again;
         const QString words = spoken.isEmpty() ? text : spoken;
@@ -439,20 +457,12 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
             return {std::move(pcm), {}, false};
         if (!progress(share, Stage::Listening))
             return {};
-        drift::WhisperTranscriber &whisper = drift::WhisperTranscriber::instance();
-        if (!whisper.loaded())
-            m_loadedWhisper.store(true);
-        const drift::WhisperResult result = whisper.transcribeSegments(
-            drift::speech24kTo16k(pcm), [&](double, const QString &) { return progress(share, Stage::Listening); },
-            options.lang);
-        if (result.cancelled)
+        const std::optional<QString> listened = listen(pcm);
+        if (cancelled)
             return {};
-        if (!result.ok) // it cannot listen: the voice is worth more than its check
+        if (!listened) // it cannot listen: the voice is worth more than its check
             return {std::move(pcm), {}, false};
-        QStringList parts;
-        for (const drift::SubtitleCue &cue : result.cues)
-            parts << cue.text;
-        const QString heard = parts.join(QLatin1Char(' ')).simplified();
+        const QString heard = *listened;
         const drift::SpeechMatch match = drift::compareSpeech(text, heard, options.lang, options.pronunciations);
         if (match.score() > bestScore) {
             bestScore = match.score();
@@ -463,6 +473,18 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
         if (match.good() || heardBefore.contains(key))
             break;
         heardBefore << key;
+    }
+    // A loose syllable before the sentence is not in what was heard: it goes when the rest says as much without it.
+    if (const size_t from = drift::findAfterStraySound(best.pcm, drift::ChatterboxTts::kSampleRate); options.check && from > 0) {
+        std::vector<float> rest(best.pcm.begin() + std::ptrdiff_t(from), best.pcm.end());
+        const std::optional<QString> heard = listen(rest);
+        if (cancelled)
+            return {};
+        if (heard) {
+            const drift::SpeechMatch match = drift::compareSpeech(text, *heard, options.lang, options.pronunciations);
+            if (match.score() >= bestScore)
+                best = {std::move(rest), *heard, !match.good()};
+        }
     }
     return best;
 }

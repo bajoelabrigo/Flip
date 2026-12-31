@@ -622,6 +622,21 @@ void EngineTest::speechTailCutsAMurmur()
     QVERIFY(!tail.droned);
     QVERIFY(std::abs(double(tail.end) / rate - 2.4) < 0.1);
     QCOMPARE(drift::findSpeechTail({}, rate).end, size_t(0));
+    // Silence before the first word goes, but for a breath of air.
+    std::vector<float> late(size_t(rate) / 2, 0.0f);
+    tone(late, 1.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findSpeechStart(late, rate)) / rate - 0.44) < 0.01);
+    QCOMPARE(drift::findSpeechStart(murmur, rate), size_t(0));
+    QCOMPARE(drift::findSpeechStart({}, rate), size_t(0));
+    // A short sound alone before the sentence is found; a sentence that just starts is not.
+    std::vector<float> stray;
+    tone(stray, 0.3, 0.4f);
+    stray.resize(stray.size() + size_t(rate) * 3 / 10, 0.0f);
+    tone(stray, 2.0, 0.4f);
+    QVERIFY(std::abs(double(drift::findAfterStraySound(stray, rate)) / rate - 0.55) < 0.02);
+    QCOMPARE(drift::findAfterStraySound(soft, rate), size_t(0));
+    QCOMPARE(drift::findAfterStraySound(late, rate), size_t(0));
+    QCOMPARE(drift::findAfterStraySound({}, rate), size_t(0));
 }
 
 void EngineTest::chatterboxTokenizerMatchesReference()
