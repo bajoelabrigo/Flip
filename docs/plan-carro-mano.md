@@ -83,4 +83,6 @@ Misma línea que el carro, a partir de un video parecido y en tendencia. Idea ce
 - Tutorial del carro terminado: cuatro videos (vertical y horizontal, es y en), portadas y textos en `E:\FlipStudio\Tutoriales-Claude\carro`. El horizontal en español, aprobado por Jorge. Falta ponerlo en la rama `web/v0.42`.
 - Rally aprobado; su tutorial va después del dominó.
 - Dominó: guion en `pruebas\claude\domino\guion2.py`; el dibujo final (720 cuadros) sigue con `--rango 150-719 --pre v1798683500359`.
-- Arreglos de la app sin compilar todavía: los avisos ya no tapan «Detener» (`ToastHost.lift`) y el skill dice que las operaciones de escena van dentro de `apply`.
+- **Visto en ventana (2026-12-30, 23:55, `ebe0e`):** los avisos ya no tapan «Detener» (`ToastHost.lift`); Escape cierra cuadros y menús. Antes no cerraba ninguno: `clearSelection` es un atajo de toda la app y se la quedaba; ahora se apaga con un cuadro abierto (`overlayModalCount`) y los menús se anotan con `notePopupOpen`.
+- Falta ver: el skill dice que las operaciones de escena van dentro de `apply` (se ve al grabar el dominó).
+- Windows en GitHub: `tst_editorstate` se cerró una vez dentro del OpenGL simulado de la máquina, al terminar un hilo; se repite el trabajo (52902364617).
