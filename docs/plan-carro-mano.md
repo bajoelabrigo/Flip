@@ -69,3 +69,10 @@ Misma línea que el carro, a partir de un video parecido y en tendencia. Idea ce
 - Blender también es gratis: la comparación con Blender es «no hay que aprenderlo», nunca el precio.
 - Cómo está hecho el de 327 M (32 s, vertical, sin texto ni voz): una persona agachada empuja con un dedo una ficha diminuta en el pasto de un parque (0–3 s); cada ficha es más grande que la anterior; la cámara, en mano como un celular, retrocede y sube con la caída (3–25 s) hasta que las últimas son edificios al lado de la ciudad del fondo; la última tarda en caer y golpea fuerte; termina lejos, con toda la fila en el suelo (27–32 s). Lo que engancha: la escala que no para de crecer y la espera de la última.
 - La nuestra: mismo crecimiento (cada ficha 1,5 veces la anterior, lo que puede tumbar una ficha de verdad), con nuestro lugar y nuestro empujón (sin persona ni ciudad reales), cámara en mano, luz de tarde, y la última con el logo de Flip.
+
+### Estado (2026-12-30, 20:50)
+
+- Carro: guion, imágenes grandes, borrador, colores, portadas y textos listos (`pruebas\claude\carro`: `carpeta.py`, `tiempo.py`, `plan.py`, `monta.py`, `mezcla.py`, `portada.py`; escena `bloodshot\escenas\placas.js`). Faltan: voces en inglés, grabar a Claude y Flip, montar es y en.
+- Dominó gigante: `bloodshot\escenas\gigante.js` con la caída calculada en `gigante.json` (`domino42\cinta.mjs`): 15 fichas, de 5 cm a 14,6 m, cada una 1,5 veces la anterior, grosor .105 y hueco .52 de la altura (con más grosor no caen). `data.draft` = borrador rápido.
+- Rally en 1080p: `--rango` desde el último cuadro de `cuadros\rally1\v1798679149288_*`, con `datos.json` en `{}`.
+- Las voces usan el procesador: no van más rápido en paralelo.
