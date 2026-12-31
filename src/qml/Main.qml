@@ -930,6 +930,7 @@ ApplicationWindow {
 
     // The assistant (0.39): its card while it works, its request to come in, and the gallery of ideas.
     AgentActivityStrip {
+        id: agentStrip
         z: 998
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
@@ -2511,5 +2512,5 @@ ApplicationWindow {
     }
 
     // Notification host — above all panels, so any message lands in one place.
-    ToastHost { }
+    ToastHost { lift: agentStrip.visible ? agentStrip.height + Theme.spacingLg : 0 }
 }
