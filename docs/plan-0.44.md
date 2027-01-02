@@ -1,0 +1,46 @@
+# Plan 0.44: la voz con VoxCPM2
+
+Jorge (2027-01-01), tras escuchar las muestras: «los de vox suenan mucho mejor que los que tenemos».
+Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas\voz-vox`.
+
+## Lo medido (RTX 5060 de 8 GB, Ryzen 9 3900X, llama.cpp b13895 Vulkan, modelo Q8)
+
+| Qué | Resultado |
+|---|---|
+| 7 s de voz, con la carga | 9–14 s en la tarjeta (45 s la primera vez); 31 s en el procesador |
+| Voces inventadas en español | 8 de 9 pasan el filtro de acento del 97,5 % |
+| Cifras («1628») | mal; en palabras, bien 3 de 3 (ya lo hace `SpeechText`) |
+| Memoria de la tarjeta | casi llena (7,6 de 8 GB en total, con unos 0,6 de otros programas) |
+| Peso | 3,6 GB (`VoxCPM2-Q8_0.gguf` 1,57 + `mmproj-VoxCPM2-BF16.gguf` 2,0) |
+
+## Ajustes (documentación oficial, leída el 2027-01-01)
+
+- Descripción entre paréntesis delante del texto, en inglés o chino. `designPrompt` hoy mezcla idiomas: rehacerlo.
+- Clonar: muestra limpia de 5 a 30 s, sin transcripción (`--tts-speaker-file`). Con la misma muestra, la misma voz.
+- `cfg` 2.0 (1.5–1.6 si zumba), 10 pasos. Textos largos en tramos. Frases de menos de un segundo salen flojas.
+- llama.cpp no repite la toma mala: lo hace Flip (ya escucha cada frase desde la 0.42). Salida de 48 kHz, no 24.
+
+## Cómo entra
+
+1. `VoxTts` (`src/engine`), con la misma forma que `QwenTts`. Lanza `llama-server` como proceso propio y habla con `/tts`
+   en 127.0.0.1, puerto libre y clave por sesión; se cierra con la app y suelta la tarjeta tras un rato sin uso.
+2. El programa (Vulkan y procesador) va dentro de la app; el extra lleva solo los pesos. Revisar tamaño del instalador,
+   licencia MIT en «Acerca de» y las reglas de la Store sobre programas descargados.
+3. Extra nuevo `voz.vox` (3,6 GB). Subir los paquetes antes que el índice.
+4. Una voz inventada se guarda como su primera grabación y sigue hablando como clonada: comprobar que no cambia de persona.
+5. Las voces que la gente ya tiene (Alex, las suyas clonadas) usan su grabación original: nada que rehacer.
+6. Sin el extra, todo sigue como en la 0.43.
+
+## Por comprobar antes de publicar
+
+- [ ] Velocidad con el programa ya cargado, y equipos con 4–6 GB de tarjeta o sin tarjeta
+- [ ] Qué pasa si la tarjeta está ocupada (Flip exportando, ComfyUI): pasar al procesador sin fallar
+- [ ] macOS (Metal)
+- [ ] Los otros idiomas de la app, no solo español
+- [ ] Una misma voz en diez frases seguidas
+- [ ] MCP: `local_tts_generate`, `design_local_voice`, `keep_local_voice`
+- [ ] En ventana, cada panel de voz
+
+## Estado
+
+- 2027-01-01: modelo y llama.cpp descargados y probados; plan escrito. Sin código todavía.
