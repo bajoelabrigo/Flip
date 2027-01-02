@@ -217,7 +217,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
     }
     if (tool == QLatin1String("design_local_voice")) {
         if (!tts->hasDesign())
-            return err("not_installed", QStringLiteral("Making up voices is an extra: ask the user to press \"Create a voice from a description\" in Audio > Voice"));
+            return err("not_installed", QStringLiteral("Making up voices comes with the natural voice, an extra: ask the user to press \"Create a voice from a description\" in Audio > Voice"));
         if (tts->running() || voices->encoding() || voices->designing())
             return err("busy", QStringLiteral("Another voice is being spoken or prepared; poll its job with get_job"));
         const QString description = args.value(QStringLiteral("description")).toString();
@@ -241,7 +241,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (!voices->designing())
             return err("bad_args", failure);
         return ok({{QStringLiteral("job_id"), voices->designJobId()},
-                   {QStringLiteral("note"), QStringLiteral("Async, one to two minutes per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
+                   {QStringLiteral("note"), QStringLiteral("Async, up to a minute per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
                                                            "user hear them (Audio > Voice > Create a voice from a description shows them) and "
                                                            "keep the one they choose with keep_local_voice.")}});
     }

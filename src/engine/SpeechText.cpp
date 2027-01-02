@@ -1068,16 +1068,6 @@ QString soundKey(const QString &text, const QString &lang)
     return out;
 }
 
-QString spelledForVoice(const QString &spoken, const QString &lang)
-{
-    if (lang != QLatin1String("es"))
-        return spoken;
-    // Written «video» it comes out «vidio» more often than not.
-    static const QRegularExpression video = rx(QStringLiteral("(?<![\\p{L}\\p{N}])(v)ideo(s?)(?![\\p{L}\\p{N}])"), true);
-    QString out = spoken;
-    return out.replace(video, QStringLiteral("\\1id\u00e9eo\\2"));
-}
-
 int writtenHisses(const QString &spoken, const QString &lang)
 {
     if (lang != QLatin1String("es"))

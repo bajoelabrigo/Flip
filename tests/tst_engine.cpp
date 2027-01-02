@@ -6,8 +6,7 @@
 #include "engine/SpeechTail.h"
 #include "engine/CompositorFrameHistory.h"
 #include "engine/ChatterboxTts.h"
-#include "engine/QwenTokenizer.h"
-#include "engine/QwenTts.h"
+#include "engine/VoxTts.h"
 #include "engine/SpeechText.h"
 #include "engine/SpeechAudio.h"
 #include "engine/CtcAligner.h"
@@ -161,7 +160,7 @@ private slots:
     void accelerationAddonIsFoundOneFolderIn();
     void chatterboxSplitsSentencesForSynthesis();
     void chatterboxVoiceConditioningRoundTrips();
-    void qwenVoiceRoundTripsAndTokenizerJoinsPieces();
+    void naturalVoicePreparesWhatItAsksAndHears();
     void speechIsBroughtDownTo16k();
     void chatterboxSynthesizesWithSplitDecoder();
     void matteWriterRoundTripsThroughClipReader();
@@ -675,22 +674,7 @@ void EngineTest::speechTailCutsAMurmur()
     QCOMPARE(drift::countHisses({}, rate), 0);
     QCOMPARE(drift::writtenHisses(QStringLiteral("Hoy aprendí a hacer un video yo solita"), QStringLiteral("es")), 2);
     QCOMPARE(drift::writtenHisses(QStringLiteral("El chico cruzó la calle"), QStringLiteral("es")), 2);
-    QCOMPARE(drift::spelledForVoice(QStringLiteral("Video nuevo: un video, dos videos, un videojuego."), QStringLiteral("es")),
-             QStringLiteral("Vidéeo nuevo: un vidéeo, dos vidéeos, un videojuego."));
-    QCOMPARE(drift::spelledForVoice(QStringLiteral("a video"), QStringLiteral("en")), QStringLiteral("a video"));
     QCOMPARE(drift::writtenHisses(QStringLiteral("nice"), QStringLiteral("en")), -1);
-    // The voice forgets it too: whole frames of 80 ms, with the silence that was left out before.
-    drift::QwenVoice voice;
-    voice.sounds.resize(20 * drift::QwenTts::kCodebooks);
-    for (size_t k = 0; k < voice.sounds.size(); ++k)
-        voice.sounds[k] = int(k) / drift::QwenTts::kCodebooks;
-    voice.unheard = size_t(rate) / 10;
-    voice.dropStart(size_t(rate) / 5, stray);
-    QCOMPARE(voice.sounds.front(), 3);
-    QCOMPARE(voice.sounds.size(), size_t(17 * drift::QwenTts::kCodebooks));
-    QVERIFY(voice.pitch > 0.0f);
-    voice.dropStart(size_t(rate) * 60, stray);
-    QVERIFY(voice.madeUp()); // never all of it
     QCOMPARE(drift::findAfterStraySound(soft, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound(late, rate), size_t(0));
     QCOMPARE(drift::findAfterStraySound({}, rate), size_t(0));
@@ -738,36 +722,48 @@ void EngineTest::chatterboxSplitsSentencesForSynthesis()
              QStringList{QStringLiteral("One. Two.")});
 }
 
-void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
+void EngineTest::naturalVoicePreparesWhatItAsksAndHears()
 {
-    drift::QwenVoice v;
-    v.speaker.assign(2048, 0.25f);
-    v.speaker[7] = -3.5f;
-    const QByteArray blob = v.serialize();
-    const auto back = drift::QwenVoice::deserialize(blob);
-    QVERIFY(back.has_value());
-    QCOMPARE(back->speaker, v.speaker);
-    QVERIFY(!drift::QwenVoice::deserialize(blob.left(blob.size() - 1)).has_value());
-    QVERIFY(!drift::QwenVoice::deserialize(QByteArray("junk")).has_value());
+    using drift::VoxTts;
+    // A text that begins with brackets would be taken for a description of the voice.
+    QCOMPARE(VoxTts::plainWords(QStringLiteral(" (Ayer)  llovió (mucho) ")), QStringLiteral("Ayer, llovió (mucho)"));
+    QCOMPARE(VoxTts::plainWords(QStringLiteral("Hola (sí)")), QStringLiteral("Hola (sí)"));
+    QVERIFY(VoxTts::longestSeconds(QStringLiteral("Hola"), QStringLiteral("es")) > 3.0);
+    QVERIFY(VoxTts::longestSeconds(QStringLiteral("你好你好"), QStringLiteral("zh")) > VoxTts::longestSeconds(QStringLiteral("hola"), QStringLiteral("es")));
+    QVERIFY(VoxTts::supportedLanguages().contains(QStringLiteral("es")));
 
-    // A made-up voice (0.43) carries what it said, to go on from there.
-    drift::QwenVoice made;
-    made.sounds.assign(size_t(drift::QwenTts::kCodebooks) * 3, 2047);
-    made.sounds[5] = 12;
-    made.words = QStringLiteral("¿Qué tal, niña?");
-    made.described = QStringLiteral("A warm voice.");
-    made.pitch = 183.5f;
-    const QByteArray whole = made.serialize();
-    const auto again = drift::QwenVoice::deserialize(whole);
-    QVERIFY(again.has_value() && again->madeUp());
-    QVERIFY(!back->madeUp());
-    QCOMPARE(again->sounds, made.sounds);
-    QCOMPARE(again->words, made.words);
-    QCOMPARE(again->described, made.described);
-    QCOMPARE(again->pitch, made.pitch);
-    QVERIFY(!drift::QwenVoice::deserialize(whole.left(whole.size() - 1)).has_value());
-    made.sounds[4] = 4000; // no such sound
-    QVERIFY(!drift::QwenVoice::deserialize(made.serialize()).has_value());
+    // The recording it is sent: 16 bits, mono, nothing past the ends.
+    const QByteArray wav = VoxTts::wav({0.0f, 1.0f, -2.0f}, 24000);
+    QCOMPARE(wav.size(), qsizetype(44 + 6));
+    QVERIFY(wav.startsWith("RIFF") && wav.mid(8, 8) == "WAVEfmt ");
+    QCOMPARE(wav.mid(24, 4), QByteArray::fromHex("c05d0000"));
+    QCOMPARE(wav.mid(44), QByteArray::fromHex("0000ff7f0180"));
+
+    // 48 kHz to 24 kHz: a tone keeps its level, one above the new limit goes away.
+    const auto level = [](double hz) {
+        std::vector<float> v(48000);
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = float(0.5 * std::sin(2.0 * 3.14159265358979 * hz * double(i) / 48000.0));
+        const std::vector<float> out = VoxTts::halved(v);
+        double sum = 0.0;
+        for (size_t i = 1000; i + 1000 < out.size(); ++i)
+            sum += double(out[i]) * out[i];
+        return out.size() == 24000 ? std::sqrt(sum / double(out.size() - 2000)) : -1.0;
+    };
+    QVERIFY(std::abs(level(1000.0) - 0.35355) < 0.002);
+    QVERIFY(std::abs(level(9000.0) - 0.35355) < 0.01);
+    QVERIFY(level(15000.0) >= 0.0 && level(15000.0) < 0.005);
+
+    // Without its files it says so, and opens nothing.
+    if (!VoxTts::present()) {
+        VoxTts voice;
+        QString err;
+        QVERIFY(!voice.load(&err));
+        QVERIFY(!err.isEmpty());
+        err.clear();
+        QVERIFY(voice.synthesize(QStringLiteral("Hola"), QStringLiteral("es"), {}, {}, &err).empty());
+        QVERIFY(!err.isEmpty());
+    }
 
     // How high somebody speaks: a rich tone at 180 Hz, with silence around it; silence alone has none.
     std::vector<float> tone(24000, 0.0f);
@@ -778,19 +774,6 @@ void EngineTest::qwenVoiceRoundTripsAndTokenizerJoinsPieces()
     QVERIFY(std::abs(drift::speechPitch(tone, 24000) - 180.0) < 3.0);
     QCOMPARE(drift::speechPitch(std::vector<float>(24000, 0.0f), 24000), 0.0);
 
-    // «Ġ» is the space, «Ã±» the two bytes of ñ; the earliest rule wins, and each number stands alone.
-    drift::QwenTokenizer t;
-    QString err;
-    QVERIFY(!t.loadData(QByteArray(), QByteArray(), &err));
-    const QByteArray vocab = QStringLiteral("{\"a\":0,\"b\":1,\"c\":2,\"ab\":3,\"bc\":4,\"Ġ\":5,\"Ġab\":6,\"1\":7,\"2\":8,\"Ã\":9,\"±\":10,"
-                                            "\"Ã±\":11,\".\":12}").toUtf8();
-    const QByteArray merges = QStringLiteral("#version: 0.2\nb c\na b\nĠ ab\nÃ ±\n").toUtf8();
-    QVERIFY2(t.loadData(vocab, merges, &err), qPrintable(err));
-    QCOMPARE(t.encode(QStringLiteral("abc")), (std::vector<int>{0, 4}));
-    QCOMPARE(t.encode(QStringLiteral("ab ab")), (std::vector<int>{3, 6}));
-    QCOMPARE(t.encode(QStringLiteral("12.")), (std::vector<int>{7, 8, 12}));
-    QCOMPARE(t.encode(QStringLiteral("n\u0303")), t.encode(QStringLiteral("ñ")));
-    QCOMPARE(t.encode(QStringLiteral("ñ")), (std::vector<int>{11}));
 }
 
 // 24 kHz to 16 kHz: a tone keeps its pitch and level, one above the new limit goes away.

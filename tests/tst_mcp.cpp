@@ -1011,16 +1011,14 @@ void McpTest::localVoiceWithoutTheModel()
              QStringLiteral("not_found"));
     const QString spanish = QStringLiteral("es");
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral(" voz  grave "), spanish, QStringLiteral("man"), QStringLiteral("elderly")),
-             QStringLiteral("Native Mexican Spanish. Male, elderly. Perfect audio quality. voz grave."));
+             QStringLiteral("A 70-year-old Mexican man, native Spanish speaker from Mexico City, authentic Mexican Spanish accent, voz grave, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("Warm."), spanish, QStringLiteral("woman"), QStringLiteral("young"), QStringLiteral("pe")),
-             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker born and raised in Lima, with an authentic Peruvian Spanish accent. "
-                            "Warm. Speaks naturally. Studio-quality recording."));
+             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker from Lima, authentic Peruvian Spanish accent, Warm, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("boy"), QStringLiteral("elderly"), QStringLiteral("ar")),
-             QStringLiteral("Niño argentino de ocho años, su lengua materna es el español. Voz infantil real, natural y espontánea, "
-                            "sin exagerar ni sonar a dibujo animado. alegre."));
+             QStringLiteral("A real 8-year-old Argentine boy, native Spanish speaker from Buenos Aires, authentic Argentine Spanish accent, "
+                            "natural and spontaneous child voice, alegre, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt({}, QStringLiteral("fr"), QStringLiteral("man"), {}),
-             QStringLiteral("A French man, native French speaker born and raised in Paris, with an authentic French accent. "
-                            "Speaks naturally. Studio-quality recording."));
+             QStringLiteral("A French man, native French speaker from Paris, authentic French accent, speaks naturally"));
     QVERIFY(VoiceLibrary::designPrompt({}, QStringLiteral("en"), QStringLiteral("woman"), {}).startsWith(QStringLiteral("An American woman, native English")));
 
     // A name taught, heard in a preview, and forgotten (0.42).

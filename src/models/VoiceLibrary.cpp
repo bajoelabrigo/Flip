@@ -33,8 +33,6 @@ namespace {
 constexpr double kNativeChance = 0.975;
 // Made up at most to offer kProposals.
 constexpr int kIdeas = 6;
-const QString kNaturalCache = QStringLiteral("voice-natural.bin");
-const QString kMadeUpVoice = QStringLiteral("voice-described.bin");
 const QString kDefaultId = QStringLiteral("default");
 // The extra as it is published («Voz con IA»); the older id is still read for installs made before.
 const QString kModelId = QStringLiteral("voz.chatterbox");
@@ -51,7 +49,7 @@ const QString kReadyPrefix = QStringLiteral("pack-");
 // The recording of the voice that comes with the model: both extras carry it.
 QString defaultReference()
 {
-    for (const QString &dir : {drift::resolveChatterboxModelDir(), drift::resolveQwenTtsModelDir()}) {
+    for (const QString &dir : {drift::resolveChatterboxModelDir(), drift::resolveVoxModelDir()}) {
         const QString path = dir.isEmpty() ? QString() : QDir(dir).filePath(QStringLiteral("default_voice.wav"));
         if (!path.isEmpty() && QFile::exists(path))
             return path;
@@ -416,19 +414,18 @@ void VoiceLibrary::addVoice(const QString &mediaPath, double inSeconds, double o
             }
             ctx.progress(0.7, QCoreApplication::translate("VoiceLibrary", "Learning the voice…"));
             const bool natural = tts->naturalSpeaks();
+            // The natural voice speaks from the recording itself: there is nothing to prepare.
             QByteArray prepared;
-            if (natural) {
-                if (const auto voice = tts->naturalEngine().encodeVoice(pcm, &err))
+            if (!natural) {
+                if (const auto voice = tts->engine().encodeVoice(pcm, &err))
                     prepared = voice->serialize();
-            } else if (const auto voice = tts->engine().encodeVoice(pcm, &err)) {
-                prepared = voice->serialize();
-            }
-            if (prepared.isEmpty()) {
-                outcome->error = err;
-                return ctx.fail(QStringLiteral("internal"), err);
+                if (prepared.isEmpty()) {
+                    outcome->error = err;
+                    return ctx.fail(QStringLiteral("internal"), err);
+                }
             }
             if (!writeFlac24k(QDir(dir).filePath(QStringLiteral("reference.flac")), pcm, &err)
-                || !writeBytes(QDir(dir).filePath(natural ? kNaturalCache : QStringLiteral("conditioning.bin")), prepared)
+                || (!natural && !writeBytes(QDir(dir).filePath(QStringLiteral("conditioning.bin")), prepared))
                 || !writeMeta(dir, {{QStringLiteral("name"), name.trimmed()},
                                     {QStringLiteral("created"), created.toString(Qt::ISODate)},
                                     {QStringLiteral("source"), source},
@@ -548,26 +545,25 @@ struct Accent
 {
     const char *lang, *code, *name; // the name as the panel shows it
     const char *people, *city;      // in English, for the model
-    const char *she, *he;           // in Spanish, for a child
 };
 constexpr Accent kAccents[] = {
-    {"es", "mx", QT_TRANSLATE_NOOP("VoiceLibrary", "Mexico"), "Mexican", "Mexico City", "mexicana", "mexicano"},
-    {"es", "co", QT_TRANSLATE_NOOP("VoiceLibrary", "Colombia"), "Colombian", "Bogotá", "colombiana", "colombiano"},
-    {"es", "pe", QT_TRANSLATE_NOOP("VoiceLibrary", "Peru"), "Peruvian", "Lima", "peruana", "peruano"},
-    {"es", "ar", QT_TRANSLATE_NOOP("VoiceLibrary", "Argentina"), "Argentine", "Buenos Aires", "argentina", "argentino"},
-    {"es", "cl", QT_TRANSLATE_NOOP("VoiceLibrary", "Chile"), "Chilean", "Santiago", "chilena", "chileno"},
-    {"es", "es", QT_TRANSLATE_NOOP("VoiceLibrary", "Spain"), "Castilian", "Madrid", "española", "español"},
-    {"en", "us", QT_TRANSLATE_NOOP("VoiceLibrary", "United States"), "American", "Chicago", "", ""},
-    {"en", "gb", QT_TRANSLATE_NOOP("VoiceLibrary", "United Kingdom"), "British", "London", "", ""},
-    {"pt", "br", QT_TRANSLATE_NOOP("VoiceLibrary", "Brazil"), "Brazilian", "São Paulo", "", ""},
-    {"pt", "pt", QT_TRANSLATE_NOOP("VoiceLibrary", "Portugal"), "Portuguese", "Lisbon", "", ""},
-    {"fr", "fr", "", "French", "Paris", "", ""},
-    {"de", "de", "", "German", "Berlin", "", ""},
-    {"it", "it", "", "Italian", "Rome", "", ""},
-    {"ru", "ru", "", "Russian", "Moscow", "", ""},
-    {"ja", "jp", "", "Japanese", "Tokyo", "", ""},
-    {"ko", "kr", "", "Korean", "Seoul", "", ""},
-    {"zh", "cn", "", "Chinese", "Beijing", "", ""}};
+    {"es", "mx", QT_TRANSLATE_NOOP("VoiceLibrary", "Mexico"), "Mexican", "Mexico City"},
+    {"es", "co", QT_TRANSLATE_NOOP("VoiceLibrary", "Colombia"), "Colombian", "Bogotá"},
+    {"es", "pe", QT_TRANSLATE_NOOP("VoiceLibrary", "Peru"), "Peruvian", "Lima"},
+    {"es", "ar", QT_TRANSLATE_NOOP("VoiceLibrary", "Argentina"), "Argentine", "Buenos Aires"},
+    {"es", "cl", QT_TRANSLATE_NOOP("VoiceLibrary", "Chile"), "Chilean", "Santiago"},
+    {"es", "es", QT_TRANSLATE_NOOP("VoiceLibrary", "Spain"), "Castilian", "Madrid"},
+    {"en", "us", QT_TRANSLATE_NOOP("VoiceLibrary", "United States"), "American", "Chicago"},
+    {"en", "gb", QT_TRANSLATE_NOOP("VoiceLibrary", "United Kingdom"), "British", "London"},
+    {"pt", "br", QT_TRANSLATE_NOOP("VoiceLibrary", "Brazil"), "Brazilian", "São Paulo"},
+    {"pt", "pt", QT_TRANSLATE_NOOP("VoiceLibrary", "Portugal"), "Portuguese", "Lisbon"},
+    {"fr", "fr", "", "French", "Paris"},
+    {"de", "de", "", "German", "Berlin"},
+    {"it", "it", "", "Italian", "Rome"},
+    {"ru", "ru", "", "Russian", "Moscow"},
+    {"ja", "jp", "", "Japanese", "Tokyo"},
+    {"ko", "kr", "", "Korean", "Seoul"},
+    {"zh", "cn", "", "Chinese", "Beijing"}};
 
 const Accent *accentOf(const QString &lang, const QString &country)
 {
@@ -606,48 +602,30 @@ QString VoiceLibrary::designPrompt(const QString &description, const QString &la
     const QString language = kLanguages.value(lang);
     const Accent *accent = accentOf(lang, country);
     QString words = description.simplified();
-    if (!words.isEmpty() && !words.back().isPunct())
-        words += QLatin1Char('.');
+    while (!words.isEmpty() && words.back().isPunct())
+        words.chop(1);
     if (!accent || language.isEmpty())
         return words;
     const QString people = QString::fromUtf8(accent->people);
-    const bool girl = who == QLatin1String("girl");
-    const bool child = girl || who == QLatin1String("boy");
-    const auto join = [](const QStringList &parts) {
-        QStringList out;
-        for (const QString &p : parts) {
-            if (!p.isEmpty())
-                out << p;
-        }
-        return out.join(QLatin1Char(' '));
-    };
-    if (child && lang == QLatin1String("es"))
-        return join({QStringLiteral("%1 %2 de ocho años, su lengua materna es el español. Voz infantil real, natural y espontánea, "
-                                    "sin exagerar ni sonar a dibujo animado.")
-                         .arg(girl ? QStringLiteral("Niña") : QStringLiteral("Niño"), QString::fromUtf8(girl ? accent->she : accent->he)),
-                     words});
+    const bool child = who == QLatin1String("girl") || who == QLatin1String("boy");
     // «Mexican Spanish», «British English»; French is only French.
     const QString variety = people == language || language.contains(people) ? language : people + QLatin1Char(' ') + language;
-    if (age == QLatin1String("elderly") && !child) {
-        const QString person = who == QLatin1String("woman") ? QStringLiteral("Female, elderly.")
-                               : who == QLatin1String("man") ? QStringLiteral("Male, elderly.")
-                                                             : QStringLiteral("Elderly.");
-        return join({QStringLiteral("Native %1.").arg(variety), person, QStringLiteral("Perfect audio quality."), words});
-    }
-    const QString origin = QStringLiteral("native %1 speaker born and raised in %2, with an authentic %3 accent.")
-                               .arg(language, QString::fromUtf8(accent->city), variety);
-    if (child)
-        return join({QStringLiteral("An 8-year-old %1 %2, %3").arg(people, girl ? QStringLiteral("girl") : QStringLiteral("boy"), origin),
-                     QStringLiteral("A real child, natural and spontaneous, not a cartoon voice."), words, QStringLiteral("Studio-quality recording.")});
-    const QString years = age == QLatin1String("young") ? QStringLiteral("28-year-old ")
-                          : age == QLatin1String("adult") ? QStringLiteral("45-year-old ")
-                                                          : QString();
-    const QString person = who == QLatin1String("woman") ? QStringLiteral("woman")
-                           : who == QLatin1String("man") ? QStringLiteral("man")
-                                                         : QStringLiteral("person");
+    const QString person = who == QLatin1String("woman") || who == QLatin1String("man") || child ? who : QStringLiteral("person");
+    const QString years = child                            ? QStringLiteral("real 8-year-old ")
+                          : age == QLatin1String("young")   ? QStringLiteral("28-year-old ")
+                          : age == QLatin1String("adult")   ? QStringLiteral("45-year-old ")
+                          : age == QLatin1String("elderly") ? QStringLiteral("70-year-old ")
+                                                            : QString();
     const QString article = years.isEmpty() && QStringLiteral("AEIOU").contains(people.at(0)) ? QStringLiteral("An ") : QStringLiteral("A ");
-    return join({article + years + people + QLatin1Char(' ') + person + QStringLiteral(", ") + origin, words,
-                 QStringLiteral("Speaks naturally. Studio-quality recording.")});
+    QStringList parts{article + years + people + QLatin1Char(' ') + person,
+                      QStringLiteral("native %1 speaker from %2").arg(language, QString::fromUtf8(accent->city)),
+                      QStringLiteral("authentic %1 accent").arg(variety)};
+    if (child)
+        parts << QStringLiteral("natural and spontaneous child voice");
+    if (!words.isEmpty())
+        parts << words;
+    parts << QStringLiteral("speaks naturally");
+    return parts.join(QStringLiteral(", "));
 }
 
 void VoiceLibrary::design(const QString &description, const QString &lang, const QString &who, const QString &age,
@@ -683,22 +661,19 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
     TtsController *tts = m_tts;
     m_jobWatch.start();
     m_designJobId = m_app->m_jobs->start(
-        QStringLiteral("voice-design"), QStringLiteral("qwen"), JobRegistry::Lane::Model,
+        QStringLiteral("voice-design"), QStringLiteral("voxcpm"), JobRegistry::Lane::Model,
         [=](JobContext &ctx) {
             const auto text = [](const char *t) { return QCoreApplication::translate("VoiceLibrary", t); };
             ctx.progress(0.02, text(QT_TRANSLATE_NOOP("VoiceLibrary", "Loading voice model…")));
-            // The voice that speaks gives its memory back meanwhile; this one, as soon as it is done.
-            tts->unloadEngines();
-            drift::QwenTts designer(drift::QwenTts::Model::Design);
+            drift::VoxTts *designer = nullptr;
             QString err;
-            if (!designer.load(&err))
+            if (!tts->ensureNatural(&designer, &err))
                 return ctx.fail(QStringLiteral("internal"), err);
             const QDir dir(drift::generatedAudioDir());
             QJsonArray made;
             struct Idea
             {
                 std::vector<float> pcm;
-                drift::QwenVoice voice;
                 double chance = 0.0;
             };
             const auto offer = [&](const Idea &idea) {
@@ -706,17 +681,17 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                 const QString path = dir.filePath(QStringLiteral("tts-line-idea-%1.flac").arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
                 if (!writeFlac24k(path, idea.pcm, &err))
                     return;
-                const double seconds = double(idea.pcm.size()) / drift::QwenTts::kSampleRate;
+                const double seconds = double(idea.pcm.size()) / drift::VoxTts::kSampleRate;
                 made.append(QJsonObject{{QStringLiteral("n"), int(made.size()) + 1}, {QStringLiteral("path"), path},
                                         {QStringLiteral("seconds"), std::round(seconds * 10.0) / 10.0}});
-                QMetaObject::invokeMethod(QCoreApplication::instance(), [self, path, seconds, voice = idea.voice] {
+                QMetaObject::invokeMethod(QCoreApplication::instance(), [self, path, seconds] {
                     if (!self)
                         return;
-                    self->m_proposals.append({path, seconds, voice});
+                    self->m_proposals.append({path, seconds});
                     emit self->designChanged();
                 });
             };
-            // About half of them speak like a foreigner, or stumble: each is listened to, and those wait at the
+            // Now and then one speaks like a foreigner, or stumbles: each is listened to, and those wait at the
             // back, in case there are not enough of the others.
             drift::WhisperTranscriber &ear = drift::WhisperTranscriber::instance();
             const bool listens = drift::WhisperTranscriber::modelPresent();
@@ -737,16 +712,16 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                                            .arg(made.size() + 1)
                                            .arg(kProposals);
                 Idea idea;
-                idea.pcm = designer.design(
+                idea.pcm = designer->design(
                     sentence, lang, asked,
                     [&](double p) {
                         ctx.progress(0.1 + 0.9 * (i + p) / kIdeas, status);
                         return !ctx.cancelled();
                     },
-                    &err, first + unsigned(i), &idea.voice);
+                    &err, first + unsigned(i));
                 if (ctx.cancelled())
                     break;
-                if (idea.pcm.empty() || !idea.voice.madeUp())
+                if (idea.pcm.empty())
                     continue;
                 if (!listens) {
                     offer(idea);
@@ -757,7 +732,7 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                 // A gasp or a sigh before the first word goes, when the sentence is as whole without it.
                 constexpr int kStraySounds = 3;
                 for (int k = 0; match && k < kStraySounds && !ctx.cancelled(); ++k) {
-                    const size_t from = drift::findAfterStraySound(idea.pcm, drift::QwenTts::kSampleRate);
+                    const size_t from = drift::findAfterStraySound(idea.pcm, drift::VoxTts::kSampleRate);
                     if (from == 0)
                         break;
                     std::vector<float> rest(idea.pcm.begin() + std::ptrdiff_t(from), idea.pcm.end());
@@ -765,7 +740,6 @@ void VoiceLibrary::design(const QString &description, const QString &lang, const
                     const std::optional<drift::SpeechMatch> without = listen(restHeard);
                     if (!without || without->score() < match->score())
                         break;
-                    idea.voice.dropStart(from, rest);
                     idea.pcm = std::move(rest);
                     heard = std::move(restHeard);
                     match = without;
@@ -827,9 +801,8 @@ bool VoiceLibrary::keepProposal(int index, const QString &name)
     const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QDir dir(voiceDir(id));
     const QDateTime created = QDateTime::currentDateTimeUtc();
-    // Nothing to learn from the recording: what it needs to go on speaking came with it.
-    if (!kept.voice.madeUp() || !QDir().mkpath(dir.path()) || !QFile::copy(kept.path, dir.filePath(QStringLiteral("reference.flac")))
-        || !writeBytes(dir.filePath(kMadeUpVoice), kept.voice.serialize())
+    // From here on it speaks as anybody's: from its recording.
+    if (!QDir().mkpath(dir.path()) || !QFile::copy(kept.path, dir.filePath(QStringLiteral("reference.flac")))
         || !writeMeta(dir.path(), {{QStringLiteral("name"), name.trimmed()},
                                    {QStringLiteral("created"), created.toString(Qt::ISODate)},
                                    {QStringLiteral("source"), QStringLiteral("described")}})) {
@@ -866,23 +839,8 @@ void VoiceLibrary::cancelRecording()
         m_recorder.cancelRecording();
 }
 
-bool VoiceLibrary::speaksAsMadeUp(const QString &id, const QString &lang) const
+std::optional<SpeechVoice> VoiceLibrary::conditioning(const QString &id, QString *err)
 {
-    const QString dir = voiceDir(id);
-    return !dir.isEmpty() && drift::QwenTts::supportedLanguages().contains(lang) && QFile::exists(QDir(dir).filePath(kMadeUpVoice))
-           && !drift::resolveQwenDesignModelDir().isEmpty();
-}
-
-std::optional<SpeechVoice> VoiceLibrary::conditioning(const QString &id, const QString &lang, QString *err)
-{
-    if (speaksAsMadeUp(id, lang)) {
-        QFile file(QDir(voiceDir(id)).filePath(kMadeUpVoice));
-        if (file.open(QIODevice::ReadOnly)) {
-            if (auto made = drift::QwenVoice::deserialize(file.readAll()); made && made->madeUp())
-                return SpeechVoice{{}, std::move(*made)};
-        }
-        // Damaged: its recording is still there, and it is learnt as anybody's.
-    }
     const QString voiceId = id.isEmpty() ? kDefaultId : id;
     const QString dir = voiceDir(voiceId);
     QString reference;
@@ -907,26 +865,12 @@ std::optional<SpeechVoice> VoiceLibrary::conditioning(const QString &id, const Q
     }
 
     if (m_tts->naturalSpeaks()) {
-        // The same file whatever the version: it carries its own, and the network that makes it does not change.
-        const QString cachePath = QDir(dir).filePath(kNaturalCache);
-        QFile file(cachePath);
-        if (file.open(QIODevice::ReadOnly)) {
-            if (auto cached = drift::QwenVoice::deserialize(file.readAll()))
-                return SpeechVoice{{}, std::move(*cached)};
-        }
-        const std::vector<float> pcm = drift::readMono(reference, 0, kMaxReferenceUs, drift::QwenTts::kSampleRate);
-        if (pcm.empty()) {
+        drift::VoxVoice voice{drift::readMono(reference, 0, kMaxReferenceUs, drift::VoxTts::kSampleRate)};
+        if (voice.empty()) {
             *err = QCoreApplication::translate("VoiceLibrary", "Could not read the reference recording");
             return std::nullopt;
         }
-        if (!m_tts->ensureLoaded(err))
-            return std::nullopt;
-        auto fresh = m_tts->naturalEngine().encodeVoice(pcm, err);
-        if (!fresh)
-            return std::nullopt;
-        file.close();
-        writeBytes(cachePath, fresh->serialize());
-        return SpeechVoice{{}, std::move(*fresh)};
+        return SpeechVoice{{}, std::move(voice)};
     }
 
     const QString version = modelVersion();

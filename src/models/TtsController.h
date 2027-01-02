@@ -3,7 +3,7 @@
 #include "core/SubtitleCue.h"
 #include "VoiceLibrary.h"
 #include "engine/ChatterboxTts.h"
-#include "engine/QwenTts.h"
+#include "engine/VoxTts.h"
 #include "engine/SpeechText.h"
 
 #include <QJsonObject>
@@ -127,7 +127,7 @@ public:
     void setEngineId(const QString &id);
     bool hasNatural() const { return m_hasNatural; }
     bool hasExpressive() const { return m_hasExpressive; }
-    bool hasDesign() const { return m_hasDesign; }
+    bool hasDesign() const { return m_hasNatural; }
 
     bool checkSpeech() const;
     void setCheckSpeech(bool on);
@@ -162,13 +162,16 @@ public:
 
     // Model-lane workers only: loads on first use, then reuses the session.
     bool ensureLoaded(QString *err);
-    // The same for the voice that is to speak: one made up from a description is spoken by the model that made it.
-    bool ensureLoadedFor(const QString &voiceId, const QString &lang, QString *err);
     // Gives the engines' memory back; the next use loads them again.
     void unloadEngines();
-    // Which model speaks: Qwen3-TTS («natural») or Chatterbox («expressive»). Fixed while a take is made.
+    // Which model speaks: VoxCPM2 («natural») or Chatterbox («expressive»). Fixed while a take is made.
     bool naturalSpeaks() const { return m_natural.load(); }
-    drift::QwenTts &naturalEngine() { return m_qwen; }
+    // The natural voice, loaded whichever speaks: it is the one that makes up voices. Model lane only.
+    bool ensureNatural(drift::VoxTts **engine, QString *err)
+    {
+        *engine = &m_vox;
+        return ensureEngine(Engine::Natural, err);
+    }
     drift::ChatterboxTts &engine() { return m_engine; }
 
 public slots:
@@ -272,15 +275,13 @@ private:
     AppController *m_app = nullptr;
     VoiceLibrary *m_voices = nullptr;
     drift::ChatterboxTts m_engine;
-    drift::QwenTts m_qwen;
-    drift::QwenTts m_designer{drift::QwenTts::Model::Design};
+    drift::VoxTts m_vox;
     std::atomic<bool> m_natural{false};
-    enum class Engine { Expressive, Natural, Designer };
+    enum class Engine { Expressive, Natural };
     bool ensureEngine(Engine wanted, QString *err);
     Engine m_loadedEngine = Engine::Expressive; // which one m_loaded is about; model lane only
     bool m_hasExpressive = false;
     bool m_hasNatural = false;
-    bool m_hasDesign = false;
     bool m_available = false;
     bool m_canCheck = false;
     std::atomic<bool> m_loadedWhisper{false}; // by a check: given back with the voice model

@@ -766,10 +766,8 @@ add_library(driftengine STATIC
     src/engine/ChatterboxTokenizer.h
     src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
-    src/engine/QwenTokenizer.h
-    src/engine/QwenTokenizer.cpp
-    src/engine/QwenTts.h
-    src/engine/QwenTts.cpp
+    src/engine/VoxTts.h
+    src/engine/VoxTts.cpp
     src/engine/ChatterboxTts.h
     src/engine/ChatterboxTts.cpp
     src/engine/OrtSupport.h

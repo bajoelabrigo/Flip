@@ -111,16 +111,11 @@ void TtsController::refreshAvailability()
     }
     const bool runtime = drift::ort::available();
     const bool expressive = runtime && !drift::resolveChatterboxModelDir().isEmpty();
-    const bool natural = runtime && !drift::resolveQwenTtsModelDir().isEmpty();
+    const bool natural = drift::VoxTts::present();
     if (expressive != m_hasExpressive || natural != m_hasNatural) {
         m_hasExpressive = expressive;
         m_hasNatural = natural;
         chooseEngine();
-    }
-    const bool design = runtime && !drift::resolveQwenDesignModelDir().isEmpty();
-    if (design != m_hasDesign) {
-        m_hasDesign = design;
-        emit engineChanged();
     }
     const bool now = expressive || natural;
     if (now == m_available)
@@ -189,7 +184,7 @@ void TtsController::remember(const QString &voiceId, const QString &lang, double
 
 QStringList TtsController::speechLanguages() const
 {
-    return m_natural.load() ? drift::QwenTts::supportedLanguages() : drift::ChatterboxTts::supportedLanguages();
+    return m_natural.load() ? drift::VoxTts::supportedLanguages() : drift::ChatterboxTts::supportedLanguages();
 }
 
 QVariantList TtsController::languageOptions() const
@@ -220,26 +215,18 @@ bool TtsController::ensureLoaded(QString *err)
     return ensureEngine(m_natural.load() ? Engine::Natural : Engine::Expressive, err);
 }
 
-bool TtsController::ensureLoadedFor(const QString &voiceId, const QString &lang, QString *err)
-{
-    return m_voices->speaksAsMadeUp(voiceId, lang) ? ensureEngine(Engine::Designer, err) : ensureLoaded(err);
-}
-
 bool TtsController::ensureEngine(Engine wanted, QString *err)
 {
-    // One of the three in memory at a time: the others give their gigabytes back.
-    if (m_loaded.load() && m_loadedEngine == wanted)
+    // One of the two in memory at a time: the other gives its gigabytes back. The natural one looks again at
+    // whether its program is still there.
+    if (m_loaded.load() && m_loadedEngine == wanted && wanted == Engine::Expressive)
         return true;
     m_loading.store(true);
     if (wanted != Engine::Expressive)
         m_engine.unload();
     if (wanted != Engine::Natural)
-        m_qwen.unload();
-    if (wanted != Engine::Designer)
-        m_designer.unload();
-    const bool ok = wanted == Engine::Natural    ? m_qwen.load(err)
-                    : wanted == Engine::Designer ? m_designer.load(err)
-                                                 : m_engine.load(err);
+        m_vox.unload();
+    const bool ok = wanted == Engine::Natural ? m_vox.load(err) : m_engine.load(err);
     m_loadedEngine = wanted;
     m_loaded.store(ok);
     m_loading.store(false);
@@ -250,8 +237,7 @@ void TtsController::unloadEngines()
 {
     m_loaded.store(false);
     m_engine.unload();
-    m_qwen.unload();
-    m_designer.unload();
+    m_vox.unload();
 }
 
 void TtsController::setStatus(const QString &status)
@@ -438,9 +424,7 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
                                                     const SpeakOptions &options, unsigned variant,
                                                     const std::function<bool(double, Stage)> &progress, QString *err)
 {
-    // In a dialogue the turns may belong to different models.
-    const bool madeUp = voice.natural.madeUp();
-    if (madeUp ? !ensureEngine(Engine::Designer, err) : !ensureLoaded(err))
+    if (!ensureLoaded(err))
         return {};
     constexpr int kExtraReadings = 3;
     const QString spoken = drift::spokenText(text, options.lang, options.pronunciations);
@@ -470,10 +454,8 @@ TtsController::Reading TtsController::speakSentence(const QString &text, const S
         const QString words = spoken.isEmpty() ? text : spoken;
         const unsigned way = reading == 0 ? variant : variant + unsigned(reading) * 15485863u;
         const auto speaking = [&](double p) { return progress(p * share, stage); };
-        std::vector<float> pcm = madeUp
-            ? m_designer.synthesize(drift::spelledForVoice(words, options.lang), options.lang, voice.natural, speaking, err, way)
-            : m_natural.load()
-            ? m_qwen.synthesize(words, options.lang, voice.natural, speaking, err, way)
+        std::vector<float> pcm = m_natural.load()
+            ? m_vox.synthesize(words, options.lang, voice.natural, speaking, err, way)
             : m_engine.synthesize(words, options.lang, voice.expressive, options.exaggeration, speaking, err, way);
         if (pcm.empty()) {
             // Cancelled, or a later reading failed: the ones before it are still good.
@@ -927,7 +909,7 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
         [this, lines, files, voiceId, options, speed, pitch, script, variant](JobContext &ctx) {
             QString err;
             ctx.progress(0.0, tr("Loading voice model…"));
-            if (!ensureLoadedFor(voiceId, options.lang, &err))
+            if (!ensureLoaded(&err))
                 return ctx.fail(QStringLiteral("internal"), err);
             if (ctx.cancelled())
                 return;
@@ -939,7 +921,7 @@ void TtsController::generate(const QString &text, const QString &voiceId, const 
                 Line &line = (*lines)[i];
                 const QString id = line.voiceId.isEmpty() ? voiceId : line.voiceId;
                 if (voices.find(id) == voices.end()) {
-                    const auto prepared = m_voices->conditioning(id, options.lang, &err);
+                    const auto prepared = m_voices->conditioning(id, &err);
                     if (!prepared)
                         return ctx.fail(QStringLiteral("internal"), err);
                     voices.emplace(id, *prepared);
@@ -1000,14 +982,14 @@ void TtsController::regenerateSentence(int index, const QString &voiceId, const 
         tr("Speaking sentence %1 again…").arg(index + 1),
         [this, lines, files, index, voiceId, options, speed, pitch, script](JobContext &ctx) {
             QString err;
-            if (!ensureLoadedFor(lines->at(index).voiceId.isEmpty() ? voiceId : lines->at(index).voiceId, options.lang, &err))
+            if (!ensureLoaded(&err))
                 return ctx.fail(QStringLiteral("internal"), err);
-            const auto voice = m_voices->conditioning(voiceId, options.lang, &err);
+            const auto voice = m_voices->conditioning(voiceId, &err);
             if (!voice)
                 return ctx.fail(QStringLiteral("internal"), err);
             Line &line = (*lines)[index];
             const auto own = line.voiceId.isEmpty() ? std::optional<SpeechVoice>()
-                                                    : m_voices->conditioning(line.voiceId, options.lang, &err);
+                                                    : m_voices->conditioning(line.voiceId, &err);
             // Another reading each time: the same words with variant 0 come back the same.
             line.redo += 1;
             Reading said = speakSentence(
@@ -1072,7 +1054,7 @@ QString TtsController::insertTake(bool captions)
 {
     if (m_running || m_takePath.isEmpty())
         return {};
-    const QJsonObject generator{{QStringLiteral("engine"), m_natural.load() ? QStringLiteral("qwen3-tts") : QStringLiteral("chatterbox")},
+    const QJsonObject generator{{QStringLiteral("engine"), m_natural.load() ? QStringLiteral("voxcpm2") : QStringLiteral("chatterbox")},
                                 {QStringLiteral("voice"), m_voices->nameFor(m_takeVoice)},
                                 {QStringLiteral("voiceId"), m_takeVoice},
                                 {QStringLiteral("lang"), m_takeLang},
@@ -1188,7 +1170,7 @@ QString TtsController::clipScript(int trackIndex, int clipIndex) const
     const drift::Clip &clip = m_app->m_project.tracks().at(trackIndex).clips.at(clipIndex);
     const drift::MediaAsset *asset = m_app->m_project.asset(clip.assetId);
     const QString madeBy = asset ? asset->generator.value(QStringLiteral("engine")).toString() : QString();
-    if (madeBy != QLatin1String("chatterbox") && madeBy != QLatin1String("qwen3-tts"))
+    if (madeBy != QLatin1String("chatterbox") && madeBy != QLatin1String("qwen3-tts") && madeBy != QLatin1String("voxcpm2"))
         return {};
     return asset->generator.value(QStringLiteral("text")).toString();
 }
@@ -1395,12 +1377,12 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
         [this, lines, voiceId, options](JobContext &ctx) {
             QString err;
             ctx.progress(0.0, tr("Loading voice model…"));
-            if (!ensureLoadedFor(voiceId, options.lang, &err))
+            if (!ensureLoaded(&err))
                 return ctx.fail(QStringLiteral("internal"), err);
             if (ctx.cancelled())
                 return;
             ctx.progress(0.02, tr("Preparing voice…"));
-            const auto voice = m_voices->conditioning(voiceId, options.lang, &err);
+            const auto voice = m_voices->conditioning(voiceId, &err);
             if (!voice)
                 return ctx.fail(QStringLiteral("internal"), err);
             const int count = static_cast<int>(lines->size());
@@ -1445,7 +1427,7 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
             int longer = 0;
             int lost = 0;
             for (const CueSpeech &line : std::as_const(*lines)) {
-                const QJsonObject generator{{QStringLiteral("engine"), self->m_natural.load() ? QStringLiteral("qwen3-tts") : QStringLiteral("chatterbox")},
+                const QJsonObject generator{{QStringLiteral("engine"), self->m_natural.load() ? QStringLiteral("voxcpm2") : QStringLiteral("chatterbox")},
                                             {QStringLiteral("voice"), voiceName},
                                             {QStringLiteral("lang"), lang},
                                             {QStringLiteral("exaggeration"), exaggeration},

@@ -1,6 +1,8 @@
 # Plan 0.44: la voz con VoxCPM2
 
 Jorge (2027-01-01), tras escuchar las muestras: «los de vox suenan mucho mejor que los que tenemos».
+Y después: «hay que quitar el que tenemos y incluir el de vox». Qwen3-TTS (`voz.natural` y `voz.descripcion`) sale de la app;
+Chatterbox, el de siempre, se queda para quien no baje el extra.
 Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas\voz-vox`.
 
 ## Lo medido (RTX 5060 de 8 GB, Ryzen 9 3900X, llama.cpp b13895 Vulkan, modelo Q8)
@@ -29,7 +31,9 @@ Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas
 3. Extra nuevo `voz.vox` (3,6 GB). Subir los paquetes antes que el índice.
 4. Una voz inventada se guarda como su primera grabación y sigue hablando como clonada: comprobar que no cambia de persona.
 5. Las voces que la gente ya tiene (Alex, las suyas clonadas) usan su grabación original: nada que rehacer.
-6. Sin el extra, todo sigue como en la 0.43.
+6. Se quitan `QwenTts` y sus dos extras de la lista de la app. Los paquetes siguen en `packages`: las versiones 0.42 y 0.43
+   ya instaladas los usan. Una voz inventada en la 0.43 pasa a clonarse de su grabación guardada.
+7. Sin el extra `voz.vox`, habla Chatterbox.
 
 ## Por comprobar antes de publicar
 
