@@ -174,6 +174,7 @@ signals:
     // «Open Flip Studio» from the tray icon while the window is hidden.
     void showWindowRequested();
 
+public:
     // --- Packages in pieces (0.44) ---
     struct Piece
     {
