@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDeadlineTimer>
+#include <QDebug>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -352,15 +353,15 @@ size_t VoxTts::findAfterLead(const std::vector<float> &pcm, int sampleRate)
             sum += double(pcm[i]) * pcm[i];
         level[f] = std::sqrt(sum / double(step));
     }
-    const double quiet = frames ? *std::max_element(level.cbegin(), level.cend()) * 0.03 : 0.0;
+    const double quiet = frames ? *std::max_element(level.cbegin(), level.cend()) * 0.05 : 0.0;
     size_t spoken = 0, pause = 0;
     for (size_t f = 0; f < frames; ++f) {
         if (level[f] <= quiet) {
             ++pause;
             continue;
         }
-        // 180 ms of silence behind a quarter of a second of voice; the closed lips inside a word are half of that.
-        if (spoken >= 25 && pause >= 18)
+        // 120 ms of silence behind 300 ms of voice; the closed lips inside a word are shorter.
+        if (spoken >= 30 && pause >= 12)
             return (f - 2) * step;
         ++spoken;
         pause = 0;
@@ -476,7 +477,7 @@ std::vector<float> VoxTts::read(const QString &description, const QString &words
 
     std::vector<float> best;
     // A reading that never ends, or that ends before the words can fit, is said again: the program does not.
-    constexpr int kReadings = 3;
+    const int kReadings = lead.isEmpty() ? 3 : 5;
     for (int reading = 0; reading < kReadings; ++reading) {
         if (!load(err))
             return {};
@@ -510,6 +511,8 @@ std::vector<float> VoxTts::read(const QString &description, const QString &words
         std::vector<float> sound = halved(pcm);
         if (led) {
             const size_t behind = findAfterLead(sound, kSampleRate);
+            if (qEnvironmentVariableIsSet("DRIFT_VOX_TRACE"))
+                qInfo() << "lead" << reading << words << double(behind) / kSampleRate << double(sound.size()) / kSampleRate;
             if (behind == 0)
                 continue;
             sound.erase(sound.begin(), sound.begin() + std::ptrdiff_t(behind));
