@@ -117,6 +117,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - Habla 30 idiomas, español incluido.
 > - Un solo extra para todo: lee tus guiones con las voces de Flip o con las tuyas, y crea voces nuevas a partir de una descripción. Antes eran dos.
 > - Las frases que empiezan con palabras como «Miles» u «Once» ya no se leen en inglés. Si una frase sale mal, Flip la repite.
+> - Subtítulos: ya no aparece una frase inventada al final cuando el audio acaba en silencio.
 > - Un extra grande sigue bajando donde quedó si se corta la conexión o cierras la app.
 > - Tu asistente (Claude u otro) usa la voz nueva para narrar, inventar voces y dar una distinta a cada personaje.
 >
@@ -127,6 +128,7 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 > - It speaks 30 languages.
 > - One extra for everything: it reads your scripts with Flip's voices or your own, and makes up new voices from a description. It used to take two.
 > - If a sentence comes out wrong, Flip says it again on its own.
+> - Captions: no more made-up sentence at the end when the audio closes in silence.
 > - A large extra goes on downloading where it was if the connection drops or you close the app.
 > - Your assistant (Claude or another) uses the new voice to narrate, make up voices and give each character a different one.
 >

@@ -622,6 +622,14 @@ void EngineTest::speechTailCutsAMurmur()
     QVERIFY(!tail.droned);
     QVERIFY(std::abs(double(tail.end) / rate - 2.4) < 0.1);
     QCOMPARE(drift::findSpeechTail({}, rate).end, size_t(0));
+    // Silence behind the last word is not for a transcriber; a short word there is, and so is a longer stretch.
+    std::vector<float> rest;
+    tone(rest, 2.0, 0.4f);
+    rest.resize(rest.size() + size_t(rate) / 2, 0.0f);
+    QVERIFY(drift::isSilentRest(rest, size_t(rate) * 18 / 10, rate));
+    QVERIFY(!drift::isSilentRest(rest, size_t(rate) * 16 / 10, rate));
+    QVERIFY(!drift::isSilentRest(rest, size_t(rate), rate));
+    QVERIFY(drift::isSilentRest(rest, rest.size(), rate));
     // Silence before the first word goes, but for a breath of air.
     std::vector<float> late(size_t(rate) / 2, 0.0f);
     tone(late, 1.0, 0.4f);

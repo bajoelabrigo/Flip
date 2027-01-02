@@ -190,6 +190,15 @@ void TestSpeechText::heardAgainstWritten_data()
     row("word added", "es", "Esta ficha mide cinco centímetros.", "A la esta ficha mide cinco centímetros.", false);
     row("word swapped", "es", "Pide menos distancia entre las piezas del final.", "Pide menos cansancio entre las piezas del final.", false);
     row("cut in half", "en", "Blender is free too, but you have to learn it.", "Blender is free too.", false);
+    // A language whose numbers are not known: figures are as good as the words.
+    row("figures in French", "fr", "La caisse est arrivée après vingt-sept heures.", "La caisse est arrivée après 27 heures. ...", true);
+    row("figures in German", "de", "Die Kiste kam nach siebenundzwanzig Stunden an.", "Die Kiste kam nach 27 Stunden an.", true);
+    row("written in figures", "it", "La cassa arrivò dopo 27 ore.", "La cassa arrivò dopo ventisette ore.", true);
+    row("number first", "fr", "Vingt-sept heures plus tard, il est sorti.", "27 heures plus tard, il est sorti.", true);
+    row("number last", "de", "Sie war sechsundzwanzig.", "Sie war 26.", true);
+    row("same figures", "fr", "En 1849, il est parti.", "En 1849, il est parti.", true);
+    row("figures, words lost", "fr", "La caisse est arrivée après vingt-sept heures de voyage.", "La caisse 27.", false);
+    row("figures, word swapped", "fr", "La caisse est arrivée après vingt-sept heures.", "La voiture est arrivée après 27 heures.", false);
     row("nothing", "es", "Hola a todos.", "", false);
 }
 
