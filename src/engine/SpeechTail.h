@@ -121,6 +121,23 @@ inline double loudestLevel(std::vector<double> level)
     return sum;
 }
 
+// Whether nobody speaks from `from` to the end: less than a second, and no more than the last
+// quarter of a second of a word in it (a transcriber says a sentence ends a little before it does).
+inline bool isSilentRest(const std::vector<float> &wav, size_t from, int sampleRate)
+{
+    if (from >= wav.size())
+        return true;
+    if (wav.size() - from >= size_t(sampleRate))
+        return false;
+    const size_t window = size_t(std::max(1, sampleRate / 100));
+    const std::vector<double> level = speechLevels(wav, window);
+    const double voice = loudestLevel(level);
+    int loud = 0;
+    for (size_t w = from / window; w < level.size(); ++w)
+        loud += level[w] > 0.0 && level[w] >= voice * 0.06;
+    return loud <= 25;
+}
+
 // Where the speech of a generated sentence starts, with a breath of air before it: silence ahead of the
 // first word would add itself to the pause between sentences.
 // The voice taking breath, 30 dB under itself, goes with that silence; a soft first consonant does not.

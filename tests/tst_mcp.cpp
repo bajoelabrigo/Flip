@@ -50,6 +50,7 @@
 #include "engine/GpuCompositor.h"
 #include "engine/ObjectDetector.h"
 #include "core/TimelineOps.h"
+#include "models/AddonManager.h"
 #include "models/AppController.h"
 #include "models/ClaudeConnector.h"
 #include "models/McpController.h"
@@ -147,6 +148,7 @@ private slots:
     void uiRecordingNeedsTheWindow();
     void applyResolvesBatchRefs();
     void localVoiceWithoutTheModel();
+    void addonsInPiecesGoOnWhereTheyStopped();
     void sceneOpsCheckBeforeDrawing();
     void sceneToolsCheckWhatTheyAreGiven();
     void sceneIsDrawnAndShutIn();
@@ -1011,16 +1013,14 @@ void McpTest::localVoiceWithoutTheModel()
              QStringLiteral("not_found"));
     const QString spanish = QStringLiteral("es");
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral(" voz  grave "), spanish, QStringLiteral("man"), QStringLiteral("elderly")),
-             QStringLiteral("Native Mexican Spanish. Male, elderly. Perfect audio quality. voz grave."));
+             QStringLiteral("A 70-year-old Mexican man, native Spanish speaker from Mexico City, authentic Mexican Spanish accent, voz grave, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("Warm."), spanish, QStringLiteral("woman"), QStringLiteral("young"), QStringLiteral("pe")),
-             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker born and raised in Lima, with an authentic Peruvian Spanish accent. "
-                            "Warm. Speaks naturally. Studio-quality recording."));
+             QStringLiteral("A 28-year-old Peruvian woman, native Spanish speaker from Lima, authentic Peruvian Spanish accent, Warm, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt(QStringLiteral("alegre"), spanish, QStringLiteral("boy"), QStringLiteral("elderly"), QStringLiteral("ar")),
-             QStringLiteral("Niño argentino de ocho años, su lengua materna es el español. Voz infantil real, natural y espontánea, "
-                            "sin exagerar ni sonar a dibujo animado. alegre."));
+             QStringLiteral("A real 8-year-old Argentine boy, native Spanish speaker from Buenos Aires, authentic Argentine Spanish accent, "
+                            "natural and spontaneous child voice, alegre, speaks naturally"));
     QCOMPARE(VoiceLibrary::designPrompt({}, QStringLiteral("fr"), QStringLiteral("man"), {}),
-             QStringLiteral("A French man, native French speaker born and raised in Paris, with an authentic French accent. "
-                            "Speaks naturally. Studio-quality recording."));
+             QStringLiteral("A French man, native French speaker from Paris, authentic French accent, speaks naturally"));
     QVERIFY(VoiceLibrary::designPrompt({}, QStringLiteral("en"), QStringLiteral("woman"), {}).startsWith(QStringLiteral("An American woman, native English")));
 
     // A name taught, heard in a preview, and forgotten (0.42).
@@ -1040,6 +1040,38 @@ void McpTest::localVoiceWithoutTheModel()
 
     r = call(QStringLiteral("local_tts_discard"));
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
+}
+
+// An extra over what a release file can hold is downloaded in pieces, and is still one extra (0.44).
+void McpTest::addonsInPiecesGoOnWhereTheyStopped()
+{
+    const QJsonObject whole{{QStringLiteral("url"), QStringLiteral("https://x/a.driftpkg")}, {QStringLiteral("downloadSize"), 100}};
+    const auto one = AddonManager::piecesOf(whole);
+    QCOMPARE(one.size(), 1);
+    qint64 offset = -1;
+    QCOMPARE(AddonManager::pieceAt(one, 0, &offset), 0);
+    QCOMPARE(offset, qint64(0));
+    QCOMPARE(AddonManager::pieceAt(one, 100, &offset), 0); // the server says whether it is all there, as always
+    QCOMPARE(offset, qint64(100));
+
+    // The voices the 0.44 no longer reads stay in the index for older versions, and are not offered here.
+    QVERIFY(AddonManager::isRetired({{QStringLiteral("kind"), QStringLiteral("qwen-tts-model")}}));
+    QVERIFY(!AddonManager::isRetired({{QStringLiteral("kind"), QStringLiteral("vox-tts-model")}}));
+
+    const auto part = [](const char *url, double size) {
+        return QJsonObject{{QStringLiteral("url"), QString::fromLatin1(url)}, {QStringLiteral("size"), size}};
+    };
+    const double big = 1.9e9;
+    const auto two = AddonManager::piecesOf({{QStringLiteral("parts"), QJsonArray{part("https://x/a.1", big), part("https://x/a.2", 50)}}});
+    QCOMPARE(two.size(), 2);
+    QCOMPARE(AddonManager::pieceAt(two, 10, &offset), 0);
+    QCOMPARE(offset, qint64(10));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big), &offset), 1);
+    QCOMPARE(offset, qint64(0));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big) + 20, &offset), 1);
+    QCOMPARE(offset, qint64(20));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big) + 50, &offset), -1);
+    QVERIFY(AddonManager::piecesOf({{QStringLiteral("parts"), QJsonArray{part("https://x/a.1", 0)}}}).isEmpty());
 }
 
 // Videos drawn by code (0.38): what is refused before any browser opens.

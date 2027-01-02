@@ -1068,16 +1068,6 @@ QString soundKey(const QString &text, const QString &lang)
     return out;
 }
 
-QString spelledForVoice(const QString &spoken, const QString &lang)
-{
-    if (lang != QLatin1String("es"))
-        return spoken;
-    // Written «video» it comes out «vidio» more often than not.
-    static const QRegularExpression video = rx(QStringLiteral("(?<![\\p{L}\\p{N}])(v)ideo(s?)(?![\\p{L}\\p{N}])"), true);
-    QString out = spoken;
-    return out.replace(video, QStringLiteral("\\1id\u00e9eo\\2"));
-}
-
 int writtenHisses(const QString &spoken, const QString &lang)
 {
     if (lang != QLatin1String("es"))
@@ -1089,6 +1079,29 @@ int writtenHisses(const QString &spoken, const QString &lang)
     return count;
 }
 
+namespace {
+
+// Stands for a number that one side has in figures and the other in words.
+constexpr QChar kAnyNumber(0xE000);
+
+// «27 heures» is «vingt-sept heures», in a language whose numbers are not known here: the figures the
+// other side does not have match whatever is said in their place. Returns the most letters each may
+// take, in order: twice what it has in English, as no other language is much longer.
+QList<int> looseFigures(QString &key, const QString &other)
+{
+    QList<int> most;
+    static const QRegularExpression figures(QStringLiteral("\\d+"));
+    replaceEach(key, figures, [&](const Match &m) {
+        if (other.contains(m.captured()))
+            return m.captured();
+        most << 2 * int(soundKey(numberWords(m.captured().left(15).toLongLong(), QStringLiteral("en")), QStringLiteral("en")).size());
+        return QString(kAnyNumber);
+    });
+    return most;
+}
+
+} // namespace
+
 bool SpeechMatch::good() const
 {
     return ratio >= 0.88 && edgeGap < 3 && innerGap < 5;
@@ -1096,7 +1109,7 @@ bool SpeechMatch::good() const
 
 SpeechMatch compareSpeech(const QString &expected, const QString &heard, const QString &lang, const QList<Pronunciation> &pronunciations)
 {
-    const QString want = soundKey(spokenText(expected, lang, pronunciations), lang);
+    QString want = soundKey(spokenText(expected, lang, pronunciations), lang);
     // Whisper closes a silent tail with a phrase of its own («you», «Gracias por ver el video»).
     static const QRegularExpression tail =
         rx(QStringLiteral("[\\s.,!¡?¿]*(?:you|thank you(?: for watching)?|thanks for watching|gracias(?: por ver(?: el v[ií]deo)?)?|obrigado|"
@@ -1105,7 +1118,14 @@ SpeechMatch compareSpeech(const QString &expected, const QString &heard, const Q
     const Match extra = tail.match(said);
     if (extra.hasMatch() && extra.capturedStart() > 0 && !tail.match(expected).hasMatch())
         said.truncate(extra.capturedStart());
-    const QString got = soundKey(spokenText(said, lang, pronunciations), lang);
+    QString got = soundKey(spokenText(said, lang, pronunciations), lang);
+    QList<int> mostWant;
+    QList<int> mostGot;
+    if (tongueOf(lang) == Tongue::Other) {
+        const QString written = want;
+        mostWant = looseFigures(want, got);
+        mostGot = looseFigures(got, written);
+    }
 
     SpeechMatch out;
     const int n = int(want.size());
@@ -1122,8 +1142,11 @@ SpeechMatch compareSpeech(const QString &expected, const QString &heard, const Q
     for (int j = 0; j <= m; ++j)
         at(0, j) = j;
     for (int i = 1; i <= n; ++i) {
-        for (int j = 1; j <= m; ++j)
-            at(i, j) = std::min({at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + (want.at(i - 1) != got.at(j - 1))});
+        for (int j = 1; j <= m; ++j) {
+            const bool any = want.at(i - 1) == kAnyNumber || got.at(j - 1) == kAnyNumber;
+            at(i, j) = std::min({at(i - 1, j) + (got.at(j - 1) != kAnyNumber), at(i, j - 1) + (want.at(i - 1) != kAnyNumber),
+                                 at(i - 1, j - 1) + (!any && want.at(i - 1) != got.at(j - 1))});
+        }
     }
     out.ratio = 1.0 - double(at(n, m)) / std::max(n, m);
     // Back along the best path: how many letters in a row are wrong, and where. One right letter in
@@ -1133,11 +1156,41 @@ SpeechMatch compareSpeech(const QString &expected, const QString &heard, const Q
     int run = 0;
     int right = 0;
     bool edge = true; // from the end of the sentence
+    int taken = 1; // letters of the number at hand
     const auto close = [&](bool atEdge) {
         (atEdge ? out.edgeGap : out.innerGap) = std::max(atEdge ? out.edgeGap : out.innerGap, run);
         run = 0;
     };
     while (i > 0 || j > 0) {
+        // A number in figures takes the letters of the other side one by one, and then itself.
+        if (i > 0 && j > 0 && (want.at(i - 1) == kAnyNumber || got.at(j - 1) == kAnyNumber)) {
+            if (at(i, j) == at(i - 1, j - 1)) {
+                int most = taken;
+                if (got.at(j - 1) == kAnyNumber)
+                    most = mostGot.takeLast();
+                if (want.at(i - 1) == kAnyNumber)
+                    most = mostWant.takeLast();
+                out.innerGap = std::max(out.innerGap, taken - most); // words went with the number
+                taken = 1;
+                --i;
+                --j;
+                right = 2;
+                if (run > 0)
+                    close(edge);
+                edge = false;
+                continue;
+            }
+            if (got.at(j - 1) == kAnyNumber && at(i, j) == at(i - 1, j)) {
+                ++taken;
+                --i;
+                continue;
+            }
+            if (want.at(i - 1) == kAnyNumber && at(i, j) == at(i, j - 1)) {
+                ++taken;
+                --j;
+                continue;
+            }
+        }
         if (i > 0 && j > 0 && want.at(i - 1) == got.at(j - 1) && at(i, j) == at(i - 1, j - 1)) {
             if (++right >= 2 && run > 0) {
                 close(edge);

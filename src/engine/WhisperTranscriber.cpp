@@ -4,6 +4,7 @@
 #include "GpuPackageParse.h"
 #include "OrtRuntime.h"
 #include "OrtSupport.h"
+#include "SpeechTail.h"
 #include "core/Time.h"
 
 #include <QByteArray>
@@ -1039,6 +1040,9 @@ WhisperResult WhisperTranscriber::transcribeSegments(
     int cursor = 0;
 
     while (cursor < total) {
+        // Given the silence behind the last sentence, Whisper makes a sentence up.
+        if (cursor > 0 && isSilentRest(pcm, size_t(cursor), kSampleRate))
+            break;
         const double windowStartSec = static_cast<double>(cursor) / kSampleRate;
         const double windowEndSec = std::min(totalSeconds, windowStartSec + 30.0);
         const QString windowStatus =

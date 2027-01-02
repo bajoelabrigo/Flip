@@ -110,6 +110,30 @@ El paquete declara `runFullTrust`. Partner Center pide justificarlo:
 
 > editor de video, editar videos, video editor, reels, shorts, transiciones, subtítulos
 
+**Notas para la Store (0.44.0)** (cada idioma, menos de 1500 caracteres).
+
+> Novedades de la 0.44: una voz nueva, mucho más parecida a la de una persona
+> - La voz natural estrena motor: tus narraciones suenan más vivas y con mejor entonación.
+> - Habla 30 idiomas, español incluido.
+> - Un solo extra para todo: lee tus guiones con las voces de Flip o con las tuyas, y crea voces nuevas a partir de una descripción. Antes eran dos.
+> - Las frases que empiezan con palabras como «Miles» u «Once» ya no se leen en inglés. Si una frase sale mal, Flip la repite.
+> - Subtítulos: ya no aparece una frase inventada al final cuando el audio acaba en silencio.
+> - Un extra grande sigue bajando donde quedó si se corta la conexión o cierras la app.
+> - Tu asistente (Claude u otro) usa la voz nueva para narrar, inventar voces y dar una distinta a cada personaje.
+>
+> La voz natural es un extra gratis y opcional de 3,1 GB, y todo pasa en tu computadora. Va mejor con tarjeta de video; sin ella tarda más. Si ya tenías la voz natural, instala «Voz natural con IA» desde Extras: tus voces guardadas siguen ahí.
+
+> What's new in 0.44: a new voice, much closer to a real person
+> - The natural voice has a new engine: your voiceovers sound livelier, with better intonation.
+> - It speaks 30 languages.
+> - One extra for everything: it reads your scripts with Flip's voices or your own, and makes up new voices from a description. It used to take two.
+> - If a sentence comes out wrong, Flip says it again on its own.
+> - Captions: no more made-up sentence at the end when the audio closes in silence.
+> - A large extra goes on downloading where it was if the connection drops or you close the app.
+> - Your assistant (Claude or another) uses the new voice to narrate, make up voices and give each character a different one.
+>
+> The natural voice is a free, optional 3.1 GB extra, and everything happens on your computer. It works best with a graphics card; without one it takes longer. If you already had the natural voice, install the new one from Extras: the voices you saved are still there.
+
 **Notas para la Store (0.43.0)** (cada idioma, menos de 1500 caracteres).
 
 > Novedades de la 0.43: inventa una voz y mira los objetos por dentro

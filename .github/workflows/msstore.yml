@@ -254,6 +254,8 @@ jobs:
           foreach ($dir in "effects", "transitions", "effect-templates", "scene-templates", "audio-effects", "scene-kit", "plugin") {
             Copy-Item "build\Release\$dir" dist\bin -Recurse -Force
           }
+          pwsh tools\voice-engine.ps1 -Destination dist\bin
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # An MSIX cannot run vc_redist.x64.exe at install time, so the CRT goes in app-local.
       - name: Bundle MSVC runtime

@@ -2,7 +2,7 @@
 
 #include "engine/AudioRecorder.h"
 #include "engine/ChatterboxTts.h"
-#include "engine/QwenTts.h"
+#include "engine/VoxTts.h"
 
 #include <QAbstractListModel>
 #include <QDateTime>
@@ -20,7 +20,7 @@ class TtsController;
 struct SpeechVoice
 {
     drift::VoiceConditioning expressive; // Chatterbox
-    drift::QwenVoice natural;            // Qwen3-TTS
+    drift::VoxVoice natural;             // VoxCPM2
 };
 
 // Cloned voices for Chatterbox: a built-in "Default" plus one folder per voice under
@@ -106,10 +106,8 @@ public:
     Q_INVOKABLE QVariantList designCountries(const QString &lang) const;
     Q_INVOKABLE QString designSample(const QString &lang) const;
     static constexpr int kMinSample = 40, kMaxSample = 250;
-    // As the model is asked, the person's own words inside. Chosen by ear among four ways of asking (0.43): a woman
-    // or a man in English, by the country and city they are from, or they sound like a foreigner who learnt the
-    // language; a Spanish-speaking child in Spanish and as a real one, or it sounds like a cartoon; an elderly
-    // person in the short form, the one that sounded best.
+    // As the model is asked, the person's own words inside. In English, the language it takes descriptions in, and
+    // by the country and city they are from, or they may sound like a foreigner who learnt the language.
     static QString designPrompt(const QString &description, const QString &lang, const QString &who, const QString &age,
                                 const QString &country = {});
     Q_INVOKABLE void cancelDesign();
@@ -126,10 +124,8 @@ public:
     double encodeProgress() const { return m_encodeProgress; }
     QString encodeStatus() const { return m_encodeStatus; }
 
-    // Whether that voice was made up from a description and the model that did it is here to speak in `lang`.
-    bool speaksAsMadeUp(const QString &id, const QString &lang) const;
     // Blocking: loads the model if needed and re-encodes a stale cache. Worker threads only.
-    std::optional<SpeechVoice> conditioning(const QString &id, const QString &lang, QString *err);
+    std::optional<SpeechVoice> conditioning(const QString &id, QString *err);
 
     static bool writeFlac24k(const QString &path, const std::vector<float> &pcm, QString *err);
 
@@ -176,7 +172,6 @@ private:
     {
         QString path;
         double seconds = 0.0;
-        drift::QwenVoice voice;
     };
     QList<Proposal> m_proposals;
     QTimer m_jobWatch;

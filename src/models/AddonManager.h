@@ -174,6 +174,20 @@ signals:
     // «Open Flip Studio» from the tray icon while the window is hidden.
     void showWindowRequested();
 
+public:
+    // Packs in the index that only older versions of the app read (the index serves them all).
+    static bool isRetired(const QJsonObject &addon);
+
+    // --- Packages in pieces (0.44) ---
+    struct Piece
+    {
+        QString url;
+        qint64 size = 0;
+    };
+    static QList<Piece> piecesOf(const QJsonObject &addon);
+    // Which piece goes on after `have` bytes and from which of its bytes; -1 when they are all there.
+    static int pieceAt(const QList<Piece> &pieces, qint64 have, qint64 *offset);
+
 private:
     struct Transfer;
 
@@ -181,6 +195,8 @@ private:
     void setRefreshing(bool refreshing);
     void applyIndex(const QByteArray &json, bool fromCache);
     void startDownload(const QString &id);
+    void fetchPiece(const QString &id);
+    void finishPackage(const QString &id);
     void finishDownload(const QString &id);
     void beginExtract(const QString &id, const QString &packagePath);
     void failTransfer(const QString &id, const QString &message);

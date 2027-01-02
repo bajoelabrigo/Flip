@@ -707,6 +707,8 @@ jobs:
           foreach ($dir in "effects", "transitions", "effect-templates", "scene-templates", "audio-effects", "scene-kit", "plugin") {
             Copy-Item "build\Release\$dir" dist\bin -Recurse -Force
           }
+          pwsh tools\voice-engine.ps1 -Destination dist\bin
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       # The one part of this package that can break silently. QAudioSink gets its devices from Qt's
       # multimedia backend plugin, and the FFmpeg copy above deliberately lands on top of the DLLs

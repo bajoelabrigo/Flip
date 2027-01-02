@@ -633,7 +633,7 @@ Item {
                         enabled: !EditorState.tts.running
                         textRole: "label"
                         valueRole: "id"
-                        model: [{ id: "natural", label: qsTr("Natural: closer to a person, 10 languages") },
+                        model: [{ id: "natural", label: qsTr("Natural: closer to a person, 30 languages") },
                                 { id: "expressive", label: qsTr("Expressive: you set how much feeling, 21 languages") }]
                         function sync() { currentIndex = EditorState.tts.engine === "natural" ? 0 : 1 }
                         Component.onCompleted: sync()
@@ -649,8 +649,8 @@ Item {
                         text: qsTr("Get the natural voice")
                         variant: "ghost"
                         glyph: Theme.icons.download
-                        tooltip: qsTr("A second voice model, closer to a person. It takes longer to speak.")
-                        onClicked: root.Window.window.openAddonManager("qwen-tts-model")
+                        tooltip: qsTr("A second voice model, closer to a person. It also makes up voices from a description. Best with a graphics card.")
+                        onClicked: root.Window.window.openAddonManager("vox-tts-model")
                     }
 
                     Item {
@@ -867,7 +867,7 @@ Item {
         if (EditorState.tts.hasDesign)
             voiceDesignDialog.openFor(langBox.currentValue)
         else
-            root.Window.window.openAddonManager("qwen-design-model")
+            root.Window.window.openAddonManager("vox-tts-model")
     }
 
     VoiceDesignDialog {

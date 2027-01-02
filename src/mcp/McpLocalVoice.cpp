@@ -133,14 +133,27 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (voice.isEmpty())
             voice = tts->lastVoice();
         // The id of a voice given by its id or its name; empty when there is none.
+        // «Erick» is «Érick»: the name is compared without its accents when no other matches as written.
         const auto voiceId = [&all](const QString &wanted) {
+            const auto plain = [](const QString &name) {
+                QString out;
+                for (const QChar ch : name.trimmed().normalized(QString::NormalizationForm_D)) {
+                    if (ch.category() != QChar::Mark_NonSpacing)
+                        out += ch.toCaseFolded();
+                }
+                return out;
+            };
+            QString alike;
             for (const QJsonValue &v : all) {
                 const QJsonObject row = v.toObject();
-                if (row.value(QStringLiteral("id")).toString() == wanted
-                    || row.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
-                    return row.value(QStringLiteral("id")).toString();
+                const QString id = row.value(QStringLiteral("id")).toString();
+                const QString name = row.value(QStringLiteral("name")).toString();
+                if (id == wanted || name.compare(wanted, Qt::CaseInsensitive) == 0)
+                    return id;
+                if (alike.isEmpty() && !wanted.trimmed().isEmpty() && plain(name) == plain(wanted))
+                    alike = id;
             }
-            return QString();
+            return alike;
         };
         const bool known = !voiceId(voice).isEmpty();
         if (known)
@@ -217,7 +230,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
     }
     if (tool == QLatin1String("design_local_voice")) {
         if (!tts->hasDesign())
-            return err("not_installed", QStringLiteral("Making up voices is an extra: ask the user to press \"Create a voice from a description\" in Audio > Voice"));
+            return err("not_installed", QStringLiteral("Making up voices comes with the natural voice, an extra: ask the user to press \"Create a voice from a description\" in Audio > Voice"));
         if (tts->running() || voices->encoding() || voices->designing())
             return err("busy", QStringLiteral("Another voice is being spoken or prepared; poll its job with get_job"));
         const QString description = args.value(QStringLiteral("description")).toString();
@@ -241,7 +254,7 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (!voices->designing())
             return err("bad_args", failure);
         return ok({{QStringLiteral("job_id"), voices->designJobId()},
-                   {QStringLiteral("note"), QStringLiteral("Async, one to two minutes per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
+                   {QStringLiteral("note"), QStringLiteral("Async, up to a minute per voice: poll get_job. Its result has proposals [{n, path, seconds}]. Let the "
                                                            "user hear them (Audio > Voice > Create a voice from a description shows them) and "
                                                            "keep the one they choose with keep_local_voice.")}});
     }

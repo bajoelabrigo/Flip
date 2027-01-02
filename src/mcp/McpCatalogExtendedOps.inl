@@ -1908,7 +1908,7 @@
         { "local_voice_status", "voice", "Is the app's free offline voice ready",
           "The app's own text-to-speech (Audio > Voice): free, offline, no account. {available, loaded, "
           "loading, running, progress, status, engine, engines, checks_speech, designs_voices, languages, job_id?, take?}. "
-          "engines: natural (closer to a person, 10 languages) and/or expressive (exaggeration sets the feeling, 21 languages). "
+          "engines: natural (closer to a person, 30 languages) and/or expressive (exaggeration sets the feeling, 21 languages). "
           "available=false means the voice model is not installed (the user installs it in Audio > Voice).",
           objectSchema({}), true, false, true },
         { "list_local_voices", "voice", "Voices of the app's free offline voice",

@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Oldest macOS release Drift 
 
 # C is enabled for JUCE only: its modules compile a handful of C sources (zlib, flac, oggvorbis)
 # and its CMake refuses to configure without it.
-project(Drift VERSION 0.43.0 LANGUAGES CXX C)
+project(Drift VERSION 0.44.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -766,10 +766,8 @@ add_library(driftengine STATIC
     src/engine/ChatterboxTokenizer.h
     src/engine/SpeechTail.h
     src/engine/ChatterboxTokenizer.cpp
-    src/engine/QwenTokenizer.h
-    src/engine/QwenTokenizer.cpp
-    src/engine/QwenTts.h
-    src/engine/QwenTts.cpp
+    src/engine/VoxTts.h
+    src/engine/VoxTts.cpp
     src/engine/ChatterboxTts.h
     src/engine/ChatterboxTts.cpp
     src/engine/OrtSupport.h
