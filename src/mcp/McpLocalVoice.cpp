@@ -133,14 +133,27 @@ QJsonObject localVoiceOp(AppController *controller, const QString &tool, const Q
         if (voice.isEmpty())
             voice = tts->lastVoice();
         // The id of a voice given by its id or its name; empty when there is none.
+        // «Erick» is «Érick»: the name is compared without its accents when no other matches as written.
         const auto voiceId = [&all](const QString &wanted) {
+            const auto plain = [](const QString &name) {
+                QString out;
+                for (const QChar ch : name.trimmed().normalized(QString::NormalizationForm_D)) {
+                    if (ch.category() != QChar::Mark_NonSpacing)
+                        out += ch.toCaseFolded();
+                }
+                return out;
+            };
+            QString alike;
             for (const QJsonValue &v : all) {
                 const QJsonObject row = v.toObject();
-                if (row.value(QStringLiteral("id")).toString() == wanted
-                    || row.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
-                    return row.value(QStringLiteral("id")).toString();
+                const QString id = row.value(QStringLiteral("id")).toString();
+                const QString name = row.value(QStringLiteral("name")).toString();
+                if (id == wanted || name.compare(wanted, Qt::CaseInsensitive) == 0)
+                    return id;
+                if (alike.isEmpty() && !wanted.trimmed().isEmpty() && plain(name) == plain(wanted))
+                    alike = id;
             }
-            return QString();
+            return alike;
         };
         const bool known = !voiceId(voice).isEmpty();
         if (known)
