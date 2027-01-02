@@ -53,3 +53,9 @@ Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas
 - `voz.vox` es UN extra (Jorge), aunque pese más de los 2 GB que admite GitHub por archivo: la fila del índice lleva `parts: [{url, size}]` y `AddonManager` baja los pedazos seguidos (`flip-addons/build.py`, `cut`). Los `.1` y `.2` se suben antes que el índice.
 - Guía de uso de Vox: `E:\FlipStudio\pruebas\voz-vox\GUIA-VOX.md`. Por probar en español: interpretación entre paréntesis con una voz clonada y `[sigh]`/`[laughing]`; si funcionan, un campo «Cómo lo dice» en Voz y `style` en el MCP.
 - Compilación de Windows lanzada (run 53241061081). Falta: pruebas de CI, ventana, y lo de la lista de arriba.
+
+## Permiso para publicar (Jorge, 2027-01-02)
+
+Textual: «después que termines y hagas pruebas, correcciones y demás publicas la 0.44 y de una vez la subes al partner, chrome está abierto… comunica de los cambios al otro hilo cuando ya tengas todo claro». Cubre la 0.44: extras (paquetes y luego el índice de la web), PR, tag, release, MSIX y envío en Partner Center. No cubre redes sociales ni otras versiones.
+
+Orden: 1) probar en ventana la compilación definitiva con el extra instalado y la tarjeta gráfica; 2) subir `voz.vox-1.0.0.driftpkg`, `.1` y `.2` al release `packages` (el entero pasa de 2 GB: GitHub no lo acepta, van solo los pedazos); 3) índice en la web desde `web/v0.43`; 4) PR a main y tag v0.44.0; 5) msstore.yml y Partner Center; 6) el TXT `version` solo tras la aprobación.
