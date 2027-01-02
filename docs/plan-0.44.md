@@ -61,3 +61,5 @@ Textual: «después que termines y hagas pruebas, correcciones y demás publicas
 Orden: 1) probar en ventana la compilación definitiva con el extra instalado y la tarjeta gráfica; 2) subir `voz.vox-1.0.0.driftpkg`, `.1` y `.2` al release `packages` (el entero pasa de 2 GB: GitHub no lo acepta, van solo los pedazos); 3) índice en la web desde `web/v0.43`; 4) PR a main y tag v0.44.0; 5) msstore.yml y Partner Center; 6) el TXT `version` solo tras la aprobación.
 
 - 2027-01-02: arreglado lo que salió al probar: Whisper inventaba una frase sobre el silencio final (repeticiones de más y frases fantasma en los subtítulos); «27» contra «vingt-sept» en los idiomas sin números propios; «Downloading» sin traducir. Compilación definitiva: run 53257600944.
+
+- 2027-01-02: **PUBLICADA** (PR #87, tag v0.44.0). Extra en `packages`, página en vivo, MSIX enviado a certificación (envío 45). Falta: TXT `version` = 0.44.0 tras la aprobación (Jorge).
