@@ -840,7 +840,7 @@ void TtsController::startTakeJob(const QString &label, std::function<void(JobCon
     emit progressChanged();
     setStatus(label);
     const QPointer<TtsController> self(this);
-    m_jobId = m_app->m_jobs->start(QStringLiteral("tts"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
+    m_jobId = m_app->m_jobs->start(QStringLiteral("tts"), m_natural.load() ? QStringLiteral("voxcpm2") : QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
                                    std::move(work), [self, done](const QJsonObject &job) {
                                        if (!self)
                                            return QJsonObject{};
@@ -1373,7 +1373,7 @@ void TtsController::voiceoverFromSubtitles(int trackIndex, int clipIndex, const 
     setStatus(tr("Queued"));
     const QPointer<TtsController> self(this);
     m_jobId = m_app->m_jobs->start(
-        QStringLiteral("tts"), QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
+        QStringLiteral("tts"), m_natural.load() ? QStringLiteral("voxcpm2") : QStringLiteral("chatterbox"), JobRegistry::Lane::Model,
         [this, lines, voiceId, options](JobContext &ctx) {
             QString err;
             ctx.progress(0.0, tr("Loading voice model…"));
