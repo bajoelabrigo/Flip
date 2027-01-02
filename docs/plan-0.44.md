@@ -37,13 +37,13 @@ Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas
 
 ## Por comprobar antes de publicar
 
-- [ ] Velocidad con el programa ya cargado, y equipos con 4–6 GB de tarjeta o sin tarjeta
-- [ ] Qué pasa si la tarjeta está ocupada (Flip exportando, ComfyUI): pasar al procesador sin fallar
-- [ ] macOS (Metal)
-- [ ] Los otros idiomas de la app, no solo español
-- [ ] Una misma voz en diez frases seguidas
-- [ ] MCP: `local_tts_generate`, `design_local_voice`, `keep_local_voice`
-- [ ] En ventana, cada panel de voz
+- [x] Velocidad: diez frases (27 s de audio) en 126 s con la RTX 5060, comprobación incluida; sin tarjeta también habla. Equipos con 4–6 GB: sin probar (no hay uno aquí)
+- [x] Con 6 GB de la tarjeta ocupados a propósito: habla bien, más lento
+- [ ] macOS (Metal): sin probar, no hay Mac aquí
+- [x] Inglés, portugués, francés, italiano y alemán, bien dichos
+- [x] Érick, diez frases seguidas: todas bien y la misma voz
+- [x] MCP: `local_voice_status`, `local_tts_generate` (diálogo de dos voces con subtítulos), cancelar. `design_local_voice` y `keep_local_voice` solo se probaron desde la ventana
+- [x] En ventana: extra (descarga en dos partes, retomar, instalar), Voz, crear una voz con una descripción; al cerrar la app de golpe el motor se apaga
 
 ## Estado
 
@@ -59,3 +59,5 @@ Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas
 Textual: «después que termines y hagas pruebas, correcciones y demás publicas la 0.44 y de una vez la subes al partner, chrome está abierto… comunica de los cambios al otro hilo cuando ya tengas todo claro». Cubre la 0.44: extras (paquetes y luego el índice de la web), PR, tag, release, MSIX y envío en Partner Center. No cubre redes sociales ni otras versiones.
 
 Orden: 1) probar en ventana la compilación definitiva con el extra instalado y la tarjeta gráfica; 2) subir `voz.vox-1.0.0.driftpkg`, `.1` y `.2` al release `packages` (el entero pasa de 2 GB: GitHub no lo acepta, van solo los pedazos); 3) índice en la web desde `web/v0.43`; 4) PR a main y tag v0.44.0; 5) msstore.yml y Partner Center; 6) el TXT `version` solo tras la aprobación.
+
+- 2027-01-02: arreglado lo que salió al probar: Whisper inventaba una frase sobre el silencio final (repeticiones de más y frases fantasma en los subtítulos); «27» contra «vingt-sept» en los idiomas sin números propios; «Downloading» sin traducir. Compilación definitiva: run 53257600944.
