@@ -23684,41 +23684,6 @@ If playback stutters, try another.</source>
     </message>
 </context>
 <context>
-    <name>QwenTts</name>
-    <message>
-        <source>The natural voice&apos;s files are damaged: install the extra again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Voices from a description are not installed. Install them in Extras.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice is not installed. Install it in Extras.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice could not be loaded: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The voice&apos;s recording is too short.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The voice could not be prepared: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice does not speak this language: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The sentence could not be spoken: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>RecentProjectsPopup</name>
     <message>
         <source>Remove from recents</source>
@@ -27422,6 +27387,14 @@ If playback stutters, try another.</source>
         <translation>删除</translation>
     </message>
     <message>
+        <source>Natural: closer to a person, 30 languages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A second voice model, closer to a person. It also makes up voices from a description. Best with a graphics card.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New voice</source>
         <translation>新建语音</translation>
     </message>
@@ -27602,19 +27575,11 @@ If playback stutters, try another.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Natural: closer to a person, 10 languages</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Expressive: you set how much feeling, 21 languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Get the natural voice</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>A second voice model, closer to a person. It takes longer to speak.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36873,6 +36838,29 @@ If playback stutters, try another.</source>
     <message>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>VoxTts</name>
+    <message>
+        <source>The sentence could not be spoken: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice is not installed. Install it in Extras.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice could not be opened. Close other programs that use a lot of memory and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The voice&apos;s recording is too short.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice does not speak this language: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

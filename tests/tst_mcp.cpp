@@ -50,6 +50,7 @@
 #include "engine/GpuCompositor.h"
 #include "engine/ObjectDetector.h"
 #include "core/TimelineOps.h"
+#include "models/AddonManager.h"
 #include "models/AppController.h"
 #include "models/ClaudeConnector.h"
 #include "models/McpController.h"
@@ -147,6 +148,7 @@ private slots:
     void uiRecordingNeedsTheWindow();
     void applyResolvesBatchRefs();
     void localVoiceWithoutTheModel();
+    void addonsInPiecesGoOnWhereTheyStopped();
     void sceneOpsCheckBeforeDrawing();
     void sceneToolsCheckWhatTheyAreGiven();
     void sceneIsDrawnAndShutIn();
@@ -1038,6 +1040,34 @@ void McpTest::localVoiceWithoutTheModel()
 
     r = call(QStringLiteral("local_tts_discard"));
     QVERIFY(r.value(QStringLiteral("ok")).toBool());
+}
+
+// An extra over what a release file can hold is downloaded in pieces, and is still one extra (0.44).
+void McpTest::addonsInPiecesGoOnWhereTheyStopped()
+{
+    const QJsonObject whole{{QStringLiteral("url"), QStringLiteral("https://x/a.driftpkg")}, {QStringLiteral("downloadSize"), 100}};
+    const auto one = AddonManager::piecesOf(whole);
+    QCOMPARE(one.size(), 1);
+    qint64 offset = -1;
+    QCOMPARE(AddonManager::pieceAt(one, 0, &offset), 0);
+    QCOMPARE(offset, qint64(0));
+    QCOMPARE(AddonManager::pieceAt(one, 100, &offset), 0); // the server says whether it is all there, as always
+    QCOMPARE(offset, qint64(100));
+
+    const auto part = [](const char *url, double size) {
+        return QJsonObject{{QStringLiteral("url"), QString::fromLatin1(url)}, {QStringLiteral("size"), size}};
+    };
+    const double big = 1.9e9;
+    const auto two = AddonManager::piecesOf({{QStringLiteral("parts"), QJsonArray{part("https://x/a.1", big), part("https://x/a.2", 50)}}});
+    QCOMPARE(two.size(), 2);
+    QCOMPARE(AddonManager::pieceAt(two, 10, &offset), 0);
+    QCOMPARE(offset, qint64(10));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big), &offset), 1);
+    QCOMPARE(offset, qint64(0));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big) + 20, &offset), 1);
+    QCOMPARE(offset, qint64(20));
+    QCOMPARE(AddonManager::pieceAt(two, qint64(big) + 50, &offset), -1);
+    QVERIFY(AddonManager::piecesOf({{QStringLiteral("parts"), QJsonArray{part("https://x/a.1", 0)}}}).isEmpty());
 }
 
 // Videos drawn by code (0.38): what is refused before any browser opens.

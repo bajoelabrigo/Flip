@@ -728,6 +728,8 @@ void EngineTest::naturalVoicePreparesWhatItAsksAndHears()
     // A text that begins with brackets would be taken for a description of the voice.
     QCOMPARE(VoxTts::plainWords(QStringLiteral(" (Ayer)  llovió (mucho) ")), QStringLiteral("Ayer, llovió (mucho)"));
     QCOMPARE(VoxTts::plainWords(QStringLiteral("Hola (sí)")), QStringLiteral("Hola (sí)"));
+    // A space that does not break is read as a stray syllable: «Ocho, Henry» for « Henry».
+    QCOMPARE(VoxTts::plainWords(QStringLiteral("tres hijos.\u00a0Henry")), QStringLiteral("tres hijos. Henry"));
     QVERIFY(VoxTts::longestSeconds(QStringLiteral("Hola"), QStringLiteral("es")) > 3.0);
     QVERIFY(VoxTts::longestSeconds(QStringLiteral("你好你好"), QStringLiteral("zh")) > VoxTts::longestSeconds(QStringLiteral("hola"), QStringLiteral("es")));
     QVERIFY(VoxTts::supportedLanguages().contains(QStringLiteral("es")));

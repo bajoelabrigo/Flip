@@ -98,6 +98,39 @@ QStringList kindsOf(const QJsonObject &addon)
 
 } // namespace
 
+// A package over the 2 GiB a release file can have is published cut in pieces: `parts`, [{url, size}] in order, which
+// joined are the package. Anything else is one piece, its `url`.
+int AddonManager::pieceAt(const QList<Piece> &pieces, qint64 have, qint64 *offset)
+{
+    qint64 start = 0;
+    for (int i = 0; i < pieces.size(); ++i) {
+        // The size of a lone piece is only what the index says: whatever is there, the server decides what is missing.
+        if (pieces.size() == 1 || have < start + pieces.at(i).size) {
+            *offset = have - start;
+            return i;
+        }
+        start += pieces.at(i).size;
+    }
+    *offset = 0;
+    return -1;
+}
+
+QList<AddonManager::Piece> AddonManager::piecesOf(const QJsonObject &addon)
+{
+    QList<Piece> pieces;
+    const QJsonArray parts = addon.value(QStringLiteral("parts")).toArray();
+    for (const QJsonValue &value : parts) {
+        const Piece piece{value.toObject().value(QStringLiteral("url")).toString(),
+                          qint64(value.toObject().value(QStringLiteral("size")).toDouble())};
+        if (piece.url.isEmpty() || piece.size <= 0)
+            return {};
+        pieces.append(piece);
+    }
+    if (pieces.isEmpty() && !addon.value(QStringLiteral("url")).toString().isEmpty())
+        pieces.append({addon.value(QStringLiteral("url")).toString(), qint64(addon.value(QStringLiteral("downloadSize")).toDouble())});
+    return pieces;
+}
+
 // Everything in flight for one addon. Held by shared_ptr so the extraction lambda can read the
 // cancel flag after the manager has dropped its own reference.
 struct AddonManager::Transfer
@@ -105,6 +138,9 @@ struct AddonManager::Transfer
     QString id;
     QString version;
     QString packagePath;
+    QList<Piece> pieces;
+    int piece = 0;
+    qint64 total = 0;
     QPointer<QNetworkReply> reply;
     QFile file;
     std::atomic_bool cancelled{false};
@@ -518,8 +554,8 @@ void AddonManager::startDownload(const QString &id)
         }
     }
 
-    const QString url = addon.value(QStringLiteral("url")).toString();
-    if (url.isEmpty()) {
+    const QList<Piece> pieces = piecesOf(addon);
+    if (pieces.isEmpty()) {
         if (!m_awaitingFreshIndex.contains(id))
             m_awaitingFreshIndex.append(id);
         refresh(true);
@@ -528,13 +564,15 @@ void AddonManager::startDownload(const QString &id)
 
     auto transfer = std::make_shared<Transfer>();
     transfer->id = id;
+    transfer->pieces = pieces;
+    for (const Piece &piece : pieces)
+        transfer->total += piece.size;
     transfer->version = addon.value(QStringLiteral("version")).toString();
     transfer->packagePath = QDir(addonDownloadCacheDir())
                                 .filePath(QStringLiteral("%1-%2.driftpkg").arg(id, transfer->version));
 
     // Resume where a previous attempt stopped rather than re-fetching hundreds of megabytes.
     const QString partial = transfer->packagePath + QStringLiteral(".part");
-    const qint64 have = QFileInfo(partial).size();
     transfer->file.setFileName(partial);
     if (!transfer->file.open(QIODevice::WriteOnly | QIODevice::Append)) {
         m_failures.insert(id, QStringLiteral("Cannot write to the download cache"));
@@ -543,20 +581,38 @@ void AddonManager::startDownload(const QString &id)
         return;
     }
 
-    QNetworkRequest request{QUrl(url)};
+    m_transfers.insert(id, transfer);
+    emit catalogChanged();
+    fetchPiece(id);
+}
+
+// Asks for what is missing of the piece the download stopped in; the file is open to go on writing.
+void AddonManager::fetchPiece(const QString &id)
+{
+    const auto transfer = m_transfers.value(id);
+    if (!transfer)
+        return;
+    const qint64 have = QFileInfo(transfer->file.fileName()).size();
+    qint64 offset = 0;
+    transfer->piece = pieceAt(transfer->pieces, have, &offset);
+    if (transfer->piece < 0) { // whole already: the app was closed before it could open it
+        transfer->file.close();
+        finishPackage(id);
+        return;
+    }
+
+    QNetworkRequest request{QUrl(transfer->pieces.at(transfer->piece).url)};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
                          QNetworkRequest::NoLessSafeRedirectPolicy);
-    if (have > 0)
-        request.setRawHeader("Range", QByteArrayLiteral("bytes=") + QByteArray::number(have) + "-");
+    if (offset > 0)
+        request.setRawHeader("Range", QByteArrayLiteral("bytes=") + QByteArray::number(offset) + "-");
     // Idle timeout (no bytes for a minute), not a cap on the whole download.
     request.setTransferTimeout(60000);
 
     transfer->reply = m_network->get(request);
-    m_transfers.insert(id, transfer);
-    emit catalogChanged();
 
     QNetworkReply *reply = transfer->reply;
-    const double total = addon.value(QStringLiteral("downloadSize")).toDouble();
+    const double total = double(transfer->total);
 
     connect(reply, &QNetworkReply::readyRead, this, [this, transfer] {
         if (!transfer->reply)
@@ -627,6 +683,33 @@ void AddonManager::finishDownload(const QString &id)
     }
     m_retried.remove(id);
 
+    // The next piece goes right behind this one. A piece that did not bring exactly its bytes leaves nothing to trust.
+    if (transfer->pieces.size() > 1) {
+        qint64 end = 0;
+        for (int i = 0; i <= transfer->piece; ++i)
+            end += transfer->pieces.at(i).size;
+        if (QFileInfo(transfer->file.fileName()).size() != end) {
+            QFile::remove(transfer->file.fileName());
+            failTransfer(id, QStringLiteral("The download did not arrive whole"));
+            return;
+        }
+        if (transfer->piece + 1 < transfer->pieces.size()) {
+            if (!transfer->file.open(QIODevice::WriteOnly | QIODevice::Append)) {
+                failTransfer(id, QStringLiteral("Cannot write to the download cache"));
+                return;
+            }
+            fetchPiece(id);
+            return;
+        }
+    }
+    finishPackage(id);
+}
+
+void AddonManager::finishPackage(const QString &id)
+{
+    const auto transfer = m_transfers.value(id);
+    if (!transfer)
+        return;
     const QString partial = transfer->packagePath + QStringLiteral(".part");
     QFile::remove(transfer->packagePath);
     if (!QFile::rename(partial, transfer->packagePath)) {

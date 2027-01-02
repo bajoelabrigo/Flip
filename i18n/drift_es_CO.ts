@@ -23773,41 +23773,6 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     </message>
 </context>
 <context>
-    <name>QwenTts</name>
-    <message>
-        <source>The natural voice&apos;s files are damaged: install the extra again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Voices from a description are not installed. Install them in Extras.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice is not installed. Install it in Extras.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice could not be loaded: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The voice&apos;s recording is too short.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The voice could not be prepared: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The natural voice does not speak this language: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The sentence could not be spoken: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>RecentProjectsPopup</name>
     <message>
         <source>Remove from recents</source>
@@ -27519,6 +27484,14 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation>Eliminar</translation>
     </message>
     <message>
+        <source>Natural: closer to a person, 30 languages</source>
+        <translation>Natural: más parecida a una persona, 30 idiomas</translation>
+    </message>
+    <message>
+        <source>A second voice model, closer to a person. It also makes up voices from a description. Best with a graphics card.</source>
+        <translation>Un segundo modelo de voz, más parecido a una persona. También crea voces a partir de una descripción. Mejor con tarjeta de video.</translation>
+    </message>
+    <message>
         <source>New voice</source>
         <translation>Voz nueva</translation>
     </message>
@@ -27699,19 +27672,11 @@ Si la reproducción se corta, prueba con otra opción.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Natural: closer to a person, 10 languages</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Expressive: you set how much feeling, 21 languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Get the natural voice</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>A second voice model, closer to a person. It takes longer to speak.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36993,6 +36958,29 @@ Si la reproducción se corta, prueba con otra opción.</translation>
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>VoxTts</name>
+    <message>
+        <source>The sentence could not be spoken: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice is not installed. Install it in Extras.</source>
+        <translation>La voz natural no está instalada. Instálala en Extras.</translation>
+    </message>
+    <message>
+        <source>The natural voice could not be opened. Close other programs that use a lot of memory and try again.</source>
+        <translation>No se pudo abrir la voz natural. Cierra otros programas que usen mucha memoria y vuelve a intentarlo.</translation>
+    </message>
+    <message>
+        <source>The voice&apos;s recording is too short.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The natural voice does not speak this language: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
