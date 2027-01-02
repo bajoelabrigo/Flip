@@ -52,6 +52,12 @@ public:
 
     // Brackets at the start of a text are a description to this model: a sentence that begins with them loses them.
     static QString plainWords(const QString &text);
+    // A sentence that begins with a word English also has is begun in English («Miles de personas» came out «mailes»
+    // four times of four, never further in). What to say before it so the model is already speaking the language;
+    // empty when there is no need. It is cut off at the pause behind it.
+    static QString leadFor(const QString &words, const QString &lang);
+    // The sample where the sentence begins, behind the lead's pause; 0 when no pause tells them apart.
+    static size_t findAfterLead(const std::vector<float> &pcm, int sampleRate);
     // Seconds the words can take at the slowest anybody reads; a reading that goes past it lost its way.
     static double longestSeconds(const QString &words, const QString &lang);
     static std::vector<float> halved(const std::vector<float> &pcm48k);
@@ -61,7 +67,7 @@ public:
     VoxTts &operator=(const VoxTts &) = delete;
 
 private:
-    std::vector<float> read(const QString &input, const QString &words, const QString &lang, const VoxVoice *voice,
+    std::vector<float> read(const QString &description, const QString &words, const QString &lang, const VoxVoice *voice,
                             const std::function<bool(double)> &progress, QString *err, unsigned variant);
     struct Impl;
     std::unique_ptr<Impl> d;

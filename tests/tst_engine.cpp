@@ -734,6 +734,23 @@ void EngineTest::naturalVoicePreparesWhatItAsksAndHears()
     QVERIFY(VoxTts::longestSeconds(QStringLiteral("你好你好"), QStringLiteral("zh")) > VoxTts::longestSeconds(QStringLiteral("hola"), QStringLiteral("es")));
     QVERIFY(VoxTts::supportedLanguages().contains(QStringLiteral("es")));
 
+    // A first word English also has gets a Spanish one in front, which is cut off at its pause.
+    const QString es = QStringLiteral("es");
+    QVERIFY(!VoxTts::leadFor(QStringLiteral("Miles de personas"), es).isEmpty());
+    QVERIFY(!VoxTts::leadFor(QStringLiteral("\u00bfOnce, o doce?"), es).isEmpty());
+    QVERIFY(VoxTts::leadFor(QStringLiteral("Esa noche, miles de personas"), es).isEmpty());
+    QVERIFY(VoxTts::leadFor(QStringLiteral("Miles of people"), QStringLiteral("en")).isEmpty());
+    std::vector<float> led(24000 * 2, 0.0f);
+    const auto voiced = [&led](size_t from, size_t to) {
+        for (size_t i = from; i < to; ++i)
+            led[i] = float(0.4 * std::sin(0.05 * double(i)));
+    };
+    voiced(2400, 9600);
+    voiced(11520, 16800); // 80 ms of closed lips are not the pause
+    QCOMPARE(VoxTts::findAfterLead(led, 24000), size_t(0));
+    voiced(24000, 47000);
+    QVERIFY(VoxTts::findAfterLead(led, 24000) > 16800 && VoxTts::findAfterLead(led, 24000) < 24000);
+
     // The recording it is sent: 16 bits, mono, nothing past the ends.
     const QByteArray wav = VoxTts::wav({0.0f, 1.0f, -2.0f}, 24000);
     QCOMPARE(wav.size(), qsizetype(44 + 6));

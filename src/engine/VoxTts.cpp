@@ -20,6 +20,7 @@
 #include <QProcessEnvironment>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSet>
 #include <QTcpServer>
 #include <QThread>
 #include <QTimer>
@@ -320,6 +321,53 @@ QString VoxTts::plainWords(const QString &text)
     return words;
 }
 
+QString VoxTts::leadFor(const QString &words, const QString &lang)
+{
+    if (lang != QLatin1String("es"))
+        return {};
+    static const QSet<QString> shared = [] {
+        const QString list = QStringLiteral(
+            "actor actual animal area arena ante base capital carbon central chocolate color come control combine con "
+            "crisis criminal cultural dame dice digital dime director doctor don editor elevator error fatal final fine "
+            "formal general global habitual honor horror hospital hotel idea ideal individual invisible lame late legal "
+            "local mandate mango manual me mental metal miles mate mayor mete moral more motor musical natural normal "
+            "no once oral original pan panel particular pasta personal piano pies pine plan plural popular radio red "
+            "regular religion real rival sale same sane sensible series sin similar simple social solar solo son superior "
+            "tales terror ten tenor total tractor tropical tribunal unas use van virus vine visible visual vital vulgar");
+        const QStringList all = list.split(QLatin1Char(' '));
+        return QSet<QString>(all.cbegin(), all.cend());
+    }();
+    static const QRegularExpression first(QStringLiteral("^[^\\p{L}]*(\\p{L}+)"));
+    return shared.contains(first.match(words).captured(1).toLower()) ? QStringLiteral("Entonces... ") : QString();
+}
+
+size_t VoxTts::findAfterLead(const std::vector<float> &pcm, int sampleRate)
+{
+    const size_t step = size_t(sampleRate) / 100;
+    const size_t frames = std::min(pcm.size() / std::max<size_t>(step, 1), size_t(300));
+    std::vector<double> level(frames);
+    for (size_t f = 0; f < frames; ++f) {
+        double sum = 0.0;
+        for (size_t i = f * step; i < (f + 1) * step; ++i)
+            sum += double(pcm[i]) * pcm[i];
+        level[f] = std::sqrt(sum / double(step));
+    }
+    const double quiet = frames ? *std::max_element(level.cbegin(), level.cend()) * 0.03 : 0.0;
+    size_t spoken = 0, pause = 0;
+    for (size_t f = 0; f < frames; ++f) {
+        if (level[f] <= quiet) {
+            ++pause;
+            continue;
+        }
+        // 180 ms of silence behind a quarter of a second of voice; the closed lips inside a word are half of that.
+        if (spoken >= 25 && pause >= 18)
+            return (f - 2) * step;
+        ++spoken;
+        pause = 0;
+    }
+    return 0;
+}
+
 double VoxTts::longestSeconds(const QString &words, const QString &lang)
 {
     // A character of these is a syllable or more.
@@ -395,7 +443,7 @@ std::vector<float> VoxTts::synthesize(const QString &text, const QString &lang, 
         return {};
     }
     const QString words = plainWords(text);
-    return read(words, words, lang, &voice, progress, err, variant);
+    return read({}, words, lang, &voice, progress, err, variant);
 }
 
 std::vector<float> VoxTts::design(const QString &text, const QString &lang, const QString &description,
@@ -404,10 +452,10 @@ std::vector<float> VoxTts::design(const QString &text, const QString &lang, cons
     const QString words = plainWords(text);
     QString described = description.simplified();
     described.remove(QRegularExpression(QStringLiteral("[()（）]"))); // one would end it early, and the rest be read aloud
-    return read(QLatin1Char('(') + described + QLatin1Char(')') + words, words, lang, nullptr, progress, err, variant);
+    return read(QLatin1Char('(') + described + QLatin1Char(')'), words, lang, nullptr, progress, err, variant);
 }
 
-std::vector<float> VoxTts::read(const QString &input, const QString &words, const QString &lang, const VoxVoice *voice,
+std::vector<float> VoxTts::read(const QString &description, const QString &words, const QString &lang, const VoxVoice *voice,
                                 const std::function<bool(double)> &progress, QString *err, unsigned variant)
 {
     if (words.isEmpty())
@@ -417,12 +465,12 @@ std::vector<float> VoxTts::read(const QString &input, const QString &words, cons
             *err = QCoreApplication::translate("VoxTts", "The natural voice does not speak this language: %1").arg(lang);
         return {};
     }
+    const QString lead = leadFor(words, lang);
     const double longest = longestSeconds(words, lang);
     const double expected = longest * 0.4; // for the bar: what it usually takes
-    QJsonObject body{{QStringLiteral("input"), input},
-                     {QStringLiteral("response_format"), QStringLiteral("pcm")},
+    QJsonObject body{{QStringLiteral("response_format"), QStringLiteral("pcm")},
                      {QStringLiteral("stream"), true},
-                     {QStringLiteral("n_predict"), int(std::ceil(longest * kFramesPerSecond)) + 8}};
+                     {QStringLiteral("n_predict"), int(std::ceil((longest + (lead.isEmpty() ? 0.0 : 2.0)) * kFramesPerSecond)) + 8}};
     if (voice)
         body.insert(QStringLiteral("speaker_ref_b64"), QString::fromLatin1(wav(voice->recording, kSampleRate).toBase64()));
 
@@ -432,6 +480,8 @@ std::vector<float> VoxTts::read(const QString &input, const QString &words, cons
     for (int reading = 0; reading < kReadings; ++reading) {
         if (!load(err))
             return {};
+        const bool led = !lead.isEmpty() && reading + 1 < kReadings; // the last one, as it comes
+        body.insert(QStringLiteral("input"), description + (led ? lead : QString()) + words);
         body.insert(QStringLiteral("seed"), qint64((variant * 31u + unsigned(reading) * 104729u + 1u) & 0x7fffffffu));
         const Impl::Answer said = d->ask(QStringLiteral("/tts"), QJsonDocument(body).toJson(QJsonDocument::Compact), kSilentSeconds * 1000,
                                          [&](qint64 bytes) {
@@ -458,6 +508,12 @@ std::vector<float> VoxTts::read(const QString &input, const QString &words, cons
         for (float &v : pcm)
             v = std::isfinite(v) ? std::clamp(v, -1.0f, 1.0f) : 0.0f;
         std::vector<float> sound = halved(pcm);
+        if (led) {
+            const size_t behind = findAfterLead(sound, kSampleRate);
+            if (behind == 0)
+                continue;
+            sound.erase(sound.begin(), sound.begin() + std::ptrdiff_t(behind));
+        }
         const SpeechTail tail = findSpeechTail(sound, kSampleRate);
         sound.resize(std::min(sound.size(), tail.end + size_t(kSampleRate) * 15 / 100));
         const double seconds = double(tail.end) / kSampleRate;
