@@ -232,6 +232,12 @@ void AddonManager::setRefreshing(bool refreshing)
     emit refreshingChanged();
 }
 
+bool AddonManager::isRetired(const QJsonObject &addon)
+{
+    const QString kind = addon.value(QStringLiteral("kind")).toString();
+    return kind == QLatin1String("qwen-tts-model") || kind == QLatin1String("qwen-design-model");
+}
+
 QVariantList AddonManager::catalog() const
 {
     QVariantList rows;
@@ -240,6 +246,9 @@ QVariantList AddonManager::catalog() const
         const QString version = addon.value(QStringLiteral("version")).toString();
         const InstalledAddon *installed = installedAddon(id);
         const QString minAppVersion = addon.value(QStringLiteral("minAppVersion")).toString();
+        // A model this version no longer reads is not offered; who has it still sees it, to take it off.
+        if (!installed && isRetired(addon))
+            continue;
         const bool needsNewerApp = !minAppVersion.isEmpty()
                                    && drift::compareVersions(QStringLiteral(DRIFT_VERSION), minAppVersion) < 0;
 

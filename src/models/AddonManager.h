@@ -175,6 +175,9 @@ signals:
     void showWindowRequested();
 
 public:
+    // Packs in the index that only older versions of the app read (the index serves them all).
+    static bool isRetired(const QJsonObject &addon);
+
     // --- Packages in pieces (0.44) ---
     struct Piece
     {

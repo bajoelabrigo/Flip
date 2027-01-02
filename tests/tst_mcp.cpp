@@ -1054,6 +1054,10 @@ void McpTest::addonsInPiecesGoOnWhereTheyStopped()
     QCOMPARE(AddonManager::pieceAt(one, 100, &offset), 0); // the server says whether it is all there, as always
     QCOMPARE(offset, qint64(100));
 
+    // The voices the 0.44 no longer reads stay in the index for older versions, and are not offered here.
+    QVERIFY(AddonManager::isRetired({{QStringLiteral("kind"), QStringLiteral("qwen-tts-model")}}));
+    QVERIFY(!AddonManager::isRetired({{QStringLiteral("kind"), QStringLiteral("vox-tts-model")}}));
+
     const auto part = [](const char *url, double size) {
         return QJsonObject{{QStringLiteral("url"), QString::fromLatin1(url)}, {QStringLiteral("size"), size}};
     };
