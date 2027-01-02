@@ -498,6 +498,14 @@
         <translation>Видеокарта (быстрее)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Загрузка</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Установка</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>Не удалось открыть этот файл.</translation>
     </message>

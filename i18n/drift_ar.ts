@@ -504,6 +504,14 @@
         <translation>بطاقة الرسومات (أسرع)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>جارٍ التنزيل</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>جارٍ التثبيت</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>تعذّر فتح ذلك الملف.</translation>
     </message>

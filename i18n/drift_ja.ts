@@ -494,6 +494,14 @@
         <translation>グラフィックスカード (高速)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>ダウンロード中</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>インストール中</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>そのファイルを開けませんでした。</translation>
     </message>

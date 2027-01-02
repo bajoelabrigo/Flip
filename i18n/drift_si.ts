@@ -496,6 +496,14 @@
         <translation>ග්‍රැෆික් කාඩ්පත (වේගවත්)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>බාගත වෙමින්</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>ස්ථාපනය කරමින්</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation type="unfinished"></translation>
     </message>

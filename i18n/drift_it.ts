@@ -496,6 +496,14 @@
         <translation>Scheda grafica (più veloce)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Download in corso</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Installazione in corso</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>Impossibile aprire il file.</translation>
     </message>

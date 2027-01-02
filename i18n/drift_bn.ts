@@ -496,6 +496,14 @@
         <translation>গ্রাফিক্স কার্ড (দ্রুততর)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>ডাউনলোড করা হচ্ছে</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>ইনস্টল করা হচ্ছে</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>ফাইলটি খোলা যায়নি.</translation>
     </message>

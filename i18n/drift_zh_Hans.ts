@@ -494,6 +494,14 @@
         <translation>显卡（快速）</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>正在下载</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>正在安装中</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>无法打开该文件。</translation>
     </message>

@@ -498,6 +498,14 @@
         <translation>Karta graficzna (szybszy)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Pobieranie</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Instalowanie</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>Nie można otworzyć tego pliku.</translation>
     </message>

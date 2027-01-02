@@ -496,6 +496,14 @@
         <translation>Tarjeta gráfica (más rápida)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Descargando</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Instalando</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>No se pudo abrir ese archivo.</translation>
     </message>

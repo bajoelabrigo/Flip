@@ -638,7 +638,7 @@ void AddonManager::fetchPiece(const QString &id)
             [this, id, have, total](qint64 received, qint64) {
                 const double done = double(have + received);
                 emit progressChanged(id, total > 0 ? qMin(1.0, done / total) : 0.0,
-                                     QStringLiteral("Downloading"));
+                                     tr("Downloading"));
             });
     connect(reply, &QNetworkReply::finished, this, [this, id] { finishDownload(id); });
 }
@@ -737,7 +737,7 @@ void AddonManager::beginExtract(const QString &id, const QString &packagePath)
 
     transfer->extracting = true;
     emit catalogChanged();
-    emit progressChanged(id, 0.0, QStringLiteral("Installing"));
+    emit progressChanged(id, 0.0, tr("Installing"));
 
     const QString destination = addonInstallDir(id);
 

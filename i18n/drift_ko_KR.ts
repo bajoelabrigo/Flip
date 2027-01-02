@@ -494,6 +494,14 @@
         <translation>그래픽 카드(더 빠름)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>다운로드 중</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>설치 중</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>해당 파일을 열 수 없습니다.</translation>
     </message>

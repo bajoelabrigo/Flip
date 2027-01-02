@@ -496,6 +496,14 @@
         <translation>Sistemang grapiko (mas mabilis)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Nagda-download</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Nag-i-install</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation type="unfinished"></translation>
     </message>

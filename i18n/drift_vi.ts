@@ -494,6 +494,14 @@
         <translation>Card đồ họa (nhanh hơn)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Đang tải xuống</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Đang cài đặt</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>Không thể mở tệp đó.</translation>
     </message>

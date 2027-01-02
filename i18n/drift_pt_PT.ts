@@ -496,6 +496,14 @@
         <translation>Placa de vídeo (mais rápido)</translation>
     </message>
     <message>
+        <source>Downloading</source>
+        <translation>Baixando</translation>
+    </message>
+    <message>
+        <source>Installing</source>
+        <translation>Instalando</translation>
+    </message>
+    <message>
         <source>Could not open that file.</source>
         <translation>Não foi possível abrir esse ficheiro.</translation>
     </message>
