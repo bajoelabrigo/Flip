@@ -47,4 +47,9 @@ Rama `flip/v0.44`, worktree `codigo\Flip-044`. Pruebas en `E:\FlipStudio\pruebas
 
 ## Estado
 
-- 2027-01-01: modelo y llama.cpp descargados y probados; plan escrito. Sin código todavía.
+- 2027-01-01: modelo y llama.cpp descargados y probados; plan escrito.
+- 2027-01-01 (noche): `VoxTts` escrito y Qwen quitado (controlador, biblioteca, MCP, QML, catálogos). El motor en C++ habló con el modelo real en el procesador (clonar, inventar, cancelar, cerrar).
+- El programa va en la app (`tools/voice-engine.ps1`, llama.cpp b13895 fijado por huella, 58 MB, carpeta `voice-engine`).
+- `voz.vox` es UN extra (Jorge), aunque pese más de los 2 GB que admite GitHub por archivo: la fila del índice lleva `parts: [{url, size}]` y `AddonManager` baja los pedazos seguidos (`flip-addons/build.py`, `cut`). Los `.1` y `.2` se suben antes que el índice.
+- Guía de uso de Vox: `E:\FlipStudio\pruebas\voz-vox\GUIA-VOX.md`. Por probar en español: interpretación entre paréntesis con una voz clonada y `[sigh]`/`[laughing]`; si funcionan, un campo «Cómo lo dice» en Voz y `style` en el MCP.
+- Compilación de Windows lanzada (run 53241061081). Falta: pruebas de CI, ventana, y lo de la lista de arriba.
